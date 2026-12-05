@@ -5,7 +5,7 @@
 Final Year Project (FYP2) · Universiti Teknologi Malaysia, Faculty of Electrical Engineering
 Khalid Ahmed Elzubair Ahmed · Supervisor: Dr Arnidza Ramli
 
-> **Status (5 Dec 2026):** the architecture is frozen as [A3.0](docs/A3_BitSieve_Architecture_Spec.md). One more week of research and simulation (twice-daily runs, code in [`sim/`](sim/)), then **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
+> **Status (5 Dec 2026):** the architecture is frozen as [A3.1] (KV260 is the main board)(docs/A3_BitSieve_Architecture_Spec.md). One more week of research and simulation (twice-daily runs, code in [`sim/`](sim/)), then **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
 
 ![BitSieve SoC](diagrams/solid/png/S1_BitSieve_SoC.png)
 
@@ -31,7 +31,7 @@ Labels: **[meas]** measured in software on real weights · **[sim]** simulated �
 | Residual-nested {8,4,skip} beats dense INT4 at equal bytes | KL 0.037 vs 0.115 at 4.0 b/w [meas, GPT-2 124M] | [Day 2](research/reports/2026-11-30_Day2_report.md) |
 | Per-matrix byte budgets vs best uniform format | −27 % KL at 2.0 b/w, −15 % at 3.0 b/w; the same on held-out text [meas, GPT-2] | [Run 4](research/reports/2026-12-05_Run4_AM_report.md), [Run 5](research/reports/2026-12-05_Run5_AM_report.md) |
 | Dense-INT4 quality at fewer bytes, under the 512 MB storage cap | ≈ 22 % fewer weight bytes with a 5 b/w storage cap [meas + interpolated, GPT-2] | Run 5 |
-| Qwen3-0.6B on the A7-Lite, weight streaming only | 4.1 tok/s dense INT4 (INT8 LM head) → 5.7 tok/s BitSieve at 2 b/w → 8.0 tok/s with a 4-bit-average LM head [est] | [A3 §9](docs/A3_BitSieve_Architecture_Spec.md), [S10](diagrams/solid/png/S10_Bytes_per_Token_Estimate.png) |
+| Qwen3-0.6B on the KV260, weight streaming only | 42 tok/s dense INT4 (INT8 LM head) → 58 tok/s BitSieve at 2 b/w → 81 tok/s with a 4-bit-average LM head [est] | [A3 §9](docs/A3_BitSieve_Architecture_Spec.md), [estimate](sim/2026-12-05_kv260_platform_estimate/) |
 
 Next: repeat all accuracy studies on **Qwen3-0.6B** (weights now in the [release](https://github.com/khalod55tat-dev/my-fyp/releases/tag/Qwen3-0.6B)) and WikiText-2, then the LM-head study.
 
@@ -49,7 +49,8 @@ Closest prior art, cited and used as baselines: GRINQH (https://arxiv.org/abs/26
 ## Platform
 | | |
 |---|---|
-| FPGA | MicroPhase A7-Lite: Artix-7 XC7A35T, 512 MB DDR3 ×16 (MIG 4:1, 100 MHz, 128-bit, 1.6 GB/s); KV260 optional |
+| FPGA (main) | **AMD Kria KV260**: Zynq UltraScale+ XCK26, 4 GB DDR4-2400 ×64 (19.2 GB/s) via 4 AXI HP ports, PL at 250 MHz |
+| FPGA (secondary) | MicroPhase A7-Lite: Artix-7 XC7A35T, 512 MB DDR3 ×16 (1.6 GB/s), for bring-up |
 | CPU | PicoRV32 (RV32IMC + PCPI) |
 | ASIC | Synopsys VCS → Design Compiler → IC Compiler II → PrimeTime, to GDSII (no tape-out) |
 | Models | Qwen3-0.6B (main), SmolLM2-135M (bring-up), GPT-2 124M (early validation) |

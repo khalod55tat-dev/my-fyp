@@ -1,0 +1,54 @@
+{
+ "bw_GBps": 16.0,
+ "tok": {
+  "dense INT4 + INT4 LM head": {
+   "ms": 18.92,
+   "tok_s": 52.9
+  },
+  "dense INT4 + INT8 LM head": {
+   "ms": 23.78,
+   "tok_s": 42.1
+  },
+  "BitSieve B=3 + INT8 LM head": {
+   "ms": 20.52,
+   "tok_s": 48.7
+  },
+  "BitSieve B=2 + INT8 LM head": {
+   "ms": 17.27,
+   "tok_s": 57.9
+  },
+  "BitSieve B=2 + 4-b-avg LM head": {
+   "ms": 12.41,
+   "tok_s": 80.6
+  }
+ },
+ "frontend": {
+  "qkv": {
+   "stream_us": 69.0,
+   "serial_pct": 15.2,
+   "overlapped_pct": 1.5
+  },
+  "o": {
+   "stream_us": 34.5,
+   "serial_pct": 41.7,
+   "overlapped_pct": 5.8
+  },
+  "gate;up": {
+   "stream_us": 103.5,
+   "serial_pct": 10.7,
+   "overlapped_pct": 1.0
+  },
+  "down": {
+   "stream_us": 51.7,
+   "serial_pct": 41.6,
+   "overlapped_pct": 5.7
+  }
+ },
+ "attention_ms_ctx512": {
+  "VU 16 MAC/cycle": 14.68,
+  "VU 64 MAC/cycle": 3.67,
+  "VU 128 MAC/cycle": 1.84
+ },
+ "kv_MB": 29.4,
+ "att_MMAC": 58.7
+}

@@ -1,16 +1,16 @@
 # BitSieve A3: Architecture Specification (implementation baseline)
 
-**Version:** A3.0, 2026-12-05.
+**Version:** A3.1, 2026-12-05. A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec).
 - Supersedes A2 (`A2_BitSieve_Final_Architecture.md`) and its §7 change notes.
-- Its inputs are the A2 brainstorm, Day 1–2 and Runs 3–4 of the daily research, and the bit-exact model (`model/bitsieve_model.py`, `model/bitsieve_accuracy.py`).
-- **Figures:** the solid set S1–S10 in `claude/fyp2/diagrams/solid/`. The generator scripts are in `claude/fyp2/tools/solid/`.
-- **Rule:** a daily run that changes the design edits the affected section *and* adds a dated line to §12.
+- Inputs: the A2 brainstorm, Day 1–2 and Runs 3–5 of the research runs, and the bit-exact model (`model/golden/bitsieve_model.py`, `model/bitsieve_accuracy.py`).
+- **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`).
+- **Rule:** a research run that changes the design edits the affected section *and* adds a dated line to §12.
 
 Number labels:
-- **[sim]** simulated
-- **[meas]** measured in software on real weights
-- **[est]** estimate
-- **[spec]** a design decision, which may change during RTL
+- **[sim]** simulated.
+- **[meas]** measured in software on real weights.
+- **[est]** estimate.
+- **[spec]** a design decision, which may change during RTL.
 
 ---
 
@@ -23,72 +23,102 @@ For every token and every input group (the matrices that share one input vector)
 2. It picks the precision of every input column under an exact byte budget: **skip**, **base (4-bit)** or **refine (8-bit)**.
 3. It turns that choice into a list of DRAM bursts over a bit-plane weight layout. It replays the list for every 1024-row tile, so it moves exactly the budgeted bytes.
 
-Weight-streaming time then falls in proportion to the bytes, **[sim]** Run 3: 2.00× at B = 2 b/w on DDR3 ×16.
+Weight-streaming time then falls with the bytes:
+- 2.00× at B = 2 b/w on DDR3 ×16 [sim, Run 3];
+- 1.90× at B = 2 b/w on DDR4 ×64 [sim, Run 3].
 
-| # | Contribution (wording after Runs 3–4) | Hardware | Fig |
+| # | Contribution | Hardware | Fig |
 |---|---|---|---|
 | C1 | Budget-exact, per-column, per-token precision choice made **in near-memory hardware** over a bit-plane layout. Deterministic bytes and latency per token. | Front-end: \|x\| → log-bin histogram → top-down scan → admit counters → tier map | S4 |
 | C2 | Residual-nested {8,4,skip} tiers without midpoint bias: N0 = INT4 sign-magnitude, N1 = signed residual nibble | Plane layout + two accumulators | S5, S7 |
-| C3 | Per-matrix byte budgets compiled into descriptors by an offline allocator | Descriptor fields {mode, N_hi/d, N_any/d} | S8, S9 |
-| C4 | Plan once / replay per tile; byte-proportional DRAM speed-up | Planner, coalescer, Plan RAM, replay AGU | S6 |
-| C5 | Multiplier-free lanes, RISC-V control and hardware counters | Operand table + 64 lanes + 4-DSP scale; PCPI `bs.*`; monitor | S3, S7, S8 |
+| C3 | Per-matrix byte budgets (with an optional storage cap) compiled into descriptors by an offline allocator | Descriptor fields {mode, N_hi/d, N_any/d} | S8, S9 |
+| C4 | Plan once, replay per tile across parallel slices; byte-proportional DRAM speed-up | Planner, coalescer, Plan RAM, replay AGUs | S6 |
+| C5 | Multiplier-free lanes, RISC-V control and hardware counters | Operand table + lanes + DSP scale; PCPI `bs.*`; monitor | S3, S7, S8 |
 
 Prior art that must be cited:
-- **GRINQH** (arXiv 2606.23419): same idea on GPU, threshold-based. It is a required baseline.
-- **SpAx** (2610.02598): 3-tier by \|x\|, GPU offload.
-- **BitNest** (2610.02800): the nested residual format with separate planes.
-- **Any-Precision LLM**, **MatQuant** and **TEAL**.
+- **GRINQH** (arXiv 2606.23419): GPU, threshold-based. Required baseline.
+- **SpAx** (2610.02598).
+- **BitNest** (2610.02800): the nested residual format.
+- **Any-Precision LLM**, **MatQuant**, **TEAL**.
+- KV260 baselines: Li et al. (2502.10659), dense W4 at 84.5 % of DDR4 bandwidth; TeLLMe v2 (2510.15926).
 
 ## 2. Targets and fixed parameters [spec]
 
-| Item | Value |
+| Item | KV260 (main) | A7-Lite (secondary / bring-up) |
+|---|---|---|
+| Device | Kria K26 SOM: Zynq UltraScale+ XCK26 (256K logic cells, 1,248 DSP, 144 BRAM + 64 URAM, 26.6 Mb on-chip SRAM; quad Cortex-A53 + dual R5F) | Artix-7 XC7A35T (20.8k LUT, 90 DSP, 50 BRAM) |
+| DRAM | 4 GB DDR4-2400 ×64 on the PS, 19.2 GB/s peak | 512 MB DDR3 ×16 via MIG, 1.6 GB/s peak |
+| Engine ↔ DRAM | PS **AXI HP ports** (128 b each). One port per engine slice, **4 slices**. No MIG in the PL. | MIG 4:1 UI (128 b), 1 slice |
+| Clock | One PL clock `pl_clk0` = **250 MHz** for PicoRV32, AXI, engine and VU. 4 ports × 16 B × 250 MHz = 16 GB/s, which matches the ≈ 16.2 GB/s measured dense on a KV260 (Li et al.) | `ui_clk` 100 MHz |
+| Image load | The PS (A53, bare-metal or Linux) copies the DRAM image from SD/eMMC into a reserved DDR region, then releases the PicoRV32 | UART (only practical for SmolLM2-135M) |
+| Storage cap (allocator) | **none** (4 GB) | ≤ 5 b/w (4.5 if the image does not fit) |
+| Main model | Qwen3-0.6B, all modes including nested | SmolLM2-135M / 360M |
+
+Common to both boards:
+- **Tile:** T = 1024 output rows.
+- **Chunk:** C = T·2 b / 8 = 256 B = 16 beats of 128 b (one 2-bit plane of one column over one tile).
+- **Slice:** 64 lanes. Beat b of a chunk carries rows 64b … 64b+63, and lane l owns rows {l + 64b : b = 0…15}.
+- **Scale group:** G = 128 input columns; one 8-bit scale per (row, group) plus one FP16 super-scale per row.
+- **Activations:** INT8 per token, symmetric, \|x\| ≤ 127; scale s_x (FP16).
+- **Weights:**
+  - INT4 sign-magnitude t ∈ [−7, 7], planes P0 = {sign, m2} and P1 = {m1, m0};
+  - nested residual r ∈ [−8, 7], planes R0 = {r3, r2} and R1 = {r1, r0}.
+- **Coalescing:** Θ = 0 by default (counted in whole columns). Maximum burst = AXI 4 KB (= 8 columns of N0).
+- **Accumulators:** 20-bit signed, 16 rows × {acc0, acc1} × 2 (ping-pong) per lane.
+- **Scale stage:** 4 DSPs per slice (DSP48E2 on the KV260), 256 cycles per 1024-row group drain.
+
+## 3. SoC (Figure S1; redraw in F6 pending)
+
+**KV260 build (main):**
+- **PS (Cortex-A53):**
+  - boot;
+  - loading the DRAM image from SD/eMMC into a reserved region (≈ 0.6–1 GB);
+  - UART console;
+  - reading results.
+- The PS does **no** inference work: control stays on the RISC-V, as in the thesis.
+- **PL:**
+  - **PicoRV32** (RV32IMC + PCPI) with 64 KB BRAM firmware.
+  - The **BitSieve engine** (shared front-end + 4 replay slices, §6).
+  - The **VU** (§3.1).
+  - A dual-port scratchpad (32 KB).
+  - AXI-Lite CSRs.
+  - The PS↔PL mailbox (start, done, token out).
+- **Memory paths:**
+  - Engine slices → S_AXI_HP0…3_FPD.
+  - VU (KV cache read/write) → S_AXI_HPC0.
+  - PicoRV32 → DDR window via HPC1 (descriptors, small data).
+- **Addressing:** the descriptor bases are 32-bit **offsets** into the BitSieve DDR region. Its 40-bit base is a CSR written by the PS at boot.
+
+**A7-Lite build (secondary):** as in A3.0. PicoRV32 + engine (1 slice) + VU + MIG DDR3 + UART, all on `ui_clk` 100 MHz.
+
+| Address (PicoRV32 view) [spec] | Region |
 |---|---|
-| Main board | MicroPhase A7-Lite: XC7A35T-FGG484, 512 MB DDR3 ×16 (MT41K256M16) |
-| DRAM rate / UI | DDR3-800 (400 MHz), MIG 4:1 → `ui_clk` = 100 MHz, 128-bit UI = 16 B/beat, 1.6 GB/s peak. **Confirm on the vendor example (INPUTS.md).** |
-| Clock domains | One: everything runs on `ui_clk` (100 MHz). PicoRV32, AXI, engine and VU are synchronous; no CDC. |
-| Optional board | KV260 (DDR4 ×64, 4 GB) for the nested mode on Qwen3-0.6B |
-| Tile | T = 1024 output rows |
-| Chunk | C = T·2 b / 8 = 256 B = 16 beats (one 2-bit plane of one column over one tile) |
-| Lanes | L = 64; beat b of a chunk carries rows 64b … 64b+63. Lane l owns rows {l + 64b : b = 0…15} |
-| Scale group | G = 128 input columns; one 8-bit scale per (row, group) plus one FP16 super-scale per row |
-| Activations | INT8 per token, symmetric, \|x\| ≤ 127; scale s_x (FP16) kept by firmware |
-| Weights | INT4 sign-magnitude t ∈ [−7, 7] (planes P0 = {sign, m2}, P1 = {m1, m0}); nested residual r ∈ [−8, 7] (planes R0 = {r3, r2}, R1 = {r1, r0}) |
-| Coalescing | Θ = 0 by default (counted in whole columns). Max burst = AXI 4 KB (= 8 columns of N0) |
-| Accumulators | 20-bit signed: 16 rows × {acc0, acc1} × 2 (ping-pong) per lane |
-| Scale stage | 4 DSP48 (25×18), 256 cycles per 1024-row group drain |
-
-## 3. SoC (Figure S1)
-
-Blocks:
-- **PicoRV32** (RV32IMC, PCPI enabled) at 100 MHz. Boot and firmware run from 64 KB BRAM.
-- **BitSieve engine:** an AXI4 read master (weights, scales, descriptors), an AXI4-Lite slave (CSRs and counters, also reachable via PCPI), and an activation/output scratchpad port.
-- **Vector/SFU unit (VU), enabler.** RMSNorm, RoPE, softmax, SiLU·mul, residual add, and attention (QKᵀ, P·V) over the INT8 KV cache through its own AXI read/write master.
-  - Minimal design: 16 INT8 MAC lanes plus LUT exp / rsqrt / SiLU.
-  - Phase 1 bring-up runs these steps in firmware: slow, but correct for SmolLM2-135M.
-- **Shared scratchpad** (dual-port BRAM, 32 KB): x (INT8), y (INT32), VU temporaries.
-- **AXI4 interconnect** (3 masters: engine, VU, CPU; 1 slave: MIG), **MIG DDR3**, **UART** (load DRAM image and print counters), and **GPIO/LEDs**.
-
-| Address [spec] | Region |
-|---|---|
-| 0x0000_0000 – 0x0000_FFFF | Boot / firmware BRAM (64 KB) |
-| 0x1000_0000 | UART |
+| 0x0000_0000 – 0x0000_FFFF | Firmware BRAM (64 KB) |
+| 0x1000_0000 | UART (A7-Lite) / PS mailbox (KV260) |
 | 0x1100_0000 | BitSieve CSRs + monitor counters (AXI-Lite; same registers as `bs.stat`) |
 | 0x1200_0000 – 0x1200_7FFF | Scratchpad (x, y, VU temporaries) |
 | 0x1300_0000 | VU control |
-| 0x8000_0000 – 0x9FFF_FFFF | DDR3 512 MB: descriptors, weights (N0/N1/scales), embedding / LM head, KV cache, logits |
+| 0x8000_0000 – 0xBFFF_FFFF | 1 GB DDR window into the BitSieve region (KV260: via HPC1 + base CSR; A7-Lite: 512 MB DDR3) |
+
+### 3.1 VU sizing (new in A3.1)
+At KV260 speeds, attention is no longer small. At 512 context it needs ≈ 58.7 M MACs and 29.4 MB of INT8 KV per token [est]:
+- a 16-MAC/cycle VU takes ≈ 14.7 ms per token, almost as long as all the weight streaming (≈ 17 ms at B = 2);
+- 128 MAC/cycle cuts this to ≈ 1.8 ms [est].
+
+**Spec:** the KV260 VU has **≥ 64, target 128 INT8 MAC/cycle**, on DSP48E2s (the K26 has 1,248), plus LUT exp / rsqrt / SiLU. The A7-Lite VU stays at 16 MAC/cycle.
 
 ## 4. Data formats (Figures S5, S7)
 
 **INT4 sign-magnitude** (all modes):
 - w ≈ s·t, with t = (−1)^sign · (4·m2 + 2·m1 + m0).
-- P0 = {sign, m2} and P1 = {m1, m0}. Zero stays zero, which removes the Day-1 bias.
+- P0 = {sign, m2} and P1 = {m1, m0}. Zero stays zero.
 
 **Nested residual INT8** (mode M1 only):
 - w ≈ s·(t + r/16), with r = round(16·(w/s − t)) ∈ [−8, 7].
 - R0 = {r3, r2} (two's complement: {0, 1, −2, −1}·4) and R1 = {r1, r0} (unsigned).
 
 **Tiers per column j:**
-- *hi* = top N_hi columns by \|x_j\|;
+- *hi* = the top N_hi columns by \|x_j\|;
 - *lo* = the next N_any − N_hi;
 - *skip* = the rest.
 
@@ -96,12 +126,12 @@ Blocks:
 |---|---|---|---|---|
 | M0 {4,skip} | P0, P1 | (N_hi = N_any) | 4·N_any/d | B < 3, MLP-down |
 | M1 nested {8,4,skip} | P0, P1, R0, R1 | P0, P1 | (8·N_hi + 4·(N_any − N_hi))/d | B ≥ 3; LM head (N_hi = d → dense INT8) |
-| M2 {4,2,skip} (optional) | P0, P1 | P0 (→ {0, ±5.5}) | (4·N_hi + 2·(N_any − N_hi))/d | Kept for comparison; lost on GPT-2 |
+| M2 {4,2,skip} (optional) | P0, P1 | P0 (→ {0, ±5.5}) | (4·N_hi + 2·(N_any − N_hi))/d | Kept for comparison |
 | M3 dense | P0, P1 for all | — | 4 | Baseline |
 
 ## 5. DRAM layout (Figure S5)
 
-- Each input group is **packed as one stacked matrix** (q;k;v → d_out = 4096; gate;up → 6144). It has one descriptor, one plan and one budget.
+- Each input group is **packed as one stacked matrix** (q;k;v → d_out = 4096; gate;up → 6144), with one descriptor, one plan and one budget.
 
 Per group, per row tile τ (τ = 0 … n_tiles − 1):
 
@@ -113,57 +143,77 @@ Super-scale per row (FP16) : SS_base + 2·row_global
 ```
 
 - **Inside a chunk:** beat b (16 B) holds rows 64b … 64b+63. Row 64b + l uses bits [2l+1 : 2l].
+- **On the KV260, align each region to 4 KB.** Use the DDR controller's bank-group-interleaving address mapping (Run 3: the map changes dense efficiency by up to 17 points). The dense baseline uses the same best map.
 - **Qwen3-0.6B footprint [est]:**
-  - M0 layers + INT8 LM head (tied embedding) + 1 k-token INT8 KV cache ≈ 439 MB. This fits the A7-Lite.
-  - The Run-4 3.0 b mixed plan (6.9 b/w stored) ≈ 599 MB. This needs a footprint cap or the KV260.
+  - M0 layers + INT8 LM head (tied embedding) + 1 k-token INT8 KV cache ≈ 439 MB.
+  - Fully nested (8 b/w stored for every layer) ≈ 660 MB.
+  - Both fit the KV260 easily.
+  - On the A7-Lite, every extra stored b/w adds ≈ 55 MB [est]: a 5 b/w cap gives ≈ 494 MB (fits); uncapped ≈ 600 MB (does not fit).
 
 ## 6. Engine microarchitecture (Figures S3, S4, S6, S7)
 
+Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 1 on the A7-Lite). Each slice has its own AXI port, AGU, router, 64 lanes and 4-DSP scale stage.
+
 ### 6.1 Front-end: budget-exact tiering (once per token per input group)
-1. **Load x:** the CPU or VU writes x (INT8, d_in ≤ 4096) to the scratchpad.
-2. **Pass 1, histogram** (d_in cycles at 1 column/cycle; 4/cycle optional):
-   - \|x\| = (x ⊕ s) + s.
-   - bin = 0 if \|x\| = 0, else 2e + m, where e is the leading-one position and m is the next bit (m = 1 when e = 0). This gives 15 bins with lower edges {0, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128}.
-   - hist[bin]++ (15 × 13-bit counters).
+1. **Load x:** the VU or CPU writes x (INT8, d_in ≤ 4096) to the scratchpad.
+2. **Pass 1, histogram** at **4 columns/cycle** (four 15-bin histograms summed before the scan):
+   - \|x\| = (x ⊕ s) + s;
+   - bin = 0 if \|x\| = 0, else 2e + m (e = leading-one position, m = the next bit, m = 1 when e = 0);
+   - 15 bins with lower edges {0, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128}.
 3. **Scan** (15 cycles), top-down from bin 14:
-   - cum += hist[b].
-   - The boundary bin b_hi is the bin where cum first exceeds N_hi. All bins above it are taken whole, and r_hi = N_hi − cum(bins > b_hi) of its columns are admitted. The same rule gives b_any and r_any.
-   - Budgets: N_hi = ⌊frac_hi·d_in/256⌉ and N_any = ⌊frac_any·d_in/256⌉.
-4. **Pass 2, tier map** (d_in cycles, column order):
-   - hi if bin > b_hi, or bin = b_hi and admit_hi < r_hi (then admit_hi++). See the worked example in S4.
-   - The same rule with N_any gives non-skip.
-   - Output: 2-bit tier per column into the Tier RAM (d_in × 2 b).
-   - The result matches `budget_masks_hw()` bit for bit.
+   - cum += hist[b];
+   - the boundary bin b_hi is the bin where cum first exceeds N_hi;
+   - all bins above it are taken whole, and r_hi = N_hi − cum(bins > b_hi) of its columns are admitted;
+   - the same rule gives b_any and r_any;
+   - budgets: N_hi = ⌊frac_hi·d_in/256⌉ and N_any = ⌊frac_any·d_in/256⌉.
+4. **Pass 2, tier map**, in column order:
+   - hi if bin > b_hi, or bin = b_hi and admit_hi < r_hi (then admit_hi++);
+   - the same rule with N_any gives non-skip;
+   - the result matches `budget_masks_hw()` bit for bit.
+5. **Overlap (new in A3.1):**
+   - The planner consumes pass 2 group by group and emits plan entries in group order.
+   - **Replay starts as soon as group 0's entries exist.** Only pass 1 + the scan are exposed.
+   - Estimated exposed front-end [est, KV260, B = 2]: 1.0–5.8 % of a group's time (o and down are the worst). The A3.0 serial front-end would cost 11–42 %.
 
-### 6.2 Planner and coalescer (streams the tier map, ~d_in cycles)
-- For each scale group g (128 columns), in order, emit:
-  1. a scale burst (1 KB; suppressed if the group has no non-skip column);
-  2. N0 runs: maximal runs of consecutive non-skip columns;
-  3. N1 runs: maximal runs of hi columns (M1 only).
+### 6.2 Planner and coalescer
+- For each scale group g (128 columns), in order, it emits:
+  1. a scale burst (1 KB; suppressed if the group is empty);
+  2. N0 runs (maximal runs of consecutive non-skip columns);
+  3. N1 runs (maximal runs of hi columns; M1 only).
 - Gaps of ≤ Θ columns are merged (default Θ = 0). Runs never cross a group boundary.
-- **Plan RAM entry (32 b):** {region[1:0] (SC/N0/N1), start_col[11:0], ncols[7:0], planes[1:0] (P0P1 / P0 only), group_end, last, rsvd}.
-- Depth: 4096 entries (4 BRAM36). The worst case at d_in = 3072 is about 3.1 k entries.
-- **Promotion (PROMO_EN, needs Θ > 0):** columns inside a merged gap are fetched anyway and used as lo/hi. Bytes are paid 1:1 (Run 3), so it is an accuracy knob, off by default.
+- **Plan RAM entry (32 b):** {region[1:0], start_col[11:0], ncols[7:0], planes[1:0], group_end, last, rsvd}.
+- Depth: 4096 entries.
+- **Promotion (PROMO_EN, needs Θ > 0):** an accuracy knob paid 1:1 in bytes; off by default.
 
-### 6.3 Replay AGU → AXI
-- For tile τ = 0 … n_tiles − 1: for each plan entry, address = region base + τ·tile_stride + start offset. Split at 4 KB and issue INCR bursts (≤ 256 beats). Up to 4 outstanding reads.
-- **Same plan for every tile:** the front-end runs once per input group (e.g. 4 tiles for qkv, 6 for gate/up, 149 for the LM head).
-- **Θ calibration at boot:** measure t_issue. Use Θ > 0 only if N_txn·t_issue > T_DRAM (Run 3).
+### 6.3 Replay slices → AXI (new in A3.1: S parallel slices)
+- **Dynamic group dispatch (column split):**
+  - Each scale group's plan entries (SC, N0, N1) form one work unit.
+  - Each slice, when free, takes the next unit of the current tile.
+  - The slice accumulates its **partial** y for that tile in its own banks and output buffer.
+  - At tile end, a 4-way adder reduces the S partial y vectors (1024 × 32 b).
+- **Why column split and not tile split:**
+  - o and down have a single 1024-row tile, and T = 256 would mean 64-B chunks, which Run 3 showed hurt DDR4 ×64.
+  - Dispatching whole groups keeps C = 256 B and balances load even though the bytes per group vary with the token.
+- **Per slice:**
+  - address = region base + τ·tile_stride + start offset;
+  - 4 KB split; INCR bursts ≤ 256 beats; ≥ 4 outstanding reads per port (more if the cycle-level model shows HP latency limits).
+- **Same plan for every tile:**
+  - the front-end runs once per input group;
+  - qkv: 4 tiles; o: 1; gate;up: 6; down: 1; LM head: 149.
+- **Θ calibration at boot:** measure t_issue per port. Use Θ > 0 only if N_txn·t_issue > T_DRAM (Run 3).
 
-### 6.4 Stream router
-- The read-data beats carry an in-order tag {region, plane, col} from a small FIFO of plan entries; AXI read data is in order for a single ID.
-- Routing:
-  - SC beats → scale buffer (ping-pong, 1 KB each);
-  - N0/N1 beats → operand path + lanes.
-- No tag RAM (A2 §2 C3).
+### 6.4 Stream router (one per slice)
+- In-order tags {region, plane, col} come from a FIFO of the slice's plan entries.
+- SC beats go to the scale buffer; N0/N1 beats go to the operand path and lanes.
+- No tag RAM.
 
-### 6.5 Operand table and lanes (multiplier-free)
-- **Per column j** (broadcast to all 64 lanes): operand bus {0, x, 2x, 3x}, where 3x = x + 2x (one shared adder).
+### 6.5 Operand table and lanes (multiplier-free, per slice)
+- **Per column j**, broadcast to the 64 lanes: operand bus {0, x, 2x, 3x}, with 3x = x + 2x.
 - **Per beat, each lane:**
-  1. take its 2-bit code;
-  2. a per-plane decode LUT gives (sel, neg, shl2, acc_id);
+  1. takes its 2-bit code;
+  2. decodes it with the per-plane LUT → (sel, neg, shl2, acc_id);
   3. 4:1 select → optional ≪2 → ±;
-  4. add into acc[acc_id][b].
+  4. adds into acc[acc_id][b].
 
 | Plane | code → contribution | Into |
 |---|---|---|
@@ -173,29 +223,30 @@ Super-scale per row (FP16) : SS_base + 2·row_global
 | R1 {r1, r0} | {0, x, 2x, 3x} | acc1 |
 | P0 alone (M2) | {0, ±5.5x} (1 fractional bit) | acc0 |
 
-- **Per lane:** a 16-bit sign latch (one bit per beat row) and 2 × 2 × 16 × 20-bit accumulator banks in LUTRAM (ping-pong by group parity).
-- **Throughput:** 1 beat per cycle = 64 weights per cycle, the full 1.6 GB/s.
+- **Per lane:** a 16-bit sign latch and 2 × 2 × 16 × 20-bit accumulator banks (ping-pong by group parity).
+- **Throughput:** 1 beat per cycle per slice. On the KV260: 4 slices × 16 B × 250 MHz = 16 GB/s.
 
-### 6.6 Scale stage and output
-- At group end the lanes swap banks. The scale stage drains the full bank: a_i = (acc0_i ≪ 4) + acc1_i (24 b). The 4 DSPs then compute y_i += s8_{i,g}·a_i (y: 32-bit, in the output buffer, 1024 × 32 b per tile).
-- The bank is cleared on read.
-- **Stall rule:** if a group needs fewer than 256 beats (fewer than 8 columns at 4-bit), the lanes wait for the drain. This is counted in STALL_SCALE.
-- **At tile end:** y_tile is written to the scratchpad (or to DRAM for the LM head logits).
-- **Final scaling:** y_i ← s_x·S_i·y_i/16 (FP) by the VU or firmware.
+### 6.6 Scale stage and output (per slice)
+- At group end the lanes swap banks, and the 4 DSPs drain the full bank:
+  - a_i = (acc0_i ≪ 4) + acc1_i;
+  - y_i += s8_{i,g}·a_i;
+  - this takes 256 cycles.
+- **Stall rule:** if a group has fewer than 256 beats, the lanes wait (STALL_SCALE).
+- **Tile end:** reduce the S partial y vectors, then write y_tile to the scratchpad (or to DRAM for the LM-head logits).
+- **Final scaling:** y_i ← s_x·S_i·y_i/16 (VU).
 
 ### 6.7 Control FSM
-`IDLE → DESC (fetch 32 B) → HIST → SCAN → TIER → PLAN → {REPLAY tile τ: STREAM ↔ DRAIN} → FLUSH → DONE (irq/flag)`.
-- The front-end and replay do not overlap across input groups: each group's input depends on the previous result.
-- Front-end cost ≈ 3·d_in + 15 cycles, about 3 % of streaming time **[est]** (A2).
+`IDLE → DESC → HIST (4 col/cycle) → SCAN → {TIER+PLAN ∥ REPLAY τ (S slices: STREAM ↔ DRAIN)} → REDUCE → FLUSH → DONE`.
+- Groups are processed in sequence, because each group's input depends on the previous result.
 
 ## 7. Programming model (Figure S8)
 
-### 7.1 Descriptor (32 B, in DDR or the scratchpad)
+### 7.1 Descriptor (32 B)
 | Word | Fields |
 |---|---|
 | w0 | mode[1:0], promo_en[2], theta[5:3], frac_hi[15:8], frac_any[23:16], irq_en[24] |
 | w1 | d_in[15:0], n_tiles[31:16] |
-| w2 | N0_base |
+| w2 | N0_base (offset into the BitSieve DDR region) |
 | w3 | N1_base (0 if no N1) |
 | w4 | SC_base |
 | w5 | x_src[15:0], y_dst[31:16] (scratchpad word offsets) |
@@ -205,84 +256,122 @@ Super-scale per row (FP16) : SS_base + 2·row_global
 ### 7.2 PCPI custom instructions (custom-0, opcode 0001011, funct7 = 0)
 | funct3 | Mnemonic | Semantics |
 |---|---|---|
-| 000 | `bs.cfg rs1` | Load the descriptor at address rs1 (the engine fetches 32 B) |
-| 001 | `bs.run rd` | Start the front-end + replay on the loaded descriptor (chain); rd = job id |
+| 000 | `bs.cfg rs1` | Load the descriptor at rs1 |
+| 001 | `bs.run rd` | Start the front-end + replay; rd = job id |
 | 010 | `bs.wait rd` | Hold the CPU (pcpi_wait) until DONE; rd = status |
 | 011 | `bs.stat rd, rs1` | rd = monitor counter[rs1] |
 
-### 7.3 Monitor counters (64-bit, also memory-mapped)
-| Idx | Counter | Meaning |
-|---|---|---|
-| 0 | CYC_BUSY | Engine busy cycles |
-| 1 | CYC_FRONT | Front-end cycles |
-| 2 | BEATS_TOTAL | All read beats |
-| 3 | BEATS_PLANNED | Beats of planned planes |
-| 4 | BEATS_PROMO | Promoted beats |
-| 5 | AXI_TXN | Read transactions |
-| 6 | STALL_DRAM | Lanes waiting for data |
-| 7 | STALL_SCALE | Lanes waiting for the drain |
+### 7.3 Monitor counters (64-bit, per slice + totals)
+- 0 CYC_BUSY
+- 1 CYC_FRONT
+- 2 BEATS_TOTAL
+- 3 BEATS_PLANNED
+- 4 BEATS_PROMO
+- 5 AXI_TXN
+- 6 STALL_DRAM
+- 7 STALL_SCALE
+- 8 SLICE_IDLE (new: load-balance check)
 
 Derived figures:
-- Achieved bandwidth = 16·BEATS_TOTAL/time.
-- Useful bandwidth = 16·(PLANNED + PROMO)/time.
+- achieved BW = 16·BEATS_TOTAL / time;
+- useful BW = 16·(PLANNED + PROMO) / time;
 - UBR = useful / achieved.
 
 ### 7.4 Firmware: one decode step (per layer)
-1. VU: RMSNorm(h) → x.
-2. `bs.cfg` qkv; `bs.run`; `bs.wait`.
-3. VU: RoPE(q, k), append k and v to the KV cache, attention → a.
-4. `bs` o → VU: residual add → RMSNorm → x2.
-5. `bs` gate;up → VU: SiLU(g)·u → x3.
+1. VU: RMSNorm → x.
+2. `bs` qkv.
+3. VU: RoPE, KV append, attention.
+4. `bs` o → VU: residual add + RMSNorm.
+5. `bs` gate;up → VU: SiLU·mul.
 6. `bs` down → VU: residual add.
-7. After the last layer: final norm, then `bs` LM head (149 tiles) → argmax (VU).
+7. After the last layer: final norm → `bs` LM head (149 tiles) → argmax.
+
+On the KV260, the PS starts the first token through the mailbox and receives the tokens.
 
 ## 8. Offline toolflow (Figure S9)
-
-Steps:
-1. HF safetensors.
-2. Quantise: INT4 sign-magnitude + residual, G = 128, 8-bit scales + FP16 super-scale.
-3. **Allocator** (Run 4): probe → exact multiple-choice knapsack under the byte (and footprint) budget → joint validation. Output: per input group {mode, frac_hi, frac_any}.
-4. **Packer:** bit-plane chunks, N0/N1/SC regions.
+1. HF safetensors (Qwen3-0.6B: GitHub release, `scripts/get_qwen3.sh`).
+2. Quantise:
+   - INT4 sign-magnitude + residual;
+   - G = 128;
+   - 8-bit scales + FP16 super-scale.
+3. **Allocator** (Runs 4–5):
+   - probe;
+   - exact 2-D multiple-choice knapsack (fetched bits ≤ B·N, stored bits ≤ cap·N; **no cap on the KV260**);
+   - joint validation on a held-out split.
+4. **Packer:**
+   - bit-plane chunks;
+   - N0/N1/SC regions, 4 KB aligned.
 5. Descriptor table.
-6. DRAM image (.bin) + firmware (.hex) → UART load.
+6. DRAM image (.bin) + PicoRV32 firmware (.hex) + PS loader (KV260).
 
-The golden model (`bitsieve_model.py`) generates per-block test vectors from the same image.
+The golden model generates per-block test vectors from the same image.
 
-## 9. Expected performance: Qwen3-0.6B on the A7-Lite [est] (Figure S10)
-Weight streaming only, at 96.3 % of 1.6 GB/s (the Run-3 DDR3 efficiency, [sim]). Scales included. Attention, KV and VU time excluded.
+## 9. Expected performance: Qwen3-0.6B [est]
 
-| Configuration | MB/token | tok/s |
+**KV260 (main)** (`sim/2026-12-05_kv260_platform_estimate/`):
+- Weight streaming at 16 GB/s, taken as min(4 HP ports × 4 GB/s, 19.2 GB/s × 84.5 % as measured dense on a KV260 by Li et al.).
+- Sparse-plan DRAM efficiency from Run 3 [sim, DDR4 ×64].
+- Scales included. Attention, KV and VU time excluded.
+
+| Configuration | ms/token | tok/s |
 |---|---|---|
-| Dense INT4 layers + INT4 LM head | 302.6 | 5.1 |
-| Dense INT4 layers + INT8 LM head | 380.4 | 4.1 |
-| BitSieve B = 3 layers + INT8 LM head | 325.4 | 4.7 |
-| BitSieve B = 2 layers + INT8 LM head | 270.3 | 5.7 |
-| BitSieve B = 2 layers + 4-b-average LM head | 192.5 | 8.0 |
+| Dense INT4 layers + INT4 LM head | 18.9 | 52.9 |
+| Dense INT4 layers + INT8 LM head | 23.8 | 42.1 |
+| BitSieve B = 3 layers + INT8 LM head | 20.5 | 48.7 |
+| BitSieve B = 2 layers + INT8 LM head | 17.3 | 57.9 |
+| BitSieve B = 2 layers + 4-b-average LM head | 12.4 | 80.6 |
 
-**Finding:** the 155.6 M-parameter tied LM head is 41 % of the bytes at INT8, which makes the LM-head study (backlog) the largest single speed lever. Attention at 512 context: about 29 MB of INT8 KV and 59 M MACs per token [est].
+- Attention at 512 context adds ≈ 1.8 ms with a 128-MAC VU, or ≈ 14.7 ms with 16 MAC/cycle (§3.1).
+- For comparison: Li et al. report LLaMA2-7B W4 at 4.9 tok/s on a KV260, a 7B model, so not like for like.
+
+**A7-Lite (secondary)**, weight streaming at 96.3 % of 1.6 GB/s:
+- dense INT4 + INT8 LM head: 4.1 tok/s;
+- BitSieve B = 2 + INT8 LM head: 5.7 tok/s;
+- BitSieve B = 2 + 4-b LM head: 8.0 tok/s.
+
+**Findings:**
+- The tied LM head is 41 % of the bytes at INT8, so it is the largest single lever.
+- Quality per byte (GPT-2 [meas]):
+  - uncapped (KV260): dense-INT4 quality at ≤ 3.0 b/w (≥ 25 % fewer layer bytes);
+  - 5 b/w cap (A7-Lite): ≈ 3.1 b/w (≈ 22 %).
 
 ## 10. Verification hooks
-- Every block has a golden-model function with the same widths:
-  - abs8, lod_bin, budget_scan, tier, plan, router, lane, scale.
+- Every block has a golden-model function with the same widths: abs8, lod_bin, budget_scan, tier, plan, dispatch, router, lane, scale, reduce.
 - The tier map must equal `budget_masks_hw()` bit for bit.
-- y must equal the numpy GEMV on dequantised weights within the integer-exact tolerance (exact before the FP scale).
+- y must equal the numpy GEMV on dequantised weights; it is integer-exact before the FP scale.
 - The counters are checked against the plan: BEATS_PLANNED = 16·Σ chunks.
+- Slice partial sums must reduce to the single-slice result.
 
 ## 11. Open items (ordered)
-1. **Weights:** Qwen3-0.6B / SmolLM2 / WikiText-2 release URLs. Confirm the per-type behaviour on SwiGLU.
-2. **LM-head study:** precision, keep-list and tiering of the tied head (largest lever, §9).
-3. **MIG settings of the A7-Lite** (data rate, address map). Measure t_issue and STREAM bandwidth in Week 6.
-4. **Footprint-capped allocator** for the A7-Lite, or confirm KV260 access.
-5. **XC7A35T fit:** MIG + PicoRV32 + engine + minimal VU. Measure after the first synthesis.
-6. **GRINQH baseline** at equal average bytes (per-token byte variance vs budget-exact).
+1. **Qwen3-0.6B validation** (weights available). SwiGLU per-type behaviour, nested mode uncapped, WikiText-2 / domain shift.
+2. **Cycle-level model of the KV260 engine:**
+   - 4 slices on HP ports;
+   - group-dispatch load balance (SLICE_IDLE);
+   - outstanding reads needed against HP latency;
+   - exposed front-end;
+   - scale stalls.
+   - Output: tok/s.
+3. **LM-head study** (largest lever).
+4. **VU design for 128 MAC/cycle** attention, and the KV-cache layout.
+5. **KV260 bring-up path:**
+   - PS loader + mailbox;
+   - HP port configuration;
+   - DDR address mapping;
+   - measure STREAM bandwidth and t_issue per port in Week 6.
+6. **GRINQH baseline** at equal average bytes.
+7. A7-Lite: MIG settings and XC7A35T fit (now secondary).
 
 ## 12. Change log
-- 2026-12-05 A3.0: consolidated A2 + Day 1 (sign-magnitude, operand table), Day 2 (nested M1), Run 3 (Θ = 0, sep N1, C = 256 B, MIG map rule), Run 4 (per-matrix descriptor, mode per matrix).
-  - New in A3:
-    - stacked input-group packing;
-    - group-ordered plan (SC, N0, N1 per group);
-    - ping-pong accumulator banks instead of a snapshot copy;
-    - the descriptor bit map;
-    - the memory map;
-    - the VU as an explicit enabler;
-    - the LM-head byte share (§9).
+- 2026-12-05 A3.0: consolidated A2 + Day 1 (sign-magnitude, operand table), Day 2 (nested M1), Run 3 (Θ = 0, sep N1, C = 256 B, address-map rule) and Run 4 (per-matrix descriptor, mode per matrix).
+  - New in A3.0: stacked input-group packing; group-ordered plan; ping-pong accumulator banks; descriptor bit map; memory map; the VU as an enabler; LM-head byte share.
+- 2026-12-05 Run 5: storage-capped allocator (2-D knapsack, held-out validation); A7-Lite cap 5 b/w. Datapath unchanged.
+- 2026-12-05 **A3.1 (chat session, the lab confirmed the KV260):**
+  - The KV260 is the main board: PS DDR4 via 4 AXI HP ports, PL clock 250 MHz, image loaded by the PS, no storage cap.
+  - **4 replay slices** with dynamic group dispatch and a tile-end reduction.
+  - Front-end pass 1 at 4 columns/cycle, with pass 2 + plan overlapped with replay.
+  - VU ≥ 64 (target 128) MAC/cycle.
+  - Descriptor bases are offsets into a PS-reserved region.
+  - SLICE_IDLE counter.
+  - KV260 performance table.
+  - A7-Lite kept as the secondary / bring-up board.
+  - Estimates: `sim/2026-12-05_kv260_platform_estimate/` (repo).
