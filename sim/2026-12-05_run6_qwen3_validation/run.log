@@ -1,0 +1,6 @@
+fp ref 73.7 s {'ppl_h0': 35.16943037668741, 'ppl_h1': 30.10148961850952, 'ppl_wiki': 32.536936600927106, 'ppl_code': 7.033547284925578}
+/home/claude/my-fyp/model/qwen3np.py:79: RuntimeWarning: overflow encountered in exp
+  a = g / (1 + np.exp(-g)) * u
+U|I4                               KL h0=0.4204 h1=0.4531 code=0.3356 top1w= 64.3% pplw=48.53 pplc=9.77 41.9s
+U|S2.0                             KL h0=1.1198 h1=2.0208 code=0.8214 top1w= 44.7% pplw=143.20 pplc=16.30 49.8s
+U|S3.0                             KL h0=0.4841 h1=0.5015 code=0.3756 top1w= 64.6% pplw=51.20 pplc=9.85 48.5s

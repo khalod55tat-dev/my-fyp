@@ -1,6 +1,6 @@
 # BitSieve A3: Architecture Specification (implementation baseline)
 
-**Version:** A3.1, 2026-12-05. A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec).
+**Version:** A3.1, 2026-12-05. A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec). Run 6 (5 Dec PM, Qwen3-0.6B) corrected §4 mode use, §8 quantiser and the §9 operating point.
 - Supersedes A2 (`A2_BitSieve_Final_Architecture.md`) and its §7 change notes.
 - Inputs: the A2 brainstorm, Day 1–2 and Runs 3–5 of the research runs, and the bit-exact model (`model/golden/bitsieve_model.py`, `model/bitsieve_accuracy.py`).
 - **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`).
@@ -67,7 +67,7 @@ Common to both boards:
 - **Accumulators:** 20-bit signed, 16 rows × {acc0, acc1} × 2 (ping-pong) per lane.
 - **Scale stage:** 4 DSPs per slice (DSP48E2 on the KV260), 256 cycles per 1024-row group drain.
 
-## 3. SoC (Figure S1; redraw in F6 pending)
+## 3. SoC (Figure S1; F6 redraw: `diagrams/solid_v2/S1v2_SoC_KV260_F6`, Run 6)
 
 **KV260 build (main):**
 - **PS (Cortex-A53):**
@@ -124,8 +124,8 @@ At KV260 speeds, attention is no longer small. At 512 context it needs ≈ 58.7 
 
 | Mode (2 b) | hi fetches | lo fetches | Bits/weight | Use |
 |---|---|---|---|---|
-| M0 {4,skip} | P0, P1 | (N_hi = N_any) | 4·N_any/d | B < 3, MLP-down |
-| M1 nested {8,4,skip} | P0, P1, R0, R1 | P0, P1 | (8·N_hi + 4·(N_any − N_hi))/d | B ≥ 3; LM head (N_hi = d → dense INT8) |
+| M0 {4,skip} | P0, P1 | (N_hi = N_any) | 4·N_any/d | Only where the allocator picks it: B ≤ 2.5, or under a storage cap. On Qwen3, down tolerates 25 % skipping at INT4 quality [meas, Run 6] |
+| M1 nested {8,4,skip} | P0, P1, R0, R1 | P0, P1 | (8·N_hi + 4·(N_any − N_hi))/d | **Default for B ≥ 3** (Qwen3: 3.0 b/w halves dense-INT4 KL [meas, Run 6]); LM head (N_hi = d → dense INT8) |
 | M2 {4,2,skip} (optional) | P0, P1 | P0 (→ {0, ±5.5}) | (4·N_hi + 2·(N_any − N_hi))/d | Kept for comparison |
 | M3 dense | P0, P1 for all | — | 4 | Baseline |
 
@@ -290,7 +290,7 @@ On the KV260, the PS starts the first token through the mailbox and receives the
 
 ## 8. Offline toolflow (Figure S9)
 1. HF safetensors (Qwen3-0.6B: GitHub release, `scripts/get_qwen3.sh`).
-2. Quantise:
+2. Quantise (the quantiser is pluggable: RTN today; GPTQ-style rounding of the same P/R planes is to be evaluated, because Qwen3-0.6B loses PPL ×1.5 under RTN INT4 [meas, Run 6]; no hardware change):
    - INT4 sign-magnitude + residual;
    - G = 128;
    - 8-bit scales + FP16 super-scale.
@@ -324,6 +324,12 @@ The golden model generates per-block test vectors from the same image.
 - Attention at 512 context adds ≈ 1.8 ms with a 128-MAC VU, or ≈ 14.7 ms with 16 MAC/cycle (§3.1).
 - For comparison: Li et al. report LLaMA2-7B W4 at 4.9 tok/s on a KV260, a 7B model, so not like for like.
 
+**Run 6 correction: quality limits the usable B on Qwen3-0.6B** [meas, real weights, RTN, LM head FP]:
+- {4,skip} at B = 2: KL 1.57, WikiText-2 PPL 143 (FP 32.5, dense INT4 48.5). **The B = 2 rows above are a bandwidth ceiling, not a quality-feasible operating point.**
+- Nested M1 at B = 3: KL 0.216 vs 0.437 for dense INT4 (PPL 38.4): better quality *and* ≈ 16 % more tok/s than dense INT4 (48.7 vs 42.1 [est]). B = 3.5: KL 0.138.
+- Thesis operating point: **≈ 3 b/w nested on the KV260**; on the A7-Lite, the per-type plan under a 5 b/w cap at 3.0 b/w (INT4 quality, 4.8 b/w stored).
+- Ways to reach lower B, still to test: per-layer plans, GPTQ-rounded planes, the LM-head study.
+
 **A7-Lite (secondary)**, weight streaming at 96.3 % of 1.6 GB/s:
 - dense INT4 + INT8 LM head: 4.1 tok/s;
 - BitSieve B = 2 + INT8 LM head: 5.7 tok/s;
@@ -343,7 +349,7 @@ The golden model generates per-block test vectors from the same image.
 - Slice partial sums must reduce to the single-slice result.
 
 ## 11. Open items (ordered)
-1. **Qwen3-0.6B validation** (weights available). SwiGLU per-type behaviour, nested mode uncapped, WikiText-2 / domain shift.
+1. **Qwen3-0.6B validation.** Part 1 done (Run 6: uniform formats, per-group sensitivity, per-type allocation, held-out + code domain shift). Part 2: per-layer plans, full menu, GPTQ-rounded planes, full WikiText-2.
 2. **Cycle-level model of the KV260 engine:**
    - 4 slices on HP ports;
    - group-dispatch load balance (SLICE_IDLE);
@@ -375,3 +381,4 @@ The golden model generates per-block test vectors from the same image.
   - KV260 performance table.
   - A7-Lite kept as the secondary / bring-up board.
   - Estimates: `sim/2026-12-05_kv260_platform_estimate/` (repo).
+- 2026-12-05 **Run 6 (Qwen3-0.6B, part 1):** §4 mode use (M1 default for B ≥ 3; M0 only where the allocator picks it); §8 pluggable quantiser (GPTQ-style rounding to test); §9 correction: B = 2 is not quality-feasible on Qwen3 with RTN, the operating point is ≈ 3 b/w nested; §11 item 1 updated. Datapath unchanged.
