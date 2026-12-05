@@ -1,0 +1,18 @@
+# sim/: simulation workspace (Claude Code)
+
+All simulation and modelling work runs here, in the repo. It is code-first and reproducible.
+
+**Conventions**
+- One folder per study: `sim/<YYYY-MM-DD>_run<N>_<topic>/` containing:
+  - the scripts;
+  - a `README.md` with the exact command lines, the inputs (model, dataset, seed), what each number means, and labels (measured / simulated / estimate);
+  - small result files (`results.json`, CSV, PNG plots).
+- Weights and datasets are never committed. Fetch them with `scripts/get_qwen3.sh` (Qwen3-0.6B release) or `scripts/daily_setup.sh` (GPT-2), into `models/` or `work/` (both git-ignored).
+- Shared, reusable code goes to `model/` (accuracy and golden models) and `tools/` (figures).
+- Results that change the design are written into `docs/A3_BitSieve_Architecture_Spec.md` (§12 change log).
+
+**Planned for the last research week (RTL starts about 12 Dec 2026)**
+1. Qwen3-0.6B validation: tier sets, nested INT8, per-matrix allocation with a storage cap, WikiText-2.
+2. Golden test-vector generator for every RTL block (front-end, planner, AGU, lanes, scale), from `model/golden/bitsieve_model.py`.
+3. Cycle-level engine model → tok/s on the A7-Lite and the KV260.
+4. LM-head study.

@@ -1,4 +1,4 @@
-# RTL (starts week of 7 Dec 2026)
+# RTL (starts about 12 Dec 2026)
 
 SystemVerilog, parameterised, vendor primitives wrapped (FPGA ↔ ASIC). Build order and interfaces follow [`docs/A3_BitSieve_Architecture_Spec.md`](../docs/A3_BitSieve_Architecture_Spec.md) and the solid figures S1–S9.
 

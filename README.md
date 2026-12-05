@@ -5,7 +5,7 @@
 Final Year Project (FYP2) · Universiti Teknologi Malaysia, Faculty of Electrical Engineering
 Khalid Ahmed Elzubair Ahmed · Supervisor: Dr Arnidza Ramli
 
-> **Status (5 Dec 2026):** the architecture is frozen as [A3.0](docs/A3_BitSieve_Architecture_Spec.md). RTL starts in the week of 7 Dec 2026. Research runs continue twice daily until implementation begins.
+> **Status (5 Dec 2026):** the architecture is frozen as [A3.0](docs/A3_BitSieve_Architecture_Spec.md). One more week of research and simulation (twice-daily runs, code in [`sim/`](sim/)), then **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
 
 ![BitSieve SoC](diagrams/solid/png/S1_BitSieve_SoC.png)
 
@@ -57,6 +57,7 @@ Closest prior art, cited and used as baselines: GRINQH (https://arxiv.org/abs/26
 ## Repository layout
 ```
 docs/                A3 architecture spec (implementation baseline), glossary, history (A2, first proposal, master plan)
+diagrams/reference_formats/  the six diagram formats F1–F6 every new figure follows
 diagrams/solid/      canonical figure set S1–S9 (.drawio, editable) + PNGs incl. S10 chart; BitSieve_Solid_Set.drawio = all pages
 diagrams/a2_final/   earlier A2 figure set (superseded)
 diagrams/proposal_v1 first proposal Fig 1–7 (superseded)
@@ -66,7 +67,8 @@ model/               numpy GPT-2 + BitSieve accuracy model; golden bit-exact mod
 models/qwen3-0.6b/   Qwen3-0.6B config + tokenizer (weights are a release asset)
 tools/               draw.io builder/renderer and the figure generators
 scripts/             get_qwen3.sh (download weights), daily_setup.sh (research environment)
-rtl/                 RTL plan (implementation starts week of 7 Dec 2026)
+sim/                 simulation workspace: one folder per study (scripts + README + small results)
+rtl/                 RTL plan (implementation starts about 12 Dec 2026)
 ```
 
 ## Getting started
