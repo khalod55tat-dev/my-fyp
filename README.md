@@ -5,7 +5,7 @@
 Final Year Project (FYP2) · Universiti Teknologi Malaysia, Faculty of Electrical Engineering
 Khalid Ahmed Elzubair Ahmed · Supervisor: Dr Arnidza Ramli
 
-> **Status (5 Dec 2026):** the architecture is frozen as [A3.1] (KV260 is the main board)(docs/A3_BitSieve_Architecture_Spec.md). One more week of research and simulation (twice-daily runs, code in [`sim/`](sim/)), then **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
+> **Status (5 Dec 2026):** the architecture is frozen as [A3.1](docs/A3_BitSieve_Architecture_Spec.md) (KV260 is the main board). One more week of research and simulation (twice-daily runs, code in [`sim/`](sim/)), then **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
 
 ![BitSieve SoC](diagrams/solid/png/S1_BitSieve_SoC.png)
 
