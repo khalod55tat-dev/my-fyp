@@ -1,0 +1,82 @@
+# BitSieve
+
+**Activation-Steered Near-Memory Architecture for Bandwidth-Bound Large Language Model Decoding**
+
+Final Year Project (FYP2) · Universiti Teknologi Malaysia, Faculty of Electrical Engineering
+Khalid Ahmed Elzubair Ahmed · Supervisor: Dr Arnidza Ramli
+
+> **Status (5 Dec 2026):** the architecture is frozen as [A3.0](docs/A3_BitSieve_Architecture_Spec.md). RTL starts in the week of 7 Dec 2026. Research runs continue twice daily until implementation begins.
+
+![BitSieve SoC](diagrams/solid/png/S1_BitSieve_SoC.png)
+
+## What it is
+
+During batch-1 LLM decoding, every weight is read from DRAM once per token, so tokens per second are set by memory bandwidth, not compute. BitSieve is a near-memory GEMV engine, attached to a PicoRV32 RISC-V SoC, that reads **fewer weight bits per token and spends them where the current activation needs them**.
+
+For each token and each input group (the matrices that share one input vector):
+1. **Budget-exact tiering.** The engine reads the activation vector once. A 15-bin |x| histogram and a top-down scan pick exactly N_hi columns to read at 8 bits (**refine**), N_any − N_hi at 4 bits (**base**), and **skip** the rest. Every token moves the same bytes, so latency is deterministic. See [S4](diagrams/solid/png/S4_Budget_Exact_Tiering.png).
+2. **Bit-plane layout.** Weights are stored as 2-bit planes in DRAM: INT4 sign-magnitude (P0, P1), plus an optional residual nibble (R0, R1) that refines a column to 8 bits. A column's precision is therefore just *which planes are read*. See [S5](diagrams/solid/png/S5_BitPlane_Layout_Zoom.png).
+3. **Plan once, replay per tile.** The column choice becomes a burst list in a Plan RAM, which is replayed for every 1024-row tile, so only planned planes cross the DDR bus. See [S6](diagrams/solid/png/S6_Plan_Once_Replay.png).
+4. **Multiplier-free lanes.** 64 lanes select from {0, x, 2x, 3x}, shift and add; 4 shared DSPs apply the group scales. See [S7](diagrams/solid/png/S7_Lane_and_Scale.png).
+5. **RISC-V control.** PCPI custom instructions (`bs.cfg / bs.run / bs.wait / bs.stat`), per-matrix byte budgets in 32-byte descriptors, and hardware bandwidth counters. See [S8](diagrams/solid/png/S8_RISCV_Programming_Model.png).
+
+## Results so far
+
+Labels: **[meas]** measured in software on real weights · **[sim]** simulated · **[est]** estimate.
+
+| Finding | Number | Source |
+|---|---|---|
+| DRAM time tracks bytes on DDR3 ×16 (A7-Lite): skipping costs no efficiency | {4,skip} at 2 b/w → **2.00×** weight-streaming speed-up; 96.3 % of peak in every mode [sim, Ramulator 2.1, real GPT-2 burst plans] | [Run 3](research/reports/2026-12-04_Run3_PM_report.md) |
+| On DDR4 ×64 (KV260), with a bank-interleaving map | 2 b/w → 1.90×; 1 b/w → 3.57× [sim] | Run 3 |
+| Residual-nested {8,4,skip} beats dense INT4 at equal bytes | KL 0.037 vs 0.115 at 4.0 b/w [meas, GPT-2 124M] | [Day 2](research/reports/2026-11-30_Day2_report.md) |
+| Per-matrix byte budgets vs best uniform format | −27 % KL at 2.0 b/w, −15 % at 3.0 b/w; the same on held-out text [meas, GPT-2] | [Run 4](research/reports/2026-12-05_Run4_AM_report.md), [Run 5](research/reports/2026-12-05_Run5_AM_report.md) |
+| Dense-INT4 quality at fewer bytes, under the 512 MB storage cap | ≈ 22 % fewer weight bytes with a 5 b/w storage cap [meas + interpolated, GPT-2] | Run 5 |
+| Qwen3-0.6B on the A7-Lite, weight streaming only | 4.1 tok/s dense INT4 (INT8 LM head) → 5.7 tok/s BitSieve at 2 b/w → 8.0 tok/s with a 4-bit-average LM head [est] | [A3 §9](docs/A3_BitSieve_Architecture_Spec.md), [S10](diagrams/solid/png/S10_Bytes_per_Token_Estimate.png) |
+
+Next: repeat all accuracy studies on **Qwen3-0.6B** (weights now in the [release](https://github.com/khalod55tat-dev/my-fyp/releases/tag/Qwen3-0.6B)) and WikiText-2, then the LM-head study.
+
+## Contributions (wording after the prior-art check)
+| # | Claim |
+|---|---|
+| C1 | Budget-exact, per-column, per-token precision choice made **in near-memory hardware** over a bit-plane layout (deterministic bytes per token) |
+| C2 | Residual-nested {8,4,skip} tiers without midpoint bias |
+| C3 | Per-matrix byte budgets (with a storage cap) compiled offline into descriptors |
+| C4 | Plan-once / replay-per-tile fetch with a byte-proportional DRAM speed-up |
+| C5 | Multiplier-free lanes, RISC-V PCPI control and hardware bandwidth counters |
+
+Closest prior art, cited and used as baselines: GRINQH (https://arxiv.org/abs/2606.23419), SpAx (https://arxiv.org/abs/2610.02598), BitNest (https://arxiv.org/abs/2610.02800), TEAL (https://arxiv.org/abs/2408.14690), Any-Precision LLM (https://arxiv.org/abs/2402.10517), MatQuant (https://arxiv.org/abs/2502.06786).
+
+## Platform
+| | |
+|---|---|
+| FPGA | MicroPhase A7-Lite: Artix-7 XC7A35T, 512 MB DDR3 ×16 (MIG 4:1, 100 MHz, 128-bit, 1.6 GB/s); KV260 optional |
+| CPU | PicoRV32 (RV32IMC + PCPI) |
+| ASIC | Synopsys VCS → Design Compiler → IC Compiler II → PrimeTime, to GDSII (no tape-out) |
+| Models | Qwen3-0.6B (main), SmolLM2-135M (bring-up), GPT-2 124M (early validation) |
+
+## Repository layout
+```
+docs/                A3 architecture spec (implementation baseline), glossary, history (A2, first proposal, master plan)
+diagrams/solid/      canonical figure set S1–S9 (.drawio, editable) + PNGs incl. S10 chart; BitSieve_Solid_Set.drawio = all pages
+diagrams/a2_final/   earlier A2 figure set (superseded)
+diagrams/proposal_v1 first proposal Fig 1–7 (superseded)
+research/            research backlog, figure style guide, daily research reports (Day 1 … Run 5)
+reports/             PDFs: compiled "everything so far" (5 Dec), Day-1 report, A2 figures
+model/               numpy GPT-2 + BitSieve accuracy model; golden bit-exact model of every block (model/golden)
+models/qwen3-0.6b/   Qwen3-0.6B config + tokenizer (weights are a release asset)
+tools/               draw.io builder/renderer and the figure generators
+scripts/             get_qwen3.sh (download weights), daily_setup.sh (research environment)
+rtl/                 RTL plan (implementation starts week of 7 Dec 2026)
+```
+
+## Getting started
+```bash
+bash scripts/get_qwen3.sh        # Qwen3-0.6B weights from the release (1.5 GB, sha256-checked)
+bash scripts/daily_setup.sh      # GPT-2 validation weights + draw.io viewer for rendering
+```
+Open any `.drawio` file in [diagrams.net](https://app.diagrams.net) or the draw.io desktop app. `diagrams/solid/BitSieve_Solid_Set.drawio` opens all nine solid figures as pages.
+
+## Read first
+1. [`reports/BitSieve_Everything_2026-12-05.pdf`](reports/BitSieve_Everything_2026-12-05.pdf): the solid figure set, the A3 spec, the Day-1 report and the figure history, in one bookmarked PDF.
+2. [`docs/A3_BitSieve_Architecture_Spec.md`](docs/A3_BitSieve_Architecture_Spec.md): parameters, data formats, DRAM layout, engine blocks, descriptor, ISA, counters, expected performance, open items.
+3. [`research/reports/`](research/reports/): what each research run measured, with every number labelled and paper links.
