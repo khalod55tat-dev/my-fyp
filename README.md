@@ -5,7 +5,7 @@
 Final Year Project (FYP2) · Universiti Teknologi Malaysia, Faculty of Electrical Engineering
 Khalid Ahmed Elzubair Ahmed · Supervisor: Dr Arnidza Ramli
 
-> **Status (5 Dec 2026):** the architecture is frozen as [A3.1](docs/A3_BitSieve_Architecture_Spec.md) (KV260 is the main board). One more week of research and simulation (twice-daily runs, code in [`sim/`](sim/)), then **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
+> **Status (6 Dec 2026):** the architecture is frozen as [A3.1](docs/A3_BitSieve_Architecture_Spec.md) (KV260 is the main board; Runs 6–7 refined the allocator and quantiser rules, datapath unchanged). **Qwen3-0.6B validated on real weights: the operating point is ≈ 3 b/w nested.** Research and simulation continue twice daily (code in [`sim/`](sim/)) until **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
 
 ![BitSieve SoC](diagrams/solid/png/S1_BitSieve_SoC.png)
 
@@ -31,9 +31,13 @@ Labels: **[meas]** measured in software on real weights · **[sim]** simulated �
 | Residual-nested {8,4,skip} beats dense INT4 at equal bytes | KL 0.037 vs 0.115 at 4.0 b/w [meas, GPT-2 124M] | [Day 2](research/reports/2026-11-30_Day2_report.md) |
 | Per-matrix byte budgets vs best uniform format | −27 % KL at 2.0 b/w, −15 % at 3.0 b/w; the same on held-out text [meas, GPT-2] | [Run 4](research/reports/2026-12-05_Run4_AM_report.md), [Run 5](research/reports/2026-12-05_Run5_AM_report.md) |
 | Dense-INT4 quality at fewer bytes, under the 512 MB storage cap | ≈ 22 % fewer weight bytes with a 5 b/w storage cap [meas + interpolated, GPT-2] | Run 5 |
-| Qwen3-0.6B on the KV260, weight streaming only | 42 tok/s dense INT4 (INT8 LM head) → 58 tok/s BitSieve at 2 b/w → 81 tok/s with a 4-bit-average LM head [est] | [A3 §9](docs/A3_BitSieve_Architecture_Spec.md), [estimate](sim/2026-12-05_kv260_platform_estimate/) |
+| **Qwen3-0.6B: nested {8,4,skip} at 3.0 b/w vs dense INT4 (4 b/w)** | KL **0.216 vs 0.437** (WikiText-2 PPL 38.4 vs 48.5, FP 32.5): half the error at 25 % fewer bytes [meas, real weights]. Confirmed on new windows in Run 7 (held-out 0.255 vs 0.469) | [Run 6](research/reports/2026-12-05_Run6_PM_report.md), [Run 7](research/reports/2026-12-06_Run7_AM_report.md) |
+| Qwen3-0.6B: {4,skip} at 2 b/w is **not quality-feasible** | KL 1.57, PPL 143 [meas]. The B = 2 speed-ups are a bandwidth ceiling, not the operating point | Run 6 |
+| Qwen3-0.6B: per-layer budgets (with a low-bit floor) | −20 % KL at 2.5 b/w, −6 % at 3.5 b/w (held-out); at 3.0 b/w uniform nested is already best [meas] | Run 7 |
+| GPTQ-rounded planes | Break the nested residual (r clips for 22–31 % of weights) → nested planes use RTN [meas] | Run 7 |
+| Qwen3-0.6B on the KV260, weight streaming only | 42 tok/s dense INT4 (INT8 LM head) → **49 tok/s BitSieve at 3 b/w nested** (the quality-feasible point); 58 tok/s at 2 b/w is the bandwidth ceiling [est] | [A3 §9](docs/A3_BitSieve_Architecture_Spec.md), [estimate](sim/2026-12-05_kv260_platform_estimate/) |
 
-Next: repeat all accuracy studies on **Qwen3-0.6B** (weights now in the [release](https://github.com/khalod55tat-dev/my-fyp/releases/tag/Qwen3-0.6B)) and WikiText-2, then the LM-head study.
+Next: golden test vectors for every RTL block, a cycle-level KV260 engine model, and the LM-head study (the tied head is 41 % of the bytes at INT8).
 
 ## Contributions (wording after the prior-art check)
 | # | Claim |
@@ -62,9 +66,9 @@ diagrams/reference_formats/  the six diagram formats F1–F6 every new figure fo
 diagrams/solid/      canonical figure set S1–S9 (.drawio, editable) + PNGs incl. S10 chart; BitSieve_Solid_Set.drawio = all pages
 diagrams/a2_final/   earlier A2 figure set (superseded)
 diagrams/proposal_v1 first proposal Fig 1–7 (superseded)
-research/            research backlog, figure style guide, daily research reports (Day 1 … Run 5)
+research/            research backlog, figure style guide, daily research reports (Day 1 … Run 7) + Week-1 digest
 reports/             PDFs: compiled "everything so far" (5 Dec), Day-1 report, A2 figures
-model/               numpy GPT-2 + BitSieve accuracy model; golden bit-exact model of every block (model/golden)
+model/               numpy GPT-2 and Qwen3 models + BitSieve accuracy model; golden bit-exact model of every block (model/golden)
 models/qwen3-0.6b/   Qwen3-0.6B config + tokenizer (weights are a release asset)
 tools/               draw.io builder/renderer and the figure generators
 scripts/             get_qwen3.sh (download weights), daily_setup.sh (research environment)
