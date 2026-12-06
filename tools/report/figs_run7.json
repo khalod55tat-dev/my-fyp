@@ -1,0 +1,6 @@
+[["diagrams/daily/R7_1_Qwen3_Layer_Plan_F3.png", "Figure R7.1 (format F3, layer stack + plot). Qwen3-0.6B layer stack with the measured block sensitivity (28 probes, upper plot) and the per-layer plan at 3.5 b/w chosen with the low-bit floor (lower plot). Measured, real weights."],
+ ["diagrams/solid_v2/S3v2_Engine_KV260_F6.png", "Figure R7.2 (format F6, CPU-microarchitecture). Solid-set redraw S3 → S3 v2: the KV260 engine (A3.1 §6) with a shared front-end per token and input group, the group-ordered Plan RAM, four replay slices on the AXI HP ports and the tile-end reduction."],
+ ["sim/2026-12-06_run7_qwen3_perlayer/R7_2_layer_plans.png", "Figure R7.3 (chart, heat map). Per-layer × group plans from the 2-D knapsack at 2.5 / 3.0 / 3.5 b/w, with the low-bit floor at 3.5, and under the 5 b/w cap."],
+ ["sim/2026-12-06_run7_qwen3_perlayer/R7_3_kl_vs_bits.png", "Figure R7.4 (chart). KL vs fetched bits on held-out WikiText-2 and on code: uniform, per-type, per-layer (with and without the floor) and GPTQ points. Measured."],
+ ["sim/2026-12-06_run7_qwen3_perlayer/R7_4_layer_sensitivity.png", "Figure R7.5 (chart, hatched bars). Calibration proxy per matrix (upper) vs measured 4-layer block probes (lower)."],
+ ["sim/2026-12-06_run7_qwen3_perlayer/R7_5_pred_vs_meas.png", "Figure R7.6 (chart). Additive KL model: predicted vs measured KL on the fit half H0."]]

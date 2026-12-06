@@ -5,6 +5,7 @@ Input groups are stacked the way BitSieve packs them (A3 §5): qkv = [q;k;v] (10
 o (2048 -> 1024), down (3072 -> 1024). The linear callback gets (x2d, w, name) with name = "<layer>.<group>".
 Architecture: RMSNorm (eps 1e-6), per-head q_norm / k_norm, RoPE (rotate-half, theta 1e6), GQA 16 q / 8 kv heads x 128,
 SwiGLU, tied LM head (checked at load).
+(Run 6, restored into the repo in Run 7 because the Run-6 push was refused.)
 """
 import numpy as np, json, os
 W = {}; CFG = {}

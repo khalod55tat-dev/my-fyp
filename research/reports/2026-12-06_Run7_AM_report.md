@@ -1,7 +1,5 @@
 # BitSieve Run 7 · 2026-12-06 · AM
 
-> Repo note (added 6 Dec): this run's push was refused, so this copy was rebuilt from the claude.ai project. The charts (R7_2–R7_5), R7.1 (F3), S3 v2 (F6) and the PDF are in `BitSieve_Run7_commit.bundle`, not yet in the repo. Code and tables: `sim/2026-12-06_run7_qwen3_perlayer/`.
-
 **Topic:** Qwen3-0.6B validation, part 2 (backlog item 1): per-layer × type allocation with the full option menu, a fix for the allocator, and GPTQ-rounded planes. Also: S3 engine redrawn in format F6.
 
 Labels: **[meas]** measured in software on real Qwen3-0.6B weights with the simulated BitSieve datapath · **[est]** estimate. Every number below is [meas] on real weights unless marked. KL is in nats per token against the FP model; lower is better.
@@ -45,7 +43,7 @@ All code is in the repo under `sim/2026-12-06_run7_qwen3_perlayer/` (README give
 | **per-layer 3.5 + floor (F2)** | 3.50 | 8.00 | 0.158 | **0.168** | **0.125** | 77.1 % | 44.3 | 14.36 |
 | uniform nested N4.0 | 4.00 | 8.00 | 0.105 | 0.135 | 0.093 | 80.9 % | 43.1 | 13.84 |
 
-*(Chart R7.3 KL vs bits: in the Run 7 PDF.)*
+![](../../sim/2026-12-06_run7_qwen3_perlayer/R7_3_kl_vs_bits.png)
 
 Key deltas (KL; from `tables.md`):
 
@@ -61,16 +59,18 @@ Key deltas (KL; from `tables.md`):
 Same ranking as Run 6 on the new windows: nested N3.0 halves dense-INT4 KL (0.255 vs 0.469 held-out) at 25 % fewer fetched bytes.
 
 ### 3.2 Where the sensitivity is
-*(Chart R7.4 layer sensitivity: in the Run 7 PDF.)*
+![](../../sim/2026-12-06_run7_qwen3_perlayer/R7_4_layer_sensitivity.png)
 - Measured block probes (lower plot): the first block (L0–3, qkv 0.115, gate;up 0.120) and the last block's gate;up (0.110) are 3–5× more sensitive than the middle blocks (0.02–0.04). o is the least sensitive everywhere (0.003–0.033).
 - The calibration proxy (upper plot) is almost flat: its highest values are o in layers 7–17, which the probes contradict. **The local output error does not predict end-to-end damage; the probes carry the information.** This matches arXiv 2609.34866 (a matrix's role and position matter more than local sensitivity estimates).
 
 ### 3.3 Why the first per-layer plans lost at B ≥ 3, and the fix
-*(Charts R7.2 layer plans and R7.5 predicted vs measured: in the Run 7 PDF.)*
+![](../../sim/2026-12-06_run7_qwen3_perlayer/R7_2_layer_plans.png)
 - The 3.0 b/w plan put 23 matrices at S2.0 (17 o, 6 down) (50 % column skip) and spent the bytes on N3.5–N4.0 elsewhere. The additive KL model under-predicts such plans by ×1.12–1.22 (uniform points are within ×0.87–1.08): heavy skipping in many matrices compounds.
 - **F1** (scale the S and N families by their measured/predicted ratios) still kept S2.0 matrices: +7.9 % vs N3.0 held-out.
 - **F2 (low-bit floor)** fixes it: at 3.0 b/w the knapsack returns uniform N3.0; at 3.5 b/w it gives the −6 % plan (edge layers N4.0–N5.0, middle N3.0). The floor matches the "low-bit cliff" reported in arXiv 2609.34866.
 - Caveat: at 3.5 b/w the gain shows on H1 and code but not on the fit half H0 (0.158 both). With 4 windows per half this is small and needs the full WikiText-2 to confirm.
+
+![](../../sim/2026-12-06_run7_qwen3_perlayer/R7_5_pred_vs_meas.png)
 
 ### 3.4 GPTQ-rounded planes
 | Config | KL H0 | KL H1 | KL code | PPL wiki | PPL code |
@@ -114,8 +114,10 @@ Same ranking as Run 6 on the new windows: nested N3.0 halves dense-INT4 KL (0.25
 - **LieQ: Layer-wise Information Effectiveness for PTQ in Small Language Models** (Xiao et al., HKU, 2025): https://arxiv.org/abs/2508.03332. Layer-level 4-bit/2-bit allocation for small models (Qwen3-4B at 2.05 b keeps 95.9 % of FP16 accuracy). Another small-model allocation baseline; it uses removal-based layer scores, close to our block probes.
 - **MoBiQuant: Mixture-of-Bits Quantization for Token-Adaptive Any-Precision LLM** (Wang et al., NeurIPS 2026): https://neurips.cc/virtual/2026/poster/152455. A learned router picks the precision per token over recursive residual quantisation. Token-adaptive like BitSieve, but per token rather than per column, and it needs training.
 
+<!-- FIGURES -->
+
 ## 6. What I need from Khalid
-- **Repository access for the scheduled runs (still blocked).** The push was refused again: the git proxy says `khalod55tat-dev/my-fyp` is not in this scheduled task's authorised repository set, and a run cannot add it. *(Resolved 6 Dec: the scheduled task was re-created with repo push access.)*
+- **Repository access for the scheduled runs (still blocked).** The push was refused again: the git proxy says `khalod55tat-dev/my-fyp` is not in this scheduled task's authorised repository set, and a run cannot add it. Fix: in a new claude.ai chat, ask Claude to add the repo (and any other repo the runs need) and to replace this scheduled task with a new one created in that chat. This run's commit (which also restores Run 6's `model/qwen3np.py`) is attached as `BitSieve_Run7_commit.bundle`; apply with `git pull BitSieve_Run7_commit.bundle main`. Please also push Run 6's bundle, which holds the Run 6 sim folder and the S1 v2 figure.
 - **Full WikiText-2 raw test split** as a release asset. Run 7's 3.5 b/w gain is small, and the halves differ; more text is needed to confirm it.
 - **Decision to confirm:** the thesis claims RTN nested planes (not GPTQ) because the residual nibble needs RTN t. Comparing with GPTQ INT4 is still favourable (§3.4).
 - Still open: Vivado version; SD card with the KV260 kit.
