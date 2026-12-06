@@ -1,0 +1,8 @@
+{
+ "tied_equal": true,
+ "ppl_wiki_3seq": 32.412497045576416,
+ "sec_wiki_3x128": 19.4,
+ "ppl_code_3seq": 7.148977642855161,
+ "sec_code_3x128": 20.7,
+ "greedy": "The capital of France is Paris. The capital of Italy is Rome. The capital of"
+}

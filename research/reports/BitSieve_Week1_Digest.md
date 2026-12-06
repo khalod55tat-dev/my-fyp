@@ -2,8 +2,6 @@
 
 Khalid Ahmed Elzubair Ahmed · FYP2, UTM · supervisor Dr Arnidza Ramli · prepared by the research runs (Run 6, Saturday PM)
 
-> Repo note: the PDF version (with every diagram of the week) is in `BitSieve_Run6_commit.bundle`; this markdown was copied from the claude.ai project.
-
 Labels: **[meas]** measured in software on real weights (simulated datapath) · **[sim]** simulated (Ramulator 2.1) · **[est]** estimate.
 
 ## 1. The week in five lines
@@ -97,3 +95,8 @@ Labels: **[meas]** measured in software on real weights (simulated datapath) · 
 
 - **An Empirical Study of Qwen3 Quantization** (Zheng et al., 2025): https://arxiv.org/abs/2505.02214. Qwen3 is unusually sensitive at ≤ 4 bits; explains the weak RTN INT4 baseline (Run 6).
 - **Perplexity Ranks Activation Quantisers but Understates What They Remove** (Sathyanarayanan, Xu, 2026): https://arxiv.org/abs/2609.23125. Why we report KL/top-1 and should add a downstream check (Run 6).
+
+## 7. All diagrams of the week
+Each figure is on its own page below, with its reference format where it has one. The solid set S1–S10 (first style) is included for completeness; it is being redrawn in formats F1–F6 (S1 v2 done in Run 6).
+
+<!-- FIGURES -->

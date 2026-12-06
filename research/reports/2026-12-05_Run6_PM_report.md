@@ -1,7 +1,5 @@
 # BitSieve Run 6 · 2026-12-05 · PM
 
-> Repo note (added 6 Dec): this run's push was refused, so this copy was rebuilt from the claude.ai project. Charts R6_2 and R6_4 were re-drawn from `results_run6.json` by `charts_rebuilt.py`. `prep_data.py`, `sanity.py`, the original `charts.py`/`tables.py`, R6.1 (F3), S1 v2 (F6) and the PDF are in `BitSieve_Run6_commit.bundle`, not yet in the repo.
-
 **Topic:** first validation on a modern model, Qwen3-0.6B (part 1 of backlog item 1): tier sets, nested INT8, selectors, per-type allocation with the storage cap, real text (WikiText-2) and a domain-shift set (code).
 
 Labels: **[meas]** measured in software on real weights with the simulated BitSieve datapath · **[est]** estimate. Every number below is [meas] on **real Qwen3-0.6B weights** unless marked.
@@ -22,7 +20,7 @@ Labels: **[meas]** measured in software on real weights with the simulated BitSi
   - Phase J: per-type plans from the exact 2-D knapsack (fetch ≤ B, storage ≤ cap) fitted on H0, scored on H1 and code.
   - 36 forward passes over 12 windows, ≈ 55 min on 2 CPUs.
 - Charts `charts.py`, tables `tables.py`. Figures: `tools/runs/r6_fig1.py` (R6.1, F3) and `tools/solid_v2/s1_soc_f6.py` (S1 v2, F6).
-- Repo backfill: the Day-2 … Run-5 scripts are now in `model/runs/` and `tools/runs/`, and the week's diagrams in `diagrams/daily/`.
+- Repo backfill: the Day-2 … Run-5 scripts are now in `model/runs/` and `tools/runs/`, and the week's diagrams in `diagrams/daily/` (.drawio + .png).
 
 ## 3. Results
 
@@ -95,8 +93,10 @@ Compared with GPT-2 (Day 2), Qwen3 is about 4× more sensitive to RTN INT4 (KL 0
 - **Prox: training-free FFN activation sparsity** (Liu, Chen et al., 2026): https://arxiv.org/abs/2607.27591. An INT4 proxy of gate/up picks intermediate channels, then exact compute runs only on them (Qwen3 1.7–14B, 40–70 % FFN sparsity, beats TEAL at 60–70 %). Supports our finding that down's input is the most skippable. Idea: a proxy-selected budget for the down group.
 - **Perplexity Ranks Activation Quantisers but Understates What They Remove** (Sathyanarayanan, Xu, 2026): https://arxiv.org/abs/2609.23125. Perplexity gets the ranking right but understates knowledge loss (PPL +6–16 % while closed-book QA drops 10–23 %, on Qwen3 models among others). This is why we report KL and top-1 next to PPL; a small downstream check should be added before the thesis claims.
 
+<!-- FIGURES -->
+
 ## 6. What I need from Khalid
-- **Repository access for the scheduled runs.** *(Resolved 6 Dec: the scheduled task was re-created with repo push access.)*
+- **Repository access for the scheduled runs.** The push of this run's commit was refused: the git proxy says `khalod55tat-dev/my-fyp` is not in this scheduled task's authorised repository set. In a new claude.ai chat, ask Claude to add the repo (and any other repo the runs need) and to replace this scheduled task with one created in that chat. Until then, this run's commit is attached as a git bundle (`git pull BitSieve_Run6_commit.bundle main`).
 - **WikiText-2 raw (full test split)** as a release asset, so that every run uses the standard set (only 131 KB was reachable today).
 - **Decision to confirm:** the thesis operating point moves from "2 b/w, 1.9× speed-up" to "≈ 3 b/w nested, better-than-INT4 quality at 25 % fewer bytes" on Qwen3. Please check that this framing is acceptable before the supervisor meeting (open question 3 in the Week-1 digest).
 - Still open: the exact Vivado version, and whether the KV260 kit has an SD card.

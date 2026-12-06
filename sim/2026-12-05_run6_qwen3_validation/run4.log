@@ -1,0 +1,30 @@
+fp ref 78.8 s {'ppl_h0': 35.169430256785425, 'ppl_h1': 30.101489057680016, 'ppl_wiki': 32.53693624236102, 'ppl_code': 7.033547309869438}
+phase U done 79 s
+A|qkv|S2.0                         KL h0=0.2525 h1=0.3418 code=0.2231 top1w= 72.9% pplw=40.92 pplc=8.45 76.3s
+/home/claude/my-fyp/model/qwen3np.py:79: RuntimeWarning: overflow encountered in exp
+  a = g / (1 + np.exp(-g)) * u
+A|o|S2.0                           KL h0=0.0738 h1=0.0708 code=0.0550 top1w= 85.5% pplw=33.14 pplc=7.23 38.1s
+A|gu|S2.0                          KL h0=0.4216 h1=0.4195 code=0.3318 top1w= 67.2% pplw=46.41 pplc=9.97 67.5s
+A|down|S2.0                        KL h0=0.1724 h1=0.1619 code=0.1215 top1w= 75.8% pplw=38.50 pplc=8.07 79.6s
+A|qkv|N3.0                         KL h0=0.0576 h1=0.0635 code=0.0511 top1w= 86.0% pplw=34.68 pplc=7.31 88.2s
+A|o|N3.0                           KL h0=0.0247 h1=0.0231 code=0.0182 top1w= 92.3% pplw=32.85 pplc=6.98 85.8s
+A|gu|N3.0                          KL h0=0.1149 h1=0.0913 code=0.0913 top1w= 81.6% pplw=35.67 pplc=8.03 100.9s
+A|down|N3.0                        KL h0=0.0432 h1=0.0335 code=0.0260 top1w= 89.5% pplw=33.64 pplc=7.05 95.9s
+A|qkv|N4.0                         KL h0=0.0287 h1=0.0300 code=0.0196 top1w= 90.4% pplw=33.87 pplc=7.26 89.2s
+A|o|N4.0                           KL h0=0.0094 h1=0.0083 code=0.0070 top1w= 94.7% pplw=32.77 pplc=7.06 87.8s
+A|gu|N4.0                          KL h0=0.0504 h1=0.0427 code=0.0331 top1w= 86.0% pplw=33.02 pplc=7.46 98.8s
+A|down|N4.0                        KL h0=0.0204 h1=0.0200 code=0.0141 top1w= 92.3% pplw=33.22 pplc=6.98 93.8s
+A|qkv|I4                           KL h0=0.1362 h1=0.1426 code=0.1057 top1w= 79.4% pplw=35.64 pplc=7.93 72.7s
+A|o|I4                             KL h0=0.0435 h1=0.0376 code=0.0267 top1w= 89.5% pplw=33.55 pplc=7.05 33.1s
+A|gu|I4                            KL h0=0.1466 h1=0.1338 code=0.1221 top1w= 78.9% pplw=36.22 pplc=7.83 63.9s
+A|down|I4                          KL h0=0.1099 h1=0.1075 code=0.0835 top1w= 80.5% pplw=37.44 pplc=7.80 75.7s
+A|qkv|S3.0                         KL h0=0.1559 h1=0.1573 code=0.1173 top1w= 78.6% pplw=35.88 pplc=7.91 76.6s
+A|o|S3.0                           KL h0=0.0461 h1=0.0399 code=0.0287 top1w= 89.1% pplw=33.53 pplc=7.01 38.9s
+A|gu|S3.0                          KL h0=0.1759 h1=0.1648 code=0.1452 top1w= 78.3% pplw=37.13 pplc=8.16 68.4s
+A|down|S3.0                        KL h0=0.1108 h1=0.1045 code=0.0881 top1w= 80.4% pplw=36.77 pplc=7.81 79.5s
+phase A done 1590 s
+J|type|h0|B2.5|cap8.0|qkv:N3.0,o:S2.0,gu:S2.0,down:N3.0 KL h0=0.6062 h1=0.5711 code=0.4435 top1w= 60.8% pplw=55.09 pplc=11.56 98.3s
+J|type|h0|B3.0|cap8.0|qkv:N3.0,o:N3.0,gu:N3.0,down:N3.0 KL h0=0.2211 h1=0.2100 code=0.1705 top1w= 75.9% pplw=38.44 pplc=8.10 125.2s
+J|type|h0|B3.5|cap8.0|qkv:N3.0,o:N3.0,gu:N4.0,down:N3.0 KL h0=0.1653 h1=0.1538 code=0.1180 top1w= 78.2% pplw=37.86 pplc=7.43 129.4s
+J|type|h0|B3.0|cap5.0|qkv:S3.0,o:S3.0,gu:S3.0,down:N3.0 KL h0=0.4404 h1=0.4273 code=0.3063 top1w= 67.6% pplw=48.03 pplc=9.02 79.6s
+phase J done 2022 s

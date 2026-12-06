@@ -1,0 +1,12 @@
+fp ref 77.3 s {'ppl_h0': 35.169430256785425, 'ppl_h1': 30.101489057680016, 'ppl_wiki': 32.53693624236102, 'ppl_code': 7.033547309869438}
+U|N3.0                             KL h0=0.2211 h1=0.2100 code=0.1705 top1w= 75.9% pplw=38.44 pplc=8.10 137.3s
+U|N4.0                             KL h0=0.1050 h1=0.0917 code=0.0713 top1w= 82.3% pplw=35.49 pplc=7.54 136.3s
+/home/claude/my-fyp/model/qwen3np.py:79: RuntimeWarning: overflow encountered in exp
+  a = g / (1 + np.exp(-g)) * u
+U|S2.5                             KL h0=0.6229 h1=0.6251 code=0.4728 top1w= 58.7% pplw=58.40 pplc=10.64 52.3s
+U|N3.5                             KL h0=0.1417 h1=0.1334 code=0.1112 top1w= 78.8% pplw=35.78 pplc=7.85 126.3s
+U|S3.5                             KL h0=0.4386 h1=0.4443 code=0.3401 top1w= 65.8% pplw=49.66 pplc=9.77 46.2s
+U|A8                               KL h0=0.0292 h1=0.0259 code=0.0220 top1w= 90.2% pplw=33.96 pplc=7.14 33.6s
+U|TOPK2.0                          KL h0=1.0528 h1=2.1243 code=0.7314 top1w= 43.8% pplw=136.48 pplc=15.27 44.6s
+U|WINA2.0                          KL h0=1.1555 h1=2.1004 code=0.8687 top1w= 42.9% pplw=149.68 pplc=16.93 46.4s
+U|T42_3.0                          KL h0=0.7072 h1=0.8052 code=0.5321 top1w= 57.1% pplw=64.54 pplc=12.60 83.2s
