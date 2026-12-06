@@ -84,9 +84,7 @@ Each run spends part of the day looking for something new that could improve Bit
 - [ ] Hardware cost estimate per block (LUT/FF/BRAM/DSP on XC7A35T and XCK26; area at 32 nm from literature scaling), labelled as estimates. Include the extra N1 accumulator bank, the operand-table entries and the per-matrix descriptor fields.
 
 ## Repo housekeeping
-- [x] 2026-12-06 chat · Run 6 and Run 7 code, results, tables and reports rebuilt into the repo from the project (their pushes were refused). Run 6 charts R6_2/R6_4 re-drawn from `results_run6.json`.
-- [ ] **Backfill (one-time):** Day 2 – Run 5 scripts (`claude/fyp2/model/{tierset_study, tierset_extra, d2_charts, r3_*, r4_*, r5_*}.py` → `model/runs/`; `claude/fyp2/tools/{d2_fig1, d2_fig2, r3_fig1, r4_figs, r4_bits, r5_fig1, r5_fig2}.py` → `tools/runs/`) and the week's diagrams (`claude/fyp2/diagrams/zafri_style/*.drawio` → `diagrams/daily/`, render PNGs). Skip if Khalid's Run 6 bundle is merged first (it contains this backfill).
-- [ ] Missing from the repo until the bundles are merged: Run 6/7 PDFs, R6.1 and R7.1 (F3), S1 v2 and S3 v2 (F6), Run 7 charts and JSON outputs.
+- [x] 2026-12-06 chat · Run 6 and Run 7 pushes had been refused. Their original commits (9b147b4, 9c6788c, from Khalid's bundles) are now merged into main, including the PDFs, R6.1/R7.1, S1 v2/S3 v2, all charts and the Day 2 – Run 5 backfill (`model/runs/`, `tools/runs/`, `diagrams/daily/`). Scheduled runs push directly from 6 Dec.
 
 ## Diagrams (reference formats F1–F6; no gate level)
 - [x] 2026-11-29 · Z1 research overview + flowchart, Z2 fetch-plan dataflow, Z3 microarchitecture.
@@ -97,8 +95,8 @@ Each run spends part of the day looking for something new that could improve Bit
 - [x] 2026-12-05 Run6 · R6.1 Qwen3-0.6B layer stack + measured plots (F3); charts R6.3–R6.6.
 - [x] 2026-12-06 Run7 · R7.1 Qwen3 layer stack with measured block probes and the 3.5 b/w plan (F3); charts R7.3–R7.6.
 - **Solid-set redraw in the reference formats** (one per run, into `diagrams/solid_v2/`; order S1 → S3 → S7 → S5 → S2 → S4 → S6 → S8):
-  - [x] 2026-12-05 Run6 · S1 SoC → F6 (KV260: PS + 4 HP ports + 4 slices), `diagrams/solid_v2/S1v2_SoC_KV260_F6.drawio` (in the Run-6 bundle; not yet in the repo).
-  - [x] 2026-12-06 Run7 · S3 engine → F6 (KV260: shared front-end + 4 replay slices + reduce), `diagrams/solid_v2/S3v2_Engine_KV260_F6.drawio` (in the Run-7 bundle; not yet in the repo).
+  - [x] 2026-12-05 Run6 · S1 SoC → F6 (KV260: PS + 4 HP ports + 4 slices), `diagrams/solid_v2/S1v2_SoC_KV260_F6.drawio`.
+  - [x] 2026-12-06 Run7 · S3 engine → F6 (KV260: shared front-end + 4 replay slices + reduce), `diagrams/solid_v2/S3v2_Engine_KV260_F6.drawio`.
   - [ ] S7 lane → F6 + worked example (next run).
   - [ ] S5 layout → F2.
   - [ ] S2 storyboard → F1.
