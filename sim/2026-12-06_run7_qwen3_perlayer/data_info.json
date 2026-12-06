@@ -1,0 +1,9 @@
+{
+ "wiki_tokens_total": 31748,
+ "code_tokens_total": 55474,
+ "wiki_sha256": "c102257d05f5463cdb99682d95349571610f5be71da53d1f13b168239978466c",
+ "code_file": "numpy/lib/_function_base_impl.py (numpy 2.5.3)",
+ "eval_wiki": "windows 0-7 (tokens 0-1023)",
+ "calib": "windows 8-23 (tokens 1024-3071)",
+ "code": "windows 0-3"
+}

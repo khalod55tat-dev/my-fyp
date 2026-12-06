@@ -1,0 +1,6 @@
+family factors {'S': np.float64(1.042672528904133), 'N': np.float64(0.8903754542769974), 'I': 1.0843351693445513}
+F2|floor|B3.0                                                          kl_h0=0.2397 kl_h1=0.2551 kl_wiki=0.2474 kl_code=0.2389 pplw=46.43 109.1s
+F1|famcorr|B3.0                                                        kl_h0=0.2731 kl_h1=0.2752 kl_wiki=0.2741 kl_code=0.2327 pplw=48.74 92.3s
+F2|floor|B3.5                                                          kl_h0=0.1579 kl_h1=0.1683 kl_wiki=0.1631 kl_code=0.1255 pplw=44.26 101.1s
+F12|both|B3.0                                                          kl_h0=0.2397 kl_h1=0.2551 kl_wiki=0.2474 kl_code=0.2389 pplw=46.43 95.2s
+fix done

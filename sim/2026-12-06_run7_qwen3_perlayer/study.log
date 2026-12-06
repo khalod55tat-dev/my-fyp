@@ -1,0 +1,52 @@
+fp ref 56.7 s {'ppl_h0': 35.52495593859391, 'ppl_h1': 49.81290345739238, 'ppl_wiki': 42.066628109432514, 'ppl_code': 12.65981054335949}
+/home/claude/repo/model/qwen3np.py:80: RuntimeWarning: overflow encountered in exp
+  a = g / (1 + np.exp(-g)) * u
+U|I4                                                                   kl_h0=0.4501 kl_h1=0.4686 kl_wiki=0.4594 kl_code=0.3573 pplw=57.86 28.1s
+U|N3.0                                                                 kl_h0=0.2397 kl_h1=0.2551 kl_wiki=0.2474 kl_code=0.2389 pplw=46.43 99.6s
+U|S3.0                                                                 kl_h0=0.5133 kl_h1=0.5408 kl_wiki=0.5270 kl_code=0.4029 pplw=61.25 31.3s
+U|S2.5                                                                 kl_h0=0.6544 kl_h1=0.6815 kl_wiki=0.6680 kl_code=0.5846 pplw=72.77 32.4s
+U|N3.5                                                                 kl_h0=0.1584 kl_h1=0.1799 kl_wiki=0.1692 kl_code=0.1336 pplw=43.30 97.0s
+U|S3.5                                                                 kl_h0=0.4511 kl_h1=0.4692 kl_wiki=0.4601 kl_code=0.3756 pplw=58.04 33.8s
+U|N4.0                                                                 kl_h0=0.1053 kl_h1=0.1347 kl_wiki=0.1200 kl_code=0.0929 pplw=43.09 95.6s
+phase U done 475 s
+P|b0|qkv|S2.0                                                          kl_h0=0.1155 21.3s
+P|b0|o|S2.0                                                            kl_h0=0.0329 18.1s
+P|b0|gu|S2.0                                                           kl_h0=0.1201 17.9s
+P|b0|down|S2.0                                                         kl_h0=0.0514 22.4s
+P|b1|qkv|S2.0                                                          kl_h0=0.0416 21.4s
+P|b1|o|S2.0                                                            kl_h0=0.0063 21.0s
+P|b1|gu|S2.0                                                           kl_h0=0.0783 21.6s
+P|b1|down|S2.0                                                         kl_h0=0.0191 19.1s
+P|b2|qkv|S2.0                                                          kl_h0=0.0264 18.5s
+P|b2|o|S2.0                                                            kl_h0=0.0103 19.9s
+P|b2|gu|S2.0                                                           kl_h0=0.0375 21.5s
+P|b2|down|S2.0                                                         kl_h0=0.0125 20.0s
+P|b3|qkv|S2.0                                                          kl_h0=0.0204 20.3s
+P|b3|o|S2.0                                                            kl_h0=0.0078 20.1s
+P|b3|gu|S2.0                                                           kl_h0=0.0221 21.0s
+P|b3|down|S2.0                                                         kl_h0=0.0068 20.6s
+P|b4|qkv|S2.0                                                          kl_h0=0.0268 21.2s
+P|b4|o|S2.0                                                            kl_h0=0.0082 20.8s
+P|b4|gu|S2.0                                                           kl_h0=0.0428 20.0s
+P|b4|down|S2.0                                                         kl_h0=0.0128 20.5s
+P|b5|qkv|S2.0                                                          kl_h0=0.0294 20.6s
+P|b5|o|S2.0                                                            kl_h0=0.0034 19.7s
+P|b5|gu|S2.0                                                           kl_h0=0.0735 18.4s
+P|b5|down|S2.0                                                         kl_h0=0.0198 21.8s
+P|b6|qkv|S2.0                                                          kl_h0=0.0285 21.1s
+P|b6|o|S2.0                                                            kl_h0=0.0042 22.1s
+P|b6|gu|S2.0                                                           kl_h0=0.1105 22.3s
+P|b6|down|S2.0                                                         kl_h0=0.0419 21.3s
+phase P done 1049 s
+L|layer|B3.0|cap8.0                                                    kl_h0=0.2750 kl_h1=0.3317 kl_wiki=0.3033 kl_code=0.2150 pplw=50.15 87.8s
+L|layer|B2.5|cap8.0                                                    kl_h0=0.4987 kl_h1=0.5441 kl_wiki=0.5214 kl_code=0.4097 pplw=61.62 73.4s
+L|layer|B3.5|cap8.0                                                    kl_h0=0.1724 kl_h1=0.2012 kl_wiki=0.1868 kl_code=0.1599 pplw=46.42 99.2s
+L|layer|B3.0|cap5.0                                                    kl_h0=0.3931 kl_h1=0.4716 kl_wiki=0.4323 kl_code=0.3336 pplw=55.34 70.9s
+T|B2.5|cap8.0                                                          kl_h0=0.6195 kl_h1=0.6451 kl_wiki=0.6323 kl_code=0.5657 pplw=65.93 79.9s
+T|B3.0|cap5.0                                                          kl_h0=0.4756 kl_h1=0.4520 kl_wiki=0.4638 kl_code=0.3474 pplw=54.69 61.6s
+phase L done 1547 s
+G|I4                                                                   kl_h0=0.2296 kl_h1=0.2912 kl_wiki=0.2604 kl_code=0.6558 pplw=49.96 28.5s
+G|N3.0                                                                 kl_h0=0.3600 kl_h1=0.4050 kl_wiki=0.3825 kl_code=0.4328 pplw=57.50 95.6s
+G|L|layer|B3.0|cap8.0                                                  kl_h0=0.3286 kl_h1=0.3592 kl_wiki=0.3439 kl_code=0.3743 pplw=53.42 94.5s
+G|S3.0                                                                 kl_h0=0.2956 kl_h1=0.3607 kl_wiki=0.3282 kl_code=0.7039 pplw=53.31 33.0s
+phase Q done 1799 s
