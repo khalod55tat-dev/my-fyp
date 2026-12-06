@@ -1,9 +1,9 @@
 # BitSieve A3: Architecture Specification (implementation baseline)
 
-**Version:** A3.1, 2026-12-05, updated 2026-12-06 (Run 7). A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec). Run 6 (5 Dec PM, Qwen3-0.6B) corrected §4 mode use, §8 quantiser and the §9 operating point. Run 7 (6 Dec AM) refined the §8 allocator (probe-calibrated model + low-bit floor) and the §8 quantiser rule (RTN for nested planes), and added StrataFlux to §1.
+**Version:** A3.1, 2026-12-05, updated 2026-12-06 (Run 8). A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec). Run 6 (5 Dec PM, Qwen3-0.6B) corrected §4 mode use, §8 quantiser and the §9 operating point. Run 7 (6 Dec AM) refined the §8 allocator (probe-calibrated model + low-bit floor) and the §8 quantiser rule (RTN for nested planes), and added StrataFlux to §1. Run 8 (6 Dec PM, golden model + test vectors) fixed bit-level encodings (§4, §6.2, §7.1), widened the partial-y / reduce path to 36 b (§2, §6.6), removed the per-tile slice barrier (§6.3) and dropped M2 from RTL v1 (§4).
 - Supersedes A2 (`A2_BitSieve_Final_Architecture.md`) and its §7 change notes.
-- Inputs: the A2 brainstorm, Day 1–2 and Runs 3–7 of the research runs, and the bit-exact model (`model/golden/bitsieve_model.py`, `model/bitsieve_accuracy.py`).
-- **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`; S1 in Run 6, S3 in Run 7).
+- Inputs: the A2 brainstorm, Day 1–2 and Runs 3–8 of the research runs, and the bit-exact models (**`model/golden/bitsieve_a3.py`**, the A3.1 golden model from Run 8; `model/bitsieve_accuracy.py`). The A2-era `model/golden/bitsieve_model.py` is kept for history only.
+- **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`; S1 in Run 6, S3 in Run 7, S7 in Run 8).
 - **Rule:** a research run that changes the design edits the affected section *and* adds a dated line to §12.
 
 Number labels:
@@ -65,7 +65,8 @@ Common to both boards:
   - INT4 sign-magnitude t ∈ [−7, 7], planes P0 = {sign, m2} and P1 = {m1, m0};
   - nested residual r ∈ [−8, 7], planes R0 = {r3, r2} and R1 = {r1, r0}.
 - **Coalescing:** Θ = 0 by default (counted in whole columns). Maximum burst = AXI 4 KB (= 8 columns of N0).
-- **Accumulators:** 20-bit signed, 16 rows × {acc0, acc1} × 2 (ping-pong) per lane.
+- **Accumulators:** 20-bit signed, 16 rows × {acc0, acc1} × 2 (ping-pong) per lane. Run 8: worst case 18 b, real Qwen3 max 15 b [meas] → 20 b kept.
+- **Partial y and reduce: 36-bit signed** (Run 8; was 32 b). Worst case |y| at d_in 4096 needs 35 b (32 groups × 255 × 120 × 127 × 128); real Qwen3 max 27 b [meas]. The DSP48E2 P register (48 b) already holds it.
 - **Scale stage:** 4 DSPs per slice (DSP48E2 on the KV260), 256 cycles per 1024-row group drain.
 
 ## 3. SoC (Figure S1; F6 redraw: `diagrams/solid_v2/S1v2_SoC_KV260_F6`, Run 6)
@@ -117,6 +118,8 @@ At KV260 speeds, attention is no longer small. At 512 context it needs ≈ 58.7 
 **Nested residual INT8** (mode M1 only):
 - w ≈ s·(t + r/16), with r = round(16·(w/s − t)) ∈ [−8, 7].
 - R0 = {r3, r2} (two's complement: {0, 1, −2, −1}·4) and R1 = {r1, r0} (unsigned).
+- **Code bit order (Run 8):** bit 1 of each 2-bit code is the first-named field (sign, m1, r3, r1); t = 0 is stored with sign = 0.
+- **Scale format (Run 8):** S_i = fp16(max_g s_ig / 255), s8_ig = clip(⌈s_ig / S_i⌉, 1, 255); t and r are rounded against s8·S_i. Versus float scales this adds ≤ 1 % weight-error energy on every Qwen3 matrix (mean INT4 0.01507 vs 0.01499) [meas].
 - The residual range assumes t = round(w/s). Any quantiser that moves t by more than half a step (e.g. GPTQ) makes r clip (Run 7: 22–31 % of weights) [meas]; see §8.
 
 **Tiers per column j:**
@@ -128,7 +131,7 @@ At KV260 speeds, attention is no longer small. At 512 context it needs ≈ 58.7 
 |---|---|---|---|---|
 | M0 {4,skip} | P0, P1 | (N_hi = N_any) | 4·N_any/d | Only where the allocator picks it: B ≤ 2.5, or under a storage cap. On Qwen3, down tolerates 25 % skipping at INT4 quality [meas, Run 6]. **Never below 3 b/w (more than 25 % skip) in any matrix when the model budget is B ≥ 3** (low-bit floor, Run 7) |
 | M1 nested {8,4,skip} | P0, P1, R0, R1 | P0, P1 | (8·N_hi + 4·(N_any − N_hi))/d | **Default for B ≥ 3** (Qwen3: 3.0 b/w halves dense-INT4 KL [meas, Run 6–7]); per-layer budgets 3.0–5.0 b/w at B = 3.5 (Run 7); LM head (N_hi = d → dense INT8) |
-| M2 {4,2,skip} (optional) | P0, P1 | P0 (→ {0, ±5.5}) | (4·N_hi + 2·(N_any − N_hi))/d | Kept for comparison |
+| M2 {4,2,skip} | P0, P1 | P0 (→ {0, ±5.5}) | (4·N_hi + 2·(N_any − N_hi))/d | **Dropped from RTL v1 (Run 8):** it never won (Day 1, Day 2, Run 6) and needs a fractional operand. Mode code 2 is reserved |
 | M3 dense | P0, P1 for all | — | 4 | Baseline |
 
 ## 5. DRAM layout (Figure S5)
@@ -167,7 +170,8 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
    - the boundary bin b_hi is the bin where cum first exceeds N_hi;
    - all bins above it are taken whole, and r_hi = N_hi − cum(bins > b_hi) of its columns are admitted;
    - the same rule gives b_any and r_any;
-   - budgets: N_hi = ⌊frac_hi·d_in/256⌉ and N_any = ⌊frac_any·d_in/256⌉.
+   - budgets: N_hi and N_any come from descriptor w7 as exact column counts (Run 8; see §7.1).
+   - Encoding of the scan result (Run 8): b_full = the lowest bin taken whole (15 = none), r = columns admitted from bin b_full − 1.
 4. **Pass 2, tier map**, in column order:
    - hi if bin > b_hi, or bin = b_hi and admit_hi < r_hi (then admit_hi++);
    - the same rule with N_any gives non-skip;
@@ -183,16 +187,19 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
   2. N0 runs (maximal runs of consecutive non-skip columns);
   3. N1 runs (maximal runs of hi columns; M1 only).
 - Gaps of ≤ Θ columns are merged (default Θ = 0). Runs never cross a group boundary.
-- **Plan RAM entry (32 b):** {region[1:0], start_col[11:0], ncols[7:0], planes[1:0], group_end, last, rsvd}.
-- Depth: 4096 entries.
+- **Plan RAM entry (32 b):** [31:30] region (0 SC, 1 N0, 2 N1), [29:18] start_col, [17:10] ncols, [9:8] planes, [7] group_end, [6] last, [5:0] rsvd. An SC entry carries the group index in start_col and ncols = 0 (Run 8).
+- Θ merging applies to N0 runs only; N1 runs use Θ = 0 (Run 8).
+- Depth: 4096 entries. Real Qwen3 maximum: 779 entries (down at N3.0) [meas, Run 8]; analytic worst case 24 × 129 = 3 096 for d_in 3072.
 - **Promotion (PROMO_EN, needs Θ > 0):** an accuracy knob paid 1:1 in bytes; off by default.
 
 ### 6.3 Replay slices → AXI (new in A3.1: S parallel slices)
 - **Dynamic group dispatch (column split):**
   - Each scale group's plan entries (SC, N0, N1) form one work unit.
-  - Each slice, when free, takes the next unit of the current tile.
-  - The slice accumulates its **partial** y for that tile in its own banks and output buffer.
-  - At tile end, a 4-way adder reduces the S partial y vectors (1024 × 32 b).
+  - Each slice, when free, takes the next unit, **including units of the next tile** (Run 8: no per-tile barrier; slices wait only at the end of the matrix).
+  - The slice accumulates its **partial** y in one of **two partial-y buffers (ping-pong by tile parity, 1024 × 36 b each)**.
+  - When all units of tile τ are done, a 4-way adder reduces the S partial y vectors of τ (1024 × 36 b).
+  - Run 8 [sim, unit-level, real Qwen3 activations]: slice efficiency 90.8 % with a per-tile barrier → **97.1 %** without it at N3.0 (qkv 87 → 98 %, gate;up 91 → 99 %); largest-unit-first ordering adds only 0.3 %. o (1 tile, 16 groups) stays at 91 %.
+  - Real burst sizes (Run 8): mean 1.2–1.6 KB per AXI read at N3.0/N3.5/S2.5 vs 3.9 KB dense; ≈ 125 k reads per token at N3.0 vs 57 k dense. Input to the cycle-level model.
 - **Why column split and not tile split:**
   - o and down have a single 1024-row tile, and T = 256 would mean 64-B chunks, which Run 3 showed hurt DDR4 ×64.
   - Dispatching whole groups keeps C = 256 B and balances load even though the bytes per group vary with the token.
@@ -234,7 +241,7 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
   - y_i += s8_{i,g}·a_i;
   - this takes 256 cycles.
 - **Stall rule:** if a group has fewer than 256 beats, the lanes wait (STALL_SCALE).
-- **Tile end:** reduce the S partial y vectors, then write y_tile to the scratchpad (or to DRAM for the LM-head logits).
+- **Tile end:** reduce the S partial y vectors (36 b), then write y_tile to the scratchpad (or to DRAM for the LM-head logits).
 - **Final scaling:** y_i ← s_x·S_i·y_i/16 (VU).
 
 ### 6.7 Control FSM
@@ -246,14 +253,14 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
 ### 7.1 Descriptor (32 B)
 | Word | Fields |
 |---|---|
-| w0 | mode[1:0], promo_en[2], theta[5:3], frac_hi[15:8], frac_any[23:16], irq_en[24] |
+| w0 | mode[1:0], promo_en[2], theta[5:3], frac_hi[15:8], frac_any[23:16] (informative only since Run 8), irq_en[24] |
 | w1 | d_in[15:0], n_tiles[31:16] |
 | w2 | N0_base (offset into the BitSieve DDR region) |
 | w3 | N1_base (0 if no N1) |
 | w4 | SC_base |
 | w5 | x_src[15:0], y_dst[31:16] (scratchpad word offsets) |
 | w6 | next (descriptor chain; 0 = end) |
-| w7 | tag / reserved |
+| w7 | **N_hi[12:0], N_any[28:16], tag[31:29]** (Run 8: exact budgets. The 8-bit fractions cannot express N = d_in, e.g. dense INT8 for the LM head, and are off by up to 5 columns from the allocator's budgets) |
 
 ### 7.2 PCPI custom instructions (custom-0, opcode 0001011, funct7 = 0)
 | funct3 | Mnemonic | Semantics |
@@ -344,7 +351,9 @@ The golden model generates per-block test vectors from the same image.
   - 5 b/w cap (A7-Lite): ≈ 3.1 b/w (≈ 22 %).
 
 ## 10. Verification hooks
-- Every block has a golden-model function with the same widths: abs8, lod_bin, budget_scan, tier, plan, dispatch, router, lane, scale, reduce.
+- Every block has a golden-model function with the same widths in **`model/golden/bitsieve_a3.py`** (Run 8): abs8, lod_bin, histogram, budget_scan, tier_map, plan / plan_word, dispatch, agu, router (beat tags), lane_decode, drain, reduce, plus the packer.
+- **Test vectors (Run 8):** `sim/2026-12-06_run8_golden_vectors/vectors/` ($readmemh files, format in `vectors/FORMAT.md`): exhaustive lane table, 44-case front-end suite, 4 synthetic and 3 real-Qwen3 full-chain cases. All pass in Icarus Verilog 12 against an independent SystemVerilog reference (`sv/`); a flipped DRAM bit is caught.
+- Full-model check (Run 8): 112 matrices × 4 points × 2 tokens, 91 M beats, bit-exact against a numpy int64 GEMV [meas].
 - The tier map must equal `budget_masks_hw()` bit for bit.
 - y must equal the numpy GEMV on dequantised weights; it is integer-exact before the FP scale.
 - The counters are checked against the plan: BEATS_PLANNED = 16·Σ chunks.
@@ -352,10 +361,10 @@ The golden model generates per-block test vectors from the same image.
 
 ## 11. Open items (ordered)
 1. **Qwen3-0.6B validation.** Part 1 done (Run 6). Part 2 done (Run 7: per-layer plans with the full menu, low-bit floor, GPTQ test). Left: full WikiText-2, a mixed-domain calibration set, residual-aware GPTQ, a small downstream task check.
-2. **Golden test-vector generator** for every RTL block (next run).
+2. ~~Golden test-vector generator~~: done in Run 8 (`sim/2026-12-06_run8_golden_vectors/`). Next for verification: randomised AXI back-pressure (valid/ready) in the testbenches and a Verilator CI job.
 3. **Cycle-level model of the KV260 engine:**
    - 4 slices on HP ports;
-   - group-dispatch load balance (SLICE_IDLE);
+   - group-dispatch load balance (SLICE_IDLE; Run 8 gives the unit-level answer: 97 % without the tile barrier);
    - outstanding reads needed against HP latency;
    - exposed front-end;
    - scale stalls.
@@ -386,3 +395,4 @@ The golden model generates per-block test vectors from the same image.
   - Estimates: `sim/2026-12-05_kv260_platform_estimate/` (repo).
 - 2026-12-05 **Run 6 (Qwen3-0.6B, part 1):** §4 mode use (M1 default for B ≥ 3; M0 only where the allocator picks it); §8 pluggable quantiser (GPTQ-style rounding to test); §9 correction: B = 2 is not quality-feasible on Qwen3 with RTN, the operating point is ≈ 3 b/w nested; §11 item 1 updated. Datapath unchanged.
 - 2026-12-06 **Run 7 (Qwen3-0.6B, part 2):** §8 allocator = probe-calibrated KL model + exact 2-D knapsack + **low-bit floor** (no M0 below 3 b/w at B ≥ 3) + "keep uniform unless per-layer wins held-out"; §8 quantiser rule: RTN for M1 planes (GPTQ t breaks the residual nibble), GPTQ only for M0/M3 with a domain-covering calibration set; §4 notes; §9 Run-7 confirmation; §1 StrataFlux added to prior art; §6 S3 v2 figure (F6). Datapath unchanged. Sim: `sim/2026-12-06_run7_qwen3_perlayer/`.
+- 2026-12-06 **Run 8 (golden model + test vectors):** new A3.1 golden model `model/golden/bitsieve_a3.py`; §2/§6.6 partial y and reduce widened 32 → 36 b (worst case 35 b); §6.3 per-tile slice barrier removed (two partial-y buffers per slice; 90.8 → 97.1 % slice efficiency [sim]); §7.1 w7 carries exact N_hi/N_any (frac fields informative); §4 code bit order, scale-format rule, M2 dropped from RTL v1; §6.2 Plan RAM bit layout fixed, Θ only on N0 runs; §10 vectors and checks; §11 item 2 done; S7 v2 figure (F6). Sim: `sim/2026-12-06_run8_golden_vectors/`.

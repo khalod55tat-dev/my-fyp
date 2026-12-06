@@ -1,0 +1,22 @@
+[
+[
+"diagrams/daily/R8_1_Golden_Vector_Loop_F4.png",
+"Figure R8.1 (format F4, loop / agent flow). Golden-vector verification loop: the testbench drives each vector case into the DUT and scores every block output against the golden model; right, one real Qwen3 scale group before (|x|) and after (tier map) the front-end. Measured, real weights."
+],
+[
+"sim/2026-12-06_run8_golden_vectors/R8_2_widths.png",
+"Figure R8.2 (chart, hatched bars). Datapath widths: real Qwen3 maximum [meas], analytic worst case, and the A3.1 width. The 32-b reduce can overflow; it becomes 36 b."
+],
+[
+"sim/2026-12-06_run8_golden_vectors/R8_3_dispatch.png",
+"Figure R8.3 (chart, hatched bars). Slice efficiency of the 4-slice group dispatcher on real activations [sim, unit-level]: per-tile barrier (A3.1) vs matrix barrier (Run 8) vs largest-unit-first."
+],
+[
+"sim/2026-12-06_run8_golden_vectors/R8_4_axi_plan.png",
+"Figure R8.4 (chart, hatched bars). Mean bytes per AXI read and maximum plan entries per matrix, real Qwen3-0.6B, 2 tokens [meas, golden model]."
+],
+[
+"diagrams/solid_v2/S7v2_Lane_Scale_F6.png",
+"Figure R8.5 (format F6, CPU-microarchitecture). Solid-set redraw S7 → S7 v2: one lane of a replay slice and the scale stage (A3.1 §6.5–6.6), with a worked example computed by the golden model and the Run-8 widths."
+]
+]

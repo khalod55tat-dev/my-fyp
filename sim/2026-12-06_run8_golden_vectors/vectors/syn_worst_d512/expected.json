@@ -1,0 +1,83 @@
+{
+ "case": "syn_worst_d512",
+ "mode": 1,
+ "point": "B=8.0 r_hi=1.0",
+ "d_in": 512,
+ "d_out": 1024,
+ "n_tiles": 1,
+ "theta": 0,
+ "promo_en": 0,
+ "slices": 4,
+ "N_hi": 512,
+ "N_any": 512,
+ "s_x": 1.0,
+ "layout": {
+  "N0_base": 0,
+  "N1_base": 262144,
+  "SC_base": 524288,
+  "n_tiles": 1,
+  "d_in": 512,
+  "n_groups": 4
+ },
+ "stats": {
+  "beats": 33024,
+  "beats_planned": 33024,
+  "beats_promo": 0,
+  "axi_txn": 132,
+  "max_acc0": 113792,
+  "max_acc1": 130048,
+  "max_a": 1950720,
+  "max_term": 497433600,
+  "max_ypart": 497433600,
+  "max_y": 1989734400,
+  "entries": 12,
+  "units": 4
+ },
+ "axi_per_slice": [
+  33,
+  33,
+  33,
+  33
+ ],
+ "n_hi": 512,
+ "n_lo": 0,
+ "bits_needed": {
+  "acc": 18,
+  "term": 30,
+  "y": 32
+ },
+ "y_float_first8": [
+  124358400.0,
+  124358400.0,
+  124358400.0,
+  124358400.0,
+  124358400.0,
+  124358400.0,
+  124358400.0,
+  124358400.0
+ ],
+ "super_scale_first8": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "files_bytes": {
+  "acc_t0.hex": 45154,
+  "agu.hex": 2359,
+  "ddr.hex": 1089887,
+  "desc.hex": 156,
+  "fe_hist.hex": 107,
+  "fe_scan.hex": 67,
+  "plan.hex": 237,
+  "router_tags.hex": 297365,
+  "tiers.hex": 1066,
+  "x.hex": 1571,
+  "y.hex": 13376,
+  "ypart_t0.hex": 53305
+ }
+}

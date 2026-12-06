@@ -20,8 +20,11 @@ Each daily run takes the **top unchecked item**, works on it, marks it done (`[x
   - GPTQ (2 048 wiki tokens): dense INT4 −38 % wiki held-out but +84 % code (overfit); GPTQ t breaks the residual nibble (r clips 22–31 %), nested N3.0 +59 %. Rule: RTN t for M1.
   - Design: A3 §8 (floor, probe-calibrated model, keep-uniform rule, quantiser rule), §1 StrataFlux, §4, §9, §11, §12.
 - [ ] **Qwen3 left-overs (low priority until RTL starts):** rerun Run 7 on the full WikiText-2 test split once uploaded (confirm the 3.5 b/w −6 %); mixed-domain calibration (wiki + code) for the probes and any GPTQ; SmolLM2-135M check (A7-Lite model).
-- [ ] **Golden test-vector generator** for every RTL block (front-end, planner/coalescer, AGU addresses, lanes, scale), from `model/golden/bitsieve_model.py` and A3, with files the SystemVerilog testbenches can read. **(Run 8.)**
-- [ ] **Cycle-level engine model in Python.** 4 slices on HP ports, group-dispatch load balance, outstanding reads vs HP latency, exposed front-end, scale-stage stalls. Output tok/s for A7-Lite (DDR3 ×16) and KV260 (DDR4 ×64); validate against the analytical model. Use the Run-6/7 operating points (uniform N3.0, per-layer 3.5 b plan) and Qwen3 shapes.
+- [x] 2026-12-06 Run8 · **Golden test-vector generator** (`sim/2026-12-06_run8_golden_vectors/`, golden model `model/golden/bitsieve_a3.py`).
+  - Result: full-model replay on real Qwen3-0.6B (112 matrices × N3.0/N3.5/S2.5/D4 × 2 tokens, 91 M beats) bit-exact vs int64 GEMV; tier map = `budget_masks_hw()`; 9 vector cases ($readmemh) incl. 3 real; Icarus SV reference 0 mismatches; flipped-bit control FAILs.
+  - Design: reduce 32 → 36 b (worst case 35 b); no per-tile slice barrier (90.8 → 97.1 % slice efficiency [sim]); exact budgets in w7; Plan RAM / code bit layouts fixed; M2 dropped from RTL v1.
+- [ ] **Testbench upgrades (new, Run 8):** randomised AXI valid/ready back-pressure and a Verilator/Icarus CI job (CGRA4ML style, https://arxiv.org/abs/2408.15561); a token-level vector case (all 4 matrices of one layer chained through the VU ops).
+- [ ] **Cycle-level engine model in Python (Run 9).** Use the Run-8 golden plans (real AXI read sizes: 1.2–1.6 KB mean at N3.0–S2.5, ≈ 125 k reads/token) and the matrix-barrier dispatcher; test finer units for o (1 tile, 16 groups: 91 % slice efficiency). 4 slices on HP ports, group-dispatch load balance, outstanding reads vs HP latency, exposed front-end, scale-stage stalls. Output tok/s for A7-Lite (DDR3 ×16) and KV260 (DDR4 ×64); validate against the analytical model. Use the Run-6/7 operating points (uniform N3.0, per-layer 3.5 b plan) and Qwen3 shapes.
 - [ ] **LM-head study.** GPT-2's LM head broke under INT4 and INT8 activations because of outliers. Test an 8-bit LM head (nested INT8 is a natural fit), an outlier-channel keep-list, and budget tiering on the LM head (26 % of bytes in Qwen3-0.6B at INT4; 41 % at INT8 per A3 §9). Runs 6–7 make this more important: the layers cannot go below ≈ 3 b/w on Qwen3, so the head is the remaining big lever.
 - [ ] **Footprint-limited nested format, column granularity (re-scoped by Run 5).** Store N1 only for the statically "hot" input columns of each matrix (by calibration frequency of being in the top N_hi). Compare with Run 5's matrix-level cap at 5 b/w and 4.5 b/w (B = 3.0, 3.25), on held-out KL. Needs a small change to the scan: columns without N1 are capped at 4 b. Hardware: a per-tile N1 column bitmap (or a sorted hot-column list) in the descriptor. MXSens (Run 7) supports static hot columns.
 - [ ] **GRINQH baseline (Run 4; method now fully known from Run 5).** Percentile thresholds per layer from calibration (levels {0,2,4,6,8}, skip ≤ 30 %), MSB-prefix + midpoint φ + zero-point rebuild, b_max = 8 storage. Compare on GPT-2 (and Qwen3) with budget-exact BitSieve at equal *average* bytes: KL, per-token byte variance (max/min per token), and the effective-bits drift on held-out text. https://arxiv.org/abs/2606.23419
@@ -31,6 +34,8 @@ Each daily run takes the **top unchecked item**, works on it, marks it done (`[x
 
 ## Ideas to evaluate (new research each day; added by the daily runs)
 Each run spends part of the day looking for something new that could improve BitSieve: new papers, techniques, tools or better baselines. Promising ideas go here with a one-line reason and a source link. They are evaluated when they rank above the items above.
+- [ ] **Hummingbird KV260 baseline (new, Run 8).** LLaMA3-8B W4 at 4.8 tok/s with 94 % DDR bandwidth on a KV260 via column-aligned DDR access (less AXI port arbitration loss). Strongest dense baseline; re-check the 16 GB/s assumption of A3 §9 and whether column alignment helps our small sparse reads. https://arxiv.org/abs/2507.03308
+- [ ] **HP-port QoS / traffic shaping (new, Run 8).** Set the Zynq UltraScale+ HP-port QoS for 4 engine ports + HPC0/1 in the cycle model and bring-up. https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/688128001/Traffic+Shaping+of+HP+Ports+on+Zynq+UltraScale
 - [ ] **Residual-aware GPTQ (new, Run 7).** GPTQ t breaks the nested residual (r clips 22–31 %). Options: (a) GPTQ on the nested 8-bit grid, then t = the nibble prefix; (b) GPTQ with t constrained to {floor, ceil} of w/s so r stays in range; (c) a 5-bit residual (hardware change: one more plane). Test on Qwen3 with a mixed-domain calibration set. https://arxiv.org/abs/2210.17323
 - [ ] **Self-speculative draft from the same planes (new, Run 7).** BS-Spec drafts with only the high bits of the same weights. In BitSieve, a low-B (N0-only, S2.0) pass could draft k tokens and the nested plan verify them in one batched pass, so weight bytes per accepted token fall. Needs acceptance-rate measurement on Qwen3 (draft = S2.0/S2.5 plan, target = N3.0/N3.5). https://arxiv.org/abs/2610.22877
 - [ ] **StrataFlux related-work row (new, Run 7).** Selective per-channel residual refinement from a slower tier on GPUs; the closest system-level prior art to C1 + C2. State the difference (budget-exact per token, near-memory hardware, deterministic bytes). https://arxiv.org/abs/2611.08363
@@ -94,11 +99,12 @@ Each run spends part of the day looking for something new that could improve Bit
 - [x] 2026-12-05 Run5 · R5.1 data-movement storyboard GRINQH-on-GPU vs BitSieve-near-memory (with a worked example); R5.2 matrix-grid of footprint-capped plans + DDR3 memory map; R5.3–R5.6 charts.
 - [x] 2026-12-05 Run6 · R6.1 Qwen3-0.6B layer stack + measured plots (F3); charts R6.3–R6.6.
 - [x] 2026-12-06 Run7 · R7.1 Qwen3 layer stack with measured block probes and the 3.5 b/w plan (F3); charts R7.3–R7.6.
+- [x] 2026-12-06 Run8 · R8.1 golden-vector verification loop (F4) with a real tier map before/after grid; charts R8.2–R8.4.
 - **Solid-set redraw in the reference formats** (one per run, into `diagrams/solid_v2/`; order S1 → S3 → S7 → S5 → S2 → S4 → S6 → S8):
   - [x] 2026-12-05 Run6 · S1 SoC → F6 (KV260: PS + 4 HP ports + 4 slices), `diagrams/solid_v2/S1v2_SoC_KV260_F6.drawio`.
   - [x] 2026-12-06 Run7 · S3 engine → F6 (KV260: shared front-end + 4 replay slices + reduce), `diagrams/solid_v2/S3v2_Engine_KV260_F6.drawio`.
-  - [ ] S7 lane → F6 + worked example (next run).
-  - [ ] S5 layout → F2.
+  - [x] 2026-12-06 Run8 · S7 lane → F6 + worked example (golden-model numbers), `diagrams/solid_v2/S7v2_Lane_Scale_F6.drawio`.
+  - [ ] S5 layout → F2 (next run).
   - [ ] S2 storyboard → F1.
   - [ ] S4 tiering → F5 + F3-style histogram.
   - [ ] S6 replay → F4.

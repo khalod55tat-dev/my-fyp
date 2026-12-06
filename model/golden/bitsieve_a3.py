@@ -1,0 +1,368 @@
+"""BitSieve A3.1 golden model: bit-exact, block by block (Run 8, 2026-12-06).
+
+Every function mirrors one RTL block of A3.1 (docs/A3_BitSieve_Architecture_Spec.md §4-§7) with the same widths,
+the same order and the same encodings. It replaces the A2-era `bitsieve_model.py` (offset-binary weights,
+midpoint tier, tag/promotion router), which no longer matches the spec; that file is kept for history.
+
+Blocks (A3 §10 hook names):
+  packer   : hw_scales, quantise, plane codes, pack_image (DRAM image, regions N0 / N1 / SC, 4 KB aligned)
+  front-end: abs8, lod_bin, histogram (4 columns/cycle, 4 partial histograms), budget_scan, tier_map (pass 2)
+  planner  : plan (per scale group: SC entry, N0 runs, N1 runs; Theta merge; group_end/last), plan_word / unpack
+  dispatch : dispatch (S slices, dynamic group dispatch, reference timing model)
+  AGU      : agu (byte addresses, 4 KB split, AXI INCR bursts <= 256 beats)
+  router   : beats (in-order beat stream with tags; keep = planned | promo_en)
+  lane     : lane_decode (per-lane 2-bit code -> contribution, accumulator id, sign latch)
+  scale    : drain ((acc0 << 4) + acc1) * s8, per slice partial y
+  reduce   : sum of slice partials
+Modes supported: M0 {4,skip}, M1 nested {8,4,skip}, M3 dense. M2 {4,2,skip} is not modelled (dropped from RTL v1, Run 8).
+"""
+import numpy as np
+
+T, LANES, BEATS, G = 1024, 64, 16, 128        # tile rows, lanes/slice, beats/chunk, scale group (columns)
+CHUNK, COLB, NBIN = 256, 512, 15              # bytes per 2-bit plane chunk, bytes per column (2 planes), bins
+EDGE = [0, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128]
+REG_SC, REG_N0, REG_N1 = 0, 1, 2
+M0, M1, M2, M3 = 0, 1, 2, 3
+PT_P0, PT_P1, PT_R0, PT_R1 = 0, 1, 2, 3       # plane type of a beat
+ALIGN = 4096
+DESC_FIELDS = ("w0", "w1", "N0_base", "N1_base", "SC_base", "xy", "next", "w7")
+
+
+# =============================== packer (offline toolflow, A3 §4, §5, §8) ===============================
+def hw_scales(w):
+    """w: (d_out, d_in) float. One 8-bit scale per (row, group) + one FP16 super-scale per row.
+    s_ig = max|w| / 7 (RTN, as in Runs 6-7); S_i = fp16(max_g s_ig / 255); s8 = clip(ceil(s / S), 1, 255).
+    Returns s8 (uint8, d_out x ng), S (float16, d_out), s_hw = S * s8 (float64)."""
+    d_out, d_in = w.shape; ng = d_in // G
+    s = np.abs(w.reshape(d_out, ng, G)).max(2) / 7.0
+    smax = s.max(1); smax[smax == 0] = 1e-8
+    S = (smax / 255.0).astype(np.float16)
+    S[S == 0] = np.float16(6e-8)
+    s8 = np.clip(np.ceil(s / S.astype(np.float64)[:, None] - 1e-9), 1, 255).astype(np.uint8)
+    return s8, S, S.astype(np.float64)[:, None] * s8
+
+
+def quantise(w, s_hw):
+    """RTN INT4 sign-magnitude t in [-7, 7] and nested residual r in [-8, 7] (A3 §4; RTN for M1, A3 §8)."""
+    d_out, d_in = w.shape; ng = d_in // G
+    q = w.reshape(d_out, ng, G) / s_hw[:, :, None]
+    t = np.clip(np.round(q), -7, 7)
+    r = np.clip(np.round(16 * (q - t)), -8, 7)
+    return t.reshape(d_out, d_in).astype(np.int8), r.reshape(d_out, d_in).astype(np.int8)
+
+
+def plane_codes(t, r):
+    """2-bit codes. P0 = {sign, m2}, P1 = {m1, m0}, R0 = {r3, r2} (two's complement), R1 = {r1, r0}.
+    Code bit 1 is the first-named field (sign / m1 / r3 / r1)."""
+    t = t.astype(np.int16); r = r.astype(np.int16)
+    sign = (t < 0).astype(np.uint8); m = np.abs(t).astype(np.uint8)
+    p0 = (sign << 1) | (m >> 2); p1 = m & 3
+    ru = (r & 0xF).astype(np.uint8)
+    r0 = ru >> 2; r1 = ru & 3
+    return p0, p1, r0, r1
+
+
+def chunk_bytes(codes):
+    """codes: (1024,) 2-bit values for the rows of one tile -> 256 bytes.
+    Beat b (16 B) holds rows 64b..64b+63; row 64b+l uses bits [2l+1:2l] of the 128-bit beat (little-endian bytes)."""
+    c = codes.reshape(BEATS, LANES // 4, 4).astype(np.uint8)
+    return (c[..., 0] | (c[..., 1] << 2) | (c[..., 2] << 4) | (c[..., 3] << 6)).reshape(-1)
+
+
+def _align(n): return (n + ALIGN - 1) // ALIGN * ALIGN
+
+
+def pack_image(t, r, s8, mode):
+    """Build the DRAM image of one stacked matrix (A3 §5). Returns (image bytes, layout dict)."""
+    d_out, d_in = t.shape; assert d_out % T == 0 and d_in % G == 0
+    nt, ng = d_out // T, d_in // G
+    p0, p1, r0, r1 = plane_codes(t, r)
+    n0 = np.zeros(nt * d_in * COLB, np.uint8)
+    n1 = np.zeros(nt * d_in * COLB, np.uint8) if mode == M1 else np.zeros(0, np.uint8)
+    sc = np.zeros(nt * ng * 1024, np.uint8)
+    for tau in range(nt):
+        rows = slice(tau * T, (tau + 1) * T)
+        # chunk_bytes vectorised over columns: (1024, d_in) -> (d_in, 256)
+        def cb(codes):
+            c = codes[rows].T.reshape(d_in, BEATS, LANES // 4, 4).astype(np.uint8)
+            return (c[..., 0] | (c[..., 1] << 2) | (c[..., 2] << 4) | (c[..., 3] << 6)).reshape(d_in, CHUNK)
+        blk = np.concatenate([cb(p0), cb(p1)], 1)                      # (d_in, 512): {0: P0_j, 256: P1_j}
+        n0[tau * d_in * COLB:(tau + 1) * d_in * COLB] = blk.reshape(-1)
+        if mode == M1:
+            n1[tau * d_in * COLB:(tau + 1) * d_in * COLB] = np.concatenate([cb(r0), cb(r1)], 1).reshape(-1)
+        sc[tau * ng * 1024:(tau + 1) * ng * 1024] = s8[rows].T.reshape(-1)  # SC_base + tau*ng*1024 + g*1024 + row
+    N0_base = 0; N1_base = _align(len(n0)) if mode == M1 else 0
+    SC_base = _align(N1_base + len(n1)) if mode == M1 else _align(len(n0))
+    img = np.zeros(_align(SC_base + len(sc)), np.uint8)
+    img[N0_base:N0_base + len(n0)] = n0
+    if mode == M1: img[N1_base:N1_base + len(n1)] = n1
+    img[SC_base:SC_base + len(sc)] = sc
+    return img, dict(N0_base=N0_base, N1_base=N1_base, SC_base=SC_base, n_tiles=nt, d_in=d_in, n_groups=ng)
+
+
+# =============================== descriptor (A3 §7.1, Run-8 w7 budgets) ===============================
+def descriptor(mode, d_in, n_tiles, lay, N_hi, N_any, theta=0, promo_en=0, x_src=0, y_dst=0, tag=0):
+    """32-B descriptor. Run 8: w7 carries the exact budgets {tag[31:29], N_any[28:16], N_hi[12:0]};
+    the 8-bit frac fields of w0 are kept (informative, = round(256 N / d_in) clipped to 255) but the engine uses w7."""
+    fh = min(255, int(round(256 * N_hi / d_in))); fa = min(255, int(round(256 * N_any / d_in)))
+    w0 = (mode & 3) | ((promo_en & 1) << 2) | ((theta & 7) << 3) | (fh << 8) | (fa << 16)
+    w1 = (d_in & 0xFFFF) | ((n_tiles & 0xFFFF) << 16)
+    w5 = (x_src & 0xFFFF) | ((y_dst & 0xFFFF) << 16)
+    w7 = (N_hi & 0x1FFF) | ((N_any & 0x1FFF) << 16) | ((tag & 7) << 29)
+    return [w0, w1, lay["N0_base"], lay["N1_base"], lay["SC_base"], w5, 0, w7]
+
+
+def budgets(mode, B, r_hi, d_in):
+    """Column budgets from a menu point (same rounding as the accuracy model, run7lib.apply)."""
+    if mode == M3: return 0, d_in
+    if mode == M0: return 0, int(round(B / 4 * d_in))
+    f = B / (4 + 4 * r_hi)
+    return int(round(r_hi * f * d_in)), int(round(f * d_in))
+
+
+# =============================== front-end (A3 §6.1) ===============================
+def abs8(x):
+    """|x| = (x XOR {8{s}}) + s, 9-bit result (-128 -> 128)."""
+    u = np.asarray(x).astype(np.int64) & 0xFF; s = (u >> 7) & 1
+    return ((u ^ (s * 0xFF)) + s) & 0x1FF
+
+
+def lod_bin(v):
+    """bin = 0 if v = 0, else 2e + m (e = leading-one position, m = next bit; m = 1 when e = 0). v in 0..128."""
+    v = np.asarray(v).astype(np.int64)
+    e = np.zeros_like(v)
+    for k in range(1, 9): e = np.where(v >> k > 0, k, e)
+    m = np.where(e == 0, 1, (v >> np.maximum(e - 1, 0)) & 1)
+    return np.where(v == 0, 0, 2 * e + m).astype(np.int64)
+
+
+def histogram(bins):
+    """Pass 1 at 4 columns/cycle: column j goes to partial histogram j % 4; the four are summed before the scan."""
+    d = len(bins); part = np.zeros((4, NBIN), np.int64)
+    for k in range(4): part[k] = np.bincount(bins[k::4], minlength=NBIN)
+    return part, part.sum(0)
+
+
+def budget_scan(hist, N):
+    """Top-down scan from bin 14. Returns (b_full, r): bins >= b_full are taken whole (b_full = 15: none);
+    the first r columns (column order) of bin b_full - 1 are admitted. One bin per cycle (15 cycles)."""
+    cum, b_full = 0, 15
+    for b in range(NBIN - 1, -1, -1):
+        if cum + hist[b] <= N: cum += hist[b]; b_full = b
+        else: break
+    return b_full, N - cum
+
+
+def tier_map(bins, b_hi, r_hi, b_any, r_any):
+    """Pass 2 in column order with two admit down-counters. Returns tier codes: 2 = hi, 1 = lo, 0 = skip."""
+    out = np.zeros(len(bins), np.uint8); ah, aa = r_hi, r_any
+    for j, b in enumerate(bins):
+        hi = b >= b_hi
+        if not hi and b == b_hi - 1 and ah > 0: hi = True; ah -= 1
+        an = b >= b_any
+        if not an and b == b_any - 1 and aa > 0: an = True; aa -= 1
+        out[j] = 2 if hi else (1 if an else 0)
+    return out
+
+
+def front_end(x, N_hi, N_any, mode):
+    v = abs8(x); bn = lod_bin(v); part, hist = histogram(bn)
+    if mode == M3: return dict(abs=v, bins=bn, part=part, hist=hist, scan=(0, 0, 0, 0), tiers=np.ones(len(x), np.uint8))
+    bh, rh = budget_scan(hist, N_hi); ba, ra = budget_scan(hist, N_any)
+    tiers = tier_map(bn, bh, rh, ba, ra)
+    if mode == M0: tiers = np.where(tiers > 0, 1, 0).astype(np.uint8)   # M0: N_hi = 0, selected columns are base (N0 only)
+    return dict(abs=v, bins=bn, part=part, hist=hist, scan=(bh, rh, ba, ra), tiers=tiers)
+
+
+# =============================== planner + coalescer (A3 §6.2) ===============================
+def plan(tiers, mode, theta=0):
+    """Plan entries in group order: (region, start_col, ncols, planes, group_end, last, promo_cols).
+    SC entry: start_col = group index, ncols = 0 (1 KB scale burst), suppressed for an empty group.
+    N0 runs: maximal runs of non-skip columns; gaps of <= theta columns are merged (merged columns are 'promotable').
+    N1 runs (M1 only): maximal runs of hi columns, theta = 0. Runs never cross a group boundary."""
+    d = len(tiers); ent = []
+    for g in range(d // G):
+        tg = tiers[g * G:(g + 1) * G]; ge = []
+        if (tg > 0).any(): ge.append([REG_SC, g, 0, 3, 0, 0, 0])
+        for reg, sel, th in ((REG_N0, tg > 0, theta), (REG_N1, tg == 2, 0)):
+            if reg == REG_N1 and mode != M1: continue
+            runs, j = [], 0
+            while j < G:
+                if not sel[j]: j += 1; continue
+                s = j
+                while j < G and sel[j]: j += 1
+                if runs and s - runs[-1][1] <= th: runs[-1][1] = j          # merge gap of <= theta columns
+                else: runs.append([s, j])
+            for s, e in runs:
+                ge.append([reg, g * G + s, e - s, 3, 0, 0, int((~sel[s:e]).sum())])
+        if ge: ge[-1][4] = 1
+        ent += ge
+    if ent: ent[-1][5] = 1
+    return [tuple(e) for e in ent]
+
+
+def plan_word(e):
+    """32-bit Plan RAM entry: [31:30] region, [29:18] start_col, [17:10] ncols, [9:8] planes, [7] group_end, [6] last."""
+    reg, sc, nc, pl, ge, la = e[:6]
+    assert 0 <= sc < 4096 and 0 <= nc < 256
+    return (reg << 30) | (sc << 18) | (nc << 10) | (pl << 8) | (ge << 7) | (la << 6)
+
+
+def unpack_word(w):
+    return ((w >> 30) & 3, (w >> 18) & 0xFFF, (w >> 10) & 0xFF, (w >> 8) & 3, (w >> 7) & 1, (w >> 6) & 1)
+
+
+def units(entries):
+    """Work units = one scale group's entries (SC, N0, N1)."""
+    out, cur = [], []
+    for e in entries:
+        cur.append(e)
+        if e[4]: out.append(cur); cur = []
+    return out
+
+
+def unit_beats(u):
+    return sum(64 if e[0] == REG_SC else 32 * e[2] for e in u)
+
+
+# =============================== dispatch (A3 §6.3) ===============================
+def dispatch(us, n_tiles, S, drain=256):
+    """Reference dynamic group dispatch: within a tile, each unit goes to the slice that becomes free first
+    (ties -> lowest slice id). A slice is busy for max(beats, drain) cycles per unit (STALL_SCALE rule);
+    at tile end all slices wait for the slowest, then the S partial y vectors are reduced.
+    Returns per tile a list of slice ids (one per unit) and per-slice busy cycles."""
+    assign, busy = [], np.zeros((n_tiles, S), np.int64)
+    for tau in range(n_tiles):
+        free = np.zeros(S, np.int64); a = []
+        for u in us:
+            s = int(np.argmin(free)); a.append(s); c = max(unit_beats(u), drain)
+            free[s] += c; busy[tau, s] += c
+        assign.append(a)
+    return assign, busy
+
+
+# =============================== AGU (A3 §5, §6.3) ===============================
+def agu(e, tau, lay):
+    """Byte address + length of one plan entry in tile tau, split at 4 KB boundaries into AXI INCR bursts.
+    Returns [(addr, nbeats)]."""
+    reg, sc, nc = e[0], e[1], e[2]
+    d_in, ng = lay["d_in"], lay["n_groups"]
+    if reg == REG_SC: a, n = lay["SC_base"] + tau * ng * 1024 + sc * 1024, 1024
+    else:
+        base = lay["N0_base"] if reg == REG_N0 else lay["N1_base"]
+        a, n = base + tau * d_in * COLB + sc * COLB, nc * COLB
+    out = []
+    while n > 0:
+        k = min(n, ALIGN - (a % ALIGN)); out.append((a, k // 16)); a += k; n -= k
+    return out
+
+
+# =============================== router + lanes + scale (A3 §6.4-§6.6) ===============================
+LANE_TABLE = {}   # (plane type, code) -> (multiplier of x, acc id); P0/P1 sign handled by the latch
+
+
+def lane_decode(pt, code, x, sign_in):
+    """One lane, one beat. Returns (contribution, acc_id, sign_out). x: int8 activation of the column.
+    P0 {sign, m2}: latch sign; +-(m2 ? 4x : 0)      -> acc0
+    P1 {m1, m0}  : +-{0, x, 2x, 3x} (latched sign)   -> acc0
+    R0 {r3, r2}  : {0, x, -2x, -x} << 2              -> acc1
+    R1 {r1, r0}  : {0, x, 2x, 3x}                    -> acc1"""
+    bus = (0, x, 2 * x, 3 * x)
+    if pt == PT_P0:
+        s = (code >> 1) & 1; v = bus[2] << 1 if code & 1 else 0
+        return (-v if s else v), 0, s
+    if pt == PT_P1:
+        v = bus[code]; return (-v if sign_in else v), 0, sign_in
+    if pt == PT_R0:
+        v = (0, x, -2 * x, -x)[code] << 2; return v, 1, sign_in
+    v = bus[code]; return v, 1, sign_in
+
+
+def _decode_vec(pt, codes, x, sign):
+    """Vector form of lane_decode over 64 lanes (used for speed; checked against lane_decode)."""
+    c = codes.astype(np.int64)
+    if pt == PT_P0:
+        s = (c >> 1) & 1; v = (c & 1) * 4 * x; return np.where(s == 1, -v, v), 0, s
+    if pt == PT_P1:
+        v = c * x; return np.where(sign == 1, -v, v), 0, sign
+    if pt == PT_R0:
+        return np.array([0, 1, -2, -1])[c] * x * 4, 1, sign
+    return c * x, 1, sign
+
+
+def beat_codes(img, addr):
+    """64 two-bit codes of one 16-B beat at byte address addr."""
+    b = img[addr:addr + 16].astype(np.uint8)
+    return np.stack([(b >> (2 * k)) & 3 for k in range(4)], 1).reshape(-1)
+
+
+def run_matrix(img, lay, desc_mode, tiers, x, S=4, promo_en=0, theta=0, want_trace=False):
+    """Replay the plan for every tile across S slices, beat by beat, as the hardware does.
+    Returns y (int64, d_out = n_tiles*1024) before the FP scale, plus per-block traces and statistics."""
+    d_in, nt, ng = lay["d_in"], lay["n_tiles"], lay["n_groups"]
+    ent = plan(tiers, desc_mode, theta)
+    us = units(ent); assign, busy = dispatch(us, nt, S)
+    y = np.zeros(nt * T, np.int64)
+    st = dict(beats=0, beats_planned=0, beats_promo=0, axi_txn=0, max_acc0=0, max_acc1=0, max_a=0, max_term=0,
+              max_ypart=0, max_y=0, entries=len(ent), units=len(us))
+    trace = dict(axi=[[] for _ in range(S)], acc=[], ypart=[], beats=[[] for _ in range(S)]) if want_trace else None
+    for tau in range(nt):
+        ypart = np.zeros((S, T), np.int64)
+        for u, s in zip(us, assign[tau]):
+            acc = np.zeros((2, BEATS, LANES), np.int64); sign = np.zeros((BEATS, LANES), np.int64)
+            s8 = None
+            for e in u:
+                for (a, nb) in agu(e, tau, lay):
+                    st["axi_txn"] += 1
+                    if want_trace: trace["axi"][s].append((tau, a, nb, e[0]))
+                    for k in range(nb):
+                        ad = a + 16 * k; st["beats"] += 1
+                        if e[0] == REG_SC:
+                            off = ad - (lay["SC_base"] + tau * ng * 1024)
+                            g = off // 1024; r0 = off % 1024
+                            if s8 is None: s8 = np.zeros(T, np.int64)
+                            s8[r0:r0 + 16] = img[ad:ad + 16]; st["beats_planned"] += 1
+                            if want_trace: trace["beats"][s].append((tau, ad, REG_SC, 0, -1, 0, 1))
+                            continue
+                        base = lay["N0_base"] if e[0] == REG_N0 else lay["N1_base"]
+                        off = ad - (base + tau * d_in * COLB)
+                        j = off // COLB; pl = (off % COLB) // CHUNK; b = (off % CHUNK) // 16
+                        planned = tiers[j] > 0 if e[0] == REG_N0 else tiers[j] == 2
+                        keep = planned or (promo_en and e[0] == REG_N0)
+                        if planned: st["beats_planned"] += 1
+                        elif keep: st["beats_promo"] += 1
+                        if want_trace: trace["beats"][s].append((tau, ad, e[0], pl, j, b, int(keep)))
+                        if not keep: continue
+                        pt = (PT_P0 + pl) if e[0] == REG_N0 else (PT_R0 + pl)
+                        contrib, aid, sg = _decode_vec(pt, beat_codes(img, ad), int(x[j]), sign[b])
+                        if pt == PT_P0: sign[b] = sg
+                        acc[aid, b] += contrib
+            # group end: bank swap + 4-DSP drain
+            st["max_acc0"] = max(st["max_acc0"], int(np.abs(acc[0]).max()))
+            st["max_acc1"] = max(st["max_acc1"], int(np.abs(acc[1]).max()))
+            a_v = ((acc[0] << 4) + acc[1]).reshape(-1)          # index = 64*b + l = row within tile
+            term = s8 * a_v
+            st["max_a"] = max(st["max_a"], int(np.abs(a_v).max())); st["max_term"] = max(st["max_term"], int(np.abs(term).max()))
+            ypart[s] += term
+            st["max_ypart"] = max(st["max_ypart"], int(np.abs(ypart[s]).max()))
+            if want_trace: trace["acc"].append((tau, u[0][1] if u[0][0] == REG_SC else u[0][1] // G, s, acc.copy()))
+        y[tau * T:(tau + 1) * T] = ypart.sum(0)                   # tile-end reduce
+        if want_trace: trace["ypart"].append(ypart.copy())
+    st["max_y"] = int(np.abs(y).max())
+    return y, dict(entries=ent, units=us, assign=assign, busy=busy, stats=st, trace=trace)
+
+
+# =============================== integer reference (A3 §10) ===============================
+def reference_int(t, r, s8, x, tiers, promo_cols=None):
+    """y_i = sum_g s8_ig * sum_{j in g} x_j * (16 t_ij + [hi_j] r_ij). Plain numpy int64 GEMV."""
+    d_out, d_in = t.shape; ng = d_in // G
+    use = (tiers > 0).astype(np.int64); hi = (tiers == 2).astype(np.int64)
+    if promo_cols is not None: use = np.maximum(use, promo_cols.astype(np.int64))
+    wq = 16 * t.astype(np.int64) * use[None] + r.astype(np.int64) * hi[None]
+    prod = (wq * x.astype(np.int64)[None]).reshape(d_out, ng, G).sum(2)
+    return (prod * s8.astype(np.int64)).sum(1)
+
+
+def to_float(y_int, S, sx):
+    """Final VU scaling: y = s_x * S_i * y_int / 16."""
+    return sx * S.astype(np.float64) * y_int / 16.0

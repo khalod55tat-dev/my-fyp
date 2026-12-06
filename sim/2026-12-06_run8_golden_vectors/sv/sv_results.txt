@@ -1,0 +1,21 @@
+tb_lane: 8192 rows, 0 mismatches -> PASS
+tb_lane.sv:21: $finish called at 0 (1ps)
+tb_frontend: 44 cases, 64256 columns, 0 mismatches -> PASS
+tb_frontend.sv:61: $finish called at 0 (1ps)
+tb_engine ../vectors/syn_m1_d256: mode M1 d_in 256 tiles 1 plan 65 entries, 81 AXI reads, 6272 beats, 0 mismatches -> PASS
+tb_engine.sv:162: $finish called at 0 (1ps)
+tb_engine ../vectors/syn_m0_th2_promo: mode M0 d_in 512 tiles 2 plan 25 entries, 162 AXI reads, 29504 beats, 0 mismatches -> PASS
+tb_engine.sv:162: $finish called at 0 (1ps)
+tb_engine ../vectors/syn_m3_d256: mode M3 d_in 256 tiles 1 plan 4 entries, 34 AXI reads, 8320 beats, 0 mismatches -> PASS
+tb_engine.sv:162: $finish called at 0 (1ps)
+tb_engine ../vectors/syn_worst_d512: mode M1 d_in 512 tiles 1 plan 12 entries, 132 AXI reads, 33024 beats, 0 mismatches -> PASS
+tb_engine.sv:162: $finish called at 0 (1ps)
+tb_engine ../vectors/real_L0_qkv_N30: mode M1 d_in 1024 tiles 2 plan 240 entries, 606 AXI reads, 50176 beats, 0 mismatches -> PASS
+tb_engine.sv:162: $finish called at 0 (1ps)
+tb_engine ../vectors/real_L13_o_N35: mode M1 d_in 2048 tiles 1 plan 449 entries, 610 AXI reads, 58368 beats, 0 mismatches -> PASS
+tb_engine.sv:162: $finish called at 0 (1ps)
+tb_engine ../vectors/real_L27_down_S25: mode M0 d_in 3072 tiles 1 plan 98 entries, 316 AXI reads, 62976 beats, 0 mismatches -> PASS
+tb_engine.sv:162: $finish called at 0 (1ps)
+negative control (bit 5 of DDR word 39 flipped):
+tb_engine /tmp/bs_neg: mode M1 d_in 256 tiles 1 plan 65 entries, 81 AXI reads, 6272 beats, 3 mismatches -> FAIL
+tb_engine.sv:162: $finish called at 0 (1ps)

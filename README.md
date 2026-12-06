@@ -5,7 +5,7 @@
 Final Year Project (FYP2) · Universiti Teknologi Malaysia, Faculty of Electrical Engineering
 Khalid Ahmed Elzubair Ahmed · Supervisor: Dr Arnidza Ramli
 
-> **Status (6 Dec 2026):** the architecture is frozen as [A3.1](docs/A3_BitSieve_Architecture_Spec.md) (KV260 is the main board; Runs 6–7 refined the allocator and quantiser rules, datapath unchanged). **Qwen3-0.6B validated on real weights: the operating point is ≈ 3 b/w nested.** Research and simulation continue twice daily (code in [`sim/`](sim/)) until **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
+> **Status (6 Dec 2026, Run 8):** the architecture is frozen as [A3.1](docs/A3_BitSieve_Architecture_Spec.md) (KV260 is the main board; Runs 6–7 refined the allocator and quantiser rules, datapath unchanged). **Qwen3-0.6B validated on real weights: the operating point is ≈ 3 b/w nested.** Research and simulation continue twice daily (code in [`sim/`](sim/)) until **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
 
 ![BitSieve SoC](diagrams/solid/png/S1_BitSieve_SoC.png)
 
@@ -37,7 +37,7 @@ Labels: **[meas]** measured in software on real weights · **[sim]** simulated �
 | GPTQ-rounded planes | Break the nested residual (r clips for 22–31 % of weights) → nested planes use RTN [meas] | Run 7 |
 | Qwen3-0.6B on the KV260, weight streaming only | 42 tok/s dense INT4 (INT8 LM head) → **49 tok/s BitSieve at 3 b/w nested** (the quality-feasible point); 58 tok/s at 2 b/w is the bandwidth ceiling [est] | [A3 §9](docs/A3_BitSieve_Architecture_Spec.md), [estimate](sim/2026-12-05_kv260_platform_estimate/) |
 
-Next: golden test vectors for every RTL block, a cycle-level KV260 engine model, and the LM-head study (the tied head is 41 % of the bytes at INT8).
+Run 8: an A3.1 golden model and RTL test vectors (`sim/2026-12-06_run8_golden_vectors/`), bit-exact on all 112 Qwen3 matrices. Next: a cycle-level KV260 engine model, and the LM-head study (the tied head is 41 % of the bytes at INT8).
 
 ## Contributions (wording after the prior-art check)
 | # | Claim |
@@ -68,7 +68,7 @@ diagrams/a2_final/   earlier A2 figure set (superseded)
 diagrams/proposal_v1 first proposal Fig 1–7 (superseded)
 research/            research backlog, figure style guide, daily research reports (Day 1 … Run 7) + Week-1 digest
 reports/             PDFs: compiled "everything so far" (5 Dec), Day-1 report, A2 figures
-model/               numpy GPT-2 and Qwen3 models + BitSieve accuracy model; golden bit-exact model of every block (model/golden)
+model/               numpy GPT-2 and Qwen3 models + BitSieve accuracy model; A3.1 golden bit-exact model of every block (model/golden/bitsieve_a3.py)
 models/qwen3-0.6b/   Qwen3-0.6B config + tokenizer (weights are a release asset)
 tools/               draw.io builder/renderer and the figure generators
 scripts/             get_qwen3.sh (download weights), daily_setup.sh (research environment)
