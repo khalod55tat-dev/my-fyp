@@ -1,0 +1,12 @@
+{
+ "wiki_tokens_total": 31748,
+ "code_tokens_total": 55474,
+ "wiki_sha256": "c102257d05f5463cdb99682d95349571610f5be71da53d1f13b168239978466c",
+ "code_file": "numpy/lib/_function_base_impl.py (numpy 2.5.3)",
+ "code_sha256": "000d045b739c89974bfd9bae66beaa35bfd97ea7a06d13378aa234153a3b6116",
+ "sets": {
+  "wiki_eval": "windows 0-7 + 24-55 (40 x 128 tokens)",
+  "calib": "wiki windows 8-23 (hot-column statistics only)",
+  "code": "windows 0-11 (12 x 128 tokens)"
+ }
+}

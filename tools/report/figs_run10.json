@@ -1,0 +1,8 @@
+[
+["diagrams/daily/R10_1_Two_Pass_LM_Head_F5.png", "Figure R10.1 (format F5, decision + system composite). The two-pass LM head: pass 1 screens all 151 936 rows on the BitSieve engine at the N3.0 budget and a top-K tracker keeps the 128 best rows; the decision 'row in the top-128?' sends those rows to pass 2, which reads their row-major INT8 copy and recomputes them on the VU. Embedded: the measured recall / KL chart (R10.3)."],
+["sim/2026-12-07_run10_lm_head/R10_2_head_pareto.png", "Figure R10.2 (chart). Head-only KL to the FP head (FP layers, real Qwen3-0.6B hidden states) against head time on the KV260 cycle model, for every single-pass head and the two-pass heads (K = 8…512) [meas quality, sim time]."],
+["sim/2026-12-07_run10_lm_head/R10_3_two_pass.png", "Figure R10.3 (chart). Two-pass head: (a) recall of the FP argmax in the screen's top-K; (b) KL after refining the top-K rows at INT8, for five screens [meas]."],
+["sim/2026-12-07_run10_lm_head/R10_4_end_to_end.png", "Figure R10.4 (chart, hatched bars). End to end: tok/s (engine only, nominal DRAM) and KL to the FP model for dense INT4 and N3.0 layers with INT8, INT4 and two-pass heads [sim + meas]."],
+["sim/2026-12-07_run10_lm_head/R10_5_hstats.png", "Figure R10.5 (chart). The LM-head input h: per-channel mean |h| and energy concentration on calibration text [meas]."],
+["diagrams/solid_v2/S2v2_Storyboard_KV260_F1.png", "Figure R10.6 (format F1, data-movement storyboard). Solid-set redraw S2 → S2 v2: one decode token on the KV260, dense INT4 vs BitSieve N3.0 with the two-pass LM head, with the Run-9/10 bytes and simulated time per token."]
+]
