@@ -2,8 +2,8 @@
 
 **Version:** A3.1, 2026-12-05, updated 2026-12-07 (Run 10). A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec). Run 6 (5 Dec PM, Qwen3-0.6B) corrected §4 mode use, §8 quantiser and the §9 operating point. Run 7 (6 Dec AM) refined the §8 allocator (probe-calibrated model + low-bit floor) and the §8 quantiser rule (RTN for nested planes), and added StrataFlux to §1. Run 8 (6 Dec PM, golden model + test vectors) fixed bit-level encodings (§4, §6.2, §7.1), widened the partial-y / reduce path to 36 b (§2, §6.6), removed the per-tile slice barrier (§6.3) and dropped M2 from RTL v1 (§4). Run 9 (7 Dec AM, cycle-level model) fixed the HP-port read rules (§6.3: 256-B reads, 16 outstanding, look-ahead claim), the pass-2 and reduce rates (§6.1, §6.6), added the HP1/HP2 port-sharing note (§3) and replaced the §9 estimate with simulated tok/s. Run 10 (7 Dec PM, LM-head study) replaced the INT8 LM head with a **two-pass head** (§4, §5, §6.6, §7.1, §7.4, §9): an N3.0 screen of all rows on the engine, then the top-K rows (K = 128) recomputed at INT8 on the VU from a row-major copy.
 - Supersedes A2 (`A2_BitSieve_Final_Architecture.md`) and its §7 change notes.
-- Inputs: the A2 brainstorm, Day 1–2 and Runs 3–9 of the research runs, and the bit-exact models (**`model/golden/bitsieve_a3.py`**, the A3.1 golden model from Run 8; `model/bitsieve_accuracy.py`). The A2-era `model/golden/bitsieve_model.py` is kept for history only.
-- **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`; S1 in Run 6, S3 in Run 7, S7 in Run 8, S5 in Run 9).
+- Inputs: the A2 brainstorm, Day 1–2 and Runs 3–10 of the research runs, and the bit-exact models (**`model/golden/bitsieve_a3.py`**, the A3.1 golden model from Run 8; `model/bitsieve_accuracy.py`). The A2-era `model/golden/bitsieve_model.py` is kept for history only.
+- **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`; S1 in Run 6, S3 in Run 7, S7 in Run 8, S5 in Run 9, S2 in Run 10).
 - **Rule:** a research run that changes the design edits the affected section *and* adds a dated line to §12.
 
 Number labels:
@@ -245,7 +245,7 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
   - y_i += s8_{i,g}·a_i;
   - this takes 256 cycles.
 - **Stall rule:** if a group has fewer than 256 beats, the lanes wait (STALL_SCALE).
-- **Tile end:** reduce the S partial y vectors (36 b) at **4 rows/cycle** (256 cycles; Run 9: 1 row/cycle costs +3.0 % layer time because the last tile's reduce is exposed in every matrix [sim]), then write y_tile to the scratchpad (or to DRAM for the LM-head logits). Run 9: two partial-y buffers per slice are enough (0 reuse conflicts on real plans [sim]).
+- **Tile end:** reduce the S partial y vectors (36 b) at **4 rows/cycle** (256 cycles; Run 9: 1 row/cycle costs +3.0 % layer time because the last tile's reduce is exposed in every matrix [sim]), then write y_tile to the scratchpad (for the LM head: to the top-K tracker below, Run 10). Run 9: two partial-y buffers per slice are enough (0 reuse conflicts on real plans [sim]).
 - **Final scaling:** y_i ← s_x·S_i·y_i/16 (VU).
 - **LM-head top-K tracker (Run 10) [spec]:** when the descriptor sets topk_en, the reduce output is not written to DRAM. A K-entry tracker (K = 2^log2K, default 128; BRAM min-heap behind a 4-wide threshold pre-filter, since only ≈ K·ln(V/K) ≈ 900 of 151 936 rows are inserted per token) keeps the K largest screen logits and their row ids, then writes them to the scratchpad. Pass 2 runs on the VU: for each of the K rows, read 1 034 B from the row-major copy, 1024 INT8 MACs with x, apply s8 per group and S_i → refined logit; merge = refined logits for the K rows, screen logits elsewhere. Pass 2 costs ≈ 13 µs per token at K = 128 [est].
 
