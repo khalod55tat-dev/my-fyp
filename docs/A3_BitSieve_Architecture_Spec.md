@@ -1,9 +1,9 @@
 # BitSieve A3: Architecture Specification (implementation baseline)
 
-**Version:** A3.1, 2026-12-05, updated 2026-12-06 (Run 8). A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec). Run 6 (5 Dec PM, Qwen3-0.6B) corrected §4 mode use, §8 quantiser and the §9 operating point. Run 7 (6 Dec AM) refined the §8 allocator (probe-calibrated model + low-bit floor) and the §8 quantiser rule (RTN for nested planes), and added StrataFlux to §1. Run 8 (6 Dec PM, golden model + test vectors) fixed bit-level encodings (§4, §6.2, §7.1), widened the partial-y / reduce path to 36 b (§2, §6.6), removed the per-tile slice barrier (§6.3) and dropped M2 from RTL v1 (§4).
+**Version:** A3.1, 2026-12-05, updated 2026-12-06 (Run 8). A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec). Run 6 (5 Dec PM, Qwen3-0.6B) corrected §4 mode use, §8 quantiser and the §9 operating point. Run 7 (6 Dec AM) refined the §8 allocator (probe-calibrated model + low-bit floor) and the §8 quantiser rule (RTN for nested planes), and added StrataFlux to §1. Run 8 (6 Dec PM, golden model + test vectors) fixed bit-level encodings (§4, §6.2, §7.1), widened the partial-y / reduce path to 36 b (§2, §6.6), removed the per-tile slice barrier (§6.3) and dropped M2 from RTL v1 (§4). Run 9 (7 Dec AM, cycle-level model) fixed the HP-port read rules (§6.3: 256-B reads, 16 outstanding, look-ahead claim), the pass-2 and reduce rates (§6.1, §6.6), added the HP1/HP2 port-sharing note (§3) and replaced the §9 estimate with simulated tok/s.
 - Supersedes A2 (`A2_BitSieve_Final_Architecture.md`) and its §7 change notes.
-- Inputs: the A2 brainstorm, Day 1–2 and Runs 3–8 of the research runs, and the bit-exact models (**`model/golden/bitsieve_a3.py`**, the A3.1 golden model from Run 8; `model/bitsieve_accuracy.py`). The A2-era `model/golden/bitsieve_model.py` is kept for history only.
-- **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`; S1 in Run 6, S3 in Run 7, S7 in Run 8).
+- Inputs: the A2 brainstorm, Day 1–2 and Runs 3–9 of the research runs, and the bit-exact models (**`model/golden/bitsieve_a3.py`**, the A3.1 golden model from Run 8; `model/bitsieve_accuracy.py`). The A2-era `model/golden/bitsieve_model.py` is kept for history only.
+- **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`; S1 in Run 6, S3 in Run 7, S7 in Run 8, S5 in Run 9).
 - **Rule:** a research run that changes the design edits the affected section *and* adds a dated line to §12.
 
 Number labels:
@@ -87,6 +87,7 @@ Common to both boards:
   - The PS↔PL mailbox (start, done, token out).
 - **Memory paths:**
   - Engine slices → S_AXI_HP0…3_FPD.
+  - **Run 9 note:** HP1 and HP2 share one DDR-controller port (HP0 and HP3 have their own). Under saturation with equal QoS, HP1/HP2 each get about half the share of HP0/HP3 (Serrano-Cases et al., ECRTS 2021). For BitSieve each HP port is capped at 4 GB/s and dynamic dispatch absorbs slower slices, so we expect little loss [est], but bring-up must measure per-port bandwidth and, if needed, raise the HP1/HP2 read QoS (AFIFM registers).
   - VU (KV cache read/write) → S_AXI_HPC0.
   - PicoRV32 → DDR window via HPC1 (descriptors, small data).
 - **Addressing:** the descriptor bases are 32-bit **offsets** into the BitSieve DDR region. Its 40-bit base is a CSR written by the PS at boot.
@@ -134,7 +135,7 @@ At KV260 speeds, attention is no longer small. At 512 context it needs ≈ 58.7 
 | M2 {4,2,skip} | P0, P1 | P0 (→ {0, ±5.5}) | (4·N_hi + 2·(N_any − N_hi))/d | **Dropped from RTL v1 (Run 8):** it never won (Day 1, Day 2, Run 6) and needs a fractional operand. Mode code 2 is reserved |
 | M3 dense | P0, P1 for all | — | 4 | Baseline |
 
-## 5. DRAM layout (Figure S5)
+## 5. DRAM layout (Figure S5; F2 redraw: `diagrams/solid_v2/S5v2_DRAM_Layout_KV260_F2`, Run 9)
 
 - Each input group is **packed as one stacked matrix** (q;k;v → d_out = 4096; gate;up → 6144), with one descriptor, one plan and one budget.
 
@@ -172,7 +173,7 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
    - the same rule gives b_any and r_any;
    - budgets: N_hi and N_any come from descriptor w7 as exact column counts (Run 8; see §7.1).
    - Encoding of the scan result (Run 8): b_full = the lowest bin taken whole (15 = none), r = columns admitted from bin b_full − 1.
-4. **Pass 2, tier map**, in column order:
+4. **Pass 2, tier map**, in column order, at **4 columns/cycle** (Run 9: 1 column/cycle costs +0.6 % layer time [sim]):
    - hi if bin > b_hi, or bin = b_hi and admit_hi < r_hi (then admit_hi++);
    - the same rule with N_any gives non-skip;
    - the result matches `budget_masks_hw()` bit for bit.
@@ -205,7 +206,9 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
   - Dispatching whole groups keeps C = 256 B and balances load even though the bytes per group vary with the token.
 - **Per slice:**
   - address = region base + τ·tile_stride + start offset;
-  - 4 KB split; INCR bursts ≤ 256 beats; ≥ 4 outstanding reads per port (more if the cycle-level model shows HP latency limits).
+  - **reads of 16 beats (256 B = one chunk)** (Run 9): the PS slices longer HP bursts into 16-beat bursts anyway, and each chunk is 256 B;
+  - **16 outstanding reads per port** (HP issuing capability set to its maximum, 16; engine read queue 16 × 256 B per slice). Run 9 [sim, N3.0]: O = 4 reaches only 0.66 of the ideal at 300 ns HP latency, O = 8 reaches 0.91 up to 300 ns but 0.83 at 500 ns, O = 16 holds 0.90 up to 800 ns;
+  - **look-ahead claim**: a slice claims its next unit when it has *issued* the last read of the current one, not when the data has arrived (+0.9 % vs claim-on-done [sim]).
 - **Same plan for every tile:**
   - the front-end runs once per input group;
   - qkv: 4 tiles; o: 1; gate;up: 6; down: 1; LM head: 149.
@@ -241,7 +244,7 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
   - y_i += s8_{i,g}·a_i;
   - this takes 256 cycles.
 - **Stall rule:** if a group has fewer than 256 beats, the lanes wait (STALL_SCALE).
-- **Tile end:** reduce the S partial y vectors (36 b), then write y_tile to the scratchpad (or to DRAM for the LM-head logits).
+- **Tile end:** reduce the S partial y vectors (36 b) at **4 rows/cycle** (256 cycles; Run 9: 1 row/cycle costs +3.0 % layer time because the last tile's reduce is exposed in every matrix [sim]), then write y_tile to the scratchpad (or to DRAM for the LM-head logits). Run 9: two partial-y buffers per slice are enough (0 reuse conflicts on real plans [sim]).
 - **Final scaling:** y_i ← s_x·S_i·y_i/16 (VU).
 
 ### 6.7 Control FSM
@@ -315,7 +318,24 @@ On the KV260, the PS starts the first token through the mailbox and receives the
 
 The golden model generates per-block test vectors from the same image.
 
-## 9. Expected performance: Qwen3-0.6B [est]
+## 9. Expected performance: Qwen3-0.6B
+
+**Run 9: cycle-level model (replaces the estimate below as the reference numbers)** [sim; real Qwen3-0.6B plans of 8 decode tokens; engine only, VU excluded; `sim/2026-12-07_run9_cycle_model/`, model `model/cycle/bitsieve_cycle.py`]. Nominal DRAM = 84.5 % of 19.2 GB/s sustained (Li et al.) + 3.8 ns per run start (calibrated to Run 3), HP latency 300 ns, 16 outstanding 256-B reads per port; optimistic / pessimistic bounds in brackets.
+
+| Configuration | layers ms | + INT8 LM head tok/s | + INT4 LM head tok/s |
+|---|---|---|---|
+| Dense INT4 (D4) | 14.59 | **40.9** (40.9 / 40.8) | 51.1 |
+| Nested N3.0 (thesis point) | 11.59 | **46.6** (47.0 / 42.0) | 60.4 |
+| Nested N3.5 / per-layer 3.5 b/w plan | 13.29 / 13.28 | 43.2 (43.5 / 39.3) | 54.8 |
+| {4,skip} S2.5 | 9.85 | 50.8 (51.3 / 45.4) | 67.5 |
+
+- LM head (tied, 149 tiles): INT8 9.85 ms, INT4 4.96 ms. At N3.0 the INT8 head is **46 % of the token time**.
+- N3.0 vs dense INT4: 1.26× on the layers (bytes 1.33×), **1.14× per token with the INT8 head** (1.03× pessimistic), 1.18× with INT4 heads.
+- Layer-time efficiency vs bytes/16 GB/s: dense 0.96, N3.0 0.91. Losses at N3.0: DRAM run-start cost (the KV260's 4 HP ports ≈ the DRAM's sustained bandwidth, so DRAM inefficiency shows up as time), front-end 2.3 %, matrix tails 2.0 % (o and down ≈ 4 % each), slice imbalance at matrix end; scale stalls negligible (≈ 300 cycles per token).
+- Adding the A3 §3.1 attention estimate (1.8 ms, 128-MAC VU, 512 context): dense 38.1, N3.0 43.0 tok/s.
+- A7-Lite (1 slice, DDR3 ×16, Qwen3-0.6B for comparison only): dense INT4 + INT8 head 4.0 tok/s, N3.0 4.7, S2.5 5.1 [sim].
+
+### Earlier analytical estimate (A3.1, 5 Dec) [est]
 
 **KV260 (main)** (`sim/2026-12-05_kv260_platform_estimate/`):
 - Weight streaming at 16 GB/s, taken as min(4 HP ports × 4 GB/s, 19.2 GB/s × 84.5 % as measured dense on a KV260 by Li et al.).
@@ -362,7 +382,7 @@ The golden model generates per-block test vectors from the same image.
 ## 11. Open items (ordered)
 1. **Qwen3-0.6B validation.** Part 1 done (Run 6). Part 2 done (Run 7: per-layer plans with the full menu, low-bit floor, GPTQ test). Left: full WikiText-2, a mixed-domain calibration set, residual-aware GPTQ, a small downstream task check.
 2. ~~Golden test-vector generator~~: done in Run 8 (`sim/2026-12-06_run8_golden_vectors/`). Next for verification: randomised AXI back-pressure (valid/ready) in the testbenches and a Verilator CI job.
-3. **Cycle-level model of the KV260 engine:**
+3. ~~**Cycle-level model of the KV260 engine**~~: done in Run 9 (`sim/2026-12-07_run9_cycle_model/`). Left: HP-port QoS and per-port bandwidth on the board (HP1/HP2 share a DDRC port), t_issue and latency measured in Week 6, VU time between matrices. Original scope:
    - 4 slices on HP ports;
    - group-dispatch load balance (SLICE_IDLE; Run 8 gives the unit-level answer: 97 % without the tile barrier);
    - outstanding reads needed against HP latency;
@@ -396,3 +416,4 @@ The golden model generates per-block test vectors from the same image.
 - 2026-12-05 **Run 6 (Qwen3-0.6B, part 1):** §4 mode use (M1 default for B ≥ 3; M0 only where the allocator picks it); §8 pluggable quantiser (GPTQ-style rounding to test); §9 correction: B = 2 is not quality-feasible on Qwen3 with RTN, the operating point is ≈ 3 b/w nested; §11 item 1 updated. Datapath unchanged.
 - 2026-12-06 **Run 7 (Qwen3-0.6B, part 2):** §8 allocator = probe-calibrated KL model + exact 2-D knapsack + **low-bit floor** (no M0 below 3 b/w at B ≥ 3) + "keep uniform unless per-layer wins held-out"; §8 quantiser rule: RTN for M1 planes (GPTQ t breaks the residual nibble), GPTQ only for M0/M3 with a domain-covering calibration set; §4 notes; §9 Run-7 confirmation; §1 StrataFlux added to prior art; §6 S3 v2 figure (F6). Datapath unchanged. Sim: `sim/2026-12-06_run7_qwen3_perlayer/`.
 - 2026-12-06 **Run 8 (golden model + test vectors):** new A3.1 golden model `model/golden/bitsieve_a3.py`; §2/§6.6 partial y and reduce widened 32 → 36 b (worst case 35 b); §6.3 per-tile slice barrier removed (two partial-y buffers per slice; 90.8 → 97.1 % slice efficiency [sim]); §7.1 w7 carries exact N_hi/N_any (frac fields informative); §4 code bit order, scale-format rule, M2 dropped from RTL v1; §6.2 Plan RAM bit layout fixed, Θ only on N0 runs; §10 vectors and checks; §11 item 2 done; S7 v2 figure (F6). Sim: `sim/2026-12-06_run8_golden_vectors/`.
+- 2026-12-07 **Run 9 (cycle-level model, KV260):** new `model/cycle/bitsieve_cycle.py` (event per 256-B read, real golden-model plans); §6.3 reads of 16 beats, 16 outstanding per HP port, look-ahead unit claim; §6.1 pass 2 at 4 columns/cycle; §6.6 reduce at 4 rows/cycle, two partial-y buffers confirmed; §3 HP1/HP2 DDRC-port sharing note; §9 simulated tok/s table (N3.0 + INT8 head 46.6 vs dense 40.9 tok/s; LM head 46 % of the token); §11 item 3 done; S5 v2 figure (F2). Rejected: half-group units for o/down (−0.3 % time, +0.7 % bytes), 8-DSP drain (−0.5 %), more than 4 slices (DRAM-bound: 8 slices −0.8 %). Sim: `sim/2026-12-07_run9_cycle_model/`.

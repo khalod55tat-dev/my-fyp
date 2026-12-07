@@ -5,7 +5,7 @@
 Final Year Project (FYP2) · Universiti Teknologi Malaysia, Faculty of Electrical Engineering
 Khalid Ahmed Elzubair Ahmed · Supervisor: Dr Arnidza Ramli
 
-> **Status (6 Dec 2026, Run 8):** the architecture is frozen as [A3.1](docs/A3_BitSieve_Architecture_Spec.md) (KV260 is the main board; Runs 6–7 refined the allocator and quantiser rules, datapath unchanged). **Qwen3-0.6B validated on real weights: the operating point is ≈ 3 b/w nested.** Research and simulation continue twice daily (code in [`sim/`](sim/)) until **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
+> **Status (7 Dec 2026, Run 9):** the architecture is frozen as [A3.1](docs/A3_BitSieve_Architecture_Spec.md) (KV260 is the main board; Runs 6–7 refined the allocator and quantiser rules, datapath unchanged). **Qwen3-0.6B validated on real weights: the operating point is ≈ 3 b/w nested.** Research and simulation continue twice daily (code in [`sim/`](sim/)) until **RTL starts about 12 Dec 2026**. New diagrams follow the reference formats in [`research/STYLE_GUIDE_ZAFRI.md`](research/STYLE_GUIDE_ZAFRI.md).
 
 ![BitSieve SoC](diagrams/solid/png/S1_BitSieve_SoC.png)
 
@@ -35,9 +35,9 @@ Labels: **[meas]** measured in software on real weights · **[sim]** simulated �
 | Qwen3-0.6B: {4,skip} at 2 b/w is **not quality-feasible** | KL 1.57, PPL 143 [meas]. The B = 2 speed-ups are a bandwidth ceiling, not the operating point | Run 6 |
 | Qwen3-0.6B: per-layer budgets (with a low-bit floor) | −20 % KL at 2.5 b/w, −6 % at 3.5 b/w (held-out); at 3.0 b/w uniform nested is already best [meas] | Run 7 |
 | GPTQ-rounded planes | Break the nested residual (r clips for 22–31 % of weights) → nested planes use RTN [meas] | Run 7 |
-| Qwen3-0.6B on the KV260, weight streaming only | 42 tok/s dense INT4 (INT8 LM head) → **49 tok/s BitSieve at 3 b/w nested** (the quality-feasible point); 58 tok/s at 2 b/w is the bandwidth ceiling [est] | [A3 §9](docs/A3_BitSieve_Architecture_Spec.md), [estimate](sim/2026-12-05_kv260_platform_estimate/) |
+| Qwen3-0.6B on the KV260, engine only (cycle-level model, real plans) | 40.9 tok/s dense INT4 (INT8 LM head) → **46.6 tok/s BitSieve at 3 b/w nested** (1.14×; 60.4 vs 51.1 with INT4 heads); the INT8 LM head is 46 % of the token time [sim] | [A3 §9](docs/A3_BitSieve_Architecture_Spec.md), [Run 9](sim/2026-12-07_run9_cycle_model/) |
 
-Run 8: an A3.1 golden model and RTL test vectors (`sim/2026-12-06_run8_golden_vectors/`), bit-exact on all 112 Qwen3 matrices. Next: a cycle-level KV260 engine model, and the LM-head study (the tied head is 41 % of the bytes at INT8).
+Run 8: an A3.1 golden model and RTL test vectors (`sim/2026-12-06_run8_golden_vectors/`), bit-exact on all 112 Qwen3 matrices. Run 9: a cycle-level KV260 engine model (`sim/2026-12-07_run9_cycle_model/`): 16 outstanding 256-B reads per HP port are required. Next: the LM-head study (the tied INT8 head is 46 % of an N3.0 token).
 
 ## Contributions (wording after the prior-art check)
 | # | Claim |

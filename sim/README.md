@@ -14,7 +14,7 @@ All simulation and modelling work runs here, in the repo. It is code-first and r
 **Planned for the last research week (RTL starts about 12 Dec 2026)**
 1. ~~Qwen3-0.6B validation~~: done in Run 6 (`2026-12-05_run6_qwen3_validation/`) and Run 7 (`2026-12-06_run7_qwen3_perlayer/`).
 2. ~~Golden test-vector generator~~: done in Run 8 (`2026-12-06_run8_golden_vectors/`, golden model `model/golden/bitsieve_a3.py`).
-3. Cycle-level engine model → tok/s on the A7-Lite and the KV260.
+3. ~~Cycle-level engine model~~: done in Run 9 (`2026-12-07_run9_cycle_model/`, model `model/cycle/bitsieve_cycle.py`).
 4. LM-head study.
 
 **Studies so far**
@@ -24,3 +24,4 @@ All simulation and modelling work runs here, in the repo. It is code-first and r
 | `2026-12-05_run6_qwen3_validation/` | Run 6: Qwen3-0.6B tier sets, nested INT8, per-type allocation |
 | `2026-12-06_run7_qwen3_perlayer/` | Run 7: per-layer allocation, low-bit floor, GPTQ planes |
 | `2026-12-06_run8_golden_vectors/` | Run 8: A3.1 golden model, RTL test vectors, Icarus testbenches, full-model bit-exact replay |
+| `2026-12-07_run9_cycle_model/` | Run 9: cycle-level KV260 engine model on real Qwen3 plans → tok/s, outstanding reads, dispatch, reduce/front-end rates |

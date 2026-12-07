@@ -1,0 +1,8 @@
+[
+["diagrams/daily/R9_1_KV260_Cycle_Model_F6.png", "Figure R9.1 (format F6, CPU-microarchitecture). The KV260 cycle-level engine model: front-end once per matrix, 4 replay slices claiming scale-group units, 256-B reads through the HP ports into a shared DDR4 controller. Embedded: the real O × L heat map (R9.3). Numbers simulated on real Qwen3-0.6B plans."],
+["sim/2026-12-07_run9_cycle_model/R9_2_toks.png", "Figure R9.2 (chart, hatched bars). tok/s per operating point under three DRAM models, with an INT8 (left) or INT4 (right) LM head. Engine only [sim, real plans of 8 tokens]."],
+["sim/2026-12-07_run9_cycle_model/R9_3_outstanding.png", "Figure R9.3 (chart, heat map). Efficiency vs the ideal 16 GB/s as a function of outstanding 256-B reads per HP port and HP read latency, N3.0 and dense INT4 [sim]. The dashed line marks the HP maximum of 16."],
+["sim/2026-12-07_run9_cycle_model/R9_4_ablations.png", "Figure R9.4 (chart, hatched bars). Ablations at N3.0: change in layer time per token vs the nominal engine [sim]."],
+["sim/2026-12-07_run9_cycle_model/R9_5_timeline.png", "Figure R9.5 (chart, timeline). Slice timelines of layer 13 gate;up (6 tiles) and o (1 tile): front-end, work units by tile parity, scale drains, and the matrix-end tail [sim, token 0]."],
+["diagrams/solid_v2/S5v2_DRAM_Layout_KV260_F2.png", "Figure R9.6 (format F2, hierarchy zoom). Solid-set redraw S5 → S5 v2: the KV260 DRAM layout from the PS DDR controller to one lane's 2-bit code, with golden-model addresses for layer-0 q;k;v, column 300, tile 2."]
+]

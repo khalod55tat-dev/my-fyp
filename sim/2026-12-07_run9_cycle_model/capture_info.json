@@ -1,0 +1,13 @@
+{
+ "prompts": [
+  "The memory wall limits how fast a small language model can generate text on an embedded board. Each new token needs every weight to be read from DRAM once, so the number of bytes moved per token sets the speed. A near-memory engine can read fewer bits for the inputs that matter least.",
+  "def moving_average(x, k):\n    out = []\n    s = 0.0\n    for i, v in enumerate(x):\n        s += v\n        if i >= k:\n            s -= x[i - k]\n        out.append(s / min(i + 1, k))\n    return out\n"
+ ],
+ "positions_per_prompt": 4,
+ "n_tokens": [
+  59,
+  64
+ ],
+ "matrices": 112,
+ "tokens_total": 8
+}
