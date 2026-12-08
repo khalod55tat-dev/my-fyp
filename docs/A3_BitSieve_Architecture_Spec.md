@@ -163,7 +163,7 @@ Super-scale per row (FP16) : SS_base + 2·row_global
   - M0 layers + INT8 LM head (tied embedding) + 1 k-token INT8 KV cache ≈ 439 MB.
   - Fully nested (8 b/w stored for every layer) ≈ 660 MB.
   - Both fit the KV260 easily.
-  - **Run 10:** the two-pass LM head adds a row-major INT8 copy of the head (per row: 1024 B q = 16t + r, 8 B s8, 2 B super-scale; ≈ 157 MB, 4 KB aligned, read by the VU through HPC0). KV260 only; it does not fit the A7-Lite image.
+  - **Run 10:** the two-pass LM head adds a row-major INT8 copy of the head (per row: 1024 B q = 16t + r, 8 B s8, 2 B super-scale; ≈ 157 MB, 4 KB aligned, read by the VU through the engine's HP ports in KV stream mode since Run 11; was HPC0). KV260 only; it does not fit the A7-Lite image.
   - On the A7-Lite, every extra stored b/w adds ≈ 55 MB [est]: a 5 b/w cap gives ≈ 494 MB (fits); uncapped ≈ 600 MB (does not fit).
 
 ## 6. Engine microarchitecture (Figures S3, S4, S6, S7; S3 F6 redraw: `diagrams/solid_v2/S3v2_Engine_KV260_F6`, Run 7)
@@ -428,7 +428,7 @@ Engine: the Run-9 cycle model on real plans (nominal DRAM); head pass 1 from Run
 ## 11. Open items (ordered)
 1. **Qwen3-0.6B validation.** Part 1 done (Run 6). Part 2 done (Run 7: per-layer plans with the full menu, low-bit floor, GPTQ test). Left: full WikiText-2, a mixed-domain calibration set, residual-aware GPTQ, a small downstream task check.
 2. ~~Golden test-vector generator~~: done in Run 8 (`sim/2026-12-06_run8_golden_vectors/`). Next for verification: randomised AXI back-pressure (valid/ready) in the testbenches and a Verilator CI job.
-3. ~~**Cycle-level model of the KV260 engine**~~: done in Run 9 (`sim/2026-12-07_run9_cycle_model/`). Left: HP-port QoS and per-port bandwidth on the board (HP1/HP2 share a DDRC port), t_issue and latency measured in Week 6, VU time between matrices. Original scope:
+3. ~~**Cycle-level model of the KV260 engine**~~: done in Run 9 (`sim/2026-12-07_run9_cycle_model/`). Left: HP-port QoS and per-port bandwidth on the board (HP1/HP2 share a DDRC port), t_issue and latency measured in Week 6. VU time between matrices: done in Run 11 (§9). Original scope:
    - 4 slices on HP ports;
    - group-dispatch load balance (SLICE_IDLE; Run 8 gives the unit-level answer: 97 % without the tile barrier);
    - outstanding reads needed against HP latency;
