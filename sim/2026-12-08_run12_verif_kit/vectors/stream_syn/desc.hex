@@ -1,0 +1,9 @@
+// stream_syn: STREAM descriptor w0..w7 (w0 mode 2, w1 n_reads, w2 start)
+00000002
+00000025
+00003100
+00000000
+00000000
+00000000
+00000000
+00000000

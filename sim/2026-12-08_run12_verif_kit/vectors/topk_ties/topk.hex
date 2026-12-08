@@ -1,0 +1,17 @@
+// topk_ties: expected tracker output, K = 16, sorted by {ok, ~row} descending: [57:40] row, [39:0] ordered key ok
+0000020fffffffff
+00000e0fffffffff
+0000220fffffffff
+00002c0fffffffff
+00003b0fffffffff
+00003f0fffffffff
+0000440fffffffff
+0000520fffffffff
+00005e0fffffffff
+0000690fffffffff
+0000780fffffffff
+0000840fffffffff
+0000900fffffffff
+0000990fffffffff
+0000af0fffffffff
+0000b30fffffffff

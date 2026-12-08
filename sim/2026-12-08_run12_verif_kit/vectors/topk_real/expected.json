@@ -1,0 +1,15 @@
+{
+ "note": "real Qwen3-0.6B LM head quantised with one super-scale (Run-12 rule), N3.0 screen, golden front-end, wiki window 24 position 1, FP layers",
+ "key": "y_int (uniform-S head, default)",
+ "rows": 151936,
+ "K": 128,
+ "log2K": 7,
+ "tracker_stats_fifo16": {
+  "candidates": 507,
+  "inserts": 466,
+  "max_fifo": 16,
+  "stall_cycles": 2565,
+  "done": 953660,
+  "exposed": 0
+ }
+}

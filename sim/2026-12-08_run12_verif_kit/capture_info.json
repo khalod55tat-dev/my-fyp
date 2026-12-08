@@ -1,0 +1,8 @@
+{
+ "model": "Qwen3-0.6B BF16 (repo release), FP layers",
+ "wiki_windows": "24-31 (every 2nd position, 512)",
+ "code_windows": "4-7 of numpy/lib/_function_base_impl.py (every 2nd position, 256)",
+ "wiki_sha256": "c102257d05f5463cdb99682d95349571610f5be71da53d1f13b168239978466c",
+ "kv": "layer 13, wiki window 24, q after q_norm+RoPE (16 heads), K after k_norm+RoPE, V (8 kv heads), 128 positions",
+ "seconds": 38
+}

@@ -1,0 +1,370 @@
+0
+4
+8
+12
+16
+20
+24
+28
+32
+36
+40
+44
+48
+52
+56
+60
+{
+ "uniformS K128 fifoNone c8": {
+  "candidates": [
+   1174.25,
+   1284
+  ],
+  "inserts": [
+   516.5625,
+   612
+  ],
+  "max_fifo": [
+   893.4375,
+   896
+  ],
+  "stall_cycles": [
+   0.0,
+   0
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "uniformS K128 fifo4 c8": {
+  "candidates": [
+   523.8125,
+   621
+  ],
+  "inserts": [
+   516.5625,
+   612
+  ],
+  "max_fifo": [
+   4.0,
+   4
+  ],
+  "stall_cycles": [
+   2823.5,
+   3160
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "uniformS K128 fifo8 c8": {
+  "candidates": [
+   534.0625,
+   631
+  ],
+  "inserts": [
+   516.5625,
+   612
+  ],
+  "max_fifo": [
+   8.0,
+   8
+  ],
+  "stall_cycles": [
+   2824.75,
+   3176
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "uniformS K128 fifo16 c8": {
+  "candidates": [
+   553.0,
+   650
+  ],
+  "inserts": [
+   516.5625,
+   612
+  ],
+  "max_fifo": [
+   16.0,
+   16
+  ],
+  "stall_cycles": [
+   2834.1875,
+   3144
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "uniformS K128 fifo32 c8": {
+  "candidates": [
+   587.4375,
+   688
+  ],
+  "inserts": [
+   516.5625,
+   612
+  ],
+  "max_fifo": [
+   32.0,
+   32
+  ],
+  "stall_cycles": [
+   2845.5,
+   3128
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "uniformS K128 fifoNone c16": {
+  "candidates": [
+   1349.625,
+   1508
+  ],
+  "inserts": [
+   516.5625,
+   612
+  ],
+  "max_fifo": [
+   893.4375,
+   896
+  ],
+  "stall_cycles": [
+   0.0,
+   0
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "uniformS K128 fifo16 c16": {
+  "candidates": [
+   555.125,
+   656
+  ],
+  "inserts": [
+   516.5625,
+   612
+  ],
+  "max_fifo": [
+   16.0,
+   16
+  ],
+  "stall_cycles": [
+   5743.25,
+   6426
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "uniformS K32 fifo16 c8": {
+  "candidates": [
+   189.625,
+   239
+  ],
+  "inserts": [
+   149.8125,
+   190
+  ],
+  "max_fifo": [
+   16.0,
+   16
+  ],
+  "stall_cycles": [
+   881.375,
+   995
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "rowS_fp32 K128 fifoNone c8": {
+  "candidates": [
+   1174.4375,
+   1290
+  ],
+  "inserts": [
+   517.25,
+   612
+  ],
+  "max_fifo": [
+   893.1875,
+   896
+  ],
+  "stall_cycles": [
+   0.0,
+   0
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "rowS_fp32 K128 fifo4 c8": {
+  "candidates": [
+   524.625,
+   617
+  ],
+  "inserts": [
+   517.25,
+   612
+  ],
+  "max_fifo": [
+   4.0,
+   4
+  ],
+  "stall_cycles": [
+   2826.5,
+   3176
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "rowS_fp32 K128 fifo8 c8": {
+  "candidates": [
+   535.625,
+   629
+  ],
+  "inserts": [
+   517.25,
+   612
+  ],
+  "max_fifo": [
+   8.0,
+   8
+  ],
+  "stall_cycles": [
+   2833.3125,
+   3176
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "rowS_fp32 K128 fifo16 c8": {
+  "candidates": [
+   555.0,
+   650
+  ],
+  "inserts": [
+   517.25,
+   612
+  ],
+  "max_fifo": [
+   16.0,
+   16
+  ],
+  "stall_cycles": [
+   2844.1875,
+   3160
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "rowS_fp32 K128 fifo32 c8": {
+  "candidates": [
+   587.875,
+   684
+  ],
+  "inserts": [
+   517.25,
+   612
+  ],
+  "max_fifo": [
+   32.0,
+   32
+  ],
+  "stall_cycles": [
+   2841.625,
+   3112
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "rowS_fp32 K128 fifoNone c16": {
+  "candidates": [
+   1350.5,
+   1507
+  ],
+  "inserts": [
+   517.25,
+   612
+  ],
+  "max_fifo": [
+   893.1875,
+   896
+  ],
+  "stall_cycles": [
+   0.0,
+   0
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "rowS_fp32 K128 fifo16 c16": {
+  "candidates": [
+   557.625,
+   655
+  ],
+  "inserts": [
+   517.25,
+   612
+  ],
+  "max_fifo": [
+   16.0,
+   16
+  ],
+  "stall_cycles": [
+   5767.875,
+   6474
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ },
+ "rowS_fp32 K32 fifo16 c8": {
+  "candidates": [
+   188.75,
+   235
+  ],
+  "inserts": [
+   149.125,
+   188
+  ],
+  "max_fifo": [
+   16.0,
+   16
+  ],
+  "stall_cycles": [
+   880.25,
+   987
+  ],
+  "exposed": [
+   0.0,
+   0
+  ]
+ }
+}

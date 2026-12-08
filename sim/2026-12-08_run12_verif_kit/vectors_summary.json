@@ -1,0 +1,114 @@
+{
+ "axi16_real_L0_qkv_N30": {
+  "reads": 3136,
+  "run8_pieces": 606
+ },
+ "axi16_real_L13_o_N35": {
+  "reads": 3648,
+  "run8_pieces": 610
+ },
+ "axi16_real_L27_down_S25": {
+  "reads": 3936,
+  "run8_pieces": 316
+ },
+ "axi16_syn_m0_th2_promo": {
+  "reads": 1844,
+  "run8_pieces": 162
+ },
+ "axi16_syn_m1_d256": {
+  "reads": 392,
+  "run8_pieces": 81
+ },
+ "axi16_syn_m3_d256": {
+  "reads": 520,
+  "run8_pieces": 34
+ },
+ "axi16_syn_worst_d512": {
+  "reads": 2064,
+  "run8_pieces": 132
+ },
+ "stream_long": {
+  "note": "synthetic random bytes, 1024 reads (256 KB = the K stream of one kv head at context 2048), for bandwidth sweeps",
+  "start": 4096,
+  "n_reads": 1024,
+  "words": 4096,
+  "image_bytes": 266240
+ },
+ "stream_syn": {
+  "note": "synthetic random bytes, start 0x3100 (256-B but not 4 KB aligned), 37 reads (not a multiple of 4)",
+  "start": 12544,
+  "n_reads": 37,
+  "words": 148,
+  "image_bytes": 65536
+ },
+ "stream_realK": {
+  "note": "real Qwen3-0.6B layer 13 K cache (after k_norm + RoPE), wiki window 24, INT8 per (pos, head), layout [kv head][pos][128 B]; streams kv head 3",
+  "start": 49152,
+  "n_reads": 64,
+  "words": 256,
+  "image_bytes": 135168,
+  "kv_head": 3,
+  "positions": 128,
+  "score_rel_err_int8": 0.018522011745362856
+ },
+ "topk_real": {
+  "note": "real Qwen3-0.6B LM head quantised with one super-scale (Run-12 rule), N3.0 screen, golden front-end, wiki window 24 position 1, FP layers",
+  "key": "y_int (uniform-S head, default)",
+  "rows": 151936,
+  "K": 128,
+  "log2K": 7,
+  "tracker_stats_fifo16": {
+   "candidates": 507,
+   "inserts": 466,
+   "max_fifo": 16,
+   "stall_cycles": 2565,
+   "done": 953660,
+   "exposed": 0
+  }
+ },
+ "topk_real_rowS": {
+  "note": "as topk_real but per-row S_i (fallback key fp32(y_int*S_i))",
+  "key": "fp32(y_int*S_i) (per-row S, fallback)",
+  "rows": 151936,
+  "K": 128,
+  "log2K": 7,
+  "tracker_stats_fifo16": {
+   "candidates": 511,
+   "inserts": 468,
+   "max_fifo": 16,
+   "stall_cycles": 2581,
+   "done": 953660,
+   "exposed": 0
+  }
+ },
+ "topk_ties": {
+  "note": "synthetic, uniform-S key: 10 y values incl. -2^35, 2^35-1 and 0; many exact ties (lower row wins)",
+  "key": "y_int (uniform-S head, default)",
+  "rows": 4096,
+  "K": 16,
+  "log2K": 4,
+  "tracker_stats_fifo16": {
+   "candidates": 64,
+   "inserts": 26,
+   "max_fifo": 16,
+   "stall_cycles": 344,
+   "done": 19585,
+   "exposed": 0
+  }
+ },
+ "topk_ties_rowS": {
+  "note": "synthetic, fp32 key: as topk_ties with 4 S values incl. the FP16 subnormal floor",
+  "key": "fp32(y_int*S_i) (per-row S, fallback)",
+  "rows": 4096,
+  "K": 16,
+  "log2K": 4,
+  "tracker_stats_fifo16": {
+   "candidates": 89,
+   "inserts": 41,
+   "max_fifo": 16,
+   "stall_cycles": 423,
+   "done": 19585,
+   "exposed": 0
+  }
+ }
+}

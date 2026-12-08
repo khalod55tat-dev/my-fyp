@@ -1,0 +1,15 @@
+{
+ "note": "synthetic, uniform-S key: 10 y values incl. -2^35, 2^35-1 and 0; many exact ties (lower row wins)",
+ "key": "y_int (uniform-S head, default)",
+ "rows": 4096,
+ "K": 16,
+ "log2K": 4,
+ "tracker_stats_fifo16": {
+  "candidates": 64,
+  "inserts": 26,
+  "max_fifo": 16,
+  "stall_cycles": 344,
+  "done": 19585,
+  "exposed": 0
+ }
+}

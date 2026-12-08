@@ -1,0 +1,298 @@
+## engine read path (7 Run-8 cases x profiles x seeds)
+tb_engine_axi syn_m1_d256 seed 1 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 392 reads, 6272 beats, 3657 cycles, port util 42 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m1_d256 seed 1 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 392 reads, 6272 beats, 7618 cycles, port util 20 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m1_d256 seed 2 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 392 reads, 6272 beats, 3600 cycles, port util 43 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m1_d256 seed 2 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 392 reads, 6272 beats, 7769 cycles, port util 20 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m1_d256 seed 3 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 392 reads, 6272 beats, 3637 cycles, port util 43 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m1_d256 seed 3 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 392 reads, 6272 beats, 7613 cycles, port util 20 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m1_d256 seed 9 PAR 100 PRV 100 PRR 100 LAT 70-70 OUT 16 FAULT 0: 392 reads, 6272 beats, 3238 cycles, port util 48 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m1_d256 seed 9 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 4 FAULT 0: 392 reads, 6272 beats, 7046 cycles, port util 22 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m0_th2_promo seed 1 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 1844 reads, 29504 beats, 8930 cycles, port util 82 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m0_th2_promo seed 1 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 1844 reads, 29504 beats, 19276 cycles, port util 38 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m0_th2_promo seed 2 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 1844 reads, 29504 beats, 8918 cycles, port util 82 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m0_th2_promo seed 2 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 1844 reads, 29504 beats, 18751 cycles, port util 39 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m0_th2_promo seed 3 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 1844 reads, 29504 beats, 8875 cycles, port util 83 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m0_th2_promo seed 3 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 1844 reads, 29504 beats, 19158 cycles, port util 38 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m0_th2_promo seed 9 PAR 100 PRV 100 PRR 100 LAT 70-70 OUT 16 FAULT 0: 1844 reads, 29504 beats, 8006 cycles, port util 92 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m0_th2_promo seed 9 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 4 FAULT 0: 1844 reads, 29504 beats, 17235 cycles, port util 42 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m3_d256 seed 1 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 520 reads, 8320 beats, 4780 cycles, port util 43 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m3_d256 seed 1 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 520 reads, 8320 beats, 10001 cycles, port util 20 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m3_d256 seed 2 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 520 reads, 8320 beats, 4730 cycles, port util 43 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m3_d256 seed 2 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 520 reads, 8320 beats, 10041 cycles, port util 20 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m3_d256 seed 3 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 520 reads, 8320 beats, 4781 cycles, port util 43 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m3_d256 seed 3 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 520 reads, 8320 beats, 10099 cycles, port util 20 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m3_d256 seed 9 PAR 100 PRV 100 PRR 100 LAT 70-70 OUT 16 FAULT 0: 520 reads, 8320 beats, 4230 cycles, port util 49 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m3_d256 seed 9 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 4 FAULT 0: 520 reads, 8320 beats, 9115 cycles, port util 22 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_worst_d512 seed 1 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 2064 reads, 33024 beats, 9310 cycles, port util 88 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_worst_d512 seed 1 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 2064 reads, 33024 beats, 20018 cycles, port util 41 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_worst_d512 seed 2 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 2064 reads, 33024 beats, 9295 cycles, port util 88 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_worst_d512 seed 2 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 2064 reads, 33024 beats, 20024 cycles, port util 41 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_worst_d512 seed 3 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 2064 reads, 33024 beats, 9297 cycles, port util 88 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_worst_d512 seed 3 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 2064 reads, 33024 beats, 19902 cycles, port util 41 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_worst_d512 seed 9 PAR 100 PRV 100 PRR 100 LAT 70-70 OUT 16 FAULT 0: 2064 reads, 33024 beats, 8326 cycles, port util 99 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_worst_d512 seed 9 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 4 FAULT 0: 2064 reads, 33024 beats, 18360 cycles, port util 44 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L0_qkv_N30 seed 1 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 3136 reads, 50176 beats, 14381 cycles, port util 87 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L0_qkv_N30 seed 1 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 3136 reads, 50176 beats, 31056 cycles, port util 40 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L0_qkv_N30 seed 2 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 3136 reads, 50176 beats, 14367 cycles, port util 87 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L0_qkv_N30 seed 2 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 3136 reads, 50176 beats, 30551 cycles, port util 41 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L0_qkv_N30 seed 3 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 3136 reads, 50176 beats, 14379 cycles, port util 87 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L0_qkv_N30 seed 3 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 3136 reads, 50176 beats, 31023 cycles, port util 40 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L0_qkv_N30 seed 9 PAR 100 PRV 100 PRR 100 LAT 70-70 OUT 16 FAULT 0: 3136 reads, 50176 beats, 12934 cycles, port util 96 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L0_qkv_N30 seed 9 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 4 FAULT 0: 3136 reads, 50176 beats, 27852 cycles, port util 45 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L13_o_N35 seed 1 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 3648 reads, 58368 beats, 17895 cycles, port util 81 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L13_o_N35 seed 1 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 3648 reads, 58368 beats, 38503 cycles, port util 37 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L13_o_N35 seed 2 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 3648 reads, 58368 beats, 17964 cycles, port util 81 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L13_o_N35 seed 2 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 3648 reads, 58368 beats, 38186 cycles, port util 38 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L13_o_N35 seed 3 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 3648 reads, 58368 beats, 17894 cycles, port util 81 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L13_o_N35 seed 3 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 3648 reads, 58368 beats, 38252 cycles, port util 38 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L13_o_N35 seed 9 PAR 100 PRV 100 PRR 100 LAT 70-70 OUT 16 FAULT 0: 3648 reads, 58368 beats, 16134 cycles, port util 90 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L13_o_N35 seed 9 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 4 FAULT 0: 3648 reads, 58368 beats, 35103 cycles, port util 41 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L27_down_S25 seed 1 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 3936 reads, 62976 beats, 18584 cycles, port util 84 %, stall_scale 184, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L27_down_S25 seed 1 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 3936 reads, 62976 beats, 40181 cycles, port util 39 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L27_down_S25 seed 2 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 3936 reads, 62976 beats, 18580 cycles, port util 84 %, stall_scale 187, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L27_down_S25 seed 2 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 3936 reads, 62976 beats, 39980 cycles, port util 39 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L27_down_S25 seed 3 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 3936 reads, 62976 beats, 18640 cycles, port util 84 %, stall_scale 191, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L27_down_S25 seed 3 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 3936 reads, 62976 beats, 40055 cycles, port util 39 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L27_down_S25 seed 9 PAR 100 PRV 100 PRR 100 LAT 70-70 OUT 16 FAULT 0: 3936 reads, 62976 beats, 16710 cycles, port util 94 %, stall_scale 256, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi real_L27_down_S25 seed 9 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 4 FAULT 0: 3936 reads, 62976 beats, 36136 cycles, port util 43 %, stall_scale 0, 0 mismatches -> PASS
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+## engine negative controls (each must FAIL)
+tb_engine_axi syn_m1_d256 seed 3 PAR 70 PRV 80 PRR 90 LAT 40-160 OUT 16 FAULT 1: 392 reads, 6272 beats, 4471 cycles, port util 35 %, stall_scale 0, 258 mismatches -> FAIL
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m1_d256 seed 3 PAR 70 PRV 80 PRR 90 LAT 40-160 OUT 16 FAULT 2: 392 reads, 6272 beats, 4471 cycles, port util 35 %, stall_scale 0, 3 mismatches -> FAIL
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+tb_engine_axi syn_m1_d256 seed 3 PAR 70 PRV 80 PRR 90 LAT 40-160 OUT 16 FAULT 3: 392 reads, 6271 beats, 413600 cycles, port util 0 %, stall_scale 0, 2620 mismatches -> FAIL
+tb_engine_axi.sv:164: $finish called at 0 (1ps)
+## STREAM descriptor
+tb_stream_axi stream_syn seed 1 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 37 reads, 148 words, 305 cycles, eff 0.48, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_syn seed 1 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 37 reads, 148 words, 516 cycles, eff 0.28, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_syn seed 2 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 37 reads, 148 words, 300 cycles, eff 0.49, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_syn seed 2 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 37 reads, 148 words, 513 cycles, eff 0.28, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_syn seed 3 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 37 reads, 148 words, 299 cycles, eff 0.49, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_syn seed 3 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 37 reads, 148 words, 548 cycles, eff 0.27, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_realK seed 1 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 64 reads, 256 words, 414 cycles, eff 0.61, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_realK seed 1 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 64 reads, 256 words, 689 cycles, eff 0.37, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_realK seed 2 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 64 reads, 256 words, 429 cycles, eff 0.59, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_realK seed 2 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 64 reads, 256 words, 709 cycles, eff 0.36, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_realK seed 3 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 64 reads, 256 words, 408 cycles, eff 0.62, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_realK seed 3 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 64 reads, 256 words, 723 cycles, eff 0.35, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4481 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 1024 reads, 4096 words, 7250 cycles, eff 0.56, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4474 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 1024 reads, 4096 words, 7262 cycles, eff 0.56, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4461 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 1024 reads, 4096 words, 7233 cycles, eff 0.56, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+## STREAM staging-depth sweep (stream_long, 1024 reads)
+tb_stream_axi stream_long seed 1 STG 1 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 1 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6516 cycles, eff 0.62, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 1 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4619 cycles, eff 0.88, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 1 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4880 cycles, eff 0.83, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 1 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 1 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6532 cycles, eff 0.62, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 1 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4636 cycles, eff 0.88, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 1 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4905 cycles, eff 0.83, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 1 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 1 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6401 cycles, eff 0.63, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 1 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4624 cycles, eff 0.88, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 1 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4861 cycles, eff 0.84, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 1 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 1 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6473 cycles, eff 0.63, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 1 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4657 cycles, eff 0.87, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 1 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4885 cycles, eff 0.83, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 1 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 1 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6414 cycles, eff 0.63, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 1 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4669 cycles, eff 0.87, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 1 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4885 cycles, eff 0.83, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 2 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 2 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6400 cycles, eff 0.64, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4481 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 2 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4696 cycles, eff 0.87, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 2 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 2 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6346 cycles, eff 0.64, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4474 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 2 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4709 cycles, eff 0.86, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 2 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 2 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6269 cycles, eff 0.65, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4461 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 2 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4674 cycles, eff 0.87, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 2 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 2 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6329 cycles, eff 0.64, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4485 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 2 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4691 cycles, eff 0.87, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 2 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 2 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6327 cycles, eff 0.64, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 2 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4479 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 2 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4669 cycles, eff 0.87, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 4 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 4 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6374 cycles, eff 0.64, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 4 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4476 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 1 STG 4 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4701 cycles, eff 0.87, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 4 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 4 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6219 cycles, eff 0.65, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 4 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4452 cycles, eff 0.92, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 2 STG 4 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4703 cycles, eff 0.87, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 4 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 4 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6257 cycles, eff 0.65, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 4 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4469 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 3 STG 4 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4710 cycles, eff 0.86, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 4 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 4 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6230 cycles, eff 0.65, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 4 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4481 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 4 STG 4 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4726 cycles, eff 0.86, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 4 PVU 100 PAR 100 PRV 100 LAT 70-70 OUT 16 FAULT 0: 1024 reads, 4096 words, 4178 cycles, eff 0.98, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 4 PVU 100 PAR 100 PRV 100 LAT 20-400 OUT 16 FAULT 0: 1024 reads, 4096 words, 6184 cycles, eff 0.66, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 4 PVU 100 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4469 cycles, eff 0.91, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_long seed 5 STG 4 PVU 90 PAR 90 PRV 95 LAT 40-160 OUT 16 FAULT 0: 1024 reads, 4096 words, 4709 cycles, eff 0.86, 0 mismatches -> PASS
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+## STREAM negative controls (each must FAIL)
+tb_stream_axi stream_realK seed 3 STG 2 PVU 100 PAR 70 PRV 80 LAT 40-160 OUT 16 FAULT 1: 64 reads, 256 words, 483 cycles, eff 0.53, 2 mismatches -> FAIL
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_realK seed 3 STG 2 PVU 100 PAR 70 PRV 80 LAT 40-160 OUT 16 FAULT 2: 64 reads, 256 words, 483 cycles, eff 0.53, 1 mismatches -> FAIL
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+tb_stream_axi stream_realK seed 3 STG 2 PVU 100 PAR 70 PRV 80 LAT 40-160 OUT 16 FAULT 3: 64 reads, 243 words, 45600 cycles, eff 0.00, 58 mismatches -> FAIL
+tb_stream_axi.sv:83: $finish called at 0 (1ps)
+## top-K tracker
+tb_topk ../vectors/topk_real MODE u K 128 FAULT 0: 151936 rows, 466 replacements after the fill, 0 mismatches -> PASS
+tb_topk.sv:46: $finish called at 0 (1ps)
+tb_topk ../vectors/topk_real_rowS MODE f K 128 FAULT 0: 151936 rows, 468 replacements after the fill, 0 mismatches -> PASS
+tb_topk.sv:46: $finish called at 0 (1ps)
+tb_topk ../vectors/topk_ties MODE u K 16 FAULT 0: 4096 rows, 26 replacements after the fill, 0 mismatches -> PASS
+tb_topk.sv:46: $finish called at 0 (1ps)
+tb_topk ../vectors/topk_ties_rowS MODE f K 16 FAULT 0: 4096 rows, 41 replacements after the fill, 0 mismatches -> PASS
+tb_topk.sv:46: $finish called at 0 (1ps)
+## top-K negative control (must FAIL)
+tb_topk ../vectors/topk_ties MODE u K 16 FAULT 1: 4096 rows, 431 replacements after the fill, 16 mismatches -> FAIL
+tb_topk.sv:46: $finish called at 0 (1ps)
+PASS lines: 138, FAIL lines: 7

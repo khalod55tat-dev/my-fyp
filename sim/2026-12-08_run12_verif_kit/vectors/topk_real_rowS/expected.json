@@ -1,0 +1,15 @@
+{
+ "note": "as topk_real but per-row S_i (fallback key fp32(y_int*S_i))",
+ "key": "fp32(y_int*S_i) (per-row S, fallback)",
+ "rows": 151936,
+ "K": 128,
+ "log2K": 7,
+ "tracker_stats_fifo16": {
+  "candidates": 511,
+  "inserts": 468,
+  "max_fifo": 16,
+  "stall_cycles": 2581,
+  "done": 953660,
+  "exposed": 0
+ }
+}

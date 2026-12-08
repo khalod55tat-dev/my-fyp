@@ -1,0 +1,7 @@
+{
+ "note": "synthetic random bytes, 1024 reads (256 KB = the K stream of one kv head at context 2048), for bandwidth sweeps",
+ "start": 4096,
+ "n_reads": 1024,
+ "words": 4096,
+ "image_bytes": 266240
+}

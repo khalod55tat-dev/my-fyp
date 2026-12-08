@@ -17,6 +17,7 @@ All simulation and modelling work runs here, in the repo. It is code-first and r
 3. ~~Cycle-level engine model~~: done in Run 9 (`2026-12-07_run9_cycle_model/`, model `model/cycle/bitsieve_cycle.py`).
 4. ~~LM-head study~~: done in Run 10 (`2026-12-07_run10_lm_head/`).
 5. ~~VU / inter-matrix time~~: done in Run 11 (`2026-12-08_run11_vu_token/`).
+6. ~~Testbench upgrades (randomised AXI back-pressure, STREAM + top-K vectors)~~: done in Run 12 (`2026-12-08_run12_verif_kit/`).
 
 **Studies so far**
 | Folder | Study |
@@ -28,3 +29,4 @@ All simulation and modelling work runs here, in the repo. It is code-first and r
 | `2026-12-07_run9_cycle_model/` | Run 9: cycle-level KV260 engine model on real Qwen3 plans → tok/s, outstanding reads, dispatch, reduce/front-end rates |
 | `2026-12-07_run10_lm_head/` | Run 10: LM-head study on real Qwen3-0.6B hidden states: INT8 / INT4 / keep-list / per-token / tiered heads and the two-pass head, with KV260 cycle-model times |
 | `2026-12-08_run11_vu_token/` | Run 11: full decode-token time (engine cycle model + op-level VU, attention, KV stream, firmware), context sweep, VU sizing, KV stream mode |
+| `2026-12-08_run12_verif_kit/` | Run 12: pre-RTL verification kit: golden agu16 / STREAM / top-K tracker, LM-head ranking study (uniform-S head), new vectors, clocked SV testbenches with a randomised AXI BFM (138 PASS, 7 planted faults FAIL) |

@@ -366,3 +366,133 @@ def reference_int(t, r, s8, x, tiers, promo_cols=None):
 def to_float(y_int, S, sx):
     """Final VU scaling: y = s_x * S_i * y_int / 16."""
     return sx * S.astype(np.float64) * y_int / 16.0
+
+
+# =============================== Run 12 (2026-12-08 PM): AXI 16-beat split, STREAM mode, top-K tracker ===============================
+RD_BEATS = 16                                 # A3 §6.3 (Run 9): every HP read is 16 beats (256 B) or the tail of a run
+
+
+def agu16(e, tau, lay):
+    """The AXI reads one plan entry really issues (A3 §6.3, Run 9 rule): agu() 4 KB pieces cut into reads of <= 16 beats.
+    Every read starts 16-B aligned and never crosses 4 KB (a 4 KB piece is a whole number of 256-B chunks except for
+    the 1 KB scale burst, which is 4 reads). Returns [(addr, nbeats)]."""
+    out = []
+    for a, nb in agu(e, tau, lay):
+        while nb > 0:
+            k = min(nb, RD_BEATS); out.append((a, k)); a += 16 * k; nb -= k
+    return out
+
+
+# ---- STREAM mode (descriptor mode 2, A3 §6.4 / §7.1, Run 11; reorder contract fixed in Run 12) ----
+def stream_descriptor(start, n_reads, consumer=0, tag=0):
+    """w0 mode = 2; w1 = n_reads (256-B reads); w2 = start offset (256-B aligned); w5[31:16] = VU consumer id
+    (0 K stream, 1 V stream, 2 LM-head pass-2 rows; informative); w7[31:29] = tag."""
+    assert start % CHUNK == 0 and 0 < n_reads < (1 << 32)
+    return [M2, n_reads, start, 0, 0, (consumer & 0xFFFF) << 16, 0, (tag & 7) << 29]
+
+
+def stream_reads(desc, S=4):
+    """Read k (k = 0 .. n-1) covers bytes [start + 256k, +256) and is issued by slice k mod S as one 16-beat read
+    (256-B aligned, so it never crosses 4 KB). Returns [(slice, addr, nbeats)] in global read order."""
+    start, n = desc[2], desc[1]
+    return [(k % S, start + CHUNK * k, RD_BEATS) for k in range(n)]
+
+
+def stream_fifo(img, desc, S=4, word=64):
+    """Reorder contract (Run 12 [spec]): each slice lands its 256-B read in a per-slice staging buffer; the VU input FIFO
+    drains reads in global order k = 0, 1, 2 ... at 64 B per cycle (4 words per read), so the VU sees the region in plain
+    address order regardless of HP latency or which slice is late. Returns (n_words, 64) uint8."""
+    start, n = desc[2], desc[1]
+    return img[start:start + n * CHUNK].reshape(-1, word)
+
+
+# ---- LM-head top-K tracker (A3 §6.6, Run 10; key and tie rule fixed in Run 12) ----
+def f32_bits(v):
+    return np.asarray(v, np.float32).view(np.uint32).astype(np.uint64)
+
+
+def topk_key(y_int, S=None):
+    """Tracker key per row.
+    S = None (Run 12 default [spec]): the LM head is quantised with ONE super-scale for the whole matrix (A3 §4 head rule), so
+      the logit order is the order of y_int itself; key = y_int (36-bit signed), ordered form ok = y_int + 2^35.
+    S given (fallback [spec]): per-row FP16 super-scales; f = fp32( fp32(y_int) * fp32(S_i) ), IEEE RNE both steps;
+      ok = ~bits(f) if negative else bits(f) | 2^31 (monotone in f).
+    (The common positive factor s_x/16 never changes the order and is left out.) Ties on ok go to the lower row id:
+    the compared value is {ok, ~row[17:0]}. Returns (key value, ok)."""
+    y = np.asarray(y_int, np.int64)
+    if S is None: return y, (y + (1 << 35)).astype(np.uint64)
+    f = (y.astype(np.float32) * np.asarray(S, np.float16).astype(np.float32)).astype(np.float32)
+    u = f32_bits(f)
+    ok = np.where(u >> 31 == 1, (~u) & 0xFFFFFFFF, u | 0x80000000).astype(np.uint64)
+    return f, ok
+
+
+def topk_reference(y_int, S, K):
+    """S = None: uniform-S head (key = y_int). """
+    return _topk_ref(y_int, S, K)
+
+
+def _topk_ref(y_int, S, K):
+    """The K rows with the largest {ok, ~row}, sorted by that value descending. Returns (rows, f32 keys)."""
+    f, ok = topk_key(y_int, S)
+    rows = np.arange(len(ok), dtype=np.int64)
+    order = np.lexsort((rows, -ok.astype(np.float64)))[:K]          # ok < 2^36 is exact in float64
+    return order, f[order]
+
+
+def topk_tracker(y_int, S, K, lanes=4, c_ins=8, fifo_depth=None, rows_per_tile=T, cyc_per_tile=None, red_cyc=256):
+    """Behavioural tracker with timing (A3 §6.6, Run 12 [spec]).
+    Rows arrive from the tile-end reduce at `lanes` rows/cycle (tile τ's 1024 rows start at τ·cyc_per_tile; None = back to back).
+    Fill phase: the first K rows are written straight into the BRAM (4 per cycle, no compare), then one heapify of
+    ceil(K/2)·log2(K) cycles. Afterwards a 4-wide pre-filter compares each row with the threshold register (= the heap
+    minimum, updated after every insert); rows above it enter an insert FIFO; the heap takes one every c_ins cycles,
+    re-compares with the live minimum and replaces it if larger. A full FIFO stalls the reduce.
+    Returns (rows sorted by {ok, ~row} descending, f32 keys, stats)."""
+    import heapq
+    from collections import deque
+    f, ok = topk_key(y_int, S)
+    n = len(ok); okl = ok.tolist()
+    val = lambda j: (okl[j] << 18) | (~j & 0x3FFFF)
+    heap, fifo = [], deque(); thr = None; busy = 0
+    st = dict(candidates=0, inserts=0, max_fifo=0, stall_cycles=0)
+    lg = max(1, int(np.ceil(np.log2(K))))
+
+    def service(until):
+        nonlocal busy, thr
+        while fifo:
+            v, ta = fifo[0]; start = max(busy, ta)
+            if start > until: break
+            fifo.popleft(); busy = start + c_ins
+            if v > heap[0]: heapq.heapreplace(heap, v); st["inserts"] += 1
+            thr = heap[0]
+
+    t = 0; j = 0
+    tiles = (n + rows_per_tile - 1) // rows_per_tile
+    last_row_t = 0
+    for tau in range(tiles):
+        if cyc_per_tile is not None: t = max(t, tau * cyc_per_tile)
+        end = min(n, (tau + 1) * rows_per_tile)
+        while j < end:
+            service(t)
+            b = range(j, min(end, j + lanes))
+            if len(heap) < K:
+                for q in b:
+                    if len(heap) < K: heap.append(val(q))
+                    else:  # rest of this beat after the fill
+                        fifo.append((val(q), t)); st["candidates"] += 1
+                if len(heap) == K and thr is None:
+                    heapq.heapify(heap); thr = heap[0]; busy = t + (K // 2) * lg
+                j = b[-1] + 1; t += 1; continue
+            new = [val(q) for q in b if val(q) > thr]
+            if fifo_depth is not None and len(fifo) + len(new) > fifo_depth:
+                st["stall_cycles"] += 1; t += 1; continue
+            for v in new: fifo.append((v, t))
+            st["candidates"] += len(new); st["max_fifo"] = max(st["max_fifo"], len(fifo))
+            j = b[-1] + 1; t += 1
+        last_row_t = t
+    service(float("inf"))
+    st["done"] = int(max(busy, last_row_t)); st["exposed"] = int(max(0, busy - last_row_t))
+    if thr is None: heapq.heapify(heap)
+    top = sorted(heap, reverse=True)[:K]
+    rows = np.array([(~v) & 0x3FFFF for v in top], np.int64)
+    return rows, f[rows], st

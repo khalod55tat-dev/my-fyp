@@ -1,0 +1,7 @@
+{
+ "note": "synthetic random bytes, start 0x3100 (256-B but not 4 KB aligned), 37 reads (not a multiple of 4)",
+ "start": 12544,
+ "n_reads": 37,
+ "words": 148,
+ "image_bytes": 65536
+}

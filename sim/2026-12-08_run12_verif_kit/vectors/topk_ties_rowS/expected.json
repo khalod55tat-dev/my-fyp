@@ -1,0 +1,15 @@
+{
+ "note": "synthetic, fp32 key: as topk_ties with 4 S values incl. the FP16 subnormal floor",
+ "key": "fp32(y_int*S_i) (per-row S, fallback)",
+ "rows": 4096,
+ "K": 16,
+ "log2K": 4,
+ "tracker_stats_fifo16": {
+  "candidates": 89,
+  "inserts": 41,
+  "max_fifo": 16,
+  "stall_cycles": 423,
+  "done": 19585,
+  "exposed": 0
+ }
+}

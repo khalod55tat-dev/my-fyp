@@ -1,0 +1,10 @@
+{
+ "note": "real Qwen3-0.6B layer 13 K cache (after k_norm + RoPE), wiki window 24, INT8 per (pos, head), layout [kv head][pos][128 B]; streams kv head 3",
+ "start": 49152,
+ "n_reads": 64,
+ "words": 256,
+ "image_bytes": 135168,
+ "kv_head": 3,
+ "positions": 128,
+ "score_rel_err_int8": 0.018522011745362856
+}
