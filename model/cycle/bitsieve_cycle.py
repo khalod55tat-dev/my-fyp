@@ -22,7 +22,9 @@ Timing rules (all in PL cycles at f_pl):
   front-end     : desc fetch (L + 8) -> pass 1 (d_in/4) -> scan (15) -> pass 2 + planner at p2 columns/cycle; group g's
                   unit is available when its plan entries exist (overlap, A3 §6.1 step 5).
   matrix end    : last drain, then the last tile's reduce (1024/red rows per cycle) -> done. Earlier tiles' reduces overlap.
-The model is engine-only: VU work between matrices (norms, RoPE, attention, SiLU) is not included.
+The model is engine-only: VU work between matrices (norms, RoPE, attention, SiLU) is not included here; Run 11 adds it in
+model/cycle/bitsieve_vu.py (token timeline). Run 11 also adds the cfg options desc_prefetch and hist_fused (default off)
+and returns the per-tile reduce end times (red_end).
 """
 import heapq, math, sys, os
 import numpy as np
@@ -73,7 +75,10 @@ def sim_matrix(per_group, d_in, n_tiles, cfg, t0=0.0):
     R = cfg["peak"] * cfg["eta"] / 16 / cfg["f"]          # sustained DRAM beats per PL cycle
     svc = 16.0 / R; pen = cfg["pen_ns"] / cyc_ns
     # front-end
-    t_desc = t0 + L + 8; t_scan = t_desc + d_in / 4 + 15
+    # Run 11 options: desc_prefetch = descriptor already fetched during the previous VU step (no L + 8);
+    # hist_fused = the VU's INT8 quantise pass also fills the 15-bin histogram, so pass 1 is not on the critical path.
+    t_desc = t0 + (0 if cfg.get("desc_prefetch") else L + 8)
+    t_scan = t_desc + (0 if cfg.get("hist_fused") else d_in / 4) + 15
     n_groups = d_in // A.G; ready = {}
     t = t_scan
     for g in range(n_groups):
@@ -146,6 +151,7 @@ def sim_matrix(per_group, d_in, n_tiles, cfg, t0=0.0):
     return dict(t0=t0, t_first_issue=first_issue, t_cons=t_cons, t_done=t_done, beats=busy_beats,
                 beats_slice=beats, stall_scale=sum(stall_scale), buf_violations=viol,
                 port_util=busy_beats / (S * (t_cons - first_issue)), units=len(queue),
+                red_end=[red_end[k] for k in range(n_tiles)],
                 t_fe_scan=t_scan, unit_log=unit_log if cfg.get("log") else None)
 
 

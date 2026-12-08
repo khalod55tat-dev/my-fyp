@@ -1,0 +1,6 @@
+[["diagrams/daily/R11_1_Decode_Step_VU_KV_F6.png", "Figure R11.1 (format F6, CPU-microarchitecture). One decode step on the KV260: PicoRV32 command list, engine, VU, and the new KV stream mode through the engine's 4 HP ports; embedded real charts R11.3 and R11.4 [sim]."],
+ ["diagrams/solid_v2/S4v2_Tiering_KV260_F5.png", "Figure R11.2 (format F5 + F3-style plot): solid S4 redrawn. Budget-exact tiering: histogram, scan and two admit tests per column, with a real Qwen3-0.6B activation (layer 14 gate;up) scanned by the A3.1 golden model [meas]."],
+ ["sim/2026-12-08_run11_vu_token/R11_2_ladder.png", "Figure R11.3 (chart, hatched bars). Cumulative fixes at context 512 for three configurations [sim]."],
+ ["sim/2026-12-08_run11_vu_token/R11_3_context.png", "Figure R11.4 (chart, line plot over a swept knob). tok/s and BitSieve speed-up vs context length; dashed = KV via HPC0 (A3.1) [sim]."],
+ ["sim/2026-12-08_run11_vu_token/R11_4_breakdown.png", "Figure R11.5 (chart, timeline breakdown). Where a token's time goes, A3.1 vs Run-11 VU, context 512 [sim]."],
+ ["sim/2026-12-08_run11_vu_token/R11_5_vu_sizing.png", "Figure R11.6 (chart, heat map). VU sizing: element lanes E x INT8 MAC/cycle M, context 512 and 2048 [sim]."]]

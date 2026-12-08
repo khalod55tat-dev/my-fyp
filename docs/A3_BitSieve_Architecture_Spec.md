@@ -1,9 +1,9 @@
 # BitSieve A3: Architecture Specification (implementation baseline)
 
-**Version:** A3.1, 2026-12-05, updated 2026-12-07 (Run 10). A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec). Run 6 (5 Dec PM, Qwen3-0.6B) corrected §4 mode use, §8 quantiser and the §9 operating point. Run 7 (6 Dec AM) refined the §8 allocator (probe-calibrated model + low-bit floor) and the §8 quantiser rule (RTN for nested planes), and added StrataFlux to §1. Run 8 (6 Dec PM, golden model + test vectors) fixed bit-level encodings (§4, §6.2, §7.1), widened the partial-y / reduce path to 36 b (§2, §6.6), removed the per-tile slice barrier (§6.3) and dropped M2 from RTL v1 (§4). Run 9 (7 Dec AM, cycle-level model) fixed the HP-port read rules (§6.3: 256-B reads, 16 outstanding, look-ahead claim), the pass-2 and reduce rates (§6.1, §6.6), added the HP1/HP2 port-sharing note (§3) and replaced the §9 estimate with simulated tok/s. Run 10 (7 Dec PM, LM-head study) replaced the INT8 LM head with a **two-pass head** (§4, §5, §6.6, §7.1, §7.4, §9): an N3.0 screen of all rows on the engine, then the top-K rows (K = 128) recomputed at INT8 on the VU from a row-major copy.
+**Version:** A3.1, 2026-12-05, updated 2026-12-08 (Run 11). A3.1 makes the **KV260 the main board** (the lab confirmed access on 5 Dec). Run 6 (5 Dec PM, Qwen3-0.6B) corrected §4 mode use, §8 quantiser and the §9 operating point. Run 7 (6 Dec AM) refined the §8 allocator (probe-calibrated model + low-bit floor) and the §8 quantiser rule (RTN for nested planes), and added StrataFlux to §1. Run 8 (6 Dec PM, golden model + test vectors) fixed bit-level encodings (§4, §6.2, §7.1), widened the partial-y / reduce path to 36 b (§2, §6.6), removed the per-tile slice barrier (§6.3) and dropped M2 from RTL v1 (§4). Run 9 (7 Dec AM, cycle-level model) fixed the HP-port read rules (§6.3: 256-B reads, 16 outstanding, look-ahead claim), the pass-2 and reduce rates (§6.1, §6.6), added the HP1/HP2 port-sharing note (§3) and replaced the §9 estimate with simulated tok/s. Run 10 (7 Dec PM, LM-head study) replaced the INT8 LM head with a **two-pass head** (§4, §5, §6.6, §7.1, §7.4, §9): an N3.0 screen of all rows on the engine, then the top-K rows (K = 128) recomputed at INT8 on the VU from a row-major copy. Run 11 (8 Dec AM, VU + inter-matrix time) gave the first **full-token** time and moved the VU's bulk reads (KV cache, pass-2 rows) from HPC0 to the engine's 4 HP ports (**KV stream mode**, §3, §6.4, §7.1), and added a VU command queue, a VU-filled histogram, tile-streamed VU post-processing, a 64 KB scratchpad and online softmax (§3.1, §6.1, §7.4, §9).
 - Supersedes A2 (`A2_BitSieve_Final_Architecture.md`) and its §7 change notes.
 - Inputs: the A2 brainstorm, Day 1–2 and Runs 3–10 of the research runs, and the bit-exact models (**`model/golden/bitsieve_a3.py`**, the A3.1 golden model from Run 8; `model/bitsieve_accuracy.py`). The A2-era `model/golden/bitsieve_model.py` is kept for history only.
-- **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`; S1 in Run 6, S3 in Run 7, S7 in Run 8, S5 in Run 9, S2 in Run 10).
+- **Figures:** the solid set S1–S10 (`diagrams/solid/`), being redrawn in the reference formats F1–F6 (`diagrams/solid_v2/`; S1 in Run 6, S3 in Run 7, S7 in Run 8, S5 in Run 9, S2 in Run 10, S4 in Run 11).
 - **Rule:** a research run that changes the design edits the affected section *and* adds a dated line to §12.
 
 Number labels:
@@ -88,7 +88,8 @@ Common to both boards:
 - **Memory paths:**
   - Engine slices → S_AXI_HP0…3_FPD.
   - **Run 9 note:** HP1 and HP2 share one DDR-controller port (HP0 and HP3 have their own). Under saturation with equal QoS, HP1/HP2 each get about half the share of HP0/HP3 (Serrano-Cases et al., ECRTS 2021). For BitSieve each HP port is capped at 4 GB/s and dynamic dispatch absorbs slower slices, so we expect little loss [est], but bring-up must measure per-port bandwidth and, if needed, raise the HP1/HP2 read QoS (AFIFM registers).
-  - VU (KV cache read/write) → S_AXI_HPC0.
+  - VU bulk reads (KV cache K/V streams, LM-head pass-2 rows) → **the engine's HP0…3 in KV stream mode** (Run 11; §6.4, §7.1): the engine is idle during attention, so its 4 slices act as a 64 B/cycle DMA into the VU. A3.1 had the VU on S_AXI_HPC0 (one port, 4 GB/s): attention at context 512 then takes 7.5 ms per token instead of 1.9 ms, and the full token drops from 57.9 to 43.7 tok/s at N3.0 [sim, Run 11].
+  - VU small traffic (KV append writes, norm γ vectors) → S_AXI_HPC0.
   - PicoRV32 → DDR window via HPC1 (descriptors, small data).
 - **Addressing:** the descriptor bases are 32-bit **offsets** into the BitSieve DDR region. Its 40-bit base is a CSR written by the PS at boot.
 
@@ -99,7 +100,7 @@ Common to both boards:
 | 0x0000_0000 – 0x0000_FFFF | Firmware BRAM (64 KB) |
 | 0x1000_0000 | UART (A7-Lite) / PS mailbox (KV260) |
 | 0x1100_0000 | BitSieve CSRs + monitor counters (AXI-Lite; same registers as `bs.stat`) |
-| 0x1200_0000 – 0x1200_7FFF | Scratchpad (x, y, VU temporaries) |
+| 0x1200_0000 – 0x1200_FFFF | Scratchpad, **64 KB** (Run 11; was 32 KB): h, x, y, q, softmax blocks, VU temporaries |
 | 0x1300_0000 | VU control |
 | 0x8000_0000 – 0xBFFF_FFFF | 1 GB DDR window into the BitSieve region (KV260: via HPC1 + base CSR; A7-Lite: 512 MB DDR3) |
 
@@ -109,6 +110,14 @@ At KV260 speeds, attention is no longer small. At 512 context it needs ≈ 58.7 
 - 128 MAC/cycle cuts this to ≈ 1.8 ms [est].
 
 **Spec:** the KV260 VU has **≥ 64, target 128 INT8 MAC/cycle**, on DSP48E2s (the K26 has 1,248), plus LUT exp / rsqrt / SiLU. The A7-Lite VU stays at 16 MAC/cycle.
+
+**Run 11 (full-token model, `sim/2026-12-08_run11_vu_token/`, `model/cycle/bitsieve_vu.py`) [sim, op-level VU + cycle-level engine]:**
+- **Attention is bandwidth-bound, not MAC-bound.** Per layer and token it streams 2 × 8 × ctx × 130 B (INT8 K and V + FP16 scales). With KV stream mode (4 HP ports, 64 B/cycle) and GQA 2 (each K/V byte feeds 2 MACs) the ports deliver exactly enough for **128 MAC/cycle**: M = 256 gains nothing with INT8 KV, M = 64 loses 9 % of the token at ctx 512 and 24 % at ctx 2048. Attention ≈ 1.9 ms per token at ctx 512 (0.5 at 128, 7.5 at 2048).
+- **Element lanes: E = 16** (FP16/fixed, with the SFU LUTs). All element-wise passes of a layer take ≈ 12 µs (0.33 ms per token); E = 4 costs only 2.5 % of the token, E = 64 gains 0.7 %.
+- **VU command queue [spec]:** the PicoRV32 writes one command list per layer (VU ops and `bs` descriptors); the VU sequencer runs it. Saves ≈ 0.1 ms per token (firmware at ≈ 40 cycles per command otherwise).
+- **Tile-streamed post-processing [spec]:** the VU scales / norms / RoPEs / SiLUs the outputs of tile τ while the engine streams tile τ+1 (qkv, gate;up); only the last tile's share is exposed (saves 0.16 ms per token).
+- **Online softmax in 256-position blocks [spec]:** the scratchpad peak stays at ≈ 29 KB at any context (buffering the scores of all heads needs 47 KB at ctx 1024 and 142 KB at 4096). Scratchpad sized **64 KB** (2 URAM blocks) for headroom.
+- INT4 KV (time only): +0.2 % at M = 128; +5.7 % at ctx 512 and +32 % at ctx 4096 only with M = 256.
 
 ## 4. Data formats (Figures S5, S7)
 
@@ -172,6 +181,7 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
    - the boundary bin b_hi is the bin where cum first exceeds N_hi;
    - all bins above it are taken whole, and r_hi = N_hi − cum(bins > b_hi) of its columns are admitted;
    - the same rule gives b_any and r_any;
+   - **Run 11 option (hist_fused) [spec]:** the VU's INT8 quantise pass of x fills the 15-bin histogram at its own rate (16 columns/cycle; 16 log-bin encoders + an adder per bin), so pass 1 leaves the critical path and only the 15-cycle scan stays exposed (saves 0.2 ms per token, ≈ 1 % [sim]);
    - budgets: N_hi and N_any come from descriptor w7 as exact column counts (Run 8; see §7.1).
    - Encoding of the scan result (Run 8): b_full = the lowest bin taken whole (15 = none), r = columns admitted from bin b_full − 1.
 4. **Pass 2, tier map**, in column order, at **4 columns/cycle** (Run 9: 1 column/cycle costs +0.6 % layer time [sim]):
@@ -218,6 +228,7 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
 ### 6.4 Stream router (one per slice)
 - In-order tags {region, plane, col} come from a FIFO of the slice's plan entries.
 - SC beats go to the scale buffer; N0/N1 beats go to the operand path and lanes.
+- **KV stream mode (Run 11) [spec]:** for a descriptor with mode = 2 (STREAM; the code freed by M2), the AGU reads one contiguous region (start, length) split over the 4 slices in 256-B reads, and the router sends every beat to the VU input FIFO (16 B per slice per cycle = 64 B/cycle) instead of the lanes. Used for the K and V streams of attention and the LM-head pass-2 rows. Cost: a 2:1 mux per router and a 64-B/cycle FIFO into the VU.
 - No tag RAM.
 
 ### 6.5 Operand table and lanes (multiplier-free, per slice)
@@ -258,7 +269,7 @@ Overview: a **shared front-end** feeds **S replay slices** (S = 4 on the KV260, 
 ### 7.1 Descriptor (32 B)
 | Word | Fields |
 |---|---|
-| w0 | mode[1:0], promo_en[2], theta[5:3], frac_hi[15:8], frac_any[23:16] (informative only since Run 8), irq_en[24], **topk_en[25], log2K[29:26]** (Run 10; LM head only) |
+| w0 | mode[1:0] (0 M0, 1 M1, **2 STREAM (Run 11, KV stream mode; w2 = start offset, w1 = length in 256-B reads)**, 3 M3), promo_en[2], theta[5:3], frac_hi[15:8], frac_any[23:16] (informative only since Run 8), irq_en[24], **topk_en[25], log2K[29:26]** (Run 10; LM head only) |
 | w1 | d_in[15:0], n_tiles[31:16] |
 | w2 | N0_base (offset into the BitSieve DDR region) |
 | w3 | N1_base (0 if no N1) |
@@ -292,9 +303,10 @@ Derived figures:
 - UBR = useful / achieved.
 
 ### 7.4 Firmware: one decode step (per layer)
-1. VU: RMSNorm → x.
+0. **(Run 11)** The PicoRV32 writes the layer's command list into the VU command queue; the VU sequencer issues the VU ops and `bs` descriptors in order, prefetching each descriptor during the preceding VU step.
+1. VU: RMSNorm → x (the quantise pass also fills the engine histogram).
 2. `bs` qkv.
-3. VU: RoPE, KV append, attention.
+3. VU: RoPE, KV append (HPC0 write), attention: K then V streamed through the engine's HP ports (STREAM descriptors), online softmax in 256-position blocks.
 4. `bs` o → VU: residual add + RMSNorm.
 5. `bs` gate;up → VU: SiLU·mul.
 6. `bs` down → VU: residual add.
@@ -352,6 +364,23 @@ Quality = KL to the FP model on real Qwen3-0.6B (40 wiki windows / 12 code windo
 - Head only (FP layers): the screen's top-32 always contains the FP argmax (2 912 positions); greedy top-1 = the INT8 head's.
 - A per-token 8-b column choice beats a static outlier keep-list at equal bytes (KL 0.0158 vs 0.0177 at 4.25 b/w).
 
+### Run 11: full token (engine + VU + attention + firmware) [sim; `sim/2026-12-08_run11_vu_token/`]
+Engine: the Run-9 cycle model on real plans (nominal DRAM); head pass 1 from Run 10; VU, attention and firmware from the op-level model `model/cycle/bitsieve_vu.py` (E = 16 lanes, M = 128 MAC/cycle). Context 512.
+
+| Layers + head | engine only | A3.1 VU (KV via HPC0) | Run-11 VU (KV via 4 HP ports + overlaps) |
+|---|---|---|---|
+| Dense INT4 + INT8 head | 40.9 | 30.9 | 38.1 |
+| Dense INT4 + INT4 head | 51.1 | 36.4 | 46.8 |
+| N3.0 + INT8 head | 46.6 | 34.1 | 43.0 |
+| **N3.0 + two-pass head (thesis point)** | 64.8 | 42.8 | **57.9** |
+| S2.5 + two-pass head | 73.1 | 46.2 | 64.4 |
+
+- **Thesis point vs dense INT4 + INT8 head: 1.52× (engine only 1.58×); vs dense INT4 + INT4 head: 1.24×** at context 512.
+- The speed-up **falls with context**, because BitSieve does not reduce KV bytes: at ctx 128 / 1024 / 2048 / 4096 the N3.0 point gives 63.0 / 52.3 / 43.8 / 33.0 tok/s, i.e. 1.57× / 1.47× / 1.40× / 1.30× over dense INT4 + INT8 head. State the context with every tok/s figure.
+- Where the N3.0 token goes (17.3 ms): engine layers 11.35 ms, LM head 3.84, attention 1.90, VU element-wise 0.17, firmware ≈ 0.
+- Fix ladder at N3.0 (tok/s): A3.1 42.8 → descriptor prefetch 42.8 → fused histogram 43.2 → tile-streamed VU 43.5 → command queue 43.7 → **KV via 4 HP ports 57.9**. The KV path is the only large fix.
+- A7-Lite (Qwen3 for comparison, 16-MAC VU at 100 MHz): attention is MAC-bound (36.9 ms per token at ctx 512); N3.0 + INT8 head 4.0 tok/s at ctx 512 (4.4 at 128).
+
 ### Earlier analytical estimate (A3.1, 5 Dec) [est]
 
 **KV260 (main)** (`sim/2026-12-05_kv260_platform_estimate/`):
@@ -407,7 +436,7 @@ Quality = KL to the FP model on real Qwen3-0.6B (40 wiki windows / 12 code windo
    - scale stalls.
    - Output: tok/s.
 4. ~~**LM-head study**~~: done in Run 10 (two-pass head). Left: top-K tracker RTL, sampling with mixed-precision tails, the A7-Lite head (no room for the row copy).
-5. **VU design for 128 MAC/cycle** attention, and the KV-cache layout.
+5. **VU design for 128 MAC/cycle** attention, and the KV-cache layout. Run 11: sizing and data path fixed (E = 16, M = 128, KV stream mode via the engine HP ports, online softmax, 64 KB scratchpad, command queue); KV layout [layer][kv head][pos][128] INT8 + FP16 scale per (pos, head). Left: VU RTL; reducing KV bytes for long contexts (SparQ-style |q| channel selection, backlog).
 6. **KV260 bring-up path:**
    - PS loader + mailbox;
    - HP port configuration;
@@ -435,3 +464,4 @@ Quality = KL to the FP model on real Qwen3-0.6B (40 wiki windows / 12 code windo
 - 2026-12-06 **Run 8 (golden model + test vectors):** new A3.1 golden model `model/golden/bitsieve_a3.py`; §2/§6.6 partial y and reduce widened 32 → 36 b (worst case 35 b); §6.3 per-tile slice barrier removed (two partial-y buffers per slice; 90.8 → 97.1 % slice efficiency [sim]); §7.1 w7 carries exact N_hi/N_any (frac fields informative); §4 code bit order, scale-format rule, M2 dropped from RTL v1; §6.2 Plan RAM bit layout fixed, Θ only on N0 runs; §10 vectors and checks; §11 item 2 done; S7 v2 figure (F6). Sim: `sim/2026-12-06_run8_golden_vectors/`.
 - 2026-12-07 **Run 9 (cycle-level model, KV260):** new `model/cycle/bitsieve_cycle.py` (event per 256-B read, real golden-model plans); §6.3 reads of 16 beats, 16 outstanding per HP port, look-ahead unit claim; §6.1 pass 2 at 4 columns/cycle; §6.6 reduce at 4 rows/cycle, two partial-y buffers confirmed; §3 HP1/HP2 DDRC-port sharing note; §9 simulated tok/s table (N3.0 + INT8 head 46.6 vs dense 40.9 tok/s; LM head 46 % of the token); §11 item 3 done; S5 v2 figure (F2). Rejected: half-group units for o/down (−0.3 % time, +0.7 % bytes), 8-DSP drain (−0.5 %), more than 4 slices (DRAM-bound: 8 slices −0.8 %). Sim: `sim/2026-12-07_run9_cycle_model/`.
 - 2026-12-07 **Run 10 (LM-head study):** two-pass LM head = N3.0 screen of all 151 936 rows on the engine + top-K tracker on the reduce output (§6.6) + VU refinement of the top-128 rows at INT8 from a new row-major copy (§5, ≈ 157 MB, KV260 only); descriptor w0 topk_en / log2K (§7.1); firmware step 7 (§7.4); §4 M1 use; §9 Run-10 table (N3.0 + two-pass head 64.8 tok/s vs 46.6 with the INT8 head [sim], KL +2 % [meas]); §11 item 4 done. Rejected: static outlier keep-lists (lose to per-token choice), INT4 head alone (+15 % KL end to end). Sim: `sim/2026-12-07_run10_lm_head/`.
+- 2026-12-08 **Run 11 (VU and inter-matrix time, full token):** new `model/cycle/bitsieve_vu.py` (op-level VU + token timeline) and cycle-model options desc_prefetch / hist_fused; §3 VU bulk reads move from HPC0 to the engine HP ports (**KV stream mode**), scratchpad 32 → 64 KB; §3.1 VU sizing confirmed by simulation (E = 16, M = 128; attention bandwidth-bound), command queue, tile-streamed post-processing, online softmax; §6.1 VU-filled histogram option; §6.4 KV stream mode in the router; §7.1 w0 mode 2 = STREAM; §7.4 firmware steps 0, 1, 3; §9 full-token table (N3.0 + two-pass head 57.9 tok/s at ctx 512 vs 38.1 dense INT4 + INT8 head; 33.0 vs 25.4 at ctx 4096) [sim]; §11 item 5 updated; S4 v2 figure (F5). Rejected: M = 256 with INT8 KV (no gain), E > 16 (< 1 %). Sim: `sim/2026-12-08_run11_vu_token/`.

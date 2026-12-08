@@ -1,0 +1,24 @@
+D4+INT8 {'a31': np.float64(30.9), 'fixed': np.float64(38.1)} 24.44
+D4+INT4 {'a31': np.float64(36.4), 'fixed': np.float64(46.8)} 19.55
+D4+2P {'a31': np.float64(37.9), 'fixed': np.float64(49.3)} 18.42
+N3.0+INT8 {'a31': np.float64(34.1), 'fixed': np.float64(43.0)} 21.44
+N3.0+2P {'a31': np.float64(42.8), 'fixed': np.float64(57.9)} 15.42
+N3.5+2P {'a31': np.float64(39.9), 'fixed': np.float64(52.7)} 17.12
+S2.5+2P {'a31': np.float64(46.2), 'fixed': np.float64(64.4)} 13.68
+N3.0+2P [np.float64(42.8), np.float64(42.8), np.float64(43.2), np.float64(43.5), np.float64(43.7), np.float64(57.9)]
+D4+INT8 [np.float64(30.9), np.float64(30.9), np.float64(31.1), np.float64(31.3), np.float64(31.4), np.float64(38.1)]
+D4+INT4 [np.float64(36.4), np.float64(36.4), np.float64(36.7), np.float64(36.9), np.float64(37.0), np.float64(46.8)]
+ctx [128, 256, 512, 1024, 2048, 4096]
+4HP D4+INT8 [np.float64(40.2), np.float64(39.5), np.float64(38.1), np.float64(35.5), np.float64(31.4), np.float64(25.4)]
+4HP D4+INT4 [np.float64(50.0), np.float64(48.9), np.float64(46.8), np.float64(43.0), np.float64(37.1), np.float64(29.0)]
+4HP N3.0+INT8 [np.float64(45.7), np.float64(44.8), np.float64(43.0), np.float64(39.8), np.float64(34.7), np.float64(27.5)]
+4HP N3.0+2P [np.float64(63.0), np.float64(61.2), np.float64(57.9), np.float64(52.3), np.float64(43.8), np.float64(33.0)]
+4HP S2.5+2P [np.float64(70.8), np.float64(68.6), np.float64(64.4), np.float64(57.5), np.float64(47.4), np.float64(35.0)]
+HPC0 D4+INT8 [np.float64(38.0), np.float64(35.5), np.float64(31.4), np.float64(25.4), np.float64(18.4), np.float64(11.9)]
+HPC0 D4+INT4 [np.float64(46.7), np.float64(43.0), np.float64(37.0), np.float64(29.0), np.float64(20.3), np.float64(12.6)]
+HPC0 N3.0+INT8 [np.float64(42.9), np.float64(39.8), np.float64(34.6), np.float64(27.5), np.float64(19.5), np.float64(12.3)]
+HPC0 N3.0+2P [np.float64(57.8), np.float64(52.2), np.float64(43.7), np.float64(32.9), np.float64(22.1), np.float64(13.3)]
+HPC0 S2.5+2P [np.float64(64.3), np.float64(57.4), np.float64(47.3), np.float64(35.0), np.float64(23.0), np.float64(13.6)]
+{'4HP': [0.501536, 0.967456, 1.8992959999999999, 3.762976, 7.490336, 14.945056], 'HPC0': [1.9048960000000001, 3.768576, 7.4959359999999995, 14.950656, 29.860096, 59.678976]}
+{'D4|ctx128': {'engine_ms': 248.53607542431877, 'vu_ms': 12.527719999999999, 'tok_s': 3.830481351788573, 'attn_ms': 9.3408, 'bound': 'MAC'}, 'D4|ctx512': {'engine_ms': 248.53607542431877, 'vu_ms': 40.052839999999996, 'tok_s': 3.4651365542909973, 'attn_ms': 36.86592, 'bound': 'MAC'}, 'N3.0|ctx128': {'engine_ms': 212.8146129935497, 'vu_ms': 12.527719999999999, 'tok_s': 4.437692584058871, 'attn_ms': 9.3408, 'bound': 'MAC'}, 'N3.0|ctx512': {'engine_ms': 212.8146129935497, 'vu_ms': 40.052839999999996, 'tok_s': 3.954641011176352, 'attn_ms': 36.86592, 'bound': 'MAC'}}
+{'engine': 11.59039429633932, 'vu_elem': 0.334464, 'attention': 7.4959359999999995, 'fw': 0.0992, 'head': 3.865633477849734, 'overlap_saved': 0.0} {'engine': 11.352506296339307, 'vu_elem': 0.1663893333333336, 'attention': 1.8992959999999999, 'fw': 0.0036160000000000003, 'head': 3.840717477849734, 'overlap_saved': 0.1573226666666664}
