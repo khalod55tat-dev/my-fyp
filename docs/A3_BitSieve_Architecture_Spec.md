@@ -82,7 +82,7 @@ Common to both boards:
   - **PicoRV32** (RV32IMC + PCPI) with 64 KB BRAM firmware.
   - The **BitSieve engine** (shared front-end + 4 replay slices, §6).
   - The **VU** (§3.1).
-  - A dual-port scratchpad (32 KB).
+  - A dual-port scratchpad (64 KB since Run 11).
   - AXI-Lite CSRs.
   - The PS↔PL mailbox (start, done, token out).
 - **Memory paths:**
