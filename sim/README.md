@@ -29,4 +29,5 @@ All simulation and modelling work runs here, in the repo. It is code-first and r
 | `2026-12-07_run9_cycle_model/` | Run 9: cycle-level KV260 engine model on real Qwen3 plans → tok/s, outstanding reads, dispatch, reduce/front-end rates |
 | `2026-12-07_run10_lm_head/` | Run 10: LM-head study on real Qwen3-0.6B hidden states: INT8 / INT4 / keep-list / per-token / tiered heads and the two-pass head, with KV260 cycle-model times |
 | `2026-12-08_run11_vu_token/` | Run 11: full decode-token time (engine cycle model + op-level VU, attention, KV stream, firmware), context sweep, VU sizing, KV stream mode |
+| `2026-12-09_run13_head_sampling/` | Run 13: sampling after the two-pass LM head (TV per sampler, tail mass, Gumbel-tracker option checked in hardware integers) and the A7-Lite head without a row copy (block refine) |
 | `2026-12-08_run12_verif_kit/` | Run 12: pre-RTL verification kit: golden agu16 / STREAM / top-K tracker, LM-head ranking study (uniform-S head), new vectors, clocked SV testbenches with a randomised AXI BFM (138 PASS, 7 planted faults FAIL) |

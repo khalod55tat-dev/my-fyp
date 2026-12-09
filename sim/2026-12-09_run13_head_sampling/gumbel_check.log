@@ -1,0 +1,200 @@
+0 7
+1 8
+2 8
+3 8
+4 9
+5 9
+6 9
+7 10
+8 10
+9 10
+10 11
+11 11
+12 11
+13 12
+14 12
+15 12
+16 13
+17 13
+18 14
+19 14
+20 14
+21 15
+22 15
+23 15
+24 16
+25 16
+26 16
+27 17
+28 17
+29 17
+30 18
+31 18
+32 19
+33 19
+34 19
+35 20
+36 20
+37 20
+38 21
+39 21
+40 22
+41 22
+42 22
+43 23
+44 23
+45 23
+46 24
+47 24
+48 24
+49 25
+50 25
+51 25
+52 26
+53 26
+54 26
+55 27
+56 27
+57 28
+58 28
+59 28
+60 29
+61 29
+62 29
+63 29
+{
+ "draws": 2048,
+ "rows_equal_ref": 32,
+ "same_as_I8": {
+  "T1.0 K32": {
+   "frac": 1.0,
+   "n": 1024
+  },
+  "T1.0 K128": {
+   "frac": 1.0,
+   "n": 1024
+  },
+  "T0.7 K32": {
+   "frac": 1.0,
+   "n": 1024
+  },
+  "T0.7 K128": {
+   "frac": 1.0,
+   "n": 1024
+  }
+ },
+ "load": {
+  "plain K128": {
+   "candidates": {
+    "mean": 467.75,
+    "max": 561
+   },
+   "inserts": {
+    "mean": 450.25,
+    "max": 542
+   },
+   "max_fifo": {
+    "mean": 8.0,
+    "max": 8
+   },
+   "stall_cycles": {
+    "mean": 2728.875,
+    "max": 2994
+   },
+   "exposed": {
+    "mean": 0.0,
+    "max": 0
+   }
+  },
+  "gumbel T1.0 K32": {
+   "candidates": {
+    "mean": 149.25,
+    "max": 201
+   },
+   "inserts": {
+    "mean": 131.25,
+    "max": 180
+   },
+   "max_fifo": {
+    "mean": 8.0,
+    "max": 8
+   },
+   "stall_cycles": {
+    "mean": 684.5,
+    "max": 902
+   },
+   "exposed": {
+    "mean": 0.0,
+    "max": 0
+   }
+  },
+  "gumbel T1.0 K128": {
+   "candidates": {
+    "mean": 526.375,
+    "max": 676
+   },
+   "inserts": {
+    "mean": 509.0,
+    "max": 656
+   },
+   "max_fifo": {
+    "mean": 8.0,
+    "max": 8
+   },
+   "stall_cycles": {
+    "mean": 2784.5,
+    "max": 3005
+   },
+   "exposed": {
+    "mean": 0.0,
+    "max": 0
+   }
+  },
+  "gumbel T0.7 K32": {
+   "candidates": {
+    "mean": 138.875,
+    "max": 185
+   },
+   "inserts": {
+    "mean": 120.25,
+    "max": 165
+   },
+   "max_fifo": {
+    "mean": 8.0,
+    "max": 8
+   },
+   "stall_cycles": {
+    "mean": 688.125,
+    "max": 891
+   },
+   "exposed": {
+    "mean": 0.0,
+    "max": 0
+   }
+  },
+  "gumbel T0.7 K128": {
+   "candidates": {
+    "mean": 509.0,
+    "max": 639
+   },
+   "inserts": {
+    "mean": 488.375,
+    "max": 612
+   },
+   "max_fifo": {
+    "mean": 8.0,
+    "max": 8
+   },
+   "stall_cycles": {
+    "mean": 2804.75,
+    "max": 3101
+   },
+   "exposed": {
+    "mean": 0.0,
+    "max": 0
+   }
+  }
+ },
+ "noise_max_abs_int": 7615900,
+ "tracker_runs_checked": 32
+}
