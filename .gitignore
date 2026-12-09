@@ -11,3 +11,4 @@ tools/drawio/_dv.html
 __pycache__/
 *.pyc
 .DS_Store
+ci_sv_results.txt

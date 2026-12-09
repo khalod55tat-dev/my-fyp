@@ -496,3 +496,205 @@ def topk_tracker(y_int, S, K, lanes=4, c_ins=8, fifo_depth=None, rows_per_tile=T
     top = sorted(heap, reverse=True)[:K]
     rows = np.array([(~v) & 0x3FFFF for v in top], np.int64)
     return rows, f[rows], st
+
+
+# =============================== Run 14 (2026-12-09 PM): Gumbel noise unit + block-refine AGU ===============================
+# A3 §6.6 Gumbel mode (Run 13) made bit-exact: counter-based PRNG, Gumbel LUT, noise scale, saturating add, VU pick.
+GN_F = 11                                      # fraction bits of the LUT output g_q (int16, Q4.11)
+GN_UBITS = 16                                  # LUT index bits (u16; Run 14 E2 picks the width)
+Y_MIN, Y_MAX = -(1 << 35), (1 << 35) - 1       # 36-bit reduce output
+
+
+def _ror16(v, s): return ((v >> s) | (v << (16 - s))) & 0xFFFF
+def _rol16(v, s): return ((v << s) | (v >> (16 - s))) & 0xFFFF
+
+
+def speck_round_keys(key64):
+    """Speck32/64 key schedule (Beaulieu et al., NSA 2013; alpha 7, beta 2, 22 rounds, m = 4 key words).
+    key64 = {l2, l1, l0, k0} (16 b each, l2 in the top bits) as in the paper's test vector 1918 1110 0908 0100.
+    Returns the 22 round keys (Python ints). Computed once per seed (firmware or a small sequential FSM)."""
+    k = [key64 & 0xFFFF]; l = [(key64 >> 16) & 0xFFFF, (key64 >> 32) & 0xFFFF, (key64 >> 48) & 0xFFFF]
+    for i in range(21):
+        l.append(((k[i] + _ror16(l[i], 7)) & 0xFFFF) ^ i)
+        k.append(_rol16(k[i], 2) ^ l[i + 3])
+    return k
+
+
+def speck32(rk, x, y):
+    """Speck32/64 encryption of the block (x, y) (x = upper word), vectorised over numpy arrays. Returns (x, y) uint32.
+    Round: x = ((x >>> 7) + y) ^ k ; y = (y <<< 2) ^ x. 22 rounds = 22 pipeline stages of 16-b add / xor / rotate."""
+    x = np.asarray(x, np.uint32) & 0xFFFF; y = np.asarray(y, np.uint32) & 0xFFFF
+    for k in rk:
+        x = ((((x >> 7) | (x << 9)) & 0xFFFF) + y) & 0xFFFF ^ k
+        y = (((y << 2) | (y >> 14)) & 0xFFFF) ^ x
+    return x, y
+
+
+def gn_u16(rk, tok, rows):
+    """Counter-based uniform u16 per row (A3 §6.6 Gumbel mode, Run 14 [spec]): block = {tok[13:0], row[17:0]},
+    x = block[31:16], y = block[15:0]; u16 = ciphertext x. Same (seed, tok, row) -> same u on the engine and on the VU."""
+    rows = np.asarray(rows, np.uint32); blk = ((np.uint32(tok) & 0x3FFF) << 18) | (rows & 0x3FFFF)
+    cx, _ = speck32(rk, blk >> 16, blk & 0xFFFF)
+    return cx.astype(np.uint32)
+
+
+def gn_lut(ubits=GN_UBITS, F=GN_F):
+    """Gumbel ROM: entry i = round(-ln(-ln((i + 0.5) / 2^ubits)) * 2^F) as int16 (range -2.47 .. +11.78 at 16 b)."""
+    u = (np.arange(1 << ubits, dtype=np.float64) + 0.5) / (1 << ubits)
+    return np.rint(-np.log(-np.log(u)) * (1 << F)).astype(np.int16)
+
+
+def gn_scale_csr(T, c, F=GN_F):
+    """Firmware: GSCALE (18 b unsigned) and GSH (5 b) with GSCALE / 2^GSH ~= (T / c) / 2^F; c = logit per y LSB (s_x*S/16).
+    GSCALE is normalised to [2^17, 2^18) when GSH allows (relative error <= 2^-18)."""
+    r = (T / c) / (1 << F)
+    gsh = int(np.clip(17 - np.floor(np.log2(r)), 0, 31))
+    gs = int(np.clip(np.rint(r * (1 << gsh)), 1, (1 << 18) - 1))
+    return gs, gsh
+
+
+def gn_noise(g_q, gs, gsh):
+    """n = (g_q * GSCALE + 2^(GSH-1)) >>> GSH (one 16 x 18 multiply = 1 DSP48E2, round half up, arithmetic shift)."""
+    p = np.asarray(g_q, np.int64) * int(gs)
+    return (p + ((1 << gsh) >> 1)) >> gsh
+
+
+def gn_key(y_int, n):
+    """Saturating 36-bit add before the tracker pre-filter: key = sat36(y_int + n)."""
+    return np.clip(np.asarray(y_int, np.int64) + np.asarray(n, np.int64), Y_MIN, Y_MAX)
+
+
+def gumbel_unit(y_int, rows, rk, tok, lut, gs, gsh, ubits=GN_UBITS):
+    """The whole noise unit for a batch of rows (4 per cycle in hardware). Returns dict(u16, idx, g_q, n, key)."""
+    u = gn_u16(rk, tok, rows); idx = u >> (16 - ubits); g = lut[idx].astype(np.int64)
+    n = gn_noise(g, gs, gsh)
+    return dict(u16=u, idx=idx, g_q=g, n=n, key=gn_key(y_int, n))
+
+
+def vu_gumbel_pick(z, rows, g_q, invT, F=GN_F):
+    """VU side (fp32): score_i = fp32(fp32(z_i) * fp32(1/T)) + fp32(g_q_i * 2^-F) (exact), argmax, ties -> lower row.
+    z: refined logits of the K tracker rows (fp32); rows: their row ids; g_q: the same LUT values regenerated for them."""
+    z = np.asarray(z, np.float32); g = (np.asarray(g_q, np.float32) * np.float32(2.0 ** -F)).astype(np.float32)
+    sc = (z * np.float32(invT)).astype(np.float32) + g
+    rows = np.asarray(rows, np.int64)
+    best = np.lexsort((rows, -sc.astype(np.float64)))[0]
+    return int(rows[best]), sc
+
+
+# ---- block refine (A3 §5 / §6.6, Run 13; AGU and list format made exact in Run 14) ----
+BLK_ROWS = LANES                               # one 16-B beat of a column chunk holds 64 rows
+
+
+def blk_list(rows):
+    """VU: de-duplicate the K tracker rows into sorted 64-row block ids (row >> 6). The scratchpad list at w6 is
+    word 0 = n_blocks, words 1..n = block ids (12 b used for the 151 936-row head: 2 374 blocks)."""
+    b = np.unique(np.asarray(rows, np.int64) >> 6)
+    return b, [len(b)] + [int(v) for v in b]
+
+
+def blk_descriptor(lay, list_off, tag=0):
+    """Block-refine descriptor: M1, all columns hi (N_hi = N_any = d_in), blk_en = w0[31], w6 = list offset."""
+    d = descriptor(M1, lay["d_in"], lay["n_tiles"], lay, lay["d_in"], lay["d_in"], tag=tag)
+    d[0] |= (1 << 31); d[6] = list_off
+    return d
+
+
+def blk_agu(blocks, lay):
+    """Reads of one block-refine job, in issue order (Run 14 [spec]). Per block b (tile tau = b >> 4, beat bb = b & 15),
+    per scale group g: the 64 s8 bytes of the block's rows (one 4-beat read at SC_base + tau*ng*1024 + g*1024 + 64*bb),
+    then for each column j of g: P0, P1 (N0 region) and R0, R1 (N1 region), one 16-B read each at
+    base + tau*d_in*512 + j*512 + {0, 256} + 16*bb. Never crosses 4 KB (16-B aligned, the 64-B s8 read is 64-B aligned).
+    Returns a list of (addr, nbeats, kind) with kind 0 = s8, 1 = P0, 2 = P1, 3 = R0, 4 = R1."""
+    d_in, ng = lay["d_in"], lay["n_groups"]; out = []
+    for b in blocks:
+        tau, bb = int(b) >> 4, int(b) & 15
+        for g in range(ng):
+            out.append((lay["SC_base"] + tau * ng * 1024 + g * 1024 + 64 * bb, 4, 0))
+            for j in range(G * g, G * g + G):
+                a0 = tau * d_in * COLB + j * COLB + 16 * bb
+                out += [(lay["N0_base"] + a0, 1, 1), (lay["N0_base"] + a0 + CHUNK, 1, 2),
+                        (lay["N1_base"] + a0, 1, 3), (lay["N1_base"] + a0 + CHUNK, 1, 4)]
+    return out
+
+
+def blk_refine(img, lay, blocks, x):
+    """Lanes on the block-refine beat stream (the ordinary M1 lanes; every column hi). Returns y_int (n_blocks, 64)
+    = the 64 rows of each block at INT8 (y = sum_g s8 * ((acc0 << 4) + acc1)), plus max |acc| / |y| for width checks."""
+    d_in, ng = lay["d_in"], lay["n_groups"]
+    reads = blk_agu(blocks, lay); y = np.zeros((len(blocks), BLK_ROWS), np.int64); k = 0; mx = dict(acc=0, y=0)
+    per_blk = ng * (1 + 4 * G)
+    for bi in range(len(blocks)):
+        for g in range(ng):
+            a, nb, kind = reads[k]; k += 1; s8 = img[a:a + 64].astype(np.int64)
+            acc = np.zeros((2, BLK_ROWS), np.int64); sign = np.zeros(BLK_ROWS, np.int64)
+            for j in range(G * g, G * g + G):
+                for pt in (PT_P0, PT_P1, PT_R0, PT_R1):
+                    a, nb, kind = reads[k]; k += 1
+                    c, aid, sg = _decode_vec(pt, beat_codes(img, a), int(x[j]), sign)
+                    if pt == PT_P0: sign = sg
+                    acc[aid] += c
+            mx["acc"] = max(mx["acc"], int(np.abs(acc).max()))
+            y[bi] += s8 * ((acc[0] << 4) + acc[1])
+        mx["y"] = max(mx["y"], int(np.abs(y[bi]).max()))
+    assert k == len(reads) == len(blocks) * per_blk
+    return y, mx
+
+
+# ---- Run 14 fix: segmented (log-domain) Gumbel ROM. A flat u16 ROM has coarse top levels (g = 11.78, 10.68, 10.17 ...):
+# exact full-vocabulary TV to softmax up to ~4 % at high-entropy positions [meas, tv_full.py]. The segmented ROM indexes
+# by the number s of leading ones of a 32-bit uniform v (= how close u is to 1) and the next b bits, so every segment
+# (u in [1 - 2^-s, 1 - 2^-(s+1))) spans ~0.7 nats of g at a step of ~0.7/2^b.
+GN_SEG_B = 6                                    # mantissa bits per segment (Run 14 E2c: seg6 TV <= 1.6e-4, 2 048 entries)
+GN_SEG_S = 32                                  # segments s = 0..31 -> ROM 32 * 2^b entries
+
+
+def gn_seg_entry(s, m, b=GN_SEG_B):
+    """u interval of ROM entry (s, m): v has s leading ones, a zero, then the b-bit mantissa m (bits past bit 0 read as 0).
+    Returns (w_lo, w_hi) with w = 1 - u, and the probability of the entry."""
+    k = min(b, max(0, 31 - s))                                  # mantissa bits that exist in a 32-bit v
+    if s >= 32: return 0.0, 2.0 ** -32, 2.0 ** -32
+    if m & ((1 << (b - k)) - 1): return None                    # unreachable entry (missing low bits are 0)
+    mt = m >> (b - k); wid = 2.0 ** -(s + 1 + k)
+    w_hi = 2.0 ** -s - mt * wid; return w_hi - wid, w_hi, wid
+
+
+def gn_lut_seg(b=GN_SEG_B, F=GN_F):
+    """Segmented Gumbel ROM: entry (s, m) = round(-ln(-ln(u_mid)) * 2^F), u_mid = the middle of the entry's u interval
+    (computed as w = 1 - u to keep the precision); signed 17 b (Q5.11, max ~ 22.2). s = 31 also takes v = all ones.
+    Returns (rom int32 [32 * 2^b], prob float64 [32 * 2^b]); unreachable entries get prob 0 and repeat the previous value."""
+    n = GN_SEG_S << b; rom = np.zeros(n, np.int32); pr = np.zeros(n)
+    for s in range(GN_SEG_S):
+        for m in range(1 << b):
+            e = gn_seg_entry(s, m, b); i = (s << b) | m
+            if e is None: rom[i] = rom[i - 1]; continue
+            lo, hi, p = e
+            if s == 31: p += 2.0 ** -32                         # v = all ones -> (31, 0)
+            wm = 0.5 * (lo + hi); E = -np.log1p(-wm)
+            rom[i] = int(np.rint(-np.log(E) * (1 << F))); pr[i] = p
+    return rom, pr
+
+
+def gn_seg_index(v32, b=GN_SEG_B):
+    """ROM index from the 32-bit Speck output v = {x, y}: s = leading ones of v (31 if all ones), m = the b bits after the
+    first zero (missing bits = 0). Hardware: a 32-b leading-one detector + a barrel shifter."""
+    v = np.asarray(v32, np.uint64) & 0xFFFFFFFF; inv = (~v) & 0xFFFFFFFF
+    s = np.where(inv == 0, 31, 31 - np.floor(np.log2(np.maximum(inv, 1).astype(np.float64))).astype(np.int64))
+    s = np.minimum(s, 31).astype(np.int64)
+    sh = (v << (s + 1).astype(np.uint64)) & 0xFFFFFFFF          # drop the ones and the zero
+    m = (sh >> np.uint64(32 - b)).astype(np.int64)
+    m = np.where(inv == 0, 0, m)
+    return (s << b) | m
+
+
+def gn_v32(rk, tok, rows):
+    """Both ciphertext words: v = {x, y} (32 b) for block {tok[13:0], row[17:0]}."""
+    rows = np.asarray(rows, np.uint32); blk = ((np.uint32(tok) & 0x3FFF) << 18) | (rows & 0x3FFFF)
+    cx, cy = speck32(rk, blk >> 16, blk & 0xFFFF)
+    return (cx.astype(np.uint64) << np.uint64(16)) | cy.astype(np.uint64)
+
+
+def gumbel_unit_seg(y_int, rows, rk, tok, rom, gs, gsh, b=GN_SEG_B):
+    """Run-14 noise unit: Speck -> v32 -> (s, m) -> segmented ROM g_q (Q5.11, 17 b) -> n -> sat36 key."""
+    v = gn_v32(rk, tok, rows); idx = gn_seg_index(v, b); g = rom[idx].astype(np.int64)
+    n = gn_noise(g, gs, gsh)
+    return dict(v32=v, idx=idx, g_q=g, n=n, key=gn_key(y_int, n))

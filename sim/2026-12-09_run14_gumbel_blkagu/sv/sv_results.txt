@@ -1,0 +1,19 @@
+## Gumbel noise unit (Speck32/64 + leading-one segmented ROM + scale + sat36)
+tb_gumbel speck ../vectors/gnu_speck/speck.hex FAULT 0: 1024 vectors (first = Beaulieu et al. 2013 test vector), 0 mismatches -> PASS
+tb_gumbel ../vectors/gnu_real FAULT 0: 16384 rows, 0 saturated keys, 0 mismatches -> PASS
+tb_gumbel ../vectors/gnu_edge FAULT 0: 4096 rows, 99 saturated keys, 0 mismatches -> PASS
+## top-K tracker on the Gumbel keys of a whole real screen (Run-12 tb_topk, K = 32)
+tb_topk ../vectors/topk_gumbel_real MODE u K 32 FAULT 0: 151936 rows, 72 replacements after the fill, 0 mismatches -> PASS
+## block refine (AGU read list + M1 lanes)
+tb_blkagu ../vectors/blk_syn FAULT 0: 4 blocks, 4104 reads, 0 read mismatches; y checked on 4 blocks (256 rows), 0 mismatches -> PASS
+tb_blkagu ../vectors/blk_real FAULT 0: 23 blocks, 94392 reads, 0 read mismatches; y checked on 4 blocks (256 rows), 0 mismatches -> PASS
+## negative controls (each must FAIL)
+tb_gumbel ../vectors/gnu_edge FAULT 1: 4096 rows, 99 saturated keys, 4096 mismatches -> FAIL
+tb_gumbel ../vectors/gnu_edge FAULT 2: 4096 rows, 99 saturated keys, 1895 mismatches -> FAIL
+tb_gumbel ../vectors/gnu_edge FAULT 3: 4096 rows, 0 saturated keys, 99 mismatches -> FAIL
+tb_gumbel ../vectors/gnu_edge FAULT 4: 4096 rows, 83 saturated keys, 4096 mismatches -> FAIL
+tb_blkagu ../vectors/blk_syn FAULT 1: 4 blocks, 4104 reads, 4104 read mismatches; y checked on 4 blocks (256 rows), 256 mismatches -> FAIL
+tb_blkagu ../vectors/blk_syn FAULT 2: 4 blocks, 4104 reads, 2048 read mismatches; y checked on 4 blocks (256 rows), 256 mismatches -> FAIL
+tb_blkagu ../vectors/blk_syn FAULT 3: 4 blocks, 4104 reads, 0 read mismatches; y checked on 4 blocks (256 rows), 1 mismatches -> FAIL
+tb_blkagu ../vectors/blk_syn FAULT 4: 4 blocks, 4104 reads, 0 read mismatches; y checked on 4 blocks (256 rows), 256 mismatches -> FAIL
+tb_topk ../../2026-12-08_run12_verif_kit/vectors/topk_ties MODE u K 16 FAULT 1: 4096 rows, 431 replacements after the fill, 16 mismatches -> FAIL

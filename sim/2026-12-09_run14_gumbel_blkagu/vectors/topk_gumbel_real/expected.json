@@ -1,0 +1,18 @@
+{
+ "K": 32,
+ "log2K": 5,
+ "tracker": {
+  "candidates": 87,
+  "inserts": 72,
+  "max_fifo": 8,
+  "stall_cycles": 345,
+  "done": 953660,
+  "exposed": 0
+ },
+ "vu_token": 1089,
+ "full_int8_gumbel_token": 1089,
+ "seed": "0123456789abcdef",
+ "tok": 7,
+ "GSCALE": 159109,
+ "GSH": 10
+}

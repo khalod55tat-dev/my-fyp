@@ -1,0 +1,63 @@
+{
+ "gnu_speck": {
+  "n": 1024,
+  "first": "19181110090801006574694ca86842f2"
+ },
+ "gnu_rom": {
+  "entries": 2048,
+  "b": 6,
+  "min": -3508,
+  "max": 44596,
+  "F": 11,
+  "reachable": 1727
+ },
+ "gnu_real": {
+  "n": 16384,
+  "max_abs_n": 3433274,
+  "saturated": 0,
+  "pos": 384,
+  "T": 1.0,
+  "tok": 7,
+  "GSCALE": 159109,
+  "GSH": 10,
+  "c": 3.142506784570287e-06
+ },
+ "gnu_edge": {
+  "n": 4096,
+  "max_abs_n": 1733551659,
+  "saturated": 99
+ },
+ "topk_gumbel_real": {
+  "K": 32,
+  "tracker": {
+   "candidates": 87,
+   "inserts": 72,
+   "max_fifo": 8,
+   "stall_cycles": 345,
+   "done": 953660,
+   "exposed": 0
+  },
+  "vu_token": 1089,
+  "equals_full_head_sample": true
+ },
+ "blk_syn": {
+  "blocks": 4,
+  "data_blocks": 4,
+  "reads": 4104,
+  "bytes": 66048,
+  "max_acc": 12286,
+  "max_y": 24070722,
+  "image_bytes": 528384
+ },
+ "blk_real": {
+  "blocks": 23,
+  "data_blocks": 4,
+  "reads": 94392,
+  "bytes": 1519104,
+  "max_acc": 2882,
+  "max_y": 4463735,
+  "pos": 384,
+  "K": 32,
+  "rows_from": "topk_gumbel_real"
+ }
+}
