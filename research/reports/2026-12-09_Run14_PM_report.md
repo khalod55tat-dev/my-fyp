@@ -63,7 +63,7 @@ Decisions I took (unattended):
 | tb_blkagu · blk_real | 94 392 read addresses + 256 rows of y on real weights | PASS |
 | planted faults | ROR 8, no rounding, no saturation, swapped words; wrong beat, P0/P1 swap, flipped s8 bit, R0 sign; tie rule | **9 / 9 FAIL** |
 
-- CI profile (`scripts/ci_sv.sh`): 13 positive and 10 negative checks across Run 8 (lane, front-end, engine), Run 12 (engine under AXI back-pressure, STREAM, tracker) and Run 14, in ≈ 20 s; exit code 0.
+- CI profile (`scripts/ci_sv.sh`): 13 positive and 10 negative checks across Run 8 (lane, front-end, engine), Run 12 (engine under AXI back-pressure, STREAM, tracker) and Run 14, in ≈ 20 s; exit code 0. **On GitHub Actions the first run (commit d327360) passed.**
 - VU token on the real screen = the full-INT8-head Gumbel sample with the same noise (`expected.json`).
 
 ### 3. Block refine [meas / est]
@@ -99,7 +99,7 @@ Decisions I took (unattended):
 
 ## What I need from Khalid
 - **Confirm the Gumbel noise unit before RTL starts** (A3 §6.6, §7.1): Speck32/64 counter mode, the segmented ROM (b = 6), the GSCALE/GSH scale and the VU pick rule. If the thesis demo only uses greedy or Qwen3's default sampling (top-k 20), the whole Gumbel mode can stay out of RTL v1. Today's finding only matters if it is built.
-- **GitHub Actions:** the new workflow `.github/workflows/sv-regression.yml` runs on every push. Please check that Actions is enabled for the repo (Settings → Actions). The run should appear under the Actions tab.
+- **GitHub Actions:** nothing needed. The new workflow `sv-regression` already ran on commit d327360 and passed (https://github.com/khalod55tat-dev/my-fyp/actions/runs/48316378696). From now on a red cross on a commit means a testbench broke.
 - Still open from earlier runs: which simulator you will use (xsim / VCS / Questa); the exact Vivado version; the full WikiText-2 test split.
 
 ## Next steps
