@@ -1,0 +1,22 @@
+# Run 14 (2026-12-09): short SystemVerilog regression of the golden-vector testbenches on every push (Icarus Verilog).
+name: sv-regression
+on:
+  push:
+    paths: ["sim/**", "model/golden/**", "rtl/**", "scripts/ci_sv.sh", ".github/workflows/sv-regression.yml"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  icarus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Short regression (Run 8 / 12 / 14 testbenches)
+        run: bash scripts/ci_sv.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci_sv_results
+          path: ci_sv_results.txt
