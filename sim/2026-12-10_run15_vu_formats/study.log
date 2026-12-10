@@ -1,0 +1,28 @@
+wiki0 FP 27
+/home/claude/my-fyp/model/qwen3np.py:80: RuntimeWarning: overflow encountered in exp
+  a = g / (1 + np.exp(-g)) * u
+wiki0 A_ideal KL 0.2054 top1 0.758 (48s)
+wiki0 B_spec KL 0.2147 top1 0.786 (55s)
+wiki0 C_fpw KL 0.0426 top1 0.901 (26s)
+wiki0 D_exp6 KL 0.2084 top1 0.758 (51s)
+wiki0 E_bs32 KL 0.2195 top1 0.760 (60s)
+wiki0 F_pfp KL 0.2176 top1 0.764 (53s)
+wiki0 G_bf16 KL 0.2242 top1 0.786 (88s)
+Traceback (most recent call last):
+  File "/home/claude/my-fyp/sim/2026-12-10_run15_vu_formats/study.py", line 61, in <module>
+    t0 = time.time(); h = run_variant(v, ids)
+                          ~~~~~~~~~~~^^^^^^^^
+  File "/home/claude/my-fyp/sim/2026-12-10_run15_vu_formats/study.py", line 42, in run_variant
+    h, _ = H.hidden_spec(ids, lin, BS)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/claude/my-fyp/sim/2026-12-10_run15_vu_formats/hwlin.py", line 92, in hidden_spec
+    h = layer_spec(h, l, rt, lin, BS, keep if keep_layer == l else None)
+  File "/home/claude/my-fyp/sim/2026-12-10_run15_vu_formats/hwlin.py", line 75, in layer_spec
+    att = V.attn_prefill(qi.transpose(1, 0, 2), sq.T, ki.transpose(1, 0, 2), sk.T, vi.transpose(1, 0, 2), sv.T, BS)
+  File "/home/claude/my-fyp/model/golden/vu_a3.py", line 242, in attn_prefill
+    p = np.where(valid[None], exp2(np.where(valid[None], fsub(s_b, mn), F32(0))), F32(0))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/my-fyp/model/golden/vu_a3.py", line 122, in exp2
+    y = ROM_EXP2[b][k]
+        ~~~~~~~~~~~^^^
+IndexError: index -9223372036854775808 is out of bounds for axis 0 with size 256

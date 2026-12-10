@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12 and Run-14 testbenches in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14 and Run-15 testbenches in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
 R8=$ROOT/sim/2026-12-06_run8_golden_vectors; R12=$ROOT/sim/2026-12-08_run12_verif_kit; R14=$ROOT/sim/2026-12-09_run14_gumbel_blkagu
-pos() { "$@" 2>/dev/null | grep -E '^tb_[a-z0-9_]+[: ]' | grep -v 'finish called' | sed 's/^/POS /' | tee -a $OUT; }
-neg() { "$@" 2>/dev/null | grep -E '^tb_[a-z0-9_]+[: ]' | grep -v 'finish called' | tail -n1 | sed 's/^/NEG /' | tee -a $OUT; }
+pos() { "$@" 2>/dev/null | grep -E '^tb_[a-z0-9_]+[: ]' | grep -v '^tb_vu_step' | grep -v 'finish called' | sed 's/^/POS /' | tee -a $OUT; }
+neg() { "$@" 2>/dev/null | grep -E '^tb_[a-z0-9_]+[: ]' | grep -v '^tb_vu_step' | grep -v 'finish called' | tail -n1 | sed 's/^/NEG /' | tee -a $OUT; }
 cd $R8/sv && iverilog -g2012 -o $B/tb_lane bs_ref_pkg.sv tb_lane.sv && iverilog -g2012 -o $B/tb_frontend bs_ref_pkg.sv tb_frontend.sv \
   && iverilog -g2012 -o $B/tb_engine bs_ref_pkg.sv tb_engine.sv || exit 2
 pos vvp -n $B/tb_lane +VEC=../vectors; pos vvp -n $B/tb_frontend +VEC=../vectors; pos vvp -n $B/tb_engine +CASE=../vectors/syn_m1_d256
@@ -23,8 +23,12 @@ pos vvp -n $B/tb_gumbel +CASE=../vectors/gnu_real +SPECK=../vectors/gnu_speck/sp
 pos vvp -n $B/tb_topk +CASE=../vectors/topk_gumbel_real +K=32
 pos vvp -n $B/tb_blkagu +CASE=../vectors/blk_syn +DDR; pos vvp -n $B/tb_blkagu +CASE=../vectors/blk_real
 for f in 1 2 3 4; do neg vvp -n $B/tb_gumbel +CASE=../vectors/gnu_edge +FAULT=$f; neg vvp -n $B/tb_blkagu +CASE=../vectors/blk_syn +DDR +FAULT=$f; done
+R15=$ROOT/sim/2026-12-10_run15_vu_formats
+cd $R15/sv && iverilog -g2012 -o $B/tb_vu tb_vu.sv || exit 2
+pos vvp -n $B/tb_vu +CASE=../vectors/token_L13_p299 +SFU=../vectors/sfu +KSM=1
+for f in 1 3; do neg vvp -n $B/tb_vu +CASE=../vectors/token_L13_p299 +SFU=../vectors/sfu +KSM=1 +FAULT=$f; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 13 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 14 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

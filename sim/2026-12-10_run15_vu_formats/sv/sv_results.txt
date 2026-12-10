@@ -1,0 +1,110 @@
+tb_vu_step sfu_rcp            4096 values, 0 mismatches
+tb_vu_step sfu_rsqrt          4096 values, 0 mismatches
+tb_vu_step sfu_exp2           4096 values, 0 mismatches
+tb_vu_step silu_mul           4096 values, 0 mismatches
+tb_vu_step final_scale        4096 values, 0 mismatches
+tb_vu_step rmsnorm_in         1024 values, 0 mismatches
+tb_vu_step q8_x               1024 values, 0 mismatches
+tb_vu_step s_x                   1 values, 0 mismatches
+tb_vu_step final_scale_qkv    4096 values, 0 mismatches
+tb_vu_step rmsnorm_q          2048 values, 0 mismatches
+tb_vu_step rmsnorm_k          1024 values, 0 mismatches
+tb_vu_step rope_k_smooth      1024 values, 0 mismatches
+tb_vu_step rope_q_smooth      2048 values, 0 mismatches
+tb_vu_step q8_q               2048 values, 0 mismatches
+tb_vu_step s_q                  16 values, 0 mismatches
+tb_vu_step kv_append_k        1024 values, 0 mismatches
+tb_vu_step kv_scale_k_f16        8 values, 0 mismatches
+tb_vu_step kv_append_v        1024 values, 0 mismatches
+tb_vu_step kv_scale_v_f16        8 values, 0 mismatches
+tb_vu_step attn_m_l             64 values, 0 mismatches
+tb_vu_step attention          2048 values, 0 mismatches
+tb_vu_step q8_attn            2048 values, 0 mismatches
+tb_vu_step s_attn                1 values, 0 mismatches
+tb_vu_step final_scale_o      1024 values, 0 mismatches
+tb_vu_step resid_add_1        1024 values, 0 mismatches
+tb_vu_step rmsnorm_post       1024 values, 0 mismatches
+tb_vu_step q8_x2              1024 values, 0 mismatches
+tb_vu_step final_scale_gu     6144 values, 0 mismatches
+tb_vu_step silu_mul_tok       3072 values, 0 mismatches
+tb_vu_step q8_m               3072 values, 0 mismatches
+tb_vu_step final_scale_dn     1024 values, 0 mismatches
+tb_vu_step resid_add_2        1024 values, 0 mismatches
+tb_vu: ../vectors/token_L0_p299 FAULT=0 59490 values checked, 0 mismatches: PASS
+tb_vu.sv:326: $finish called at 0 (1s)
+tb_vu_step sfu_rcp            4096 values, 0 mismatches
+tb_vu_step sfu_rsqrt          4096 values, 0 mismatches
+tb_vu_step sfu_exp2           4096 values, 0 mismatches
+tb_vu_step silu_mul           4096 values, 0 mismatches
+tb_vu_step final_scale        4096 values, 0 mismatches
+tb_vu_step rmsnorm_in         1024 values, 0 mismatches
+tb_vu_step q8_x               1024 values, 0 mismatches
+tb_vu_step s_x                   1 values, 0 mismatches
+tb_vu_step final_scale_qkv    4096 values, 0 mismatches
+tb_vu_step rmsnorm_q          2048 values, 0 mismatches
+tb_vu_step rmsnorm_k          1024 values, 0 mismatches
+tb_vu_step rope_k_smooth      1024 values, 0 mismatches
+tb_vu_step rope_q_smooth      2048 values, 0 mismatches
+tb_vu_step q8_q               2048 values, 0 mismatches
+tb_vu_step s_q                  16 values, 0 mismatches
+tb_vu_step kv_append_k        1024 values, 0 mismatches
+tb_vu_step kv_scale_k_f16        8 values, 0 mismatches
+tb_vu_step kv_append_v        1024 values, 0 mismatches
+tb_vu_step kv_scale_v_f16        8 values, 0 mismatches
+tb_vu_step attn_m_l             64 values, 0 mismatches
+tb_vu_step attention          2048 values, 0 mismatches
+tb_vu_step q8_attn            2048 values, 0 mismatches
+tb_vu_step s_attn                1 values, 0 mismatches
+tb_vu_step final_scale_o      1024 values, 0 mismatches
+tb_vu_step resid_add_1        1024 values, 0 mismatches
+tb_vu_step rmsnorm_post       1024 values, 0 mismatches
+tb_vu_step q8_x2              1024 values, 0 mismatches
+tb_vu_step final_scale_gu     6144 values, 0 mismatches
+tb_vu_step silu_mul_tok       3072 values, 0 mismatches
+tb_vu_step q8_m               3072 values, 0 mismatches
+tb_vu_step final_scale_dn     1024 values, 0 mismatches
+tb_vu_step resid_add_2        1024 values, 0 mismatches
+tb_vu: ../vectors/token_L13_p299 FAULT=0 59490 values checked, 0 mismatches: PASS
+tb_vu.sv:326: $finish called at 0 (1s)
+tb_vu_step sfu_rcp            4096 values, 0 mismatches
+tb_vu_step sfu_rsqrt          4096 values, 0 mismatches
+tb_vu_step sfu_exp2           4096 values, 0 mismatches
+tb_vu_step silu_mul           4096 values, 0 mismatches
+tb_vu_step final_scale        4096 values, 0 mismatches
+tb_vu_step rmsnorm_in         1024 values, 0 mismatches
+tb_vu_step q8_x               1024 values, 0 mismatches
+tb_vu_step s_x                   1 values, 0 mismatches
+tb_vu_step final_scale_qkv    4096 values, 0 mismatches
+tb_vu_step rmsnorm_q          2048 values, 0 mismatches
+tb_vu_step rmsnorm_k          1024 values, 0 mismatches
+tb_vu_step rope_k_smooth      1024 values, 0 mismatches
+tb_vu_step rope_q_smooth      2048 values, 0 mismatches
+tb_vu_step q8_q               2048 values, 0 mismatches
+tb_vu_step s_q                  16 values, 0 mismatches
+tb_vu_step kv_append_k        1024 values, 0 mismatches
+tb_vu_step kv_scale_k_f16        8 values, 0 mismatches
+tb_vu_step kv_append_v        1024 values, 0 mismatches
+tb_vu_step kv_scale_v_f16        8 values, 0 mismatches
+tb_vu_step attn_m_l             64 values, 0 mismatches
+tb_vu_step attention          2048 values, 0 mismatches
+tb_vu_step q8_attn            2048 values, 0 mismatches
+tb_vu_step s_attn                1 values, 0 mismatches
+tb_vu_step final_scale_o      1024 values, 0 mismatches
+tb_vu_step resid_add_1        1024 values, 0 mismatches
+tb_vu_step rmsnorm_post       1024 values, 0 mismatches
+tb_vu_step q8_x2              1024 values, 0 mismatches
+tb_vu_step final_scale_gu     6144 values, 0 mismatches
+tb_vu_step silu_mul_tok       3072 values, 0 mismatches
+tb_vu_step q8_m               3072 values, 0 mismatches
+tb_vu_step final_scale_dn     1024 values, 0 mismatches
+tb_vu_step resid_add_2        1024 values, 0 mismatches
+tb_vu: ../vectors/token_L27_p299 FAULT=0 59490 values checked, 0 mismatches: PASS
+tb_vu.sv:326: $finish called at 0 (1s)
+planted faults (each must FAIL):
+tb_vu: ../vectors/token_L13_p299 FAULT=1 59490 values checked, 32104 mismatches: FAIL
+tb_vu: ../vectors/token_L13_p299 FAULT=2 59490 values checked, 3554 mismatches: FAIL
+tb_vu: ../vectors/token_L13_p299 FAULT=3 59490 values checked, 1536 mismatches: FAIL
+tb_vu: ../vectors/token_L13_p299 FAULT=4 59490 values checked, 13291 mismatches: FAIL
+tb_vu: ../vectors/token_L13_p299 FAULT=5 59490 values checked, 2048 mismatches: FAIL
+smoothing switched off in the reference (must FAIL):
+tb_vu: ../vectors/token_L13_p299 FAULT=0 59490 values checked, 3072 mismatches: FAIL

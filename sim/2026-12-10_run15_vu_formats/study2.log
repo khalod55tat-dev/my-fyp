@@ -1,0 +1,17 @@
+wiki0 FP 28
+/home/claude/my-fyp/sim/2026-12-10_run15_vu_formats/study.py:71: RuntimeWarning: Mean of empty slice
+  kl += [float("nan")] * len(r); t1 += [0] * len(r); nll += [float("nan")] * len(r); continue
+wiki0 H_fp16 KL nan top1 0.000 (104s)
+wiki1 FP 27
+/home/claude/my-fyp/model/qwen3np.py:80: RuntimeWarning: overflow encountered in exp
+  a = g / (1 + np.exp(-g)) * u
+wiki1 A_ideal KL 0.1817 top1 0.729 (38s)
+wiki1 B_spec KL 0.2416 top1 0.731 (52s)
+wiki1 C_fpw KL 0.0915 top1 0.869 (25s)
+wiki1 D_exp6 KL 0.2597 top1 0.707 (48s)
+wiki1 E_bs32 KL 0.2537 top1 0.731 (56s)
+wiki1 F_pfp KL 0.2601 top1 0.713 (50s)
+wiki1 G_bf16 KL 0.2793 top1 0.707 (83s)
+wiki1 H_fp16 KL nan top1 0.000 (94s)
+wiki2 FP 27
+wiki2 A_ideal KL 0.2211 top1 0.743 (37s)

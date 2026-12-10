@@ -1,0 +1,95 @@
+{
+ "L13": {
+  "layer": 13,
+  "position": 299,
+  "context": 300,
+  "blocks": 2,
+  "decode_equals_teacher_forced": {
+   "qkv": true,
+   "attention": true,
+   "h_mid": true,
+   "gate_up": true,
+   "h_out": true,
+   "K_new": true
+  },
+  "engine_beats": 376320,
+  "error_budget": {
+   "rmsnorm_in": 1.9265696004765697e-06,
+   "final_scale_qkv": 3.47761862323074e-08,
+   "rmsnorm_qk": 1.152800641222479e-06,
+   "rope": 3.7548020366062414e-08,
+   "q8_x": 0.030757592487551402,
+   "attn_same_int_inputs": 0.004939205792722709,
+   "attn_vs_fp_q": 0.014702585336682682,
+   "silu_mul": 1.2836231783714067e-06,
+   "q8_m": 0.027964921257146315,
+   "resid_add": 2.2934638156428037e-08
+  },
+  "h_out_rel_change": 0.34745017447878745,
+  "max_abs_h": 26.373891830444336,
+  "max_abs_gu": 4.236026763916016,
+  "sec": 30.1
+ },
+ "L0": {
+  "layer": 0,
+  "position": 299,
+  "context": 300,
+  "blocks": 2,
+  "decode_equals_teacher_forced": {
+   "qkv": true,
+   "attention": true,
+   "h_mid": true,
+   "gate_up": true,
+   "h_out": true,
+   "K_new": true
+  },
+  "engine_beats": 376320,
+  "error_budget": {
+   "rmsnorm_in": 1.5705387532152193e-06,
+   "final_scale_qkv": 4.301850132949298e-08,
+   "rmsnorm_qk": 1.0731949223826109e-06,
+   "rope": 4.6529829612945574e-08,
+   "q8_x": 0.017996856158111283,
+   "attn_same_int_inputs": 0.0034360300710623015,
+   "attn_vs_fp_q": 0.006296287635452954,
+   "silu_mul": 1.7041722519640353e-06,
+   "q8_m": 0.04937213212199613,
+   "resid_add": 2.1812581717902963e-08
+  },
+  "h_out_rel_change": 9.300150011133102,
+  "max_abs_h": 4.37568998336792,
+  "max_abs_gu": 3.7611896991729736,
+  "sec": 6.9
+ },
+ "L27": {
+  "layer": 27,
+  "position": 299,
+  "context": 300,
+  "blocks": 2,
+  "decode_equals_teacher_forced": {
+   "qkv": true,
+   "attention": true,
+   "h_mid": true,
+   "gate_up": true,
+   "h_out": true,
+   "K_new": true
+  },
+  "engine_beats": 376320,
+  "error_budget": {
+   "rmsnorm_in": 3.210673578663301e-06,
+   "final_scale_qkv": 3.93354771147556e-08,
+   "rmsnorm_qk": 1.6234873305598966e-06,
+   "rope": 3.865121374649285e-08,
+   "q8_x": 0.028047567715031394,
+   "attn_same_int_inputs": 0.00971492233949604,
+   "attn_vs_fp_q": 0.025785761960576466,
+   "silu_mul": 3.1679340266918224e-06,
+   "q8_m": 0.05093972852119282,
+   "resid_add": 2.7601929830677428e-08
+  },
+  "h_out_rel_change": 0.8307397631184542,
+  "max_abs_h": 267.1985168457031,
+  "max_abs_gu": 106.1859130859375,
+  "sec": 49.7
+ }
+}
