@@ -1,0 +1,620 @@
+STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
+
+## Run 15 · 2026-12-10 · AM · VU number formats bit-exact + token-level vector case (and K smoothing for the INT8 K cache)
+
+**Model** (measured quality: real Qwen3-0.6B weights, teacher forcing, KL to the FP model over WikiText-2 tokens 3072–4607 (3 × 512) + numpy code tokens 0–511, N3.0 engine in the Run-8 hardware weight format (fp32-emulated integer GEMV); measured SFU accuracy vs float64; token case with the exact beat-level golden engine; simulated: Icarus Verilog 12 independent fp32 reference)
+- New golden VU `model/golden/vu_a3.py`: fp32 RNE/FTZ ops (no FMA), lane-ordered vsum (16 lanes + halving tree), SFUs rcp / rsqrt / exp2 (ROM 256 words + one correction), q8 / q8_kv, final_scale, rmsnorm, rope (DDR cos/sin row), silu_mul, attention in 256-position blocks (INT8 QK, UINT8 P·s_v per block, online m/l/α).
+- E1 `sfu_check.py`; E2 `study.py` (14 variants: ideal VU, draft spec, FP-weight isolation, ROM / block / P / bf16 / fp16 ablations, K smoothing α 0.5 / 1.0); E2b `kcal.py` (per-channel max|k| on WikiText-2 tokens 1024–3071); E3 `token_case.py` (layers 0, 13, 27 at position 299, context 300 = 2 blocks) + vectors + `sv/tb_vu.sv`.
+
+**Key numbers**
+- SFU max rel. error [meas]: rcp 3.9e-6, rsqrt 5.8e-6, exp2 3.8e-6, SiLU 8.1e-6; exp2 ROM 64 without linear term 1.1e-2 (rejected).
+- KL wiki / code [meas]: N3.0 + ideal VU (FP K/V, Runs 6–14) 0.203 / 0.194; **N3.0 + draft (INT8 K/V, one scale per pos & head) 0.256 / 0.283 (+26 % / +45 %)**; **N3.0 + §7.5 with K smoothing α = 1: 0.216 / 0.194**. FP weights + draft 0.083 / 0.055; + fp q 0.080; + fp q/K/V 0.0000; **+ K smoothing 0.0015 / 0.0013** (α 0.5: 0.0020). bf16 elements +8 %; fp16 elements overflow (NaN). Ablations (exp2 ROM 64, blocks of 32, fp32 P·V) within the ±8 % N3.0 run-to-run spread.
+- K channels [meas]: max/median of max|k_d| per head: median 9.6, p90 28, max 100; layer 0 |k| up to 508.
+- Token case: decode step = teacher-forced pass bit for bit (qkv, attention, h_mid, gate;up, h_out, new K row) in all 3 layers; engine beat-level replay (376 320 beats per layer) = int64 GEMV; VU op error vs float64: elementwise ≤ 3e-6, attention with same INT8 inputs 0.3–1.0 %, q8 1.8–5.1 %.
+- Icarus [sim]: tb_vu 3 PASS (59 490 values per case) and all 6 planted faults FAIL (fmul truncation, vsum order, RoPE sign, exp2 linear term, P truncation, smoothing missing). CI profile now 14 positive + 12 negative checks (38 s).
+
+**Findings**
+1. The VU can be specified bit-exactly with fp32 lanes and three 3-KB ROMs; SFU error is 3 orders below the INT8 quantisers.
+2. An INT8 K cache with one scale per (position, head), assumed since Run 11, is the only significant VU error on Qwen3 (outlier key channels): +26 % / +45 % end-to-end KL. All earlier KL numbers assumed an FP KV cache.
+3. Per-channel K smoothing folded into q (k·(1/c), q·c, c calibrated) removes it (55× lower VU-only KL) without changing the MAC array or the KV layout.
+
+**Design changes** (A3 edited: version line, §2, §3.1, §5 KV note, §7.4 step 3, new §7.5, §8 step 7, §10, §11 items 2 and 5, §12; project and repo `docs/`)
+- New §7.5 VU number formats (rounding order of every op, SFUs, attention block algorithm); s_x fp32.
+- **K smoothing**: tables c, 1/c per (layer, kv head, channel), 8 KB per layer (224 KB total), from the toolflow (`kcal.py`).
+- Rejected: fp16 / bf16 element formats, exp2 ROM 64 without the linear term, fp32 P·V, the unsmoothed INT8 K cache.
+
+**New in this run:** Milakov & Gimelshein online softmax (1805.02867), Softermax (2103.09301), KIVI (2402.02750), SmoothQuant (2211.10438), Kang & Wang (Micromachines 17:84, 2026), MIVE (2606.17781), HCCS (2604.02292).
+
+**Solid redraw:** S10 bytes → chart done (`diagrams/solid_v2/S10v2_Bytes_Time_KV260_chart.png`, KV260 bytes + Run-11 time per token). **S1–S10 are all redrawn.**
+
+**Next main item:** whole-token vector case (28 layers + head, exact integer engine + §7.5 VU) as the first RTL top-level target, then LM-head follow-up (d). Week-2 digest Sat 12 Dec PM.
+
+**Repo:** pushed, commit 945443b (https://github.com/khalod55tat-dev/my-fyp/commit/945443bfb02da48abaf975a11374d2438fcda200). No catch-up needed (Run 14 was complete at 887a199).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- model: `model/golden/vu_a3.py` (new)
+- sim: `sim/2026-12-10_run15_vu_formats/` (hwlin.py, sfu_check.py, kcal.py, study.py, token_case.py, charts.py, README.md, sfu_check.json, kcal.json, study_results.json, study_summary.json, token_case.json, logs, R15_2..R15_4 PNGs, `vectors/` (sfu + token_L0/L13/L27_p299 + FORMAT_RUN15.md), `sv/` (tb_vu.sv, run_sv.sh, sv_results.txt))
+- CI: `scripts/ci_sv.sh` (tb_vu added)
+- tools: `tools/runs/r15_fig1.py`, `tools/solid_v2/s10_bytes_chart.py`, `tools/report/figs_run15.json`
+- diagrams: `diagrams/daily/R15_1_VU_Bit_Exact_F6.{drawio,png}`, `diagrams/solid_v2/S10v2_Bytes_Time_KV260_chart.png`
+- reports: `research/reports/2026-12-10_Run15_AM_report.md`, `reports/BitSieve_Run15_2026-12-10_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-10_Run15_AM_report.md`, A3, BACKLOG
+
+## Run 14 · 2026-12-09 · PM · Gumbel noise unit + block-refine AGU made bit-exact (vectors, testbenches, CI)
+
+**Model** (measured sampler quality: real Qwen3-0.6B tied head, real h at 256 positions (every 3rd of the Run-13 set, FP layers), screen y_int and refined INT8 logits exactly as A3 after Run 13; exact TV computed over the full vocabulary (logits on the 2^-11 ROM grid, one FFT convolution) at 16 positions; simulated: Icarus Verilog 12 testbenches with independent SV references; estimated: resources)
+- Golden (model/golden/bitsieve_a3.py, Run-14 section): Speck32/64 counter-mode PRNG (block {TOK[13:0], row[17:0]}, key GSEED), flat and **segmented** Gumbel ROMs, gn_scale_csr / gn_noise / gn_key (sat36), vu_gumbel_pick (fp32, ties → lower row); block refine blk_list / blk_descriptor / blk_agu / blk_refine.
+- E2: coupled Monte-Carlo (6 144 draws per T), exact TV over the top-64 rows, **exact TV over all 151 936 rows** for ROM designs u12, u16, seg6, seg8, seg10 at T = 1.0 / 0.7. E3: PRNG statistics (2^22 counters) + 2 048-draw end-to-end sampling test.
+- Vectors: gnu_speck, gnu_rom, gnu_real, gnu_edge, topk_gumbel_real, blk_syn, blk_real; tb_gumbel.sv, tb_blkagu.sv (+ Run-12 tb_topk). CI: scripts/ci_sv.sh + .github/workflows/sv-regression.yml.
+
+**Key numbers**
+- Exact TV to softmax(z/T), full vocabulary [meas]: flat u12 0.059 mean / 0.246 worst (T = 1), 0.011 / 0.076 (T = 0.7); **flat u16 (A3 after Run 13) 0.017 / 0.053 (T = 1)**, 0.0027 / 0.018 (T = 0.7); **segmented b = 6 5.3e-5 / 1.6e-4** (T = 1), 1.0e-4 / 3.0e-4 (T = 0.7); b = 8 1.0e-5 / 3.0e-5; b = 10 4.6e-6. Reference: INT8 head vs FP head 0.028 (Run 13). Top-64 rows only, u16 looks fine (2.2e-5): the error is in the tail rows.
+- Coupled MC (upper bound on TV), T = 1: u8 0.14, u12 0.061, u16 0.017, u20 0.0039, seg6 0.0018, seg8 0.0005; screen + tracker + VU vs the same noise on the full INT8 head: **0 / 12 288 differ** (K = 32 and 128).
+- PRNG [meas]: χ² z 0.83 (PCG64 0.94), bit means 0.4995–0.5004, lag-1 |ρ| ≤ 1.3e-4; end-to-end χ² at 4 positions equal to exact numpy draws.
+- CSRs on real data: GSCALE 1.3–2.6e5, GSH 9–12, |n| ≤ 3.4e6 (no saturation); ROM g ∈ [−1.71, 21.78] (17 b).
+- Block refine [meas]: 8 + 4 096 reads (66 048 B) per block; real token K = 32: 23 blocks, 94 392 reads, 1.52 MB.
+- Testbenches [sim]: 6 PASS (1 024 Speck vectors incl. the published one, 16 384 real rows, 4 096 edge rows, whole real screen through the tracker, 4 104 + 94 392 read addresses and 512 rows of y) and **9 / 9 planted faults FAIL**. CI profile 13 positive + 10 negative checks, ≈ 20 s; **GitHub Actions run on d327360: success**.
+
+**Findings**
+1. Run 13's Gumbel mode was not exact as specified: a flat 16-bit ROM has coarse top levels, and with 151 936 competing rows the sampler error (TV 0.017 mean, 0.053 worst at T = 1) is comparable to the INT8 head's own error. Run 13's 4 096 / 4 096 check used the same quantised noise on both sides, so it could not see it.
+2. A segmented ROM indexed by the leading ones of a 32-b uniform (+6 bits) fixes it at 1/32 of the ROM size (TV ≤ 3e-4).
+3. The screen + tracker never change the Gumbel token; the block-refine AGU and lanes are bit-exact on real weights.
+
+**Design changes** (A3 edited: version line, §6.6, §7.1, §10, §11, §12; project and repo `docs/`)
+- §6.6 Gumbel noise unit bit-exact: Speck32/64 counter mode; **segmented Gumbel ROM** (s = leading ones of v, m = next 6 bits; 2 048 × 17 b, Q5.11); n = (g·GSCALE + 2^(GSH−1)) ≫ GSH (1 DSP); key = sat36(y_int + n); VU pick fp32(z·1/T) + g·2^−11, ties → lower row.
+- §6.6 block-refine read list + list format (w6 → {n_blocks, block ids}). §7.1 CSRs GSEED, TOK, GSCALE, GSH, INVT. §10 Run-14 kit + CI.
+- Rejected: flat Gumbel ROMs (u12, u16); Verilator for CI (Icarus runs every testbench).
+
+**New in this run:** Speck (ePrint 2013/404), Random123 (SC 2011), Squares (2004.06278), ThundeRiNG (2105.09578), Gumbo (NeurIPS 2026); checked LUT-LLM (2511.06174).
+
+**Solid redraw:** S9 toolflow → F4 done (`diagrams/solid_v2/S9v2_Toolflow_F4.drawio`; optional next: S10 bytes → chart).
+
+**Next main item:** bit-exact VU op formats (RMSNorm, RoPE, online-softmax blocks, SiLU·mul) + a token-level vector case (one layer through the VU); then LM-head follow-up (d). Week-2 digest Sat 12 Dec PM.
+
+**Repo:** pushed, commits f42309a (https://github.com/khalod55tat-dev/my-fyp/commit/f42309aa5c0bf5c4703af55ca4f8de3ca692ef50) d327360 (GitHub Actions workflow, https://github.com/khalod55tat-dev/my-fyp/commit/d327360b7f90bb22fe8c79d5f03e6ef853158a90) and 887a199 (report follow-up, https://github.com/khalod55tat-dev/my-fyp/commit/887a199b6c3263dd52786be8fa68b705ba6ea6ad). No catch-up needed (Run 13 was complete at 5917e94).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- model: `model/golden/bitsieve_a3.py` (Speck, Gumbel ROMs, noise unit, VU pick, block refine)
+- sim: `sim/2026-12-09_run14_gumbel_blkagu/` (prep_logits.py, gnu_quality.py, tv_exact.py, tv_full.py, prng_check.py, gen_vectors.py, charts.py, README.md, FORMAT_RUN14.md, tables.md, tv_full_T1.0.json, tv_full_T0.7.json, tv_exact.json, gnu_quality.json, prng_check.json, vectors_summary.json, logs, R14_3..R14_5 PNGs, `vectors/` (7 cases + FORMAT_RUN14.md), `sv/` (tb_gumbel.sv, tb_blkagu.sv, run_sv.sh, sv_results.txt))
+- CI: `scripts/ci_sv.sh`, `.github/workflows/sv-regression.yml`
+- tools: `tools/runs/r14_fig1.py`, `tools/runs/r14_fig2.py`, `tools/solid_v2/s9_toolflow_f4.py`, `tools/report/figs_run14.json`
+- diagrams: `diagrams/daily/R14_1_Gumbel_Noise_Unit_F6.{drawio,png}`, `diagrams/daily/R14_2_Block_Refine_Zoom_F2.{drawio,png}`, `diagrams/solid_v2/S9v2_Toolflow_F4.{drawio,png}`
+- reports: `research/reports/2026-12-09_Run14_PM_report.md`, `reports/BitSieve_Run14_2026-12-09_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-09_Run14_PM_report.md`, A3, BACKLOG
+
+## Run 13 · 2026-12-09 · AM · Sampling after the two-pass LM head (Gumbel tracker mode) + A7-Lite head without the row copy (block refine)
+
+**Model** (measured sampling quality: real Qwen3-0.6B tied head + real h at 768 positions (Run-12 text: wiki windows 24–31 + code windows 4–7, every 2nd position), FP layers and N3.0 layers, head exactly as A3 after Run 12 (N3.0 screen, uniform-S planes, y_int tracker, INT8 pass 2); simulated: golden tracker timing, Run-9 cycle model for head pass 1 on both boards; estimated: block-refine read time on DDR3 ×16)
+- E1: exact total-variation distance (TV) to the FP-head sampler for 7 samplers (greedy; Qwen3 defaults T0.6 k20 p0.95 and T0.7 k20 p0.8; T0.7 p0.9; T1 p0.95; T1 min-p 0.1; T1 full) × variants (full INT8 head, merged SW-only, **truncated = what the hardware has**, A7 block refine, screen only), K = 32 / 128 / 512.
+- E2: Gumbel-max sampling with common random numbers (24 576 draws per T); `gumbel_check.py`: Gumbel noise in y_int integers + golden `topk_tracker`, 4 096 draws.
+- A7-Lite: distinct 64-row blocks / tiles hit by the real top-K rows → pass-2 bytes and time.
+
+**Key numbers**
+- TV to FP-head sampler [meas, FP layers]: greedy / Qwen3 defaults / min-p 0.1: truncated top-K = full INT8 head (0.031–0.034) for every K. T1 full: INT8 0.028, **truncated K = 128 0.106** (K = 32 0.166, K = 512 0.066), merged (SW) 0.034. N3.0 layers: same pattern (T1 full 0.119 vs 0.027).
+- FP mass outside the top-K at T = 1 [meas]: K = 128 mean 9.8 %, median 4.5 %, p99 53 % (K = 32 16.2 %, K = 512 5.3 %); at T = 0.6: 0.46 %. FP top-p 0.95 nucleus inside the top-128 at only 49 % of positions (median nucleus 100 tokens).
+- Gumbel mode [meas]: P(token ≠ FP-head sample) at T = 1: INT8 0.0351, truncated 128 0.113, **Gumbel 128 0.0351, Gumbel 32 0.0351**; in hardware integers 4 096 / 4 096 draws identical to the full-INT8-head sample; |noise| ≤ 2^23 LSB. Tracker load [sim]: Gumbel K = 128 ≤ 656 inserts, ≤ 3.1 k stall cycles (hidden); K = 32 ≤ 180 inserts.
+- Block refine [meas counts / sim / est]: K = 128 → 89.6 blocks (5.9 MB) per token, K = 32 → 24.7 (1.6 MB); A7-Lite pass 2 ≈ 5.0 ms (pess 11.3) after a 38.8 ms screen (INT8 head 102.2 ms); Qwen3 A7-Lite 4.7 → **6.5 tok/s** (INT4 head 6.2). KV260: block refine 59.2 vs row copy 64.8 tok/s.
+
+**Findings**
+1. With topk_en the tail logits do not exist; sampling over the K refined logits is exact for greedy, top-k ≤ K and min-p (Qwen3's own defaults), but not for temperature-only / top-p 0.95 at T = 1.
+2. Gumbel noise added to y_int before the tracker makes full-vocabulary sampling exact (= INT8 head) at no tracker cost; K = 32 suffices.
+3. The two-pass head works without a row copy by re-reading 64-row beat blocks of the column planes (native 16-B reads on DDR3 ×16); worth it on the A7-Lite, not on the KV260.
+
+**Design changes** (A3 edited: version line, inputs line, §5, §6.6, §7 title, §7.1, §7.4, §11, §12; project and repo `docs/`)
+- §6.6 sampling rule (VU samples the K refined logits only); **Gumbel mode** (n_i = round(g_i·T/c) added to y_int before the tracker; 16-bit counter PRNG + LUT, 4 units; VU argmax(z/T + g); K = 32 default; no top-p in this mode).
+- §6.6/§5 **block refine** for the A7-Lite (no row copy). §7.1 w0 gumbel_en[30], blk_en[31] (w6 = block list). §7.4 step 7.
+- Rejected: block refine on the KV260; storing tail logits / a tail-mass estimator.
+
+**New in this run:** FlashSampling (2603.15854), Kool et al. Gumbel-top-k (ICML 2019, 1903.06059), The Truncation Blind Spot (2603.18482).
+
+**Solid redraw:** S8 programming model → F6 done (`diagrams/solid_v2/S8v2_ProgModel_KV260_F6.drawio`). **The S1–S8 redraw order is complete** (optional next: S9 toolflow → F4).
+
+**Next main item:** Verilator / GitHub-Actions CI job (testbench left-overs), golden + vectors for the Gumbel noise unit and the block-refine AGU, then bit-exact VU op formats for a token-level vector case. Week-2 digest on Sat 12 Dec PM.
+
+**Repo:** pushed, commits 4fcd450 (https://github.com/khalod55tat-dev/my-fyp/commit/4fcd45093caf5321f85ab2d8f51da0865523205e) and 5917e94 (A3 §6.6 follow-up, https://github.com/khalod55tat-dev/my-fyp/commit/5917e94f158bf3c2a44b011b249349b840d28483). No catch-up needed (Run 12 was complete at 434991e).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-09_run13_head_sampling/` (capture.py, sampling.py, gumbel_check.py, a7_head.py, analyse.py, README.md, results.json, tables.md, gumbel_check.json, a7_results.json, logs, R13_2..R13_4 PNGs)
+- tools: `tools/runs/r13_fig1.py`, `tools/solid_v2/s8_progmodel_f6.py`, `tools/report/figs_run13.json`
+- diagrams: `diagrams/daily/R13_1_Head_Sampling_F5.{drawio,png}`, `diagrams/solid_v2/S8v2_ProgModel_KV260_F6.{drawio,png}`
+- reports: `research/reports/2026-12-09_Run13_AM_report.md`, `reports/BitSieve_Run13_2026-12-09_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-09_Run13_AM_report.md`, A3, BACKLOG
+
+## Run 12 · 2026-12-08 · PM · Pre-RTL verification kit (STREAM + top-K tracker golden models and vectors, randomised AXI back-pressure)
+
+**Model** (measured head quality: real Qwen3-0.6B tied head + real FP final-norm h at 768 positions (wiki windows 24–31 + code windows 4–7, every 2nd position), N3.0 screen with the golden front-end, hardware scale format; simulated tracker timing: behavioural golden model on 16 real screens; simulated testbenches: Icarus 12 against a randomised stress BFM, not the KV260 PS)
+- Golden model `model/golden/bitsieve_a3.py` + `agu16()` (16-beat reads), STREAM (`stream_descriptor`, `stream_reads`, `stream_fifo`), top-K tracker (`topk_key`, `topk_reference`, timed `topk_tracker`).
+- Head ranking variants: E exact S_i·y_int, F fp32 key, N y_int only (A3 as written), U uniform super-scale head; INT8 refine of K rows.
+- Vectors: axi16 for the 7 Run-8 cases; stream_syn / stream_realK (real layer-13 K cache) / stream_long; topk_real(_rowS), topk_ties(_rowS).
+- SV: reusable AXI read-slave BFM (random ARREADY / latency / RVALID / RREADY, protocol checks, fault injection), tb_engine_axi (clocked 4-slice read path, STALL_SCALE), tb_stream_axi, tb_topk; regression ≈ 40 min.
+
+**Key numbers**
+- Head KL at K = 128 (wiki / code) [meas]: E 0.00729 (0.00868 / 0.00450); F identical; **N 0.00880 (+21 %), FP argmax missed 0.8 % (2.7 % at K = 32), set overlap 68 %**; **U 0.00731 (+0.3 %), 0 % missed**; screen only 0.0277; full INT8 head 0.0045 (64 pos). Row S spread p99/p1 1.9×; uniform S weight error 6.47e-5 → 6.55e-5 (+1.2 %), no s8 clamps.
+- Tracker [sim]: 517 mean / 612 max replacements per token after the fill (A3 random-order estimate ≈ 900); inserts stop after ≈ 20 of 149 tiles; FIFO 4–32 with 8-cycle inserts → ≤ 3 176 stall cycles per token, hidden in one 6 443-cycle tile; 16-cycle inserts → 6 426 (too close). K = 32: 150 / 190.
+- Testbenches [sim]: **138 PASS bit-exact** (56 engine runs over nominal / harsh / ideal / O = 4, 78 STREAM, 4 tracker); **7/7 planted faults FAIL**. Engine port utilisation, real cases: ideal 90–96 %, nominal 81–87 %, O = 4 41–45 %, harsh 38–41 %. STREAM 256 KB: staging 1 / 2 / 4 slots → 0.88 / 0.91 / 0.91 words per cycle (nominal), 0.98 at fixed latency; 16 KB streams ≈ 0.6 (start-up latency).
+- Real K cache INT8 (per pos, head) + FP16 scale: scores within 1.9 % of FP (max rel., one head) [meas].
+
+**Findings**
+1. A3 §6.6 was wrong: the reduce output y_int is not the logit (per-row S_i), so the tracker ranked the wrong rows. One super-scale for the head's screen planes makes y_int exact at +0.3 % KL; no S_i stream, no FP multiplier.
+2. The tracker is lightly loaded on real data (vocab order puts high logits early); FIFO 8 + ≤ 8-cycle inserts suffice.
+3. The read path is correct under heavy random back-pressure; 16 outstanding reads matter (O = 4 halves utilisation), consistent with Run 9.
+4. STREAM needs 2 × 256 B staging per slice; one descriptor per layer's K/V (all kv heads), not per head.
+
+**Design changes** (A3 edited: version line, §3 scratchpad line, §4, §6.4, §6.6, §7.1, §8, §10, §11, §12; project and repo `docs/`)
+- §4/§8 LM-head rule: uniform super-scale for the screen planes (row-major pass-2 copy keeps per-row S_i).
+- §6.6 tracker: key {y_int + 2^35, ~row} (ties → lower row), fill + heapify, 4-wide pre-filter, insert FIFO 8, heap insert ≤ 8 cycles; fp32 key as fallback.
+- §6.4/§7.1 STREAM: w1 n_reads, w2 start (256-B aligned), w5 consumer id; read k → slice k mod 4; 2 × 256 B staging; in-order cut-through drain; one descriptor per layer's K or V.
+- Rejected: ranking y_int with per-row S_i; 16-cycle heap inserts; 1 staging slot.
+
+**New in this run:** Qrita (2602.01518), SonicSampler (2607.20475), GarageWorks (2610.15925).
+
+**Solid redraw:** S6 replay → F4 done (`diagrams/solid_v2/S6v2_Replay_KV260_F4.drawio`). **Next: S8 programming model → F6.**
+
+**Next main item:** two-pass head follow-ups (a) sampling over the top-128, (c) A7-Lite head; Verilator/Actions CI job; then bit-exact VU op formats for a token-level vector case.
+
+**Repo:** pushed, commits 08f9f8f (https://github.com/khalod55tat-dev/my-fyp/commit/08f9f8fbee0e1e51f7548940ac172b79c397b401) and 434991e (A3 §3 follow-up, https://github.com/khalod55tat-dev/my-fyp/commit/434991e2a8b3). No catch-up needed (Run 11 was complete at b9a3c28).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- model: `model/golden/bitsieve_a3.py` (agu16, STREAM, top-K tracker)
+- sim: `sim/2026-12-08_run12_verif_kit/` (capture.py, head_tracker.py, tracker_timing.py, gen_vectors.py, charts.py, README.md, head_results.json, tracker_timing.json, vectors_summary.json, sv_summary.json, capture_info.json, logs, R12_2..R12_4 PNGs, `vectors/` (11 cases + FORMAT_RUN12.md), `sv/` (axi_rd_bfm.svh, bs_ref_pkg.sv, tb_engine_axi.sv, tb_stream_axi.sv, tb_topk.sv, run_sv.sh, sv_results.txt))
+- tools: `tools/runs/r12_fig1.py`, `tools/solid_v2/s6_replay_f4.py`, `tools/report/figs_run12.json`
+- diagrams: `diagrams/daily/R12_1_Verification_Harness_F6.{drawio,png}`, `diagrams/solid_v2/S6v2_Replay_KV260_F4.{drawio,png}`
+- reports: `research/reports/2026-12-08_Run12_PM_report.md`, `reports/BitSieve_Run12_2026-12-08_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-08_Run12_PM_report.md`, A3, BACKLOG
+
+## Run 11 · 2026-12-08 · AM · VU and inter-matrix time (full decode-token model)
+
+**Model** (simulated; engine = Run-9 cycle model on real Qwen3-0.6B plans of 8 decode tokens, nominal DRAM; VU / attention / firmware = new op-level model `model/cycle/bitsieve_vu.py` with [spec]/[est] parameters; LM-head pass 1 from Run 10; time only, no new quality numbers)
+- Per-matrix engine times re-simulated (reproduce Run 9 exactly: D4 14.59, N3.0 11.59, N3.5 13.29, S2.5 9.85 ms) in 3 engine variants: A3.1, descriptor prefetch, + VU-filled histogram. New cycle-model options `desc_prefetch`, `hist_fused`; per-tile reduce end times returned.
+- VU steps per layer from A3 §7.4 (RMSNorm, quantise, final scale, q/k head norms, RoPE, KV append, attention = K stream + QK + exp / V stream + AV / normalise, residual, SiLU·mul), PicoRV32 cost per command, KV stream bandwidth from ports × outstanding reads × latency.
+- E1 configurations (A3.1 vs fixed), E2 fix ladder, E3 context 128–4096 × KV path, E4 VU sizing E × M, E5 KV INT8/INT4 (time only), E6 scratchpad, E7 A7-Lite. ≈ 1 min compute.
+
+**Key numbers** [sim, context 512 unless stated]
+- Full token tok/s (engine only → A3.1 VU → Run-11 VU): dense INT4 + INT8 head 40.9 → 30.9 → 38.1; dense INT4 + INT4 head 51.1 → 36.4 → 46.8; N3.0 + INT8 head 46.6 → 34.1 → 43.0; **N3.0 + two-pass head 64.8 → 42.8 → 57.9**; S2.5 + two-pass 73.1 → 46.2 → 64.4.
+- Thesis point vs dense INT4 + INT8 head **1.52×** (engine only 1.58×); vs dense INT4 + INT4 head 1.24×.
+- A3.1 reads KV through HPC0 (1 port, 4 GB/s): attention 7.5 ms/token (33 % of the token). Via the engine's 4 HP ports: 1.9 ms.
+- Ladder at N3.0 + 2P: 42.8 → desc prefetch 42.8 → VU-filled histogram 43.2 → tile-streamed VU 43.5 → command queue 43.7 → **KV via 4 HP ports 57.9**.
+- N3.0 token (17.3 ms): engine 11.35, head 3.84, attention 1.90, VU element-wise 0.17, firmware ≈ 0.
+- Context sweep (N3.0 + 2P / dense + INT8, 4 HP): 128: 63.0 / 40.2 (1.57×); 1024: 52.3 / 35.5 (1.47×); 2048: 43.8 / 31.4 (1.40×); 4096: 33.0 / 25.4 (1.30×). With HPC0: 1.12× at 4096.
+- VU sizing: M = 128 matches the 4 ports exactly with INT8 KV (GQA 2: 64 B/cycle × 2 MAC/B); M = 256 +0 %; M = 64 −9 % (ctx 512) / −24 % (ctx 2048). E = 4 −2.4 %, E = 64 +0.7 %. INT4 KV: +0.2 % at M = 128; +5.7 % (512) / +32 % (4096) only with M = 256 [time only].
+- Scratchpad [est]: scores buffered 30 KB at ctx 512, 47 KB at 1024, 142 KB at 4096; online softmax (256-pos blocks) 29 KB at any context.
+- A7-Lite (Qwen3 for comparison, 16-MAC VU at 100 MHz): attention MAC-bound, 36.9 ms at ctx 512; N3.0 + INT8 head 4.0 tok/s (4.4 at ctx 128).
+
+**Findings**
+1. With the VU included, BitSieve's per-token speed-up at the thesis point is 1.52× (ctx 512), not the engine-only 1.58×; it falls with context because KV bytes are not reduced.
+2. A3.1's VU KV path (HPC0) is a real bottleneck; the engine's 4 HP ports must carry the KV stream (independently supported by PD-Swap on a KV260).
+3. 128 MAC/cycle is exactly right for INT8 KV on 4 HP ports; the element-wise VU work is small (≈ 12 µs per layer).
+4. Next C1 extension for long contexts: SparQ-style |q|-channel selection on the K cache (backlog).
+
+**Design changes** (A3 edited: version line, §3, §3.1, §5, §6.1, §6.4, §7.1, §7.4, §9, §11, §12; project and repo `docs/`)
+- KV stream mode: descriptor mode 2 = STREAM (the code M2 freed); the slices read a contiguous region and the routers send beats to a 64-B/cycle VU FIFO. Used for K/V streams and LM-head pass-2 rows. HPC0 keeps KV append writes and small reads.
+- VU: E = 16, M = 128 confirmed; VU command queue; tile-streamed post-processing; online softmax in 256-position blocks; scratchpad 32 → 64 KB.
+- §6.1 option hist_fused (VU quantise pass fills the histogram).
+- Rejected: M = 256 with INT8 KV, E > 16.
+
+**New in this run:** SparQ Attention (2312.04985), Quest (2406.10774), PD-Swap (KV260, 2512.11550), FOSCAR (2611.09722).
+
+**Solid redraw:** S4 tiering → F5 + F3-style histogram done (`diagrams/solid_v2/S4v2_Tiering_KV260_F5.drawio`). **Next: S6 replay → F4.**
+
+**Next main item:** testbench upgrades (randomised AXI back-pressure, token-level vector case, STREAM descriptor vectors), then the two-pass head follow-ups.
+
+**Repo:** pushed, commits 5b885d6 (https://github.com/khalod55tat-dev/my-fyp/commit/5b885d60ecb4d970039517e84054f78f70f2c2bc) and b9a3c28 (A3 follow-up, https://github.com/khalod55tat-dev/my-fyp/commit/b9a3c28). No catch-up needed (Run 10 was complete at bb0b7bb).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- model: `model/cycle/bitsieve_vu.py` (new), `model/cycle/bitsieve_cycle.py` (options desc_prefetch / hist_fused, red_end)
+- sim: `sim/2026-12-08_run11_vu_token/` (engine.py, study.py, charts.py, tables.py, README.md, engine_{D4,N3.0,N3.5,S2.5}.json, results.json, tables.md, hist_example.json, study.log, R11_2..R11_6 PNGs)
+- tools: `tools/runs/r11_fig1.py`, `tools/solid_v2/s4_tiering_f5.py`, `tools/report/figs_run11.json`
+- diagrams: `diagrams/daily/R11_1_Decode_Step_VU_KV_F6.{drawio,png}`, `diagrams/solid_v2/S4v2_Tiering_KV260_F5.{drawio,png}`
+- reports: `research/reports/2026-12-08_Run11_AM_report.md`, `reports/BitSieve_Run11_2026-12-08_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-08_Run11_AM_report.md`, A3, BACKLOG
+
+## Run 10 · 2026-12-07 · PM · LM-head study (two-pass LM head)
+
+**Model** (measured quality: real Qwen3-0.6B weights + real final hidden states, Run-7 datapath; simulated time: Run-9 cycle model, nominal / pessimistic DRAM, real per-token head plans; pass 2 estimated)
+- Text: the Run-7 WikiText-2 copy + 32 new eval windows (24–55): 40 wiki windows + 12 code windows, every second position → 2 912 scored positions. Calibration windows 8–23 only for the static hot-column lists.
+- h captured with FP layers, uniform N3.0 layers and dense INT4 (D4) layers; ≈ 45 min on 2 CPUs.
+- Head variants on the tied 151 936 × 1024 head: FP, A8, I8n (A3.1 nested INT8 head), I4, static keep-lists Hot16/64/128, per-token Dyn6.25/12.5/25, the layer menu (N3.0–N5.0, S2.0–S3.5), and **two-pass heads** 2P:<screen>+K (screens I4, S3.0, S2.5, S2.0, N3.0; K = 8–512).
+
+**Key numbers**
+- Head input: max/rms median 14.6, kurtosis 63, top-16 channels 53 % of Σh²; INT8 x alone KL 0.004 (A8) [meas].
+- Head only (FP layers, KL wiki / code; head ms nominal [sim]): I8n 0.0043 / 0.0026, 9.85 ms; I4 0.047 / 0.030, 4.96 ms; N3.0 0.035 / 0.022, 3.83 ms; Dyn6.25 0.0158 vs static Hot64 0.0177 at equal bytes; **2P:N3.0+128 0.0087 / 0.0048 at 3.84 ms**; 2P:N3.0+512 0.0065 / 0.0036.
+- Screen recall: the FP argmax is in the pass-1 top-32 for all 2 912 positions and every screen; top-1 = the INT8 head's for K ≥ 32 [meas].
+- End to end (KL wiki / code; tok/s nominal [sim]): dense INT4 + INT8 head 0.486 / 0.296, 40.9; dense INT4 + INT4 head 0.517 / 0.321, 51.1; dense INT4 + two-pass 0.496 / 0.301, 51.1; N3.0 + INT8 head 0.236 / 0.147, 46.6; N3.0 + INT4 head 0.272 / 0.174, 60.4; **N3.0 + 2P:N3.0+128 0.241 / 0.149, 64.8 (pessimistic 53.5)**; N3.0 + 2P:S2.0+512 0.249 / 0.152, 70.1.
+- Pass 2 [est]: ≈ 13 µs per token at K = 128 (K × 1 034 B reads + K × 8 VU cycles).
+
+**Findings**
+1. The LM head only has to rank: a cheap screen + INT8 recomputation of the top-128 rows gives INT8-head quality (+2 % KL) at 39 % of its time → 1.39× per token at N3.0.
+2. BitSieve's per-token tiering also pays on the head: an N3.0 screen beats an INT4 screen at fewer bytes (0.0087 vs 0.0114 at K = 128).
+3. A per-token 8-b column choice beats a static outlier keep-list at equal bytes (supports C1).
+4. Thesis point now: N3.0 + two-pass head 64.8 tok/s vs dense INT4 40.9 (INT8 head) / 51.1 (INT4 head), at half the KL [sim + meas, engine only].
+
+**Design changes** (A3 edited: version line, §4, §5, §6.6, §7.1, §7.4, §9, §11, §12; project and repo `docs/`)
+- Two-pass LM head: pass 1 = M1 N3.0 screen on the engine with a **top-K tracker** on the reduce output (K = 128 default; BRAM min-heap + 4-wide threshold pre-filter); pass 2 = VU recomputes the K rows at INT8 from a **row-major INT8 head copy** (1 034 B per row, ≈ 157 MB, KV260 only).
+- Descriptor w0: topk_en[25], log2K[29:26]. Firmware step 7 updated.
+- Rejected: static outlier keep-lists; the INT4 head alone (+15 % end-to-end KL).
+
+**New in this run:** Loretz & Hochreiter (ICML 2026, vector-index LM head, 2608.27460), SVD-Softmax (NeurIPS 2017), L2S (ICLR 2019, 1810.12406), FR-Spec (2502.14856), SlimSpec (2605.10453), TensorRT-Edge-LLM vocabulary reduction.
+
+**Solid redraw:** S2 storyboard → F1 done (`diagrams/solid_v2/S2v2_Storyboard_KV260_F1.drawio`). **Next: S4 tiering → F5 + F3-style histogram.**
+
+**Next main item:** the four pre-RTL items are done; next is the top BACKLOG item (VU / inter-matrix time in the cycle model), then the two-pass head follow-ups.
+
+**Repo:** pushed, commits a4d75b2 (https://github.com/khalod55tat-dev/my-fyp/commit/a4d75b2da5007ae1901f6c37f189569660652e8b) and bb0b7bb (A3 wording follow-up, https://github.com/khalod55tat-dev/my-fyp/commit/bb0b7bb5facfb4e572718a83102e9449970a6b81). No catch-up needed (Run 9 was complete at ebe6db0).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-07_run10_lm_head/` (prep_data.py, capture.py, headlib.py, head.py, head_cycle.py, charts.py, tables.py, README.md, results.json, cycle_results.json, tables.md, data_info.json, capture.log, head.log, head_cycle.log, R10_2..R10_5 PNGs, R10_bytes.png)
+- tools: `tools/runs/r10_fig1.py`, `tools/solid_v2/s2_storyboard_f1.py`, `tools/report/figs_run10.json`
+- diagrams: `diagrams/daily/R10_1_Two_Pass_LM_Head_F5.{drawio,png}`, `diagrams/solid_v2/S2v2_Storyboard_KV260_F1.{drawio,png}`
+- reports: `research/reports/2026-12-07_Run10_PM_report.md`, `reports/BitSieve_Run10_2026-12-07_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-07_Run10_PM_report.md`, A3, BACKLOG
+
+## Run 9 · 2026-12-07 · AM · Cycle-level model of the KV260 engine
+
+**Model** (simulated, cycle-level; real Qwen3-0.6B plans from the A3.1 golden model for 8 decode tokens of 2 prompts; engine only, VU excluded)
+- New `model/cycle/bitsieve_cycle.py`: discrete events, one per 256-B read, at 250 MHz. It models HP ports (≤ 1 AR/cycle, O outstanding), a shared FCFS DDR4 (η·19.2 GB/s + a per-run-start penalty), lanes at 1 beat/cycle, a 256-cycle drain with ping-pong banks, dynamic dispatch without a tile barrier, the overlapped front-end and the matrix-end reduce.
+- DRAM bounds:
+  - optimistic: η 0.914, no penalty;
+  - nominal: η 0.845 (Li et al.) + 3.77 ns per run start, calibrated to Run 3's N3.0 (it reproduces Run 3's S2.0 0.95 without refit);
+  - pessimistic: 28 ns per run start, 600 ns latency.
+- E1 points (D4, N3.0, N3.5, P3.5 per-layer, S2.5) × bounds + LM head; E2 O × L sweep; E3 ablations; E4 per group; E5 A7-Lite. ≈ 2.5 min on 1 CPU.
+
+**Key numbers** [sim, nominal]
+- Layers: dense INT4 14.59 ms, N3.0 11.59 ms (1.26×; bytes 1.33×), N3.5 13.29, P3.5 13.28, S2.5 9.85.
+- LM head: INT8 9.85 ms (**46 % of an N3.0 token**), INT4 4.96 ms.
+- tok/s, + INT8 head: D4 40.9, **N3.0 46.6 (1.14×; pessimistic 1.03×)**, N3.5 43.2, S2.5 50.8. + INT4 head: 51.1 → 60.4. Earlier estimate: 42.1 → 48.7.
+- Outstanding reads (N3.0, efficiency vs 16 GB/s): O = 4 → 0.66 at 300 ns; O = 8 → 0.91 up to 300 ns, 0.83 at 500 ns; O = 16 → 0.90 up to 800 ns.
+- Losses at N3.0: front-end 2.3 %, matrix tails 2.0 % (o, down ≈ 4 % each), DRAM run-start cost; scale stalls ≈ 300 cycles per token; partial-y reuse conflicts 0. Port utilisation 0.94 (dense 0.99).
+- Ablations: claim-on-done +0.9 %; reduce 1 row/cycle +3.0 %; pass 2 at 1 col/cycle +0.6 %; half-group units o/down −0.3 % (+0.7 % bytes); 8-DSP drain −0.5 %; slices 3 / 2 / 8 → +29 % / +88 % / −0.8 %.
+- A7-Lite (Qwen3 for comparison only): dense 4.0, N3.0 4.7, S2.5 5.1 tok/s.
+
+**Findings**
+1. 4 HP ports (16 GB/s) ≈ the DRAM's sustained bandwidth (16.2 GB/s): the KV260 is balanced, so DRAM inefficiency from sparse reads costs time, and more slices do not help.
+2. The INT8 LM head is the bottleneck after BitSieve (46 % of the token) → LM-head study next.
+3. 16 outstanding 256-B reads per HP port are required (the HP issuing maximum).
+
+**Design changes** (A3 edited: version line, §3, §5 header, §6.1, §6.3, §6.6, §9, §11, §12; project and repo `docs/`)
+- §6.3: 16-beat (256 B) reads, 16 outstanding per HP port, look-ahead unit claim.
+- §6.1: pass 2 at 4 columns/cycle. §6.6: reduce at 4 rows/cycle; two partial-y buffers confirmed.
+- §3: HP1/HP2 share a DDRC port (measure at bring-up; QoS registers if needed).
+- §9: simulated table replaces the estimate. §11 item 3 done.
+- Rejected: half-group units, 8-DSP drain, more than 4 slices.
+
+**New in this run:** Serrano-Cases et al. (ECRTS 2021, HP1/HP2 share a DDRC port; QoS), Restuccia et al. (IEEE TC 2023, ZynqMP PS/DRAM latency), AMD HP traffic-shaping wiki (issuing capability ≤ 16, bursts sliced at 16 beats), Marjanović blog (≈ 280 ns HP read), LLaMCAT (checked, not adopted).
+
+**Solid redraw:** S5 layout → F2 done (`diagrams/solid_v2/S5v2_DRAM_Layout_KV260_F2.drawio`). **Next: S2 storyboard → F1.**
+
+**Repo:** pushed, commit ebe6db0 (https://github.com/khalod55tat-dev/my-fyp/commit/ebe6db059b1812e301224e9a29ce1870eb9751b8). No catch-up needed (Run 8 was complete at 12d6f2b).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- model: `model/cycle/bitsieve_cycle.py`
+- sim: `sim/2026-12-07_run9_cycle_model/` (capture.py, common.py, calib.py, study.py, charts.py, tables.py, README.md, calib.json, results.json, tables.md, capture_info.json, study.log, R9_2..R9_5 PNGs)
+- tools: `tools/runs/r9_fig1.py`, `tools/solid_v2/s5_layout_f2.py`, `tools/report/figs_run9.json`
+- diagrams: `diagrams/daily/R9_1_KV260_Cycle_Model_F6.{drawio,png}`, `diagrams/solid_v2/S5v2_DRAM_Layout_KV260_F2.{drawio,png}`
+- reports: `research/reports/2026-12-07_Run9_AM_report.md`, `reports/BitSieve_Run9_2026-12-07_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-07_Run9_AM_report.md`, A3, BACKLOG
+
+## Run 8 · 2026-12-06 · PM · Golden test-vector generator for every RTL block (A3.1 golden model)
+
+**Model** (measured, real Qwen3-0.6B weights + real activations of 2 decode tokens of one 59-token prompt; hardware scale format; RTN)
+- New A3.1 golden model `model/golden/bitsieve_a3.py` (packer, front-end, planner, dispatch, AGU, router, lane, drain, reduce). The A2-era `bitsieve_model.py` no longer matched the spec.
+- Full-model replay: 112 matrices × {N3.0, N3.5, S2.5, D4} × 2 tokens = 896 runs, 91 M beats, beat by beat. ≈ 9 min on 2 CPUs.
+- Vectors ($readmemh): exhaustive lane table (8 192 rows), 44-case front-end suite, 4 synthetic + 3 real full-chain cases. Checked by an independent SystemVerilog reference in Icarus Verilog 12.
+
+**Key numbers**
+- 896/896 bit-exact vs int64 GEMV; tier map = `budget_masks_hw()` in every run; beat count = plan in every run [meas]. Icarus: 0 mismatches in every case; flipped-bit control → FAIL.
+- Widths: acc real 15 b / worst 18 b (20 b ok); y real 27 b / worst **35 b** (A3.1 had 32 b) [meas / analytic].
+- Slice efficiency (4 slices, unit-level [sim]): per-tile barrier 90.8 % → matrix barrier **97.1 %** at N3.0 (qkv 87 → 98 %, gu 91 → 99 %, o stays 91 %); LPT +0.3 %.
+- AXI: mean 1.2–1.6 KB per read sparse vs 3.9 KB dense; ≈ 125 k reads/token at N3.0 vs 57 k dense; max plan entries 779 (Plan RAM 4096) [meas].
+- Scale format (s8 × FP16 super-scale): ≤ 1 % extra weight-error energy (INT4 0.01507 vs 0.01499) [meas]. 8-bit frac fields: up to 5 columns off, cannot express N = d_in.
+
+**Design changes** (A3 edited: version line, §2, §4, §6.1–6.3, §6.6, §7.1, §10, §11, §12; project and repo `docs/`)
+- Partial y / reduce 32 → 36 b. No per-tile slice barrier (two partial-y buffers per slice, ping-pong by tile parity).
+- Descriptor w7 = {tag[31:29], N_any[28:16], N_hi[12:0]} (exact budgets); w0 frac informative only.
+- Bit layouts fixed: Plan RAM entry, code bit order, scan output {b_full, r}, scale-format rule; Θ only on N0 runs. M2 dropped from RTL v1.
+
+**New in this run:** Hummingbird (KV260 94 % DDR bandwidth, 2507.03308), CGRA4ML (randomised AXI back-pressure TBs, 2408.15561), AMD HP-port traffic shaping wiki.
+
+**Solid redraw:** S7 lane → F6 + worked example done (`diagrams/solid_v2/S7v2_Lane_Scale_F6.drawio`). **Next: S5 layout → F2.**
+
+**Repo:** pushed, commit 12d6f2b (https://github.com/khalod55tat-dev/my-fyp/commit/12d6f2b54e72031e235b9f58633a7275b50c24c7). No catch-up needed (repo complete at d101df7).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- model: `model/golden/bitsieve_a3.py`
+- sim: `sim/2026-12-06_run8_golden_vectors/` (capture.py, wload.py, replay.py, analyse.py, balance.py, gen_vectors.py, charts.py, README.md, replay_results.json, analysis.json, balance.json, tables.md, vectors_summary.json, capture_info.json, R8_2..R8_4 PNGs, `vectors/` (9 cases + FORMAT.md), `sv/` (bs_ref_pkg.sv, tb_lane.sv, tb_frontend.sv, tb_engine.sv, run_sv.sh, sv_results.txt))
+- tools: `tools/runs/r8_fig1.py`, `tools/solid_v2/s7_lane_f6.py`, `tools/report/figs_run8.json`
+- diagrams: `diagrams/daily/R8_1_Golden_Vector_Loop_F4.{drawio,png}`, `diagrams/solid_v2/S7v2_Lane_Scale_F6.{drawio,png}`
+- reports: `research/reports/2026-12-06_Run8_PM_report.md`, `reports/BitSieve_Run8_2026-12-06_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-06_Run8_PM_report.md`, A3, BACKLOG
+
+## Run 7 · 2026-12-06 · AM · Qwen3-0.6B validation, part 2 (per-layer allocation, low-bit floor, GPTQ planes)
+
+**Model** (measured, real Qwen3-0.6B weights, simulated datapath; same rules as Run 6: INT8 per-token activations, G = 128, RTN INT4 sign-magnitude + residual nibble, hardware scan, LM head FP)
+- New text windows (Run 6's recipe was not saved): WikiText-2 test (first 131 KB) eval windows 0–7 (H0 fit / H1 held-out), **calibration windows 8–23 (2 048 tokens, disjoint)**, 4 code windows. FP PPL wiki 42.1, code 12.7. All baselines re-measured.
+- Per-matrix output-error proxy (112 matrices × 9 options) + GPTQ Hessians from the calibration windows; 28 measured block probes (4 layers × group at S2.0, H0); KL model pred = c[block, group] × proxy; exact 2-D knapsack over 112 matrices. About 45 forward passes, ≈ 55 min.
+
+**Key numbers** (measured; KL held-out H1 / code)
+- Dense INT4 0.469 / 0.357. N3.0 0.255 / 0.239. N3.5 0.180 / 0.134. S2.5 0.682 / 0.585.
+- Per-layer plans: 2.5 b 0.544 / 0.410 (−20 % / −30 % vs S2.5; −16 % / −28 % vs per-type). 3.0 b without floor 0.332 / 0.215 (+30 % / −10 % vs N3.0). 3.5 b without floor 0.201 / 0.160 (+12 % / +20 %).
+- **Low-bit floor (no M0 below 3 b/w at B ≥ 3):** 3.0 b → the allocator returns uniform N3.0; 3.5 b → 0.168 / 0.125 (−6 % / −6 % vs N3.5; H0 unchanged, so small).
+- Cap 5 b/w: per-layer 0.472 / 0.334 vs per-type 0.452 / 0.347 → keep per-type.
+- Additive model: uniform points ×0.87–1.08; plans with heavy skipping ×1.12–1.22 under-predicted.
+- GPTQ (2 048 wiki tokens): dense INT4 0.291 / 0.656 (−38 % / +84 % vs RTN); t changed for 22–31 % of weights, r clips for the same share; N3.0 GPTQ 0.405 / 0.433 (+59 % / +81 %). RTN N3.0 vs GPTQ INT4: −12 % / −64 %.
+
+**Findings**
+1. At 3.0 b/w uniform nested N3.0 is the right plan; per-layer pays at ≤ 2.5 b/w and modestly at 3.5 b/w.
+2. Skipping 50 % of any matrix at B ≥ 3 is a cliff the additive model misses → floor (cf. arXiv 2609.34866).
+3. Local output error is nearly flat over layers; measured sensitivity is at L0–3 (all groups) and the last block's gate;up.
+4. GPTQ t is incompatible with the residual nibble; GPTQ also overfits small in-domain calibration.
+
+**Design changes** (A3 edited: version line, §1, §4, §6 title, §8, §9, §11, §12; project and repo `docs/`)
+- §8 allocator: probe-calibrated model + low-bit floor + keep-uniform-unless-held-out-win rule. Plans: 3.0 b → uniform N3.0; 3.5 b → per-layer; ≤ 2.5 b → per-layer; cap 5 → per-type.
+- §8 quantiser: RTN t for M1; GPTQ only for M0/M3 with a domain-covering calibration set. Residual-aware GPTQ → backlog.
+- §1: StrataFlux (2611.08363) added to the prior art. Datapath unchanged.
+
+**New in this run:** layer role vs sensitivity (2609.34866), StrataFlux (2611.08363), BS-Spec (2610.22877), MXSens (2607.17733), LieQ (2508.03332), MoBiQuant (NeurIPS 2026).
+
+**Solid redraw:** S3 engine → F6 done (`diagrams/solid_v2/S3v2_Engine_KV260_F6.drawio`). **Next: S7 lane → F6 + worked example.**
+
+**Repo push refused again** (repo not in the scheduled task's authorised set). Commit 9c6788c sent to Khalid as `BitSieve_Run7_commit.bundle` (base cf03e29; also restores `model/qwen3np.py`). Run 6's sim folder and S1 v2 are still only in the Run-6 bundle.
+
+**Files** (repo khalod55tat-dev/my-fyp, in the bundle)
+- sim: `sim/2026-12-06_run7_qwen3_perlayer/` (prep_data.py, calib.py, run7lib.py, study.py, fix.py, charts.py, tables.py, results_run7.json, proxy.json, gptq_stats.json, tables.md, R7_*.png, README.md, logs)
+- model: `model/qwen3np.py` (restored); tools: `tools/runs/r7_fig1.py`, `tools/solid_v2/s3_engine_f6.py`, `tools/report/{mkreport.py, html2pdf.js, figs_run7.json}`
+- diagrams: `diagrams/daily/R7_1_Qwen3_Layer_Plan_F3.{drawio,png}`, `diagrams/solid_v2/S3v2_Engine_KV260_F6.{drawio,png}`
+- reports: `research/reports/2026-12-06_Run7_AM_report.md`, `reports/BitSieve_Run7_2026-12-06_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`
+- project: `claude/fyp2/daily/2026-12-06_Run7_AM_report.md`, `claude/fyp2/model/r7_{run7lib,study,calib,fix}.py`, `claude/fyp2/model/r7_tables.md`
+
+## Run 6 · 2026-12-05 · PM · Qwen3-0.6B validation, part 1 (+ Week-1 digest)
+
+**Model** (measured, real Qwen3-0.6B weights, simulated datapath; same rules as GPT-2: INT8 per-token activations, G = 128, RTN INT4 sign-magnitude + residual nibble, hardware log-bin scan, LM head FP)
+- New numpy Qwen3 model `model/qwen3np.py` (repo). Tied head checked (lm_head = embedding). Greedy "The capital of France is" → "Paris". FP PPL 32.5 (wiki, 128-token context), 7.0 (code).
+- Text: 8 × 128-token windows of WikiText-2 raw test (first 131 KB only, public GitHub copy), H0 = 0–3 fit, H1 = 4–7 held-out; 4 windows of numpy source = domain-shift set.
+- 36 runs: 12 uniform, 20 isolated (group × format), 4 per-type knapsack plans (fit H0).
+
+**Key numbers** (measured; KL wiki / PPL wiki unless marked)
+- Dense INT4 0.437 / 48.5. A8 only (FP weights) 0.028 / 34.0.
+- {4,skip}: 2.0 b 1.570 / 143; 2.5 b 0.624; 3.0 b 0.493; 3.5 b 0.441 (≈ INT4).
+- **Nested: 3.0 b 0.216 / 38.4; 3.5 b 0.138; 4.0 b 0.098.** (GPT-2: INT4 0.115, N3.0 0.132.)
+- {4,2,skip} 3.0 b 0.756 (loses). Selectors at 2 b: HW scan 1.570, exact top-k 1.589, WINA 1.628.
+- Isolated (one group type at a time), KL at {4,skip} 3 b / INT4: qkv 0.157 / 0.139; o 0.043 / 0.041; gate;up 0.170 / 0.140; down 0.108 / 0.109.
+- Per-type plans (KL H1 held-out / code): B 2.5: 0.571 / 0.444 (−9 % / −6 % vs S2.5); B 3.0 = uniform N3.0; B 3.0 cap 5: 0.427 / 0.306 (−15 % / −18 % vs S3.0; INT4 H1 = 0.453) at 4.8 b/w stored. B 3.5 (reduced menu) +15 % vs N3.5. Additive model within 9 %.
+
+**Findings**
+1. On Qwen3 the nested mode halves dense-INT4 KL at 25 % fewer bytes; {4,skip} alone buys only 12.5 %.
+2. **Contradiction with A3 §9:** B = 2 b/w is not quality-feasible on Qwen3 with RTN (PPL 143). The operating point is ≈ 3 b/w nested (KV260) or 3.0 b/w capped plan (A7-Lite).
+3. gate;up is the most sensitive group; down skips 25 % of its input for free (SwiGLU sparsity). The HW scan equals exact top-k; WINA does not help on SwiGLU.
+4. The allocator generalises: plan rankings hold on held-out wiki and on code.
+5. Qwen3 is ~4× more RTN-sensitive than GPT-2 (consistent with arXiv 2505.02214) → GPTQ-rounded planes are a priority idea.
+
+**Design changes** (A3 edited: version line, §4, §8, §9, §11, §12; project and repo)
+- M1 nested is the default mode for B ≥ 3; M0 only where the allocator picks it.
+- Pluggable quantiser in the toolflow (GPTQ-style rounding to test; no hardware change).
+- §9: B = 2 rows relabelled as a bandwidth ceiling; thesis operating point ≈ 3 b/w nested.
+- Datapath unchanged.
+
+**New in this run:** Qwen3 quantisation study (2505.02214), On-Device Qwen2.5 on KV260 (2504.17376), Prox (2607.27591), "Perplexity understates" (2609.23125).
+
+**Solid redraw:** S1 → F6 done (`diagrams/solid_v2/S1v2_SoC_KV260_F6.drawio`). **Next: S3 engine → F6.**
+
+**Repo backfill done** (Day 2 – Run 5 scripts → `model/runs/`, `tools/runs/`; week diagrams → `diagrams/daily/` with PNGs).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-05_run6_qwen3_validation/` (prep_data.py, sanity.py, qwen3_study.py, charts.py, tables.py, results_run6.json, R6_*.png, README.md)
+- model: `model/qwen3np.py`; tools: `tools/runs/r6_fig1.py`, `tools/solid_v2/s1_soc_f6.py`, `tools/report/{mkreport.py, html2pdf.js}`
+- diagrams: `diagrams/daily/R6_1_Qwen3_Layer_Stack_F3.{drawio,png}`, `diagrams/solid_v2/S1v2_SoC_KV260_F6.{drawio,png}`
+- reports: `research/reports/2026-12-05_Run6_PM_report.md`, `reports/BitSieve_Run6_2026-12-05_PM.pdf`, `research/reports/BitSieve_Week1_Digest.md`, `reports/BitSieve_Week1_Digest.pdf`
+- project: `claude/fyp2/daily/2026-12-05_Run6_PM_report.md`
+- Note: the study was killed twice by the sandbox's 6 GB memory limit (fixed with batch 2 and in-place KL); results are resumable and unaffected.
+- Note (added Run 7): this run's push was refused, so these repo paths exist only in `BitSieve_Run6_commit.bundle` (and the "repo backfill" with them). Run 7 restored `model/qwen3np.py`.
+
+## Run 5 · 2026-12-05 · AM · Held-out check + footprint-capped allocation (GPT-2)
+
+**Model** (measured KL, real GPT-2 124M weights, simulated datapath; the Run-4 set-up reproduces: INT4 0.1149, {4,skip} 2 b 1.2757, qkv {4,skip} 1.5 b 0.2231)
+- 2-fold split of the 24 × 128 FP-sampled sequences (H0 = 0–11, H1 = 12–23). Every run is scored per half.
+- Phase A: 52 runs (Run-4 menu + N3.0). Phase B: 48 probes. Phase J: about 50 joint runs.
+- New 2-D exact multiple-choice knapsack: fetched bits ≤ B and stored bits ≤ cap (nested = 8 b/w stored, {4,skip}/INT4 = 4).
+
+**Key numbers** (measured, held-out = fitted on one half, scored on the other, mean of both folds)
+- Per-layer × type plan vs best uniform, held-out (in-sample):
+  - 2.0 b: −26.6 % (−26.6 %).
+  - 2.5 b: −23.3 % (−23.9 %).
+  - 3.0 b: −15.4 % (−15.4 %).
+  - 3.5 b: −9.2 % (−9.3 %).
+- Plan agreement H0 vs H1: 100 % of 48 matrices at 2.0 and 3.0 b, 92 % at 2.5 b, 94 % at 3.5 b. Spearman ρ: probes 0.994, menu 0.998.
+- Storage cap at B = 3.0 (held-out KL): cap 4 → 0.165; cap 4.5 → 0.141; cap 5 → 0.129; cap 5.5 → 0.120; cap 6 → 0.121; uncapped (6.9 b/w) → 0.111.
+  - References: dense INT4 0.115; uniform {4,skip} 3.0 b 0.186.
+- Cap 5 at B = 3.25 → 0.103. Cap 4 at B = 3.25 / 3.5 / 3.75 → 0.136 / 0.123 / 0.118.
+- Dense-INT4 quality point:
+  - ≈ 3.1 b under a 5 b/w cap (≈ 22 % fewer bytes; interpolated);
+  - ≈ 3.8–4.0 b at the INT4 footprint (≤ 5 %);
+  - ≤ 3.0 b uncapped.
+- ESTIMATE, Qwen3-0.6B DRAM with the A3 §5 base of 439 MB: cap 5 ≈ 494 MB (fits, tight); cap 4.5 ≈ 467 MB; uncapped ≈ 600 MB (does not fit).
+
+**Findings**
+1. The allocator does not overfit the calibration sequences. Caveat: both halves are GPT-2-sampled text, so this is not a domain-shift test.
+2. The 512 MB footprint is the binding limit on the A7-Lite. Skip-only cannot beat dense INT4 at the INT4 footprint; the nested mode (C2) is essential.
+3. Under a cap, N1 goes to qkv first.
+4. GRINQH (full read, NeurIPS 2026 poster confirmed): static per-layer thresholds, so bytes per token vary (2.01–2.22 b for a 2 b target). b_max storage for every matrix. The precision mix is "not optimized".
+
+**Design changes** (A3 edited: §2, §5, §8, §9, §11, §12)
+- Allocator = 2-D knapsack (fetch + storage cap) + held-out validation.
+- A7-Lite cap = 5 b/w (4.5 if the image does not fit); no cap on the KV260.
+- No datapath change.
+- Next footprint step: column-granular N1.
+
+**New in this run:** GRINQH (full read), GAMMA, SignRoundV2, AutoEMatic, MCBP, BPDQ (links in the report).
+
+**Files**
+- model: `claude/fyp2/model/{r5_holdout.py, r5_analysis.py, r5_charts.py, r5_extra.py}`
+- tools: `claude/fyp2/tools/{r5_fig1.py, r5_fig2.py}`
+- diagrams: `claude/fyp2/diagrams/zafri_style/{R5_1_Storyboard_GRINQH_vs_BitSieve, R5_2_Footprint_Capped_Plans}.drawio` (charts R5.3–R5.6 are in the PDF)
+- daily: `claude/fyp2/daily/2026-12-05_Run5_AM_report.md`
+- PDF sent to Khalid: `BitSieve_Run5_2026-12-05_AM.pdf`
+- Note: this extra run fired at 12:43 MYT (AM slot by the 14:00 rule). The Week-1 digest is left for Run 6 (PM).
+
+## Run 4 · 2026-12-05 · AM · Per-matrix byte budgets (layer × type allocation) on GPT-2
+
+**Model** (measured KL, real GPT-2 124M weights, simulated datapath; the same set-up as Day 1/2, which reproduces: INT4 0.1149, {4,skip} B = 2 1.2757, nested B = 3 r = .05 0.1316)
+- Phase A: 48 isolated runs (one matrix type at one of 12 options, the rest FP).
+- Phase B: 48 single-matrix probes ({4,skip} 2 b).
+- Phase C/D: an exact multiple-choice knapsack on an additive KL model, per type (4 budgets) and per layer × type (48), validated by 26 joint runs at B ∈ {2, 2.5, 3, 3.5, 4}.
+
+**Key numbers** (measured, in-sample)
+- Best uniform → best per-matrix plan at equal bytes:
+  - B = 2.0: 1.2757 → 0.9362 (−27 %; top-1 42.3 → 48.0 %).
+  - B = 2.5: 0.4177 → 0.3071 (−26 %).
+  - B = 3.0: 0.1316 → 0.1115 (−15 %).
+  - B = 3.5: 0.0624 → 0.0578 (−7 %).
+  - B = 4.0: 0.0367 → 0.0367 (the allocator picks uniform nested).
+- Per-layer plan at 3.0 b reaches KL 0.112 ≈ dense INT4 at 4.0 b (0.115): **25 % fewer bytes at equal quality** (measured; replaces Day 2's interpolated 3.1 b).
+- Isolated, at 3.0 b: nested beats {4,skip} 2× for qkv and o, and 1.4× for fc; for down, {4,skip} wins (0.052 vs 0.055).
+  - Down at {4,skip} 2 b: 0.437, the most sensitive type. o is the least sensitive at every B.
+  - L0 and L11 are the most sensitive layers.
+- Additive model under-predicts at low B: 0.60 vs 0.94 measured at 2 b. Within 5–15 % at B ≥ 3.
+- Footprint of the 3.0 b plan: 74 % of weights nested (6.9 b/w stored); the 2.5 b plan: 4.3 b/w.
+
+**Findings**
+1. Non-uniform budgets pay off most when bytes are tight; per type captures most of the gain at ≤ 2.5 b, and per layer adds more at 3.0 b.
+2. Attention matrices want precision (nested); MLP-down wants coverage ({4,skip}).
+3. GRINQH (NeurIPS 2026, arXiv 2606.23419) is the closest prior art to C1: per-channel, per-token precision by |x| with selective nested plane fetch on a GPU (1.28× at ≈ 2 b vs 4-bit MARLIN).
+
+**Design changes** (A2 §7 change note added)
+- Per-matrix descriptor fields {tier-set mode, N_hi/d, N_any/d}, written by an offline allocator (probe → DP → validate). Granularity = input group (siblings share a plan). Datapath unchanged.
+- The tier-set mode is per matrix; N1 regions exist only for nested matrices.
+- C1 claims narrowed: budget-exact per-token tiering in near-memory hardware + residual nesting + per-matrix budgets + byte-proportional DRAM speed-up. GRINQH is a required baseline.
+
+**New in this run:** GRINQH, TopK-Guided, WiSparse, ScaleBITS, IMPQ, TeLLMe v2 (links in the report).
+
+**Files**
+- model: `claude/fyp2/model/{r4_mixed.py, r4_alloc.py, r4_ext.py, r4_charts.py}`
+- tools: `claude/fyp2/tools/{r4_figs.py, r4_bits.py}`
+- diagrams: `claude/fyp2/diagrams/zafri_style/{R4_1_Layer_Stack_Sensitivity, R4_2_Budget_Allocator_Loop}.drawio` (charts R4.3–R4.6 are in the PDF)
+- daily: `claude/fyp2/daily/2026-12-05_Run4_AM_report.md`
+- PDF sent to Khalid: `BitSieve_Run4_2026-12-05_AM.pdf`
+
+## Run 3 · 2026-12-04 · PM · DRAM validation of real burst plans with Ramulator 2.1
+
+**Model** (simulated, real-weight GPT-2 tier maps)
+- Ramulator 2.1 built from GitHub. `LoadStoreTrace` request generator (keeps the queue full), FR-FCFS, open row.
+- Real per-token |x| from GPT-2 124M → Ckt-1 budget scan → A2 bit-plane layout (T = 4C, [S0_j S1_j]) → coalescer (gap ≤ Θ, 4 KB AXI split) → 16-B (DDR3 ×16) or 64-B (DDR4 ×64) requests.
+- Sample: 2 tokens × layers {0, 5, 11} × 4 matrix types (¼ of the weights). LM head excluded.
+- 259 configurations: DDR3-1600 ×16 (main), DDR3-800 ×16, DDR4-2400 ×64; C ∈ {64, 256, 1024}; Θ 0–4; address maps RoBaRaCoCh and MOP4CLXOR.
+
+**Key numbers** (simulated unless marked)
+- DDR3-1600 ×16, RoBaRaCoCh: every mode and chunk size at 96.2–96.3 % of peak; time/dense = bytes/dense to 3 decimals. {4,skip} B = 2 → 2.00×, B = 1 → 4.00×.
+- DDR3-1600, MOP4CLXOR: dense 93.2 %; B = 2 1.99×; B = 1 3.96× (C = 64: 3.88×).
+- DDR4-2400 ×64, MOP4CLXOR: dense 91.4 %; B = 3 1.31×; B = 2 1.90×; B = 1 3.57× (C = 64: 3.36×); nested-sep B = 3 1.29×, nested-intl 1.23×.
+- DDR4 ×64, RoBaRaCoCh: dense only 74.2 % → inflated 4.77× at B = 1 (unfair baseline).
+- Θ sweep (DDR3, C = 256, time/dense): {4,skip} B = 2: Θ0 0.500, Θ1 0.500, Θ2 0.621, Θ4 0.738. Nested-intl B = 3: Θ2 1.242.
+- AXI transactions at B = 3 nested: sep 14 763 vs intl 36 204.
+- ESTIMATE (issue-limited, t_issue = 21 ns from Galimberti et al.): DDR4 ×64, B = 2, C = 64 B: Θ0 1.39×, Θ2 1.55×. C = 256 B, Θ0: 1.90× up to 40 ns.
+
+**Findings**
+1. On DDR3 ×16 (A7-Lite), skipping columns costs no DRAM efficiency: BitSieve's speed-up equals its byte reduction.
+2. On DDR4 ×64 (KV260), sparsity costs 2–10 % of bandwidth (worse at C = 64 and B = 1). The address map matters more than chunk size.
+3. In the DRAM model Θ > 0 only adds bytes. Θ = 1 is a no-op for {4,skip} (gaps are whole columns). Merging pays only if per-transaction issue cost dominates (small chunks on a wide bus).
+4. Separate N1 storage beats interleaved: fewer transactions, better DDR4 efficiency, and no blow-up with Θ.
+5. Prior art: SpAx (2026) is the closest to C1 (3-tier read/approx/skip by |x|). BitNest (2026) already uses our nested residual INT8 format with separate planes.
+
+**Design changes** (A2 §7 change note added)
+- Θ default = 0 for C ≥ 256 B. The boot calibration rule becomes: Θ > 0 only if N_txn·t_issue > T_DRAM. PROMO_EN is an accuracy knob paid in bytes. Θ is counted in columns.
+- C = 256 B (T = 1024) confirmed for both boards.
+- N1 is stored in a separate per-tile region (sep). Interleaved is rejected.
+- MIG/DDR4 uses a bank-group-interleaving map. Fairness rule: the dense baseline uses its best map.
+- C1 novelty is reworded: the per-column, per-token, budget-exact choice in near-memory hardware, not the nested format (cite BitNest) and not 3-tier selection per se (cite SpAx).
+
+**New in this run:** SpAx, BitNest, CXL-NDP, Galimberti FPGA DDR4 benchmark, Li et al. KV260 decoder, "Cleaning up the Mess" (Ramulator accuracy), Ramulator 2.1 (links in the report).
+
+**Files**
+- model: `claude/fyp2/model/{r3_tiermaps.py, r3_dram.py, r3_sweep.py, r3_sweep2.py, r3_analysis.py}`
+- tools: `claude/fyp2/tools/r3_fig1.py`
+- diagram: `claude/fyp2/diagrams/zafri_style/R3_1_DRAM_Hierarchy_Zoom.drawio` (charts R3.2 and R3.3 are in the PDF)
+- daily: `claude/fyp2/daily/2026-12-04_Run3_PM_report.md`
+- PDF sent to Khalid: `BitSieve_Run3_2026-12-04_PM.pdf`
+- Note: there were no runs between 30 Nov and 4 Dec (no log entries), so this is Run 3.
+
+## Day 2 · 2026-11-30 · Tier-set study at equal bytes (GPT-2) + nested residual INT8
+
+**Model** (simulated, real GPT-2 124M weights)
+- Same set-up as Day 1 (24 × 128 FP-sampled tokens, INT8 activations, LM head FP). Dense INT4 and the Day-1 B = 2.0 points reproduced exactly.
+- 46 configurations: four weight formats × tier sets × split r × three selectors, plus a per-matrix-type mode.
+
+**Key numbers** (simulated, real GPT-2 weights; KL to FP / top-1)
+- Dense INT4 (4.0 b): 0.115 / 78.5 %. Dense INT8: 0.0055 / 95.1 %.
+- **Nested {8,4,skip}:**
+  - B = 4.0, r = 0.15: 0.037 / 87.5 %.
+  - B = 3.5, r = 0.1: 0.062 / 83.4 %.
+  - B = 3.0, r = 0.05: 0.132 / 77.6 %.
+  - B = 2.0, r = 0.05: 1.352.
+  - B = 6.0, r = 0.5: 0.009.
+- **{4,skip}:** B = 3.5: 0.124. B = 3.0: 0.186. B = 2.0: 1.275.
+- **{4,2,skip}, r = 0.5:** B = 3.0: 0.458. B = 2.0: 1.908 (loses at every B).
+- **Naive MSB nibble,** B = 3.0, r = 0.25: 1.207 (vs nested 0.323 at the same point).
+- **WINA selector,** B = 2.0: 1.979 (vs 1.275 for the |x| log-bin). The power-of-two hardware version: 1.712.
+- **Per type,** B = 2.0 on one type only: down 0.645, fc 0.301, qkv 0.180, o 0.131.
+
+**Findings**
+1. Skipping ~10–15 % of columns to pay for 8-bit on the top ~5–13 % is the best trade for B ≥ 3. At 4.0 b it gives KL 3.1× lower than dense INT4.
+2. The nested format matches dense-INT4 KL at ≈ 3.1 b/col. This is a log-interpolated estimate: ~20 % fewer bytes.
+3. Below ~2.5 b, coverage matters more than precision, so {4,skip} wins.
+4. Any MSB-slice format with a midpoint (or floor) rebuild is biased. The residual (round-then-residual) nesting avoids this.
+5. WINA column-norm weighting does not transfer to GPT-2.
+
+**Design changes** (proposed; confirm on SwiGLU)
+- **New CSR tier-set mode: nested {8-b, 4-b, skip}.** N0 = INT4 plane pair, N1 = residual plane pair.
+  - Default r ≈ 0.1 for B ∈ [3, 4]; {4,skip} for B < 3.
+- **{4,2,skip} demoted to optional.** The C1 claim is reworded to "skip / base / refine".
+- **Lane:** the operand table gains {−x, −2x}. N1 gets its own accumulator and is added ≫ 4 at the end of the tile.
+- **Footprint:** 2×. Qwen3-0.6B does not fit the A7-Lite in this mode, so a KV260 is needed, or the footprint-limited variant (new backlog item).
+
+**New today:** MatQuant, Any-Precision LLM, WINA (tested), TEAL, R-Sparse, Compression-Aware MC, FlexQuant, SkipOPU (links in the report).
+
+**Files**
+- model: `claude/fyp2/model/{tierset_study.py, tierset_extra.py, d2_charts.py}`
+- tools: `claude/fyp2/tools/zstyle.py` (adds diamond, bits, circ, chip, and "\n" → line break), `claude/fyp2/tools/{d2_fig1.py, d2_fig2.py}`
+- diagrams: `claude/fyp2/diagrams/zafri_style/{D2_1_TierSets_Composite, D2_2_Nested_Tier_Decision}.drawio`
+- daily: `claude/fyp2/daily/2026-11-30_Day2_report.md`
+- PDF sent to Khalid: `BitSieve_Day2_2026-11-30.pdf`
+
+# BitSieve daily research log
+Newest first. Each entry gives the date, the topic, the key numbers (labelled), any design changes, and the files written.
+
+## Day 1 · 2026-11-29 · Real-weight accuracy validation (GPT-2 124M) + Zafri thesis study + Zafri-style diagrams
+
+**Model** (simulated, real weights)
+- GPT-2 124M from the ONNX model zoo (GitHub LFS), numpy forward pass; matches ONNX Runtime to max |Δlogit| 1.3e-4.
+- Hardware-exact budget-exact tiering on all 48 linear layers; INT8 per-token activations; LM head kept in FP.
+- Evaluation: 24 × 128 FP-sampled tokens.
+
+**Key numbers** (simulated, real GPT-2 weights)
+- Dense INT4: KL 0.12, top-1 78.5 %.
+- 3.0 b/col: 4-bit + skip (r = 1): KL 0.19, top-1 73.4 %. 3 tiers (r = 0.5): KL 0.46, top-1 63.6 %.
+- 2.0 b/col: r = 1: KL 1.28, top-1 42.0 %. r = 0.5: KL 1.91, top-1 32.1 %. Uniform 2-bit: KL 6.08, top-1 4.3 %.
+- 2.0 b/col, r = 0.5, other selectors: exact top-k KL 1.84, top-1 32.8 %; random KL 4.80, top-1 4.5 %; original offset-binary midpoint tier KL 5.08, top-1 0.8 %.
+
+**Findings**
+1. The original offset-binary + midpoint 2-bit tier is biased: zero weights are rebuilt as +2 levels, and the error adds up coherently in outlier rows. GPT-2 broke (h.0 mlp.c_proj error 5.2 × the output norm).
+2. The sign-magnitude fix keeps zero as zero. Even so, at equal bytes "4-bit or skip" beats the 3-tier mix on GPT-2.
+3. The hardware log-bin encoder comes close to an exact sort.
+4. GPT-2 tolerates about 25 % column skipping. TEAL reports 40–50 % on Llama/Mistral 7B–70B, so a modern model test is needed.
+5. GPT-2's LM head breaks under INT4 weights (KL 5.6) and under INT8 activations (KL 1.6) because of outliers.
+
+**Design changes** (proposed; confirm on a modern model)
+- Weights become 4-bit sign-magnitude: S0 = {sign, m2}, S1 = {m1, m0}.
+- A 4-entry operand table per chunk replaces the fold unit:
+  - S0 with S1 following: {0, +4x, 0, −4x}.
+  - S1: ±{0, x, 2x, 3x}, with the sign latched per row.
+  - S0 alone: {0, ±5.5x}.
+- The tier set becomes a CSR option ({4,skip} / {4,2,skip} / later {8,4,skip}). The C1 "3-tier" claim is on hold.
+- The LM head stays at ≥ 8-bit for now.
+
+**Process**
+- Studied Zafri's thesis: method, tools (Ramulator 2.0, DC 32 nm, Vivado) and figure style.
+- Created the daily scheduled task "BitSieve daily research" (20:38 MYT).
+
+**Files**
+- model: `claude/fyp2/model/gpt2np.py`, `claude/fyp2/model/bitsieve_accuracy.py`
+- tools: `claude/fyp2/tools/zstyle.py`, `claude/fyp2/tools/{dio,ckt}.py`, `claude/fyp2/tools/render_dv.js`
+- daily: `claude/fyp2/daily/{STYLE_GUIDE_ZAFRI.md, BACKLOG.md, daily_setup.sh, 2026-11-29_Day1_report.md}`
+- diagrams: `claude/fyp2/diagrams/zafri_style/Z1–Z3`
+- PDF sent to Khalid: `BitSieve_Day1_2026-11-29.pdf`
