@@ -1,5 +1,43 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 16 · 2026-12-10 · PM · Whole-token golden case (28 layers + two-pass LM head + greedy), bit-exact
+
+**Model** (measured: real Qwen3-0.6B weights; exact integer engine (N3.0, Run-8 hardware weight format) + §7.5 VU + K smoothing α = 1 + two-pass head (uniform-S N3.0 screen, top-128 tracker, INT8 pass 2) + greedy; FP model as reference; simulated: Icarus Verilog 12, independent SV fp32 reference)
+- New `headspec.py` (A3 head bit-exact: screen, tracker, pass 2, greedy ties → lower row, merged logits for KL).
+- E1 `whole_token.py`: prompts A "The capital of France is", B "def fibonacci(n):", 16 greedy tokens each through the decode path (KV caches, one position at a time); E2 prompt A step 0 with the golden beat-level engine in all 112 matrices + vectors for every layer and the head; E3 `e2e_quality.py` (Run-15 text, 1 980 positions, 5 heads on the same spec layers); E4 `early_pos.py` (KL by position 0–63); E5 `sink_prefix.py` (fix candidate).
+- SV: `tb_vu.sv` now `-Ptb_vu.P=<pos>` + `+HEAD=` mode (final norm, q8, pass-2 dot, final scale, greedy); Run-12 `tb_topk` on the real screen.
+
+**Key numbers**
+- C2 [meas]: beat-level replay = int64 GEMV in 112/112 matrices; 10.54 M beats = 168.6 MB of planes per token, the same for every layer. C1: decode path = teacher-forced pass bit for bit at 32/32 steps. C3: tracker = reference at all steps, 310–585 replacements, 2.1–3.4 k stall cycles [sim].
+- Generation [meas]: B = FP for all 16 tokens; A " located in the city of Paris. …" vs FP " Paris. …"; HW token = FP argmax on the same prefix 31/32 (the flip: FP rank 2, HW top-2 gap 0.04). FP argmax in the top-128 at 32/32.
+- SV [sim]: 28/28 layers PASS (59 458 values each), 28 layer links PASS, tb_topk PASS (151 936 rows, 428 replacements), head PASS (22 786 values); 3 planted faults FAIL (head s8 group address, K smoothing off, sum order). CI 18 positive + 13 negative.
+- All at spec [meas] (KL wiki / code; top-1): FP head 0.216 / 0.194 (74.3 / 83.6 %); full INT8 head 0.222 / 0.196; **two-pass K = 128 0.225 / 0.199 (72.9 / 84.2 %)**; K = 32 0.228 / 0.202; screen only 0.250 / 0.218. Two-pass greedy = full-INT8-head greedy at 1 980/1 980 positions; FP argmax in the top-128 at 100 %. Flips at median FP margin 0.57–0.86 (all positions 0.81–2.18).
+- First positions [meas] (KL pos 0 / 1–3 / 4–15 / 16–62): N3.0 spec 1.36 / 0.24 / 0.12 / 0.23; dense INT4 2.12 / 0.41 / 0.39 / 0.44; N4.0 0.94 / 0.14 / 0.10 / 0.14; FP weights + VU 0.0000 / 0.0005 / 0.0005 / 0.0010.
+- Sink prefix [meas]: vs FP without prefix pos 0 1.45 → 3.97 (EOT) / 5.06 (newline); vs FP with the same prefix 0.17 (newline); FP(prefix) vs FP 2.9–5.3 → rejected.
+
+**Findings**
+1. The whole A3 decode path is specified bit-exactly from token id to token id; the SV reference reproduces it, so the RTL has a complete top-level target.
+2. The two-pass head costs +4 % / +2 % KL over an FP head and never changes the greedy token versus a full INT8 head.
+3. Position 0 is 5–7× worse than later positions under every weight format (the VU is exact there), likely the first token's massive activations; positions ≥ 4 are fine, so scoring from 16 hid nothing that matters for generation. A sink prefix does not help when the target is the original model.
+
+**Design changes** (A3 edited: version line, §6.6 pass-2 + greedy bit rules, §7.4 step 7, §9 new Run-16 quality table + first-position note, §10 Run-16 kit, §11 item 2, §12; project and repo `docs/`). Datapath unchanged. Rejected: fixed sink prefix with offline KV.
+
+**New in this run:** tritify exact-integer inference (2611.13730), Integer Alibi (2608.13756), apex-inference-chip (GitHub), Massive activations (2402.17762), PrefixQuant (2410.05265), CushionCache (2406.12016).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** LM-head follow-up (d) (lower screen budget, measured with `e2e_quality.py`), then the top BACKLOG items (first-token weight error, output hash for the board demo) until RTL starts. Week-2 digest Sat 12 Dec PM.
+
+**Repo:** pushed, commits dbc9ba8 (https://github.com/khalod55tat-dev/my-fyp/commit/dbc9ba860d38a85498a4cb5fcf02d729e64a6a9d) and a LOG-mirror follow-up. No catch-up needed (Run 15 was complete at e6b444b).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-10_run16_whole_token/` (headspec.py, whole_token.py, e2e_quality.py, early_pos.py, sink_prefix.py, charts.py, README.md, FORMAT_RUN16.md, whole_token.json, e2e_results.json, early_pos.json, sink_prefix.json, logs, R16_2..R16_5 PNGs, `vectors/` (tokA_L0/L13/L27_p4, tokA_head, MANIFEST_sha256.json), `sv/` (run_sv.sh, sv_results.txt, sv_results_full28.txt))
+- SV: `sim/2026-12-10_run15_vu_formats/sv/tb_vu.sv` (parameter P, +HEAD mode, FAULT 6); CI: `scripts/ci_sv.sh`
+- tools: `tools/runs/r16_fig1.py`, `tools/report/figs_run16.json`
+- diagrams: `diagrams/daily/R16_1_Whole_Token_F3.{drawio,png}`
+- reports: `research/reports/2026-12-10_Run16_PM_report.md`, `reports/BitSieve_Run16_2026-12-10_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-10_Run16_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 15 · 2026-12-10 · AM · VU number formats bit-exact + token-level vector case (and K smoothing for the INT8 K cache)
 
 **Model** (measured quality: real Qwen3-0.6B weights, teacher forcing, KL to the FP model over WikiText-2 tokens 3072–4607 (3 × 512) + numpy code tokens 0–511, N3.0 engine in the Run-8 hardware weight format (fp32-emulated integer GEMV); measured SFU accuracy vs float64; token case with the exact beat-level golden engine; simulated: Icarus Verilog 12 independent fp32 reference)
