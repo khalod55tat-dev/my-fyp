@@ -1,0 +1,12 @@
+whole token, prompt A, decode position 4: layers 3 present
+manifest: 164 of 1414 files present, 0 differ -> PASS
+tb_vu: ../vectors/tokA_L0_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L13_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L27_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+LM head: screen -> tracker (K = 128), pass 2 + greedy
+tb_topk ../vectors/tokA_head MODE u K 128 FAULT 0: 151936 rows, 428 replacements after the fill, 0 mismatches -> PASS
+tb_vu: ../vectors/tokA_head FAULT=0 22786 values checked, 0 mismatches: PASS
+planted faults (each must FAIL): head FAULT 6 (s8 group address), layer 0 without K smoothing, layer 27 FAULT 2 (sum order)
+tb_vu: ../vectors/tokA_head FAULT=6 22786 values checked, 257 mismatches: FAIL
+tb_vu: ../vectors/tokA_L0_p4 FAULT=0 59458 values checked, 3072 mismatches: FAIL
+tb_vu: ../vectors/tokA_L27_p4 FAULT=2 59458 values checked, 3794 mismatches: FAIL

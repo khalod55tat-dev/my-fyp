@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14 and Run-15 testbenches in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15 and Run-16 testbenches in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
@@ -27,8 +27,13 @@ R15=$ROOT/sim/2026-12-10_run15_vu_formats
 cd $R15/sv && iverilog -g2012 -o $B/tb_vu tb_vu.sv || exit 2
 pos vvp -n $B/tb_vu +CASE=../vectors/token_L13_p299 +SFU=../vectors/sfu +KSM=1
 for f in 1 3; do neg vvp -n $B/tb_vu +CASE=../vectors/token_L13_p299 +SFU=../vectors/sfu +KSM=1 +FAULT=$f; done
+R16=$ROOT/sim/2026-12-10_run16_whole_token                     # Run 16: whole-token case (layers 0 / 27 + LM head)
+cd $R16/sv && iverilog -g2012 -Ptb_vu.P=4 -o $B/tb_vu4 $R15/sv/tb_vu.sv || exit 2
+for l in 0 27; do pos vvp -n $B/tb_vu4 +CASE=../vectors/tokA_L${l}_p4 +SFU=$R15/vectors/sfu +KSM=1; done
+pos vvp -n $B/tb_topk +CASE=../vectors/tokA_head +K=128 +MODE=u; pos vvp -n $B/tb_vu4 +HEAD=../vectors/tokA_head +SFU=$R15/vectors/sfu
+neg vvp -n $B/tb_vu4 +HEAD=../vectors/tokA_head +SFU=$R15/vectors/sfu +FAULT=6
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 14 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 18 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

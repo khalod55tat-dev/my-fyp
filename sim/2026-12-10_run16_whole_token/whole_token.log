@@ -1,0 +1,36 @@
+head quantised 12
+A 0 4 ' located' False 1.6925 130
+A 1 5 ' in' True 0.0912 155
+A 2 6 ' the' True 0.2424 171
+A 3 7 ' city' True 0.3673 192
+A 4 8 ' of' True 0.0307 217
+A 5 9 ' Paris' True 0.2769 242
+A 6 10 '.' True 0.0202 267
+A 7 11 ' The' True 0.0735 290
+A 8 12 ' capital' True 0.1208 315
+A 9 13 ' of' True 0.1181 337
+A 10 14 ' France' True 0.1459 358
+A 11 15 ' is' True 0.1404 381
+A 12 16 ' located' True 0.0699 404
+A 13 17 ' in' True 0.0387 427
+A 14 18 ' the' True 0.0033 452
+A 15 19 ' city' True 0.0043 476
+A spec: ' located in the city of Paris. The capital of France is located in the city' | fp: ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid.' | C1 True True
+B 0 3 '\n' True 0.0195 44
+B 1 4 '   ' True 0.0011 63
+B 2 5 ' if' True 0.1172 83
+B 3 6 ' n' True 0.0013 102
+B 4 7 ' ==' True 0.0763 125
+B 5 8 ' ' True 0.034 153
+B 6 9 '0' True 0.0014 180
+B 7 10 ':\n' True 0.1744 208
+B 8 11 '       ' True 0.0006 236
+B 9 12 ' return' True 0.0007 263
+B 10 13 ' ' True 0.0074 283
+B 11 14 '0' True 0.0034 308
+B 12 15 '\n' True 0.0002 333
+B 13 16 '   ' True 0.0002 361
+B 14 17 ' elif' True 0.1236 388
+B 15 18 ' n' True 0.0007 412
+B spec: '\n    if n == 0:\n        return 0\n    elif n' | fp: '\n    if n == 0:\n        return 0\n    elif n' | C1 True True
+done 1081.2

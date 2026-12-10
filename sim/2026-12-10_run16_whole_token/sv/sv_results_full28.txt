@@ -1,0 +1,38 @@
+whole token, prompt A, decode position 4: 28 layers
+tb_vu: ../vectors/tokA_L0_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L1_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L2_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L3_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L4_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L5_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L6_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L7_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L8_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L9_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L10_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L11_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L12_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L13_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L14_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L15_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L16_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L17_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L18_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L19_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L20_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L21_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L22_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L23_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L24_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L25_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L26_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+tb_vu: ../vectors/tokA_L27_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+layer chaining: h_in(l+1) == h2(l)
+chain: PASS (28 links)
+LM head: screen -> tracker (K = 128), pass 2 + greedy
+tb_topk ../vectors/tokA_head MODE u K 128 FAULT 0: 151936 rows, 428 replacements after the fill, 0 mismatches -> PASS
+tb_vu: ../vectors/tokA_head FAULT=0 22786 values checked, 0 mismatches: PASS
+planted faults (each must FAIL):
+tb_vu: ../vectors/tokA_head FAULT=6 22786 values checked, 257 mismatches: FAIL
+tb_vu: ../vectors/tokA_L0_p4 FAULT=0 59458 values checked, 3072 mismatches: FAIL
+tb_vu: ../vectors/tokA_L27_p4 FAULT=2 59458 values checked, 3794 mismatches: FAIL

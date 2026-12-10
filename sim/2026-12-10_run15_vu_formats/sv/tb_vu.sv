@@ -7,8 +7,8 @@
 // usage: iverilog -g2012 -o tb_vu tb_vu.sv && vvp -n tb_vu +CASE=../vectors/token_L13_p299 +SFU=../vectors/sfu [+FAULT=n]
 //   FAULT 1: fmul truncates instead of RNE; 2: vsum adds sequentially (no lane order); 3: RoPE sign error;
 //         4: exp2 without the linear term; 5: P*s_v quantised by truncation.  Each must FAIL.
-module tb_vu;
-  localparam int P = 299, NP = P + 1;
+module tb_vu #(parameter int P = 299);          // Run 16: P is a parameter (iverilog -Ptb_vu.P=<pos>)
+  localparam int NP = P + 1;
   int FAULT = 0, errs = 0, nchk = 0, KSM = 0;
   string C, S;
 
@@ -143,7 +143,7 @@ module tb_vu;
   // ---------------------------------------------------------------- global buffers (Icarus: no ref ports / array args)
   localparam int NKV = 8 * NP * 128;
   logic [31:0] MA [0:6143], MO [0:6143], ME [0:6143], MG [0:1023], MH [0:1023], MH1 [0:1023], MQKV [0:4095], MGU [0:6143];
-  logic [31:0] MX [0:2047], MSQ [0:15], MCS [0:63], MSN [0:63], MML [0:63], VS [0:255], ONE1 [0:0];
+  logic [31:0] MX [0:2047], MSQ [0:15], MCS [0:63], MSN [0:63], MML [0:511], VS [0:255], ONE1 [0:0];
   logic [63:0] T64 [0:6143]; logic [7:0] T8 [0:NKV - 1]; logic [15:0] SH [0:6143], SKM [0:8 * NP - 1], SVM [0:8 * NP - 1];
   longint QI [0:6143], QE [0:6143], KM [0:NKV - 1], VMM [0:NKV - 1];
   logic [31:0] QS; logic [31:0] MSMC [0:2047], MSMI [0:1023];
@@ -223,6 +223,34 @@ module tb_vu;
     for (i = 0; i < n; i++) MO[i] = fmul(i2f($signed(T64[i])), fmul(fmul(SA[i], C16TH), h2f(SH[i]))); chk("final_scale", n);
   endtask
 
+
+  // ---------------------------------------------------------------- Run 16: LM head pass 2 + greedy pick (A3 §6.6, §7.4 step 7)
+  //   FAULT 6: pass 2 applies the group-0 s8 to every group (address error in the s8 read) -> must FAIL
+  string HD; logic [63:0] TK [0:127]; logic [7:0] QR [0:131071]; logic [7:0] S8B [0:1023]; longint X8 [0:1023];
+  task automatic head_tests();
+    int i, k, g, j, best; longint acc, y2; logic [31:0] sx, c; logic [31:0] TOK [0:0];
+    $readmemh({HD, "/h_last.hex"}, MH); $readmemh({HD, "/g_norm.hex"}, MG); ldE({HD, "/hn.hex"});
+    for (i = 0; i < 1024; i++) MA[i] = MH[i]; rmsnorm(0, 1024); chk("rmsnorm_final", 1024);
+    for (i = 0; i < 1024; i++) MA[i] = ME[i]; q8(0, 1024); ldQE({HD, "/xq.hex"}, 1024); chki("q8_head", 1024);
+    for (i = 0; i < 1024; i++) X8[i] = QI[i];
+    $readmemh({HD, "/sx.hex"}, ONE1); sx = QS; MO[0] = QS; ME[0] = ONE1[0]; chk("s_x_head", 1);
+    $readmemh({HD, "/topk.hex"}, TK); $readmemh({HD, "/q8rows.hex"}, QR); $readmemh({HD, "/s8rows.hex"}, S8B);
+    $readmemh({HD, "/Srows.hex"}, SH, 0, 127); $readmemh({HD, "/y2.hex"}, T64, 0, 127);
+    for (k = 0; k < 128; k++) begin
+      y2 = 0;
+      for (g = 0; g < 8; g++) begin acc = 0;
+        for (j = 0; j < 128; j++) acc += longint'($signed(QR[k * 1024 + g * 128 + j])) * X8[g * 128 + j];
+        y2 += acc * longint'(S8B[k * 8 + ((FAULT == 6) ? 0 : g)]); end
+      QI[k] = y2; QE[k] = $signed(T64[k]);
+    end
+    chki("pass2_y_int", 128);
+    for (k = 0; k < 128; k++) begin c = fmul(fmul(sx, C16TH), h2f(SH[k])); MO[k] = fmul(i2f(QI[k]), c); end
+    ldE({HD, "/z.hex"}); chk("pass2_logit", 128);
+    best = 0;
+    for (k = 1; k < 128; k++) if (fgt(MO[k], MO[best]) || (MO[k] == MO[best] && TK[k][57:40] < TK[best][57:40])) best = k;
+    $readmemh({HD, "/token.hex"}, TOK); QI[0] = TK[best][57:40]; QE[0] = TOK[0]; chki("greedy_token", 1);
+  endtask
+
   task automatic token_tests();
     int i, hh, j, p, kv, b0, b1, nb; logic [31:0] sx, s1;
     // ---- input RMSNorm + quantiser
@@ -268,7 +296,7 @@ module tb_vu;
       // ---- attention: online softmax in blocks of 256 (INT8 QK, UINT8 P*s_v AV)
       $readmemh({C, "/att_ml.hex"}, MML);
       begin logic [31:0] sc [0:NP - 1]; logic [31:0] w [0:255]; longint wq [0:255]; logic [31:0] ob [0:127]; logic [31:0] oo [0:127];
-        logic [31:0] mm, mb, mn, l, lb, al, cq, wm, sw, kw, rl; longint dot, acc, t; logic [31:0] mlo [0:63];
+        logic [31:0] mm, mb, mn, l, lb, al, cq, wm, sw, kw, rl; longint dot, acc, t; logic [31:0] mlo [0:511];
         for (hh = 0; hh < 16; hh++) begin
           kv = hh / 2; cq = fmul(MSQ[hh], KSCL);
           for (p = 0; p < NP; p++) begin dot = 0; for (j = 0; j < 128; j++) dot += qint[128 * hh + j] * KM[(kv * NP + p) * 128 + j];
@@ -294,7 +322,7 @@ module tb_vu;
           rl = rcp(l); for (j = 0; j < 128; j++) MO[128 * hh + j] = fmul(oo[j], rl);
         end
         for (i = 0; i < 2048; i++) MX[i] = MO[i];
-        for (i = 0; i < 64; i++) begin MO[i] = mlo[i]; ME[i] = MML[i]; end chk("attn_m_l", 64);
+        for (i = 0; i < 32 * nb; i++) begin MO[i] = mlo[i]; ME[i] = MML[i]; end chk("attn_m_l", 32 * nb);
         for (i = 0; i < 2048; i++) MO[i] = MX[i]; ldE({C, "/att.hex"}); chk("attention", 2048);
       end
     end
@@ -321,7 +349,8 @@ module tb_vu;
     void'($value$plusargs("FAULT=%d", FAULT)); void'($value$plusargs("KSM=%d", KSM));
     INV127 = 32'h3c010204; INV255 = 32'h3b808081; LN2 = 32'h3f317218; NLOG2E = 32'hbfb8aa3b; EPS = 32'h358637bd; KSCL = 32'h3e0293ee;
     $readmemh({S, "/rom_rcp.hex"}, rom_rcp); $readmemh({S, "/rom_rsqrt.hex"}, rom_rsq); $readmemh({S, "/rom_exp2.hex"}, rom_exp);
-    sfu_tests(); token_tests();
+    if ($value$plusargs("HEAD=%s", HD)) begin C = HD; sfu_tests(); head_tests(); end
+    else begin sfu_tests(); token_tests(); end
     $display("tb_vu: %s FAULT=%0d %0d values checked, %0d mismatches: %s", C, FAULT, nchk, errs, errs == 0 ? "PASS" : "FAIL");
     $finish;
   end
