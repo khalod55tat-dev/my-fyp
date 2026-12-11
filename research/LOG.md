@@ -1,5 +1,42 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 17 · 2026-12-11 · AM · LM-head screen budget (S2.0 + K = 512) + first-token error
+
+**Model** (measured: real Qwen3-0.6B weights, every block at spec as Run 16 (N3.0 layers + §7.5 VU + K smoothing α = 1), teacher forcing, Run-15/16 text (3 × 512 WikiText-2 + 512 numpy tokens, positions 16–510, 1 980 positions); head screens on the Run-16 uniform-S planes with the golden scan, golden top-K, INT8 pass 2 + greedy; simulated: Run-9 cycle model for pass 1 on 8 real spec head inputs, Run-11 full-token model (all fixes, KV via 4 HP ports), timed tracker)
+- `capture.py` (spec head inputs once), E1 `screens.py` (N3.0, S3.0, S2.5, S2.0, S1.5, S1.0, I4 × K 32–1 024), E2 `head_time.py`, E3 `boost.py` / `boost2.py` (position 0 only: N4.0 / N5.0 / INT8 / FP weights, INT8 vs 16-bit x; 6 texts, positions 0–63, FP head).
+- Reproduces Run 16 (N3.0 + K = 128 KL 0.2252 / 0.1987; prompt A position 0 0.874) and Run 11 (57.9 tok/s).
+
+**Key numbers**
+- Rank of the full-INT8-head argmax in the screen order [meas]: max I4 5, N3.0 8, S3.0 7, S2.5 10, **S2.0 20**, S1.5 131, S1.0 588 (p99 2–59). Greedy = full INT8 head at 100 % for every screen ≥ S2.0 and every K ≥ 32; S1.5 99.75 % (K 32), S1.0 97.4 % (K 32) / 99.95 % (K 512).
+- KL wiki / code [meas]: N3.0+128 0.2252 / 0.1987; N3.0+512 0.2233 / 0.1968; S2.5+512 0.2271 / 0.1995; **S2.0+512 0.2309 / 0.2025**; S2.0+128 0.2406 / 0.2131; S1.0+512 0.2751 / 0.2314; full INT8 head 0.2215 / 0.1955; FP head 0.2164 / 0.1940. Screen only: N3.0 0.250, S2.0 0.375, S1.0 1.228 (wiki).
+- Pass 1 [sim, nominal / pessimistic]: N3.0 59.8 MB 3.83 / 4.73 ms; S2.5 50.0 MB 3.23 / 4.12; **S2.0 40.3 MB 2.63 / 3.56**; S1.0 20.8 MB 1.39 / 2.07; I4 79.3 MB 4.96. Full token ctx 512 / 2048: N3.0+128 57.9 / 43.8; **S2.0+512 62.2 / 46.1**; S1.0+512 67.4 / 48.9; one-pass INT8 head 43.0; dense INT4 + INT8 head 38.1 → **1.63×** (Run 11: 1.52×).
+- Tracker [sim]: K = 512 ≤ 1 887 replacements, ≤ 11.4 k stall cycles (≤ 46 µs); K = 128 ≤ 3.4 k; K = 1 024 ≤ 19.7 k.
+- First token, KL pos 0 / 1–3 / 4–63 (mean of 6 texts) [meas]: spec 1.448 / 0.222 / 0.178; pos 0 at N4.0 1.050; N5.0 1.098; INT8 weights 1.094; FP weights + INT8 x 0.919; INT8 weights + 16-bit x 0.824; N3.0 + 16-bit x 1.603 (unexplained); FP weights + FP x 0.000. Later positions unchanged by any variant.
+
+**Findings**
+1. The head screen only has to rank, and an S2.0 screen ranks well enough: the greedy token never changes, KL rises 2.5 % / 1.9 % at K = 512, the full token gains 7 %.
+2. Below S2.0 the screen starts to miss the INT8 argmax at small K and the merged KL climbs fast (+7–22 % at K = 512).
+3. Run 16 attributed the position-0 error to the weights; it is shared by the weights and the INT8 activation (activation spikes), and a per-token budget boost does not fix it. Not adopted.
+
+**Design changes** (A3 edited: version line, §6.6 new "screen budget" bullet, §7.4 step 7, §9 Run-17 table + corrected first-position note, §11 item 4, §12; project and repo `docs/`)
+- LM-head pass 1 = M0 S2.0 (P0/P1 only, uniform super-scale), normal-mode K = 512 (log2K = 9, heap = one BRAM36). N3.0 / K = 128 remains a descriptor option; Gumbel mode keeps the N3.0 screen until re-checked. Datapath unchanged.
+- Rejected: S1.0 / S1.5 screens; position-0 budget boost.
+
+**New in this run:** CSV-Decode (2511.21702), FlashHead (2603.14591), SpecVocab (2602.13836), activation spikes QFeM/QFeP (2405.14428), KVSink (2508.04257).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Gumbel mode with the S2.0 screen (exact TV), then the output hash for the board demo, until RTL starts. Week-2 digest Sat 12 Dec PM.
+
+**Repo:** pushed, commit 1d9a8eb (https://github.com/khalod55tat-dev/my-fyp/commit/1d9a8ebf76a34a60724e2575cd9d15b2b1eb51d4) and a LOG-mirror follow-up. No catch-up needed (Run 16 was complete at ad64a61).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-11_run17_head_screen/` (capture.py, screens.py, head_time.py, boost.py, boost2.py, charts.py, README.md, capture_info.json, screens.json, head_time.json, boost.json, boost2.json, tables.md, logs, R17_2..R17_4 PNGs)
+- tools: `tools/runs/r17_fig1.py`, `tools/report/figs_run17.json`
+- diagrams: `diagrams/daily/R17_1_Head_Screen_Zoom_F2.{drawio,png}`
+- reports: `research/reports/2026-12-11_Run17_AM_report.md`, `reports/BitSieve_Run17_2026-12-11_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-11_Run17_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 16 · 2026-12-10 · PM · Whole-token golden case (28 layers + two-pass LM head + greedy), bit-exact
 
 **Model** (measured: real Qwen3-0.6B weights; exact integer engine (N3.0, Run-8 hardware weight format) + §7.5 VU + K smoothing α = 1 + two-pass head (uniform-S N3.0 screen, top-128 tracker, INT8 pass 2) + greedy; FP model as reference; simulated: Icarus Verilog 12, independent SV fp32 reference)
