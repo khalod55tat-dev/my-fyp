@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 18 · 2026-12-11 · PM · Gumbel mode on the S2.0 screen (K = 128) + CRC trace log for the board demo
+
+**Model** (measured: real Qwen3-0.6B weights, every block at spec (Run-17 capture: N3.0 layers + §7.5 VU + K smoothing), golden segmented-ROM Gumbel noise, INT8 pass-2 logits, 1 980 positions × 24 draws × T 0.7 / 1.0 / 1.5; golden decode path for the trace; simulated: golden timed tracker, Run-17 head_time.json / Run-11 full-token model)
+- E1 `gumbel_s2.py`: rank of the full-vocabulary Gumbel winner in the perturbed screen order (N3.0, S2.5, S2.0) → P(differ) for every K; literal golden path (Speck, gumbel_unit_seg, topk_reference, vu_gumbel_pick) asserted 36 times. E2 `tracker_gumbel.py`. E3 `trace_hash.py` (CRC-32 per layer output + HEAD + token, prompts A/B × 16 tokens, 4 planted faults) + `mask_check.py`.
+
+**Key numbers**
+- Winner rank max [meas]: N3.0 13 / 11 / 8 (T 0.7 / 1.0 / 1.5); S2.5 22 / 31 / 17; **S2.0 46 / 40 / 44**. Misses at K = 32: N3.0 0, S2.5 0, **S2.0 2 of 47 520 per T**; K ≥ 64: 0 everywhere (< 2.1e-5 pooled, 95 %). Reference winner = INT8 argmax in 63 / 47 / 23 % of draws.
+- TV bound at K = 128: ≈ 2e-5 (truncation) + 5.3e-5 (seg6 ROM, Run 14) vs 0.028 for the INT8 head.
+- Tracker, Gumbel keys, S2.0 [sim]: K = 128 ≤ 632 inserts, ≤ 3.2 k stall cycles (inside one 4 418-cycle tile); K = 32 ≤ 165 / 837; K = 512 ≤ 1 965 / 11.1 k.
+- Gumbel-mode token [sim]: N3.0 + K 32 57.9 → **S2.0 + K 128 62.3 tok/s** at ctx 512 (43.8 → 46.2 at 2048).
+- Trace [meas, golden]: A " located in the city of Paris. …", B Fibonacci body (= Run 16). Faults: F1 (+1 LSB, layer 13 down) and F4 (VU residual-add lane −1 ulp, layer 5) → first differing word L13 / L5 at step 0, all 16 tokens unchanged; F2 (rmsnorm lane, layer 5) and F3 (gate;up row, layer 20) absorbed by q8 → bit-identical outputs.
+
+**Findings**
+1. Gumbel noise pushes the full-vocabulary winner deeper into the S2.0 order than the greedy argmax (46 vs 20), so K = 32 is not enough on S2.0, but K = 128 is (2.8× margin).
+2. With both modes on S2.0 the KV260 head never reads its R0/R1 planes (−79 MB of DDR4).
+3. A 30-word CRC log per token locates the first wrong layer for faults that leave every generated token unchanged.
+
+**Design changes** (A3 edited: version line, §4 M1 row, §5 KV260 head image, §6.6 screen-budget + Gumbel bullets, §7.3 TRACE_CRC / HEAD_CRC + trace log, §7.4 step 7, §11 item 4, §12; project and repo `docs/`)
+- Gumbel mode: S2.0 screen, K = 128 (was N3.0, K = 32). Head R0/R1 planes out of the KV260 image (A7-Lite keeps them). Monitor registers 9 TRACE_CRC, 10 HEAD_CRC + per-token trace log. Datapath unchanged.
+- Rejected: Gumbel on S2.0 with K = 32.
+
+**New in this run:** Mussmann, Levy & Ermon (UAI 2017, 1707.03372), DiFR (2511.20621), EigenAI (2602.00182), Cankaya (ICML 2026 TAIG workshop).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** RTL starts ~12 Dec (front-end + one replay slice against the Run-8/12 vectors); Week-2 digest Sat 12 Dec PM.
+
+**Repo:** COMMIT_LINE
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-11_run18_gumbel_s2/` (gumbel_s2.py, tracker_gumbel.py, trace_hash.py, mask_check.py, charts.py, README.md, gumbel_s2.json, tracker_gumbel.json, trace_hash.json, mask_check.json, trace_A.hex, trace_B.hex, tables.md, logs, R18_2..R18_4 PNGs)
+- tools: `tools/runs/r18_fig1.py`, `tools/report/figs_run18.json`
+- diagrams: `diagrams/daily/R18_1_Gumbel_S2_Trace_F5.{drawio,png}`
+- reports: `research/reports/2026-12-11_Run18_PM_report.md`, `reports/BitSieve_Run18_2026-12-11_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-11_Run18_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 17 · 2026-12-11 · AM · LM-head screen budget (S2.0 + K = 512) + first-token error
 
 **Model** (measured: real Qwen3-0.6B weights, every block at spec as Run 16 (N3.0 layers + §7.5 VU + K smoothing α = 1), teacher forcing, Run-15/16 text (3 × 512 WikiText-2 + 512 numpy tokens, positions 16–510, 1 980 positions); head screens on the Run-16 uniform-S planes with the golden scan, golden top-K, INT8 pass 2 + greedy; simulated: Run-9 cycle model for pass 1 on 8 real spec head inputs, Run-11 full-token model (all fixes, KV via 4 HP ports), timed tracker)

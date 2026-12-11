@@ -1,0 +1,42 @@
+wiki0 0 64 36
+wiki0 64 64 74
+wiki0 128 64 111
+wiki0 192 64 146
+wiki0 256 64 179
+wiki0 320 64 213
+wiki0 384 64 247
+wiki0 448 47 268
+wiki1 0 64 37
+wiki1 64 64 71
+wiki1 128 64 106
+wiki1 192 64 140
+wiki1 256 64 177
+wiki1 320 64 211
+wiki1 384 64 247
+wiki1 448 47 268
+wiki2 0 64 35
+wiki2 64 64 72
+wiki2 128 64 108
+wiki2 192 64 145
+wiki2 256 64 181
+wiki2 320 64 219
+wiki2 384 64 256
+wiki2 448 47 279
+code0 0 64 40
+code0 64 64 83
+code0 128 64 122
+code0 192 64 164
+code0 256 64 203
+code0 320 64 243
+code0 384 64 281
+code0 448 47 304
+N3.0|0.7 {'rank_max': 13, 'rank_p99': 2.0, 'miss_32': 0, 'miss_128': 0, 'miss_512': 0}
+N3.0|1.0 {'rank_max': 11, 'rank_p99': 2.0, 'miss_32': 0, 'miss_128': 0, 'miss_512': 0}
+N3.0|1.5 {'rank_max': 8, 'rank_p99': 2.0, 'miss_32': 0, 'miss_128': 0, 'miss_512': 0}
+S2.5|0.7 {'rank_max': 22, 'rank_p99': 3.0, 'miss_32': 0, 'miss_128': 0, 'miss_512': 0}
+S2.5|1.0 {'rank_max': 31, 'rank_p99': 3.0, 'miss_32': 0, 'miss_128': 0, 'miss_512': 0}
+S2.5|1.5 {'rank_max': 17, 'rank_p99': 3.0, 'miss_32': 0, 'miss_128': 0, 'miss_512': 0}
+S2.0|0.7 {'rank_max': 46, 'rank_p99': 6.0, 'miss_32': 2, 'miss_128': 0, 'miss_512': 0}
+S2.0|1.0 {'rank_max': 40, 'rank_p99': 5.0, 'miss_32': 2, 'miss_128': 0, 'miss_512': 0}
+S2.0|1.5 {'rank_max': 44, 'rank_p99': 5.0, 'miss_32': 2, 'miss_128': 0, 'miss_512': 0}
+done 1124

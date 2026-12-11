@@ -1,0 +1,6 @@
+A ' located in the city of Paris. The capital of France is located in the city' 338
+B '\n    if n == 0:\n        return 0\n    elif n' 360
+F1 {'tokens_equal': True, 'n_tokens_diff': 0, 'first_diff': {'step': 0, 'word': 13, 'name': 'L13', 'n_diff': 15}, 'steps_with_sig_diff': 16, 'sec': 340}
+F2 {'tokens_equal': True, 'n_tokens_diff': 0, 'first_diff': None, 'steps_with_sig_diff': 0, 'sec': 320}
+F3 {'tokens_equal': True, 'n_tokens_diff': 0, 'first_diff': None, 'steps_with_sig_diff': 0, 'sec': 343}
+done 1706

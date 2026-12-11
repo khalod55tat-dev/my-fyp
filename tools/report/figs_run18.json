@@ -1,0 +1,18 @@
+[
+ [
+  "diagrams/daily/R18_1_Gumbel_S2_Trace_F5.png",
+  "Figure R18.1 (format F5, decision + system composite). Sampler decision after the S2.0 screen (normal mode for greedy / top-k / min-p, Gumbel mode for temperature-only sampling, both on the same half-column screen), the KV260 head image without R0/R1, and the new CRC-32 trace unit on the VU; embedded charts R18.2 and R18.3 [meas + sim]."
+ ],
+ [
+  "sim/2026-12-11_run18_gumbel_s2/R18_2_rank_ccdf.png",
+  "Figure R18.2 (chart, log-log). Fraction of Gumbel draws whose full-vocabulary winner sits at or below a given rank in the perturbed screen order, for N3.0 / S2.5 / S2.0 at T = 0.7, 1.0, 1.5; dashed lines = K [meas, 47 520 draws per curve]."
+ ],
+ [
+  "sim/2026-12-11_run18_gumbel_s2/R18_3_rank_vs_K.png",
+  "Figure R18.3 (chart, hatched bars). Deepest Gumbel winner (bar) and p99.9 rank (diamond) per screen and T against K = 32 / 64 / 128 [meas]."
+ ],
+ [
+  "sim/2026-12-11_run18_gumbel_s2/R18_4_trace_faults.png",
+  "Figure R18.4 (chart, heat map). Trace log of prompt A (16 decode steps \u00d7 30 words) compared with the golden log under four planted faults; orange = word differs [meas, golden model]."
+ ]
+]
