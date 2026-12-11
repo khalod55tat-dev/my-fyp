@@ -23,7 +23,7 @@ The daily runs read this file. Khalid (or a chat session with him) adds entries 
 ## Notes for the daily runs
 - **Architecture:** A3.1 is the canonical version. If a result changes the design, edit the affected A3 section (in the project and in the repo `docs/`) and add a dated line to §12.
 - **Repo:** `khalod55tat-dev/my-fyp`; push works from the scheduled runs since 6 Dec. It is the working copy for code, simulation results, diagrams and reports.
-  - **Run 17 (11 Dec AM):** pushed directly (see LOG).
+  - **Run 17 (11 Dec AM):** pushed directly (1d9a8eb + 5c4900b).
   - **Complete as of 6 Dec (d101df7):** Runs 6–7 (original commits from the bundles: PDFs, charts, R6.1/R7.1, S1 v2/S3 v2) and the Day 2 – Run 5 backfill (`model/runs/`, `tools/runs/`, `diagrams/daily/`). Nothing is pending. Run 8 pushed directly (12d6f2b), Run 9 too (ebe6db0), Run 10 too (a4d75b2 + bb0b7bb), Run 11 too (5b885d6 + b9a3c28), Run 12 too (08f9f8f + 434991e), Run 13 too (4fcd450 + 5917e94), Run 14 too (f42309a + d327360), Run 15 too (945443b), Run 16 too (dbc9ba8 + 4155444).
   - **LOG mirror (Run 15):** the repo now has `research/LOG.md`, a copy of the project LOG.md. A run can build the new LOG locally from it (and then `project_write` with `local_path`), instead of re-typing the whole log. Keep both in step. **INPUTS mirror (Run 16):** `research/INPUTS.md` is a copy of this file, for the same reason.
   - **CI (Run 14, extended Runs 15–16):** `.github/workflows/sv-regression.yml` runs `scripts/ci_sv.sh` (Icarus; short Run-8/12/14/15/16 testbench profile, 18 positive + 13 negative checks) on every push that touches `sim/`, `model/golden/`, `rtl/` or the script. New testbenches should be added to `scripts/ci_sv.sh`; the RTL from ~12 Dec goes into the same checks.
