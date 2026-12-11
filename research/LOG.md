@@ -27,7 +27,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** RTL starts ~12 Dec (front-end + one replay slice against the Run-8/12 vectors); Week-2 digest Sat 12 Dec PM.
 
-**Repo:** COMMIT_LINE
+**Repo:** pushed, commit a3e47f4 (https://github.com/khalod55tat-dev/my-fyp/commit/a3e47f4f17904fb52a485184de4a722421a90849) and a LOG-mirror follow-up. No catch-up needed (Run 17 was complete at 07db7e8).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - sim: `sim/2026-12-11_run18_gumbel_s2/` (gumbel_s2.py, tracker_gumbel.py, trace_hash.py, mask_check.py, charts.py, README.md, gumbel_s2.json, tracker_gumbel.json, trace_hash.json, mask_check.json, trace_A.hex, trace_B.hex, tables.md, logs, R18_2..R18_4 PNGs)
