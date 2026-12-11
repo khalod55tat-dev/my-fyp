@@ -1,0 +1,24 @@
+nominal N3.0 3.832 59.8
+nominal S3.0 3.807 59.8
+nominal S2.5 3.23 50.0
+nominal S2.0 2.633 40.3
+nominal S1.5 2.016 30.5
+nominal S1.0 1.389 20.8
+nominal I4 4.963 79.3
+pessimistic N3.0 4.735 59.8
+pessimistic S3.0 4.535 59.8
+pessimistic S2.5 4.124 50.0
+pessimistic S2.0 3.561 40.3
+pessimistic S1.5 2.854 30.5
+pessimistic S1.0 2.068 20.8
+pessimistic I4 4.964 79.3
+tracker N3.0 128 {'tile_cycles': 6429.69267040493, 'inserts_max': 572, 'stall_max': 3028, 'stall_mean': 2506.625, 'max_fifo': 8}
+tracker N3.0 512 {'tile_cycles': 6429.69267040493, 'inserts_max': 1727, 'stall_max': 10625, 'stall_mean': 8598.375, 'max_fifo': 8}
+tracker N3.0 1024 {'tile_cycles': 6429.69267040493, 'inserts_max': 3090, 'stall_max': 15416, 'stall_mean': 12178.625, 'max_fifo': 8}
+tracker S2.0 128 {'tile_cycles': 4417.782244369419, 'inserts_max': 604, 'stall_max': 3131, 'stall_mean': 2517.625, 'max_fifo': 8}
+tracker S2.0 512 {'tile_cycles': 4417.782244369419, 'inserts_max': 1792, 'stall_max': 10929, 'stall_mean': 8853.0, 'max_fifo': 8}
+tracker S2.0 1024 {'tile_cycles': 4417.782244369419, 'inserts_max': 3132, 'stall_max': 16947, 'stall_mean': 13522.875, 'max_fifo': 8}
+tracker S1.0 128 {'tile_cycles': 2331.175742495011, 'inserts_max': 623, 'stall_max': 3388, 'stall_mean': 2719.625, 'max_fifo': 8}
+tracker S1.0 512 {'tile_cycles': 2331.175742495011, 'inserts_max': 1887, 'stall_max': 11447, 'stall_mean': 9576.5, 'max_fifo': 8}
+tracker S1.0 1024 {'tile_cycles': 2331.175742495011, 'inserts_max': 3516, 'stall_max': 19744, 'stall_mean': 16913.5, 'max_fifo': 8}
+done 58
