@@ -30,7 +30,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** RTL blocks 5–6 (lanes + scale + reduce) in the same testbench, so `tiles_done` comes from RTL; then the AGU next-entry prefetch.
 
-**Repo:** COMMIT_LINE
+**Repo:** pushed, commit ca0b9a1 (https://github.com/khalod55tat-dev/my-fyp/commit/ca0b9a1be9c2e25873d1848d6f57fafb193293aa) and a LOG-mirror follow-up. No catch-up needed (Run 19 was complete at 86f7475).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_dispatch.sv`, `rtl/bs_agu.sv`, `rtl/bs_router.sv`, `rtl/bs_stream_merge.sv`, `rtl/bs_replay.sv` (new), `rtl/README.md`
