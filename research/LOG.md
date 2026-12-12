@@ -1,5 +1,44 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 19 · 2026-12-12 · AM · RTL started: front-end + planner, bit-exact against the golden model
+
+**Model** (simulated: Icarus Verilog 12, RTL, ideal 1-cycle scratchpad, random Plan-RAM back-pressure 0 / 30 %; inputs synthetic (Run-8 front-end suite × 5 mode/θ settings) and real (Qwen3-0.6B FP activations, 2 prompts × last 2 positions × 112 linear groups, INT8 per token, N3.0 / N3.5 / S2.5 / D4); measured: golden plans of the real cases; estimated: Yosys 0.33 synth_xilinx (xcup) counts + abc -lut 6 / ltp depth, not Vivado)
+- New RTL `rtl/bs_frontend.sv` (A3 §6.1) and `rtl/bs_planner.sv` (A3 §6.2); `gen_vectors.py` (asserts golden = Run-8 fe_tiers.hex and plan.hex); `sv/tb_fe_plan.sv` (tier words, histograms, scan, every Plan RAM entry; cycle CSV; 6 planted faults); `synth/synth.sh`; `analyse.py`, `charts.py`, `fill_report.py`.
+- Decision (unattended): RTL blocks 1–2 taken as the main item instead of the next BACKLOG item, because the planned RTL start is 12 Dec, Run 18 named them as next, and all pre-RTL items are done.
+
+**Key numbers**
+- Regression [sim]: 2 019 / 2 019 cases PASS (suite 220, Run-8 7, real 1 792 = 3.2 M columns, 531 012 plan entries) at 0 % and 30 % back-pressure; 6 / 6 planted faults FAIL. CI: 20 positive + 19 negative checks.
+- Cycles [sim]: scan valid d/4 + 19, first Plan RAM entry d/4 + 58 (every case); front-end done d/2 + 31 … 157; planner tail 5 … 65. Exposed front-end per token 0.227 ms = **1.96 % of the N3.0 engine time** (N3.5 1.71 %, D4 1.55 %; Run-9 model 2.3 %).
+- Entries per scale group [meas, real]: mean 27–28, p99 38–44, max 51 (N3.5) → ≤ 55 search cycles vs ≥ 64 for 4 slices (0 % of groups slower); 49–58 % of groups > 28 entries (planner back-pressures pass 2, harmless). Analytic worst 129 entries → 133 cycles.
+- Yosys [est]: v1 front-end 2 966 LUT / 15 LUT levels, planner 4 189 LUT / 57 levels; final front-end **2 635 LUT / 1 186 FF / 10 levels**, planner **1 749 LUT / 901 FF / 11 levels** (3.7 % of the XCK26 LUTs together).
+
+**Findings**
+1. The A3.1 front-end and planner can be built as specified: the RTL reproduces the golden model bit for bit on real data and the replay can start d/4 + 58 cycles after the token's x is ready, as the overlap claim assumed (1.96 % exposed).
+2. The straightforward RTL is too deep for 250 MHz (57 LUT levels in the planner's chained priority search). Three local changes fix it without changing any cycle count or interface.
+3. The planner keeps ahead of 4 slices on real data, but not on an adversarial worst-case group (backlog).
+
+**Design changes** (A3 edited: version line, §6.1 RTL notes, §6.2 RTL notes, §10 Run-19 kit, §11 item 2, §12; project and repo `docs/`)
+- §6.1: bin register after the log-bin encoders, prefix-count admit in pass 2, r = N − cum in its own cycle (scan 15 + 1 cycles).
+- §6.2: collector → run-start/run-end search with cleared bits → event register → pending entry; one entry per cycle, entries + 3–4 cycles per group.
+- Rejected: linear priority run search (57 LUT levels), serial admit chain (15). No interface change.
+
+**New in this run:** SPDP (PVLDB 19(11) 2026, 2607.21985), Salca (2604.24820, histogram top-K in hardware), Kogge & Stone 1973 (parallel prefix), Yosys (Austrochip 2013); checked 2603.05931 (not relevant).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** RTL blocks 3–4 (replay AGU + 4 KB splitter + stream router) in the tb_engine_axi slot; Week-2 digest Sat 12 Dec PM.
+
+**Repo:** pushed, commit 818a33e (https://github.com/khalod55tat-dev/my-fyp/commit/818a33e358e8ccc59024ce0ed55d91554d26759d) and a LOG-mirror follow-up. No catch-up needed (Run 18 was complete at 3de0de4). Note: the container restarted once during the real sweep; the BP0 sweep was rerun in two halves (tb +FIRST/+LAST).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_frontend.sv`, `rtl/bs_planner.sv` (new), `rtl/README.md`
+- sim: `sim/2026-12-12_run19_rtl_frontend/` (capture.py, gen_vectors.py, analyse.py, charts.py, fill_report.py, README.md, capture_info.json, vectors_summary.json, analysis.json, tables.md, entries_hist.json, sv_results.txt, cycles_*.csv, R19_2..R19_4 PNGs, `vectors/` (ci, suite, run8, real_mini + FORMAT_RUN19.md), `sv/` (tb_fe_plan.sv, run_sv.sh), `synth/` (synth.sh, *_stat.txt, *_depth.txt, history.json))
+- CI: `scripts/ci_sv.sh` (tb_fe_plan added)
+- tools: `tools/runs/r19_fig1.py`, `tools/report/figs_run19.json`
+- diagrams: `diagrams/daily/R19_1_RTL_Frontend_Planner_F6.{drawio,png}`
+- reports: `research/reports/2026-12-12_Run19_AM_report.md`, `reports/BitSieve_Run19_2026-12-12_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-12_Run19_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 18 · 2026-12-11 · PM · Gumbel mode on the S2.0 screen (K = 128) + CRC trace log for the board demo
 
 **Model** (measured: real Qwen3-0.6B weights, every block at spec (Run-17 capture: N3.0 layers + §7.5 VU + K smoothing), golden segmented-ROM Gumbel noise, INT8 pass-2 logits, 1 980 positions × 24 draws × T 0.7 / 1.0 / 1.5; golden decode path for the trace; simulated: golden timed tracker, Run-17 head_time.json / Run-11 full-token model)
