@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15 and Run-16 testbenches in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches and the Run-19 RTL front-end + planner in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
@@ -32,8 +32,14 @@ cd $R16/sv && iverilog -g2012 -Ptb_vu.P=4 -o $B/tb_vu4 $R15/sv/tb_vu.sv || exit 
 for l in 0 27; do pos vvp -n $B/tb_vu4 +CASE=../vectors/tokA_L${l}_p4 +SFU=$R15/vectors/sfu +KSM=1; done
 pos vvp -n $B/tb_topk +CASE=../vectors/tokA_head +K=128 +MODE=u; pos vvp -n $B/tb_vu4 +HEAD=../vectors/tokA_head +SFU=$R15/vectors/sfu
 neg vvp -n $B/tb_vu4 +HEAD=../vectors/tokA_head +SFU=$R15/vectors/sfu +FAULT=6
+R19=$ROOT/sim/2026-12-12_run19_rtl_frontend                  # Run 19: first RTL blocks (rtl/bs_frontend.sv + rtl/bs_planner.sv)
+cd $R19/sv && iverilog -g2012 -o $B/tb_fe_plan $ROOT/rtl/bs_frontend.sv $ROOT/rtl/bs_planner.sv tb_fe_plan.sv || exit 2
+pos vvp -n $B/tb_fe_plan +SET=../vectors/run8 +BP=30; pos vvp -n $B/tb_fe_plan +SET=../vectors/ci +BP=30
+for f in 1 2 3; do iverilog -g2012 -Ptb_fe_plan.FAULT_FE=$f -o $B/fe$f $ROOT/rtl/bs_frontend.sv $ROOT/rtl/bs_planner.sv tb_fe_plan.sv 2>/dev/null
+  iverilog -g2012 -Ptb_fe_plan.FAULT_PL=$f -o $B/pl$f $ROOT/rtl/bs_frontend.sv $ROOT/rtl/bs_planner.sv tb_fe_plan.sv 2>/dev/null
+  neg vvp -n $B/fe$f +SET=../vectors/ci; neg vvp -n $B/pl$f +SET=../vectors/ci; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 18 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 20 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

@@ -1,0 +1,7 @@
+[
+ {"version": "v1", "block": "bs_frontend", "LUT": 2966, "FF": 1167, "lut_levels": 15, "note": "serial admit chain; histogram increment straight from the scratchpad data; r = N - cum in the last scan cycle"},
+ {"version": "v1", "block": "bs_planner", "LUT": 4189, "FF": 620, "lut_levels": 57, "note": "two chained linear priority searches from a position register; decoded collector writes"},
+ {"version": "v2", "block": "bs_planner", "LUT": null, "FF": null, "lut_levels": 25, "note": "start/end searched in parallel above the position (prefix-OR isolate)"},
+ {"version": "v3 (final)", "block": "bs_frontend", "LUT": 2635, "FF": 1186, "lut_levels": 10, "note": "bin register stage, prefix-count admit, separate r = N - cum cycle"},
+ {"version": "v3 (final)", "block": "bs_planner", "LUT": 1749, "FF": 901, "lut_levels": 11, "note": "found bits cleared (no position register), event register before the merge logic, shift-register collector"}
+]

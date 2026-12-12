@@ -1,0 +1,22 @@
+{
+ "en": {
+  "n_tokens": 59,
+  "positions": [
+   57,
+   58
+  ],
+  "matrices": 112
+ },
+ "code": {
+  "n_tokens": 73,
+  "positions": [
+   71,
+   72
+  ],
+  "matrices": 112
+ },
+ "prompts": {
+  "en": "The memory wall limits how fast a small language model can generate text on an embedded board. Each new token needs every weight to be read from DRAM once, so the number of bytes moved per token sets the speed. A near-memory engine can read fewer bits for the inputs that matter least.",
+  "code": "def moving_average(xs, k):\n    \"\"\"Return the k-point moving average of a list of numbers.\"\"\"\n    out = []\n    s = sum(xs[:k])\n    out.append(s / k)\n    for i in range(k, len(xs)):\n        s += xs[i] - xs[i - k]\n        out.append(s / k)\n    return out\n"
+ }
+}

@@ -1,0 +1,15 @@
+POS run8 BP0 tb_fe_plan: 7 cases, 7680 columns, 893 plan entries, BP 0%, 0 mismatches -> PASS
+POS run8 BP30 tb_fe_plan: 7 cases, 7680 columns, 893 plan entries, BP 30%, 0 mismatches -> PASS
+POS suite BP0 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 0 mismatches -> PASS
+POS suite BP30 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 30%, 0 mismatches -> PASS
+POS real_mini BP0 tb_fe_plan: 48 cases, 86016 columns, 13109 plan entries, BP 0%, 0 mismatches -> PASS
+POS real_mini BP30 tb_fe_plan: 48 cases, 86016 columns, 13109 plan entries, BP 30%, 0 mismatches -> PASS
+NEG FAULT_FE=1 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 96 mismatches -> FAIL
+NEG FAULT_PL=1 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 4804 mismatches -> FAIL
+NEG FAULT_FE=2 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 19956 mismatches -> FAIL
+NEG FAULT_PL=2 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 216 mismatches -> FAIL
+NEG FAULT_FE=3 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 2618 mismatches -> FAIL
+NEG FAULT_PL=3 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 24 mismatches -> FAIL
+POS real[a] BP0 tb_fe_plan: 896 cases, 1605632 columns, 266189 plan entries, BP 0%, 0 mismatches -> PASS
+POS real[b] BP0 tb_fe_plan: 896 cases, 1605632 columns, 264823 plan entries, BP 0%, 0 mismatches -> PASS
+POS real BP30 tb_fe_plan: 1792 cases, 3211264 columns, 531012 plan entries, BP 30%, 0 mismatches -> PASS

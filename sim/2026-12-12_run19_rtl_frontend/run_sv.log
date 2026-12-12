@@ -1,0 +1,24 @@
+POS run8 BP0 tb_fe_plan: 7 cases, 7680 columns, 893 plan entries, BP 0%, 0 mismatches -> PASS
+tb_fe_plan.sv:102: $finish called at 17234000 (1ps)
+POS run8 BP30 tb_fe_plan: 7 cases, 7680 columns, 893 plan entries, BP 30%, 0 mismatches -> PASS
+tb_fe_plan.sv:102: $finish called at 18338000 (1ps)
+POS suite BP0 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 0 mismatches -> PASS
+tb_fe_plan.sv:102: $finish called at 720390000 (1ps)
+POS suite BP30 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 30%, 0 mismatches -> PASS
+tb_fe_plan.sv:102: $finish called at 762114000 (1ps)
+POS real_mini BP0 tb_fe_plan: 48 cases, 86016 columns, 13109 plan entries, BP 0%, 0 mismatches -> PASS
+tb_fe_plan.sv:102: $finish called at 188342000 (1ps)
+POS real_mini BP30 tb_fe_plan: 48 cases, 86016 columns, 13109 plan entries, BP 30%, 0 mismatches -> PASS
+tb_fe_plan.sv:102: $finish called at 205030000 (1ps)
+NEG FAULT_FE=1 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 96 mismatches -> FAIL
+tb_fe_plan.sv:102: $finish called at 720390000 (1ps)
+NEG FAULT_PL=1 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 4804 mismatches -> FAIL
+tb_fe_plan.sv:102: $finish called at 720390000 (1ps)
+NEG FAULT_FE=2 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 19956 mismatches -> FAIL
+tb_fe_plan.sv:102: $finish called at 729630000 (1ps)
+NEG FAULT_PL=2 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 216 mismatches -> FAIL
+tb_fe_plan.sv:102: $finish called at 720390000 (1ps)
+NEG FAULT_FE=3 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 2618 mismatches -> FAIL
+tb_fe_plan.sv:102: $finish called at 720366000 (1ps)
+NEG FAULT_PL=3 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 24 mismatches -> FAIL
+tb_fe_plan.sv:102: $finish called at 720390000 (1ps)

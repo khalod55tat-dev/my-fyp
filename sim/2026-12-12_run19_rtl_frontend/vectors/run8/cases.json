@@ -1,0 +1,121 @@
+[
+{
+"name": "real_L0_qkv_N30",
+"d_in": 1024,
+"mode": 1,
+"theta": 0,
+"N_hi": 37,
+"N_any": 731,
+"entries": 240,
+"n_hi": 37,
+"n_sel": 731,
+"scan": [
+9,
+2,
+5,
+86
+]
+},
+{
+"name": "real_L13_o_N35",
+"d_in": 2048,
+"mode": 1,
+"theta": 0,
+"N_hi": 163,
+"N_any": 1629,
+"entries": 449,
+"n_hi": 163,
+"n_sel": 1629,
+"scan": [
+11,
+91,
+4,
+137
+]
+},
+{
+"name": "real_L27_down_S25",
+"d_in": 3072,
+"mode": 0,
+"theta": 0,
+"N_hi": 0,
+"N_any": 1920,
+"entries": 98,
+"n_hi": 0,
+"n_sel": 1920,
+"scan": [
+14,
+0,
+1,
+1428
+]
+},
+{
+"name": "syn_m0_th2_promo",
+"d_in": 512,
+"mode": 0,
+"theta": 2,
+"N_hi": 0,
+"N_any": 320,
+"entries": 25,
+"n_hi": 0,
+"n_sel": 320,
+"scan": [
+14,
+0,
+7,
+40
+]
+},
+{
+"name": "syn_m1_d256",
+"d_in": 256,
+"mode": 1,
+"theta": 0,
+"N_hi": 9,
+"N_any": 183,
+"entries": 65,
+"n_hi": 9,
+"n_sel": 183,
+"scan": [
+13,
+6,
+6,
+0
+]
+},
+{
+"name": "syn_m3_d256",
+"d_in": 256,
+"mode": 3,
+"theta": 0,
+"N_hi": 0,
+"N_any": 256,
+"entries": 4,
+"n_hi": 0,
+"n_sel": 256,
+"scan": [
+0,
+0,
+0,
+0
+]
+},
+{
+"name": "syn_worst_d512",
+"d_in": 512,
+"mode": 1,
+"theta": 0,
+"N_hi": 512,
+"N_any": 512,
+"entries": 12,
+"n_hi": 512,
+"n_sel": 512,
+"scan": [
+0,
+0,
+0,
+0
+]
+}
+]

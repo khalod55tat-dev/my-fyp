@@ -1,0 +1,166 @@
+{
+ "source": "real",
+ "n_cases": 1792,
+ "scan_valid": {
+  "min_minus_d4": 19,
+  "max_minus_d4": 19,
+  "mean_minus_d4": 19.0
+ },
+ "first_entry": {
+  "min_minus_d4": 58,
+  "max_minus_d4": 58,
+  "mean_minus_d4": 58.0
+ },
+ "fe_done_minus_d2": {
+  "min": 31,
+  "max": 157
+ },
+ "planner_tail": {
+  "min": 5,
+  "max": 65,
+  "mean": 27.995535714285715
+ },
+ "token": {
+  "N3.0": {
+   "tokens": 4,
+   "matrices": 112,
+   "exposed_ms": 0.2267,
+   "scan_ms": 0.2092,
+   "engine_ms_run9": 11.59,
+   "exposed_pct": 1.96
+  },
+  "N3.5": {
+   "tokens": 4,
+   "matrices": 112,
+   "exposed_ms": 0.2267,
+   "scan_ms": 0.2092,
+   "engine_ms_run9": 13.29,
+   "exposed_pct": 1.71
+  },
+  "S2.5": {
+   "tokens": 4,
+   "matrices": 112,
+   "exposed_ms": 0.2267,
+   "scan_ms": 0.2092
+  },
+  "D4": {
+   "tokens": 4,
+   "matrices": 112,
+   "exposed_ms": 0.2267,
+   "scan_ms": 0.2092,
+   "engine_ms_run9": 14.59,
+   "exposed_pct": 1.55
+  }
+ },
+ "entries_per_group": {
+  "N3.0": {
+   "groups": 6271,
+   "mean": 27.9,
+   "p99": 42,
+   "max": 49,
+   "frac_over_28": 0.5545,
+   "frac_over_60": 0.0
+  },
+  "N3.5": {
+   "groups": 6271,
+   "mean": 27.43,
+   "p99": 44,
+   "max": 51,
+   "frac_over_28": 0.4915,
+   "frac_over_60": 0.0
+  },
+  "S2.5": {
+   "groups": 6271,
+   "mean": 27.35,
+   "p99": 38,
+   "max": 43,
+   "frac_over_28": 0.5782,
+   "frac_over_60": 0.0
+  },
+  "D4": {
+   "groups": 6272,
+   "mean": 2.0,
+   "p99": 2,
+   "max": 2,
+   "frac_over_28": 0.0,
+   "frac_over_60": 0.0
+  }
+ },
+ "synth_final": {
+  "bs_frontend": {
+   "LUT": 2635,
+   "FF": 1186,
+   "CARRY": 143,
+   "lut_levels": 10,
+   "LUT_pct_XCK26": 2.25,
+   "FF_pct_XCK26": 0.51
+  },
+  "bs_planner": {
+   "LUT": 1749,
+   "FF": 901,
+   "CARRY": 11,
+   "lut_levels": 11,
+   "LUT_pct_XCK26": 1.49,
+   "FF_pct_XCK26": 0.38
+  }
+ },
+ "synth_history": [
+  {
+   "version": "v1",
+   "block": "bs_frontend",
+   "LUT": 2966,
+   "FF": 1167,
+   "lut_levels": 15,
+   "note": "serial admit chain; histogram increment straight from the scratchpad data; r = N - cum in the last scan cycle"
+  },
+  {
+   "version": "v1",
+   "block": "bs_planner",
+   "LUT": 4189,
+   "FF": 620,
+   "lut_levels": 57,
+   "note": "two chained linear priority searches from a position register; decoded collector writes"
+  },
+  {
+   "version": "v2",
+   "block": "bs_planner",
+   "LUT": null,
+   "FF": null,
+   "lut_levels": 25,
+   "note": "start/end searched in parallel above the position (prefix-OR isolate)"
+  },
+  {
+   "version": "v3 (final)",
+   "block": "bs_frontend",
+   "LUT": 2635,
+   "FF": 1186,
+   "lut_levels": 10,
+   "note": "bin register stage, prefix-count admit, separate r = N - cum cycle"
+  },
+  {
+   "version": "v3 (final)",
+   "block": "bs_planner",
+   "LUT": 1749,
+   "FF": 901,
+   "lut_levels": 11,
+   "note": "found bits cleared (no position register), event register before the merge logic, shift-register collector"
+  }
+ ],
+ "sv_results": [
+  "POS run8 BP0 tb_fe_plan: 7 cases, 7680 columns, 893 plan entries, BP 0%, 0 mismatches -> PASS",
+  "POS run8 BP30 tb_fe_plan: 7 cases, 7680 columns, 893 plan entries, BP 30%, 0 mismatches -> PASS",
+  "POS suite BP0 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 0 mismatches -> PASS",
+  "POS suite BP30 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 30%, 0 mismatches -> PASS",
+  "POS real_mini BP0 tb_fe_plan: 48 cases, 86016 columns, 13109 plan entries, BP 0%, 0 mismatches -> PASS",
+  "POS real_mini BP30 tb_fe_plan: 48 cases, 86016 columns, 13109 plan entries, BP 30%, 0 mismatches -> PASS",
+  "NEG FAULT_FE=1 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 96 mismatches -> FAIL",
+  "NEG FAULT_PL=1 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 4804 mismatches -> FAIL",
+  "NEG FAULT_FE=2 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 19956 mismatches -> FAIL",
+  "NEG FAULT_PL=2 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 216 mismatches -> FAIL",
+  "NEG FAULT_FE=3 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 2618 mismatches -> FAIL",
+  "NEG FAULT_PL=3 tb_fe_plan: 220 cases, 321280 columns, 35466 plan entries, BP 0%, 24 mismatches -> FAIL",
+  "POS real[a] BP0 tb_fe_plan: 896 cases, 1605632 columns, 266189 plan entries, BP 0%, 0 mismatches -> PASS",
+  "POS real[b] BP0 tb_fe_plan: 896 cases, 1605632 columns, 264823 plan entries, BP 0%, 0 mismatches -> PASS",
+  "POS real BP30 tb_fe_plan: 1792 cases, 3211264 columns, 531012 plan entries, BP 30%, 0 mismatches -> PASS"
+ ]
+}

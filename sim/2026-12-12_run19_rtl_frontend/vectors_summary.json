@@ -1,0 +1,37 @@
+[
+ {
+  "set": "suite",
+  "cases": 220,
+  "words": 80320,
+  "entries": 35466,
+  "max_entries": 1674
+ },
+ {
+  "set": "ci",
+  "cases": 80,
+  "words": 4800,
+  "entries": 2021,
+  "max_entries": 198
+ },
+ {
+  "set": "run8",
+  "cases": 7,
+  "words": 1920,
+  "entries": 893,
+  "max_entries": 449
+ },
+ {
+  "set": "real_mini",
+  "cases": 48,
+  "words": 21504,
+  "entries": 13109,
+  "max_entries": 740
+ },
+ {
+  "set": "real",
+  "cases": 1792,
+  "words": 802816,
+  "entries": 531012,
+  "max_entries": 779
+ }
+]
