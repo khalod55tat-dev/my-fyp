@@ -1,0 +1,29 @@
+
+7. Printing statistics.
+
+=== bs_dispatch ===
+
+   Number of wires:                698
+   Number of wire bits:           2737
+   Number of public wires:          60
+   Number of public wire bits:     711
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1648
+     BUFG                            1
+     CARRY4                         65
+     FDCE                          216
+     FDRE                          384
+     IBUF                           88
+     INV                           224
+     LUT2                          102
+     LUT3                           21
+     LUT4                           36
+     LUT5                           25
+     LUT6                          296
+     MUXF7                          62
+     MUXF8                          25
+     MUXF9                           5
+     OBUF                           98
+

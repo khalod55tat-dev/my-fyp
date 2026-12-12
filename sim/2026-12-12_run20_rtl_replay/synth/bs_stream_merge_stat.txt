@@ -1,0 +1,29 @@
+
+6. Printing statistics.
+
+=== bs_stream_merge ===
+
+   Number of wires:               1078
+   Number of wire bits:           7858
+   Number of public wires:          57
+   Number of public wire bits:    3229
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               2441
+     BUFG                            1
+     CARRY4                         27
+     FDCE                          103
+     IBUF                          552
+     INV                           109
+     LUT2                           60
+     LUT3                           79
+     LUT4                           27
+     LUT5                            6
+     LUT6                          616
+     MUXF7                         124
+     MUXF8                          58
+     MUXF9                           1
+     OBUF                          518
+     RAM32M16                      160
+

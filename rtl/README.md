@@ -6,13 +6,16 @@ SystemVerilog, parameterised, vendor primitives wrapped (FPGA ↔ ASIC). Build o
 |---|---|---|---|---|
 | 1 | **`bs_frontend.sv` — written Run 19** (abs8, log-bin ×4, bin register, 4 partial histograms, scan ×2, r, pass-2 tier logic, tier FIFO) | A3 §6.1 | S4 | **PASS** bit-exact on 2 067 cases (suite, Run 8, real Qwen3), `sim/2026-12-12_run19_rtl_frontend/` |
 | 2 | **`bs_planner.sv` — written Run 19** (collector, run start/end search, event register, pending entry with Θ merge; Plan RAM write port) | A3 §6.2 | S6 | **PASS**: every Plan RAM entry == golden `plan()` |
-| 3 | `bs_agu` — replay AGU, 4 KB splitter, AXI4 read master | A3 §6.3 | S5, S6 | addresses vs packer; AXI VIP / memory model |
-| 4 | `bs_router` — tag FIFO, SC / N0 / N1 routing | A3 §6.4 | S3 | beat routing |
+| 3 | **`bs_dispatch.sv` + `bs_agu.sv` — written Run 20** (unit table from the Plan RAM writes, round-robin grants, ping-pong window; per slice FETCH → LOAD → PREP → ISSUE, 4 KB splitter, ≤ 16 outstanding, read tags) | A3 §6.3 | S5, S6 | **PASS**: every read = golden `agu16()`, `sim/2026-12-12_run20_rtl_replay/` |
+| 4 | **`bs_router.sv` + `bs_stream_merge.sv` — written Run 20** (tag FIFO, beat labels SC / operand / STREAM; STREAM staging 2 × 256 B per slice in LUTRAM, in-order drain to the VU FIFO); top `bs_replay.sv` (Plan RAM + arbiter + 4 slices + merge) | A3 §6.4 | S3 | **PASS**: every beat label, final y (behavioural lanes), VU FIFO words |
 | 5 | `bs_lanes` — operand bus, decode LUT, 64 lanes, sign latch, ping-pong acc banks | A3 §6.5 | S7 | S7(c): x = 5, w/s = −5.6875 → −455 (÷16 = −28.4375) |
 | 6 | `bs_scale` — 4 × DSP48 drain, output buffer | A3 §6.6 | S7 | y vs numpy GEMV |
 | 7 | `bs_ctrl` — FSM, descriptor fetch, CSRs, monitor counters | A3 §6.7, §7 | S3, S8 | counters vs plan |
 | 8 | `bs_pcpi` — custom-0 decoder (bs.cfg / run / wait / stat) | A3 §7.2 | S8 | PicoRV32 firmware test |
 | 9 | `soc_top` — PicoRV32, AXI interconnect, MIG DDR3, scratchpad, UART | A3 §3 | S1 | Week-6 board tests |
+
+## Status (Run 20)
+- Blocks 3–4 (`bs_replay.sv` and its sub-blocks) pass `sim/2026-12-12_run20_rtl_replay/sv/tb_replay.sv` against the Run-12 randomised AXI BFM (Run-8, relocated, 48 real Qwen3-0.6B and STREAM cases) and are in CI. Yosys estimate in the Run-20 report.
 
 ## Status (Run 19)
 - Blocks 1–2 are in CI (`scripts/ci_sv.sh`, testbench `sim/2026-12-12_run19_rtl_frontend/sv/tb_fe_plan.sv`).

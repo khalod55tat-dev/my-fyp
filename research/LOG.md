@@ -1,5 +1,46 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 20 · 2026-12-12 · PM · RTL blocks 3–4: dispatcher, replay AGU + 4 KB splitter, stream router, STREAM merge (+ Week-2 digest)
+
+**Model** (simulated: Icarus Verilog 12, RTL DUT on 4 ports of the Run-12 randomised AXI read-slave BFM, planner modelled by writing the golden plan at a random 50 % rate, behavioural lanes / scale / reduce from `bs_ref_pkg`; inputs synthetic (Run-8 synthetic, the same cases with every region moved off its 4 KB / 256 B alignment) and real (Qwen3-0.6B weights × Run-19 real_mini activations: layers 0/13/27 × 4 groups × N3.0/N3.5/S2.5/D4 = 48 matrix runs, + the 3 real Run-8 cases relocated); STREAM = Run-12 cases; estimated: Yosys 0.33 synth_xilinx (xcup) per block + abc -lut 6 / ltp depth, not Vivado)
+- New RTL `rtl/bs_dispatch.sv`, `rtl/bs_agu.sv`, `rtl/bs_router.sv`, `rtl/bs_stream_merge.sv`, top `rtl/bs_replay.sv` (A3 §6.3, §6.4); `gen_vectors.py` (golden reads with unit ids from `agu16`, asserts run_matrix = reference_int); `sv/tb_replay.sv` (reads, unit contiguity / claims, overlap, beat labels, ping-pong window, y; STREAM VU words; 6 planted faults); `synth/synth.sh`; `analyse.py`, `charts.py`.
+- Decision (unattended): RTL blocks 3–4 as the main item (Run-19 next item); Saturday PM, so the Week-2 digest too.
+
+**Key numbers**
+- Regression [sim]: 117 / 117 runs PASS (Run-8 ×3 seeds + perf profiles 45, relocated 12, STREAM 9, real 48 + 3), 466 789 reads and 7.46 M beats checked; 6 / 6 planted faults FAIL. CI: 26 positive + 25 negative checks.
+- Port utilisation [sim, real, nominal]: mean 0.855; qkv / gate;up 0.86–0.90, down 0.83–0.89, o 0.77–0.79. RTL vs Run-12 forced assignment (3 real cases): ideal 0.88–0.96 vs 0.90–0.97; nominal 0.80–0.86 vs 0.81–0.87; **harsh 0.43–0.46 vs 0.38–0.41**; O = 4 0.42–0.45 = Run 12.
+- Overlap: first read 12–97 cycles after the matrix start (real); 78 / 84 runs read before the plan was complete. Plan RAM port conflicts ≤ 0.09 % of cycles; worst slice 1.14× mean beats. STREAM VU words / cycle: 256 KB 0.96, 16 KB 0.61, 9 KB 0.48.
+- Yosys [est]: AGU 395 LUT / 282 FF (13 levels = 32-b adds), router 271 / 790 (8), dispatcher 480 / 600 (9), STREAM merge 788 / 103 + 160 RAM32M16 (7; v1 with flops 6 592 / 16 487); total 4 slices ≈ 3 932 LUT / 4 991 FF (3.4 % of the XCK26) + 4 RAMB36.
+
+**Findings**
+1. The A3.1 replay side can be built as specified and is bit-exact on real data, including regions that are not 4 KB aligned (reads start mid-chunk and are cut at 4 KB).
+2. The testbench found a double-grant bug in the dispatcher (a unit of tile 1 never read); fixed with a mask.
+3. Run-time dispatch beats a fixed assignment under harsh back-pressure (+5 points) and loses 1–2 points under gentle back-pressure (likely per-entry fetch latency; backlog). 16 outstanding reads remain necessary.
+
+**Design changes** (A3 edited: version line, §6.3 RTL notes, §6.4 RTL notes, §10 Run-20 kit, §11 item 2, §12; project and repo `docs/`)
+- §6.3: Plan RAM with one read port shared by 4 AGUs (round robin); unit table snooped from the Plan RAM writes; **new input `tiles_done`** (ping-pong window τ ≤ tiles_done + 1); double-grant mask; AGU FETCH → LOAD → PREP → ISSUE (address every 2nd cycle).
+- §6.4: 38-b read tag, keep decision moved to the lanes; STREAM staging in LUTRAM.
+- Rejected: STREAM staging in flops; len + 4 KB cut + address add in one cycle; combinational stream end test.
+
+**New in this run:** SpQt (2511.04477), FAST-Prefill (2602.20515), AMD PG313 single vs multiple AXI IDs; checked Fast Forward (2602.00397).
+
+**Week-2 digest:** `reports/BitSieve_Week2_Digest.pdf` (Runs 7–20, 24 figures, decisions, 5 questions for Dr Arnidza, papers).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** RTL blocks 5–6 (lanes + scale + reduce) in the same testbench, so `tiles_done` comes from RTL; then the AGU next-entry prefetch.
+
+**Repo:** COMMIT_LINE
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_dispatch.sv`, `rtl/bs_agu.sv`, `rtl/bs_router.sv`, `rtl/bs_stream_merge.sv`, `rtl/bs_replay.sv` (new), `rtl/README.md`
+- sim: `sim/2026-12-12_run20_rtl_replay/` (gen_vectors.py, analyse.py, charts.py, README.md, vectors_summary.json, analysis.json, tables.md, sv_results.txt, cycles.csv, run_sv*.log, R20_2..R20_3 PNGs, `vectors/` (run8, shift + FORMAT_RUN20.md), `sv/` (tb_replay.sv, run_sv.sh), `synth/` (synth.sh, *_stat.txt, *_depth.txt, v1/))
+- CI: `scripts/ci_sv.sh` (tb_replay added)
+- tools: `tools/runs/r20_fig1.py`, `tools/report/figs_run20.json`
+- diagrams: `diagrams/daily/R20_1_RTL_Replay_AGU_Router_F6.{drawio,png}`
+- reports: `research/reports/2026-12-12_Run20_PM_report.md`, `reports/BitSieve_Run20_2026-12-12_PM.pdf`, `research/reports/BitSieve_Week2_Digest.md` (+ figs json), `reports/BitSieve_Week2_Digest.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-12_Run20_PM_report.md`, `claude/fyp2/daily/BitSieve_Week2_Digest.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 19 · 2026-12-12 · AM · RTL started: front-end + planner, bit-exact against the golden model
 
 **Model** (simulated: Icarus Verilog 12, RTL, ideal 1-cycle scratchpad, random Plan-RAM back-pressure 0 / 30 %; inputs synthetic (Run-8 front-end suite × 5 mode/θ settings) and real (Qwen3-0.6B FP activations, 2 prompts × last 2 positions × 112 linear groups, INT8 per token, N3.0 / N3.5 / S2.5 / D4); measured: golden plans of the real cases; estimated: Yosys 0.33 synth_xilinx (xcup) counts + abc -lut 6 / ltp depth, not Vivado)

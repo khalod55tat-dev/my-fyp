@@ -1,0 +1,98 @@
+[
+[
+"diagrams/daily/R7_1_Qwen3_Layer_Plan_F3.png",
+"<b>Week-2 figure 1.</b> R7.1 Qwen3 layer stack with block probes and the 3.5 b/w plan (Run 7, format F3)"
+],
+[
+"diagrams/daily/R8_1_Golden_Vector_Loop_F4.png",
+"<b>Week-2 figure 2.</b> R8.1 Golden-vector verification loop (Run 8, format F4)"
+],
+[
+"diagrams/daily/R9_1_KV260_Cycle_Model_F6.png",
+"<b>Week-2 figure 3.</b> R9.1 KV260 cycle-level engine model (Run 9, format F6)"
+],
+[
+"diagrams/daily/R10_1_Two_Pass_LM_Head_F5.png",
+"<b>Week-2 figure 4.</b> R10.1 Two-pass LM head (Run 10, format F5)"
+],
+[
+"diagrams/daily/R11_1_Decode_Step_VU_KV_F6.png",
+"<b>Week-2 figure 5.</b> R11.1 One decode step: engine + VU + KV stream mode (Run 11, format F6)"
+],
+[
+"diagrams/daily/R12_1_Verification_Harness_F6.png",
+"<b>Week-2 figure 6.</b> R12.1 Pre-RTL verification harness (Run 12, format F6)"
+],
+[
+"diagrams/daily/R13_1_Head_Sampling_F5.png",
+"<b>Week-2 figure 7.</b> R13.1 Sampling after the two-pass head (Run 13, format F5)"
+],
+[
+"diagrams/daily/R14_1_Gumbel_Noise_Unit_F6.png",
+"<b>Week-2 figure 8.</b> R14.1 Gumbel noise unit (Run 14, format F6)"
+],
+[
+"diagrams/daily/R14_2_Block_Refine_Zoom_F2.png",
+"<b>Week-2 figure 9.</b> R14.2 Block-refine hierarchy zoom (Run 14, format F2)"
+],
+[
+"diagrams/daily/R15_1_VU_Bit_Exact_F6.png",
+"<b>Week-2 figure 10.</b> R15.1 Bit-exact VU (Run 15, format F6)"
+],
+[
+"diagrams/daily/R16_1_Whole_Token_F3.png",
+"<b>Week-2 figure 11.</b> R16.1 Whole-token decode step (Run 16, format F3)"
+],
+[
+"diagrams/daily/R17_1_Head_Screen_Zoom_F2.png",
+"<b>Week-2 figure 12.</b> R17.1 LM-head screen budget (Run 17, format F2)"
+],
+[
+"diagrams/daily/R18_1_Gumbel_S2_Trace_F5.png",
+"<b>Week-2 figure 13.</b> R18.1 Gumbel mode on S2.0 + CRC trace unit (Run 18, format F5)"
+],
+[
+"diagrams/daily/R19_1_RTL_Frontend_Planner_F6.png",
+"<b>Week-2 figure 14.</b> R19.1 First RTL blocks: front-end + planner (Run 19, format F6)"
+],
+[
+"diagrams/daily/R20_1_RTL_Replay_AGU_Router_F6.png",
+"<b>Week-2 figure 15.</b> R20.1 RTL blocks 3\u20134: dispatcher, AGU, router, STREAM merge (Run 20, format F6)"
+],
+[
+"diagrams/solid_v2/S3v2_Engine_KV260_F6.png",
+"<b>Week-2 figure 16.</b> S3 v2 engine on the KV260 (Run 7, format F6)"
+],
+[
+"diagrams/solid_v2/S7v2_Lane_Scale_F6.png",
+"<b>Week-2 figure 17.</b> S7 v2 lane + scale with worked example (Run 8, format F6)"
+],
+[
+"diagrams/solid_v2/S5v2_DRAM_Layout_KV260_F2.png",
+"<b>Week-2 figure 18.</b> S5 v2 DRAM layout on the KV260 (Run 9, format F2)"
+],
+[
+"diagrams/solid_v2/S2v2_Storyboard_KV260_F1.png",
+"<b>Week-2 figure 19.</b> S2 v2 data-movement storyboard (Run 10, format F1)"
+],
+[
+"diagrams/solid_v2/S4v2_Tiering_KV260_F5.png",
+"<b>Week-2 figure 20.</b> S4 v2 budget-exact tiering (Run 11, format F5 + F3 histogram)"
+],
+[
+"diagrams/solid_v2/S6v2_Replay_KV260_F4.png",
+"<b>Week-2 figure 21.</b> S6 v2 plan-once replay (Run 12, format F4)"
+],
+[
+"diagrams/solid_v2/S8v2_ProgModel_KV260_F6.png",
+"<b>Week-2 figure 22.</b> S8 v2 programming model (Run 13, format F6)"
+],
+[
+"diagrams/solid_v2/S9v2_Toolflow_F4.png",
+"<b>Week-2 figure 23.</b> S9 v2 toolflow (Run 14, format F4)"
+],
+[
+"diagrams/solid_v2/S10v2_Bytes_Time_KV260_chart.png",
+"<b>Week-2 figure 24.</b> S10 v2 bytes and time per token on the KV260 (Run 15, chart)"
+]
+]

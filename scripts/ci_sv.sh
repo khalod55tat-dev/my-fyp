@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches and the Run-19 RTL front-end + planner in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner and the Run-20 RTL replay side in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
@@ -38,8 +38,16 @@ pos vvp -n $B/tb_fe_plan +SET=../vectors/run8 +BP=30; pos vvp -n $B/tb_fe_plan +
 for f in 1 2 3; do iverilog -g2012 -Ptb_fe_plan.FAULT_FE=$f -o $B/fe$f $ROOT/rtl/bs_frontend.sv $ROOT/rtl/bs_planner.sv tb_fe_plan.sv 2>/dev/null
   iverilog -g2012 -Ptb_fe_plan.FAULT_PL=$f -o $B/pl$f $ROOT/rtl/bs_frontend.sv $ROOT/rtl/bs_planner.sv tb_fe_plan.sv 2>/dev/null
   neg vvp -n $B/fe$f +SET=../vectors/ci; neg vvp -n $B/pl$f +SET=../vectors/ci; done
+R20=$ROOT/sim/2026-12-12_run20_rtl_replay                    # Run 20: RTL blocks 3-4 (rtl/bs_replay.sv: dispatcher, AGU, router, STREAM merge)
+R20SRC="$ROOT/rtl/bs_dispatch.sv $ROOT/rtl/bs_agu.sv $ROOT/rtl/bs_router.sv $ROOT/rtl/bs_stream_merge.sv $ROOT/rtl/bs_replay.sv $R12/sv/bs_ref_pkg.sv tb_replay.sv"
+cd $R20/sv && iverilog -g2012 -I $R12/sv -o $B/tbr $R20SRC 2>/dev/null || exit 2
+for c in syn_m1_d256 syn_m0_th2_promo syn_m3_d256 syn_worst_d512; do pos vvp -n $B/tbr +CASE=../vectors/shift/$c +SEED=3; done
+pos vvp -n $B/tbr +CASE=$R8/vectors/syn_m1_d256 +EXP=../vectors/run8/syn_m1_d256 +SEED=3; pos vvp -n $B/tbr +STREAM=$R12/vectors/stream_syn +SEED=3
+for fc in "1 ../vectors/shift/syn_m1_d256" "2 ../vectors/shift/syn_m1_d256" "3 ../vectors/shift/syn_m0_th2_promo" "4 ../vectors/shift/syn_m1_d256" "5 ../vectors/shift/syn_m0_th2_promo"; do
+  set -- $fc; iverilog -g2012 -I $R12/sv -Ptb_replay.FAULT=$1 -o $B/tbr_f$1 $R20SRC 2>/dev/null; neg vvp -n $B/tbr_f$1 +CASE=$2 +SEED=3; done
+iverilog -g2012 -I $R12/sv -Ptb_replay.FAULT=6 -o $B/tbr_f6 $R20SRC 2>/dev/null; neg vvp -n $B/tbr_f6 +STREAM=$R12/vectors/stream_syn +SEED=3
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 20 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 26 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

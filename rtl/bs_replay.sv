@@ -1,0 +1,137 @@
+// bs_replay.sv -- BitSieve A3.1 replay side up to the lanes: Plan RAM, dispatcher, S x (AGU + router), STREAM merge
+// (A3 §6.2 Plan RAM, §6.3, §6.4), top of RTL blocks 3-4 (Run 20, 2026-12-12).
+//
+//   planner --p_*--> Plan RAM (4096 x 32, 1 write + 1 read port, read latency 1)  <-- round-robin read arbiter <-- S AGUs
+//                \--> dispatcher (unit table from the write stream) --grants--> S AGUs --AR--> S AXI HP read ports
+//   S AXI R channels --> S routers (tag FIFOs) --> S labelled beat streams to the lanes (kind SC / operand)
+//                                              \-> STREAM beats --> stream merge (2 x 256 B per slice) --> VU FIFO (64 B/cycle)
+// One Plan RAM read port is enough: an entry yields >= 32 beats (>= 2 reads) per slice, so 4 slices need at most one
+// entry read every 8 cycles on average; the arbiter conflict cycles are counted (pr_wait) for the report.
+// AXI channels are flattened per port: araddr[AW*s +: AW], arlen[8*s +: 8], rdata[128*s +: 128].
+`timescale 1ns/1ps
+module bs_replay #(
+  parameter int S        = 4,
+  parameter int OUT      = 16,
+  parameter int AW       = 40,
+  parameter int FAULT    = 0       // 1-3 AGU, 4 router, 5 dispatcher, 6 stream merge (verification only)
+) (
+  input  logic              clk,
+  input  logic              rst_n,
+  input  logic              start,          // matrix / stream start (descriptor fields valid from here on)
+  input  logic [1:0]        mode,
+  input  logic [15:0]       d_in,
+  input  logic [15:0]       n_tiles,
+  input  logic [31:0]       n0_base, n1_base, sc_base,
+  input  logic [31:0]       st_start, st_nreads,
+  // planner write stream (from bs_planner)
+  input  logic              p_valid,
+  output logic              p_ready,
+  input  logic [31:0]       p_word,
+  // reduce progress
+  input  logic [15:0]       tiles_done,
+  // AXI HP read ports
+  output logic [S-1:0]      arvalid,
+  input  logic [S-1:0]      arready,
+  output logic [S*AW-1:0]   araddr,
+  output logic [S*8-1:0]    arlen,
+  input  logic [S-1:0]      rvalid,
+  output logic [S-1:0]      rready,
+  input  logic [S*128-1:0]  rdata,
+  input  logic [S-1:0]      rlast,
+  // labelled beats to the lanes (one stream per slice)
+  output logic [S-1:0]      o_valid,
+  input  logic [S-1:0]      o_ready,
+  output logic [S*2-1:0]    o_kind,
+  output logic [S*128-1:0]  o_data,
+  output logic [S*2-1:0]    o_pt,
+  output logic [S*12-1:0]   o_col,
+  output logic [S*4-1:0]    o_beat,
+  output logic [S*10-1:0]   o_row,
+  output logic [S*12-1:0]   o_tau,
+  output logic [S-1:0]      o_gend,
+  // VU FIFO (STREAM mode)
+  output logic              v_valid,
+  input  logic              v_ready,
+  output logic [511:0]      v_data,
+  // status
+  output logic              done,           // level: everything issued and received
+  output logic              err,
+  output logic [31:0]       pr_wait         // cycles some AGU waited for the Plan RAM port while another was served
+);
+  localparam int TW = 38;
+  // ---------------- Plan RAM
+  logic [31:0] pram [0:4095];
+  logic [11:0] pwa;
+  assign p_ready = 1'b1;
+  wire pw_fire = p_valid && p_ready;
+  always_ff @(posedge clk) if (pw_fire) pram[pwa] <= p_word;
+  always_ff @(posedge clk or negedge rst_n) if (!rst_n) pwa <= '0; else if (start) pwa <= '0; else if (pw_fire) pwa <= pwa + 12'd1;
+
+  // ---------------- Plan RAM read arbiter (round robin, 1 grant / cycle, data next cycle)
+  logic [S-1:0]  pr_req, pr_gnt, pr_rv;
+  logic [S*12-1:0] pr_addr;
+  logic [31:0]   pr_data;
+  logic [$clog2(S)-1:0] prr;
+  logic pf; logic [$clog2(S)-1:0] pix;  // S must be a power of two
+  always_comb begin
+    pf = 1'b0; pr_gnt = '0; pix = prr;
+    for (int k = 0; k < S; k++) begin
+      if (!pf && pr_req[pix]) begin pr_gnt[pix] = 1'b1; pf = 1'b1; end
+      pix = pix + 1'b1;
+    end
+  end
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin prr <= '0; pr_rv <= '0; pr_data <= '0; pr_wait <= '0; end
+    else begin
+      pr_rv <= pr_gnt;
+      if (start) pr_wait <= '0;
+      else if ((pr_req & ~pr_gnt) != '0) pr_wait <= pr_wait + 32'd1;
+      for (int s = 0; s < S; s++) if (pr_gnt[s]) begin pr_data <= pram[pr_addr[12*s +: 12]]; prr <= s + 1; end
+    end
+  end
+
+  // ---------------- dispatcher
+  logic [S-1:0] dreq, dgnt;
+  logic [11:0]  g_first; logic [15:0] g_tau; logic [31:0] g_noff, g_scoff;
+  logic dbusy, ddone, dall;
+  bs_dispatch #(.S(S), .FAULT(FAULT)) u_disp (
+    .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .pw_fire, .pw_word(p_word), .tiles_done,
+    .req(dreq), .gnt(dgnt), .g_first, .g_tau, .g_noff, .g_scoff, .busy(dbusy), .done(ddone));
+  always_ff @(posedge clk or negedge rst_n)
+    if (!rst_n) dall <= 1'b0; else if (start) dall <= 1'b0; else if (ddone) dall <= 1'b1;
+
+  // ---------------- slices
+  logic [S-1:0] tq_push, tq_full, r_done, s_done, s_err;
+  logic [TW-1:0] tq_tag [0:S-1];
+  logic [S-1:0] rv_valid, rv_ready;
+  logic [S-1:0] ro_valid, ro_ready;
+  logic [1:0]   ro_kind [0:S-1];
+  genvar gs;
+  generate for (gs = 0; gs < S; gs++) begin : g_slice
+    bs_agu #(.SID(gs), .S(S), .OUT(OUT), .AW(AW), .TW(TW), .FAULT(FAULT)) u_agu (
+      .clk, .rst_n, .start, .mode, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads, .disp_done(dall),
+      .req(dreq[gs]), .gnt(dgnt[gs]), .g_first, .g_tau, .g_noff, .g_scoff,
+      .pr_req(pr_req[gs]), .pr_addr(pr_addr[12*gs +: 12]), .pr_gnt(pr_gnt[gs]), .pr_rvalid(pr_rv[gs]), .pr_data,
+      .arvalid(arvalid[gs]), .arready(arready[gs]), .araddr(araddr[AW*gs +: AW]), .arlen(arlen[8*gs +: 8]),
+      .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]), .r_done(r_done[gs]), .idle(), .done(s_done[gs]));
+    bs_router #(.OUT(OUT), .TW(TW), .FAULT(FAULT)) u_rt (
+      .clk, .rst_n, .start, .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]),
+      .rvalid(rvalid[gs]), .rready(rready[gs]), .rdata(rdata[128*gs +: 128]), .rlast(rlast[gs]), .r_done(r_done[gs]),
+      .o_valid(ro_valid[gs]), .o_ready(ro_ready[gs]), .o_kind(ro_kind[gs]), .o_data(o_data[128*gs +: 128]),
+      .o_pt(o_pt[2*gs +: 2]), .o_col(o_col[12*gs +: 12]), .o_beat(o_beat[4*gs +: 4]), .o_row(o_row[10*gs +: 10]),
+      .o_tau(o_tau[12*gs +: 12]), .o_gend(o_gend[gs]), .err(s_err[gs]));
+    // STREAM beats go to the merge, everything else to the lanes
+    assign rv_valid[gs] = ro_valid[gs] && (ro_kind[gs] == 2'd2);
+    assign o_valid[gs]  = ro_valid[gs] && (ro_kind[gs] != 2'd2);
+    assign ro_ready[gs] = (ro_kind[gs] == 2'd2) ? rv_ready[gs] : o_ready[gs];
+    assign o_kind[2*gs +: 2] = ro_kind[gs];
+  end endgenerate
+
+  logic m_done;
+  bs_stream_merge #(.S(S), .FAULT(FAULT)) u_merge (
+    .clk, .rst_n, .start(start && mode == 2'd2), .n_reads(st_nreads), .in_valid(rv_valid), .in_ready(rv_ready),
+    .in_data(o_data), .v_valid, .v_ready, .v_data, .done(m_done));
+
+  assign done = (&s_done) && (o_valid == '0) && ((mode != 2'd2) || m_done);
+  assign err  = |s_err;
+endmodule

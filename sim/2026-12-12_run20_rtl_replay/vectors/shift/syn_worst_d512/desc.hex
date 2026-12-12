@@ -1,0 +1,9 @@
+// descriptor w0..w7 (Run-8 syn_worst_d512 with regions moved by ['0x130', '0x2a0', '0x350'])
+00ffff01
+00010200
+00000130
+000412a0
+00082350
+00000000
+00000000
+02000200

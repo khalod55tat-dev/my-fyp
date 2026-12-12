@@ -1,0 +1,197 @@
+{
+ "n_runs": 117,
+ "n_pass": 117,
+ "n_fail": 0,
+ "by_set": {
+  "run8": {
+   "runs": 45,
+   "pass_": 45
+  },
+  "shift": {
+   "runs": 12,
+   "pass_": 12
+  },
+  "stream": {
+   "runs": 9,
+   "pass_": 9
+  },
+  "real": {
+   "runs": 48,
+   "pass_": 48
+  },
+  "real_shift": {
+   "runs": 3,
+   "pass_": 3
+  }
+ },
+ "faults": [
+  "fault 1: 4 of 6 runs FAIL -> DETECTED",
+  "fault 2: 3 of 6 runs FAIL -> DETECTED",
+  "fault 3: 5 of 6 runs FAIL -> DETECTED",
+  "fault 4: 5 of 6 runs FAIL -> DETECTED",
+  "fault 5: 2 of 6 runs FAIL -> DETECTED",
+  "fault 6: 1 of 6 runs FAIL -> DETECTED"
+ ],
+ "fault_detected": 6,
+ "reads_checked": 466789,
+ "beats_checked": 7459248,
+ "real_util": {
+  "down|D4": 0.891,
+  "down|N3.0": 0.831,
+  "down|N3.5": 0.858,
+  "down|S2.5": 0.84,
+  "gu|D4": 0.896,
+  "gu|N3.0": 0.876,
+  "gu|N3.5": 0.884,
+  "gu|S2.5": 0.866,
+  "o|D4": 0.884,
+  "o|N3.0": 0.787,
+  "o|N3.5": 0.791,
+  "o|S2.5": 0.772,
+  "qkv|D4": 0.892,
+  "qkv|N3.0": 0.874,
+  "qkv|N3.5": 0.881,
+  "qkv|S2.5": 0.861
+ },
+ "real_util_mean": 0.855,
+ "real_first_ar": {
+  "min": 12,
+  "max": 97
+ },
+ "real_pr_wait_max_frac": 0.0009,
+ "real_slice_imbalance_max": 1.135,
+ "perf": [
+  {
+   "case": "real_L0_qkv_N30",
+   "profile": "OUT4",
+   "rtl": 0.447,
+   "run12": 0.45
+  },
+  {
+   "case": "real_L0_qkv_N30",
+   "profile": "harsh",
+   "rtl": 0.461,
+   "run12": 0.406
+  },
+  {
+   "case": "real_L0_qkv_N30",
+   "profile": "ideal",
+   "rtl": 0.955,
+   "run12": 0.97
+  },
+  {
+   "case": "real_L0_qkv_N30",
+   "profile": "nominal",
+   "rtl": 0.863,
+   "run12": 0.873
+  },
+  {
+   "case": "real_L13_o_N35",
+   "profile": "OUT4",
+   "rtl": 0.416,
+   "run12": 0.416
+  },
+  {
+   "case": "real_L13_o_N35",
+   "profile": "harsh",
+   "rtl": 0.426,
+   "run12": 0.381
+  },
+  {
+   "case": "real_L13_o_N35",
+   "profile": "ideal",
+   "rtl": 0.883,
+   "run12": 0.904
+  },
+  {
+   "case": "real_L13_o_N35",
+   "profile": "nominal",
+   "rtl": 0.799,
+   "run12": 0.814
+  },
+  {
+   "case": "real_L27_down_S25",
+   "profile": "OUT4",
+   "rtl": 0.431,
+   "run12": 0.436
+  },
+  {
+   "case": "real_L27_down_S25",
+   "profile": "harsh",
+   "rtl": 0.445,
+   "run12": 0.393
+  },
+  {
+   "case": "real_L27_down_S25",
+   "profile": "ideal",
+   "rtl": 0.927,
+   "run12": 0.942
+  },
+  {
+   "case": "real_L27_down_S25",
+   "profile": "nominal",
+   "rtl": 0.84,
+   "run12": 0.846
+  }
+ ],
+ "stream": {
+  "stream_long": 0.962,
+  "stream_realK": 0.613,
+  "stream_syn": 0.479
+ },
+ "overlap": {
+  "cases": 84,
+  "first_ar_before_plan_done": 78
+ },
+ "synth": {
+  "bs_agu": {
+   "LUT": 395,
+   "FF": 282,
+   "CARRY4": 77,
+   "RAM32M16": 0,
+   "lut_levels": 13
+  },
+  "bs_agu_v1": {
+   "LUT": 404,
+   "FF": 228,
+   "CARRY4": 83,
+   "RAM32M16": 0,
+   "lut_levels": 13
+  },
+  "bs_router": {
+   "LUT": 271,
+   "FF": 790,
+   "CARRY4": 13,
+   "RAM32M16": 0,
+   "lut_levels": 8
+  },
+  "bs_dispatch": {
+   "LUT": 480,
+   "FF": 600,
+   "CARRY4": 65,
+   "RAM32M16": 0,
+   "lut_levels": 9
+  },
+  "bs_stream_merge": {
+   "LUT": 788,
+   "FF": 103,
+   "CARRY4": 27,
+   "RAM32M16": 160,
+   "lut_levels": 7
+  },
+  "bs_stream_merge_v1": {
+   "LUT": 6592,
+   "FF": 16487,
+   "CARRY4": 27,
+   "RAM32M16": 0,
+   "lut_levels": 7
+  }
+ },
+ "synth_total_4slices": {
+  "LUT": 3932,
+  "FF": 4991,
+  "LUT_pct_XCK26": 3.4,
+  "plan_ram_bram36": 4,
+  "note": "4 x (AGU + router) + dispatcher + stream merge; Plan RAM 4096 x 32 b = 4 RAMB36 (analytic; whole-top Yosys run did not finish)"
+ }
+}
