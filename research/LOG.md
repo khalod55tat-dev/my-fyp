@@ -28,7 +28,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** AGU next-entry prefetch, then the control FSM / descriptor fetch (block 7) and one front-end → y_tile top; lane LUT reduction once Vivado numbers arrive.
 
-**Repo:** pushed (hash in the LOG-mirror follow-up commit). No catch-up needed (Run 20 was complete at 9653181).
+**Repo:** pushed, commit 3ca0e60 (https://github.com/khalod55tat-dev/my-fyp/commit/3ca0e6046caa321a1d7baf8d30f43d75e64a4cf3) and a LOG-mirror follow-up. No catch-up needed (Run 20 was complete at 9653181).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_lanes.sv`, `rtl/bs_reduce.sv`, `rtl/bs_engine.sv` (new), `rtl/bs_dispatch.sv`, `rtl/bs_replay.sv` (n_units / plan_done outputs), `rtl/README.md`
