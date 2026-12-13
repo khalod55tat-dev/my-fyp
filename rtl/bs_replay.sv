@@ -56,7 +56,9 @@ module bs_replay #(
   // status
   output logic              done,           // level: everything issued and received
   output logic              err,
-  output logic [31:0]       pr_wait         // cycles some AGU waited for the Plan RAM port while another was served
+  output logic [31:0]       pr_wait,        // cycles some AGU waited for the Plan RAM port while another was served
+  output logic [5:0]        n_units,        // Run 21: units per tile and plan-complete flag (for the reduce)
+  output logic              units_ok
 );
   localparam int TW = 38;
   // ---------------- Plan RAM
@@ -96,7 +98,8 @@ module bs_replay #(
   logic dbusy, ddone, dall;
   bs_dispatch #(.S(S), .FAULT(FAULT)) u_disp (
     .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .pw_fire, .pw_word(p_word), .tiles_done,
-    .req(dreq), .gnt(dgnt), .g_first, .g_tau, .g_noff, .g_scoff, .busy(dbusy), .done(ddone));
+    .req(dreq), .gnt(dgnt), .g_first, .g_tau, .g_noff, .g_scoff, .busy(dbusy), .done(ddone),
+    .n_units, .plan_done(units_ok));
   always_ff @(posedge clk or negedge rst_n)
     if (!rst_n) dall <= 1'b0; else if (start) dall <= 1'b0; else if (ddone) dall <= 1'b1;
 

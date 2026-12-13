@@ -1,0 +1,27 @@
+
+4. Printing statistics.
+
+=== bs_reduce ===
+
+   Number of wires:                603
+   Number of wire bits:           3885
+   Number of public wires:          44
+   Number of public wire bits:    1636
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               2002
+     BUFG                            1
+     CARRY4                         56
+     FDCE                          251
+     IBUF                          654
+     INV                           256
+     LUT2                           42
+     LUT3                          159
+     LUT4                           18
+     LUT5                          184
+     LUT6                          165
+     MUXF7                          13
+     MUXF8                           4
+     OBUF                          199
+

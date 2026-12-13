@@ -35,7 +35,9 @@ module bs_dispatch #(
   output logic [31:0]       g_noff,
   output logic [31:0]       g_scoff,
   output logic              busy,
-  output logic              done         // one-cycle pulse after the last unit of the last tile has been granted
+  output logic              done,        // one-cycle pulse after the last unit of the last tile has been granted
+  output logic [5:0]        n_units,     // units per tile (Run 21, for the reduce), valid when plan_done
+  output logic              plan_done
 );
   localparam int UW = $clog2(MAXU) + 1;
   logic [11:0]   ut [0:MAXU-1];
@@ -62,6 +64,8 @@ module bs_dispatch #(
   logic can;
   assign can  = active && (cu < nu) && (ctau < nt) && (ctau <= tiles_done + 16'd1);
   assign busy = active;
+  assign n_units = 6'(nu);
+  assign plan_done = pdone;
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin

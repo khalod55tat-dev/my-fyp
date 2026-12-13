@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner and the Run-20 RTL replay side in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side and the Run-21 RTL lanes / drain / reduce in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
@@ -46,8 +46,14 @@ pos vvp -n $B/tbr +CASE=$R8/vectors/syn_m1_d256 +EXP=../vectors/run8/syn_m1_d256
 for fc in "1 ../vectors/shift/syn_m1_d256" "2 ../vectors/shift/syn_m1_d256" "3 ../vectors/shift/syn_m0_th2_promo" "4 ../vectors/shift/syn_m1_d256" "5 ../vectors/shift/syn_m0_th2_promo"; do
   set -- $fc; iverilog -g2012 -I $R12/sv -Ptb_replay.FAULT=$1 -o $B/tbr_f$1 $R20SRC 2>/dev/null; neg vvp -n $B/tbr_f$1 +CASE=$2 +SEED=3; done
 iverilog -g2012 -I $R12/sv -Ptb_replay.FAULT=6 -o $B/tbr_f6 $R20SRC 2>/dev/null; neg vvp -n $B/tbr_f6 +STREAM=$R12/vectors/stream_syn +SEED=3
+R21=$ROOT/sim/2026-12-13_run21_rtl_lanes                     # Run 21: RTL blocks 3-6 (rtl/bs_engine.sv: replay + lanes + drain + reduce)
+cd $R21/sv && bash build.sh $B/tbe || true
+for c in syn_m1_d256 syn_m0_th2_promo syn_worst_d512; do pos vvp -n $B/tbe +CASE=$R20/vectors/shift/$c +SEED=3 +PW=50; done
+pos vvp -n $B/tbe +STREAM=$R12/vectors/stream_syn +SEED=3
+for fc in "7 syn_worst_d512" "8 syn_m1_d256" "9 syn_worst_d512" "10 syn_worst_d512"; do   # syn_worst has equal s8 bytes, so fault 8 needs another case
+  set -- $fc; bash build.sh $B/tbe_f$1 "-Ptb_engine.FAULT=$1" >/dev/null 2>&1; neg vvp -n $B/tbe_f$1 +CASE=$R20/vectors/shift/$2 +SEED=3 +PW=50; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 26 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 30 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

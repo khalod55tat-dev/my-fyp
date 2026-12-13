@@ -1,5 +1,44 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 21 · 2026-12-13 · AM · RTL blocks 5–6: lanes, drain, reduce (engine RTL from the Plan RAM to y_tile)
+
+**Model** (simulated: Icarus Verilog 12, RTL DUT `rtl/bs_engine.sv` = Run-20 replay + 4 × lanes/drain + reduce on 4 ports of the Run-12 randomised AXI read-slave BFM; planner modelled by writing the golden plan at a random 50 % rate, front-end modelled by writing x / tiers; `tiles_done` from the RTL reduce; inputs synthetic (Run-8 synthetic, relocated) and real (Qwen3-0.6B weights × real activations: 3 Run-8 real cases, 48 + 3 Run-20 real runs); STREAM = Run-12 cases; estimated: Yosys 0.33 synth_xilinx (xcup) + abc -lut 6 / ltp depth, not Vivado)
+- New RTL `rtl/bs_lanes.sv` (x / tier RAM, operand bus, 64 lanes, accumulator LUTRAM + fresh flags, sign latch, s8 buffer, 4-DSP drain, partial y 2 × 4 × 256 × 36 b with yval flag), `rtl/bs_reduce.sv` (drain-done counts, 4-way tree, y_tile, rr_clr, tiles_done), top `rtl/bs_engine.sv`; `bs_dispatch` / `bs_replay` export `n_units`, `plan_done`. Testbench `sv/tb_engine.sv` (reads, unit claims, window vs RTL tiles_done, every y_tile row once = golden y.hex); 4 planted faults added (7–10). Lane versions v1 → v4 synthesised; regressions on v1 (52 runs) and v2 (20) before v4.
+- Decision (unattended): RTL blocks 5–6 as the main item (Run-20 next item).
+
+**Key numbers**
+- Regression [sim]: 117 / 117 runs PASS (Run-8 ×3 seeds + perf profiles 45, relocated 12, STREAM 9, real 48 + 3), 466 789 reads and 7.46 M beats; 10 / 10 planted faults FAIL. CI: 30 positive + 29 negative checks.
+- Port utilisation [sim, real, nominal]: mean 0.887 vs 0.854 in Run 20 (behavioural consumer at 95 % ready), cycles ×0.963; perf cases nominal 0.83–0.89, harsh 0.53–0.57, ideal 0.87–0.94 (Run 20 0.88–0.95: it omitted drain time), O = 4 0.41–0.44.
+- Tail last beat → last y_tile row: 519 cycles in every matrix (drain 259 + reduce 260), 2.2 % of a real matrix (Run-9 model assumed 512). STALL_SCALE only on layer-27 down: ≤ 957 slice-cycles, ≤ 1.3 %.
+- Yosys [est]: lane block v1 11 587 LUT + 2 912 LUTRAM; v4 (final) 10 902 + 1 888, 597 FF, 11 RAMB18, 4 DSP48, 14 levels (adders); no-adder experiment 8 907; reduce 568 LUT / 251 FF. Engine blocks 1–6 ≈ 52.5 k LUT (44.8 % of the XCK26), lanes 83 %.
+
+**Findings**
+1. The A3.1 lanes / scale stage / reduce can be built as specified and are bit-exact on real data with the RTL replay side; the engine datapath is complete in RTL.
+2. Two 20-b accumulator banks are unnecessary: accumulating a = 16·acc0 + acc1 in one 24-b word is bit-exact and saves 35 % of the accumulator LUTRAM.
+3. The lanes dominate the logic estimate (≈ 10.9 k LUT per slice in Yosys); this must be checked in Vivado before the VU is added.
+
+**Design changes** (A3 edited: version line, §6.5 per-lane line + RTL notes, §6.6 RTL notes, §10 Run-21 kit, §11 item 2, §12; project and repo `docs/`)
+- §6.5: one 24-b accumulator per row (a = 16·acc0 + acc1) instead of 2 × 20-b banks; negation as carry-in; fresh flags instead of a clearing pass; x / tier RAM in the lane block.
+- §6.6: s8 buffer 4 banks (16:1 select per DSP), partial y 2 parities × 4 banks in RAMB18 with a yval flag, reduce from drain-done counts; measured tail 519 cycles.
+- Rejected: separate negate stage, two accumulator banks, clearing pass. Deferred: chase reduce (needs a second partial-y read port).
+
+**New in this run:** MxGLUT (2607.01607), SwiftKV (2601.10953), EVA (2605.24144); checked LUT-LLM, TeLLMe v2.
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** AGU next-entry prefetch, then the control FSM / descriptor fetch (block 7) and one front-end → y_tile top; lane LUT reduction once Vivado numbers arrive.
+
+**Repo:** pushed (hash in the LOG-mirror follow-up commit). No catch-up needed (Run 20 was complete at 9653181).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_lanes.sv`, `rtl/bs_reduce.sv`, `rtl/bs_engine.sv` (new), `rtl/bs_dispatch.sv`, `rtl/bs_replay.sv` (n_units / plan_done outputs), `rtl/README.md`
+- sim: `sim/2026-12-13_run21_rtl_lanes/` (README.md, analyse.py, charts.py, analysis.json, tables.md, sv_results.txt, cycles.csv, run_sv.log, R21_2..R21_3 PNGs, `sv/` (tb_engine.sv, build.sh, run_sv.sh), `synth/` (synth.sh, *_stat.txt, *_depth.txt, v1–v4 with sources), `v1/`, `v2/` earlier regressions)
+- CI: `scripts/ci_sv.sh` (tb_engine added)
+- tools: `tools/runs/r21_fig1.py`, `tools/report/figs_run21.json`
+- diagrams: `diagrams/daily/R21_1_RTL_Lanes_Drain_Reduce_F6.{drawio,png}`
+- reports: `research/reports/2026-12-13_Run21_AM_report.md`, `reports/BitSieve_Run21_2026-12-13_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-13_Run21_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 20 · 2026-12-12 · PM · RTL blocks 3–4: dispatcher, replay AGU + 4 KB splitter, stream router, STREAM merge (+ Week-2 digest)
 
 **Model** (simulated: Icarus Verilog 12, RTL DUT on 4 ports of the Run-12 randomised AXI read-slave BFM, planner modelled by writing the golden plan at a random 50 % rate, behavioural lanes / scale / reduce from `bs_ref_pkg`; inputs synthetic (Run-8 synthetic, the same cases with every region moved off its 4 KB / 256 B alignment) and real (Qwen3-0.6B weights × Run-19 real_mini activations: layers 0/13/27 × 4 groups × N3.0/N3.5/S2.5/D4 = 48 matrix runs, + the 3 real Run-8 cases relocated); STREAM = Run-12 cases; estimated: Yosys 0.33 synth_xilinx (xcup) per block + abc -lut 6 / ltp depth, not Vivado)

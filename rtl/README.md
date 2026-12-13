@@ -8,11 +8,14 @@ SystemVerilog, parameterised, vendor primitives wrapped (FPGA ↔ ASIC). Build o
 | 2 | **`bs_planner.sv` — written Run 19** (collector, run start/end search, event register, pending entry with Θ merge; Plan RAM write port) | A3 §6.2 | S6 | **PASS**: every Plan RAM entry == golden `plan()` |
 | 3 | **`bs_dispatch.sv` + `bs_agu.sv` — written Run 20** (unit table from the Plan RAM writes, round-robin grants, ping-pong window; per slice FETCH → LOAD → PREP → ISSUE, 4 KB splitter, ≤ 16 outstanding, read tags) | A3 §6.3 | S5, S6 | **PASS**: every read = golden `agu16()`, `sim/2026-12-12_run20_rtl_replay/` |
 | 4 | **`bs_router.sv` + `bs_stream_merge.sv` — written Run 20** (tag FIFO, beat labels SC / operand / STREAM; STREAM staging 2 × 256 B per slice in LUTRAM, in-order drain to the VU FIFO); top `bs_replay.sv` (Plan RAM + arbiter + 4 slices + merge) | A3 §6.4 | S3 | **PASS**: every beat label, final y (behavioural lanes), VU FIFO words |
-| 5 | `bs_lanes` — operand bus, decode LUT, 64 lanes, sign latch, ping-pong acc banks | A3 §6.5 | S7 | S7(c): x = 5, w/s = −5.6875 → −455 (÷16 = −28.4375) |
-| 6 | `bs_scale` — 4 × DSP48 drain, output buffer | A3 §6.6 | S7 | y vs numpy GEMV |
+| 5 | **`bs_lanes.sv` — written Run 21** (x / tier RAM, operand bus, decode LUT, 64 lanes, sign latch, one 24-b accumulator per row in LUTRAM banks with fresh flags) | A3 §6.5 | S7 | **PASS**: final y bit-exact; S7(c) x = 5, w/s = −5.6875 → −455 checked in the R21.1 worked example |
+| 6 | **drain in `bs_lanes.sv` + `bs_reduce.sv` — written Run 21** (s8 buffer, 4 × DSP48 drain, partial y 2 × 4 × 256 × 36 b, 4-way reduce at 4 rows/cycle, `tiles_done`); top **`bs_engine.sv`** (blocks 3–6) | A3 §6.6 | S7 | **PASS**: y_tile = golden y.hex, `sim/2026-12-13_run21_rtl_lanes/` |
 | 7 | `bs_ctrl` — FSM, descriptor fetch, CSRs, monitor counters | A3 §6.7, §7 | S3, S8 | counters vs plan |
 | 8 | `bs_pcpi` — custom-0 decoder (bs.cfg / run / wait / stat) | A3 §7.2 | S8 | PicoRV32 firmware test |
 | 9 | `soc_top` — PicoRV32, AXI interconnect, MIG DDR3, scratchpad, UART | A3 §3 | S1 | Week-6 board tests |
+
+## Status (Run 21)
+- Blocks 3–6 (`bs_engine.sv` = `bs_replay` + 4 × `bs_lanes` + `bs_reduce`) pass `sim/2026-12-13_run21_rtl_lanes/sv/tb_engine.sv`: everything from the Plan RAM to y_tile is RTL, `tiles_done` comes from the RTL reduce. Only the planner write stream, the front-end x / tier writes and the HP ports are modelled. In CI. Yosys estimate in the Run-21 report: the 4 × 64 lanes are most of the engine's logic.
 
 ## Status (Run 20)
 - Blocks 3–4 (`bs_replay.sv` and its sub-blocks) pass `sim/2026-12-12_run20_rtl_replay/sv/tb_replay.sv` against the Run-12 randomised AXI BFM (Run-8, relocated, 48 real Qwen3-0.6B and STREAM cases) and are in CI. Yosys estimate in the Run-20 report.
