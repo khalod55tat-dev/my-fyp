@@ -6,7 +6,7 @@
 //                 4 n_tiles = 0, 5 N_hi > N_any, 6 N_any > d_in, 7 N0_base not 16-B aligned, 8 M0 with N_hi != 0);
 //                 expects err, no read, no plan write, no y write, irq once, JOBS = 0
 //   +EMPTY        the case has no plan entry (every column skipped): no reads, y = 0 rows for every tile
-// Compile with -DA23 for the RTL after the Astra port (ports sb_ready, rresp); without it the same tests run against
+// Compile with -DA23 (port sb_ready, Astra fix 4) and -DA23R (port rresp, fix 6) for the RTL after the Astra port; without it the same tests run against
 // the Run-22 RTL (the 'failing test first' step). MAXW 2^20 words (16 MB DRAM image, max-plan case).
 // Run 22: testbench for rtl/bs_core.sv (bs_ctrl + bs_frontend + bs_planner + bs_engine): one descriptor chain from
 // x in the scratchpad to y_int in the scratchpad. Only the scratchpad (port A read, port B write) and the 4 HP ports
@@ -36,7 +36,10 @@ module tb_core23;
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done, .stat_sel, .stat_data,
     .sa_re, .sa_addr, .sa_rdata, .sb_we, .sb_addr, .sb_wdata,
 `ifdef A23
-    .sb_ready, .rresp(d_rresp),
+    .sb_ready,
+`endif
+`ifdef A23R
+    .rresp(d_rresp),
 `endif
     .arvalid(d_arvalid), .arready(d_arready), .araddr(d_araddr), .arlen(d_arlen),
     .rvalid(d_rvalid), .rready(d_rready), .rdata(d_rdata), .rlast(d_rlast), .v_valid, .v_ready, .v_data, .err(err_o));

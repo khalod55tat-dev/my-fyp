@@ -35,7 +35,7 @@ module tb_engine;
     .st_start, .st_nreads, .x_we, .x_wa, .x_wd, .x_we4(1'b0), .x_wa4(10'd0), .x_wd4(40'd0), .p_valid, .p_ready, .p_word, .p_empty(1'b0),
     .arvalid(d_arvalid), .arready(d_arready), .araddr(d_araddr), .arlen(d_arlen),
     .rvalid(d_rvalid), .rready(d_rready), .rdata(d_rdata), .rlast(d_rlast),
-    .v_valid, .v_ready, .v_data, .y_valid, .y_tau, .y_row, .y_data, .tiles_done,
+    .v_valid, .v_ready, .v_data, .y_valid, .y_ready(1'b1), .y_tau, .y_row, .y_data, .tiles_done,
     .done(d_done), .err(d_err), .pr_wait, .stall_cnt(stall_c), .beat_cnt(beat_c));
 
   logic [31:0] desc [0:7]; logic [7:0] xm [0:MAXD-1]; logic [3:0] etier [0:MAXD-1]; logic [31:0] eplan [0:MAXE-1];

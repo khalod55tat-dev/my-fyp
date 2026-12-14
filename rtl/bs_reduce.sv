@@ -6,6 +6,9 @@
 // (4 rows per beat: rows 64*b + 16*k + m, k = 0..3, for address {b, m}). After the last address it clears the parity
 // in every slice (rr_clr) and increments tiles_done, which opens the dispatcher's ping-pong window for tile tau + 2.
 // Pipeline: R0 address -> R1 slice data (registered BRAM read) -> R2 sum registered -> y out.
+// Run 23 (Astra port 4): y_ready back-pressure. The sums go into a 4-entry output queue {tau, row, 4 x 36 b}; a
+// partial-y read is issued only when a queue slot is reserved for it (used + reads in flight < 4), so a stalled
+// consumer (scratchpad port B, top-K tracker) pauses the reduce without losing a row. y_valid = queue not empty.
 // FAULT (verification only): 10 = the reduce starts one unit early (before the last drain of the tile is done).
 `timescale 1ns/1ps
 module bs_reduce #(
@@ -28,6 +31,7 @@ module bs_reduce #(
   output logic              rr_clr,
   // y_tile stream (to the scratchpad / top-K tracker)
   output logic              y_valid,
+  input  logic              y_ready,       // Run 23: consumer accepts the y beat (y_valid && y_ready)
   output logic [15:0]       y_tau,
   output logic [9:0]        y_row,         // row of k = 0; the beat holds rows y_row + 16k
   output logic [4*36-1:0]   y_data,
@@ -46,6 +50,8 @@ module bs_reduce #(
   end
   wire [6:0] need = (FAULT == 10) ? {1'b0, n_units} - 7'd1 : {1'b0, n_units};
   wire       go   = !act && units_ok && (rt < n_tiles) && (cnt[rt[0]] == need);
+  logic [2:0] used;                         // Run 23: output queue occupancy
+  wire       iss  = act && ((used + {2'd0, a1}) < 3'd4);   // issue a read only with a reserved queue slot
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       cnt[0] <= '0; cnt[1] <= '0; rt <= '0; act <= 1'b0; rr_addr <= '0; rr_par <= 1'b0; rr_clr <= 1'b0; tiles_done <= '0;
@@ -56,18 +62,18 @@ module bs_reduce #(
       cnt[0] <= cnt[0] + {4'd0, nev[0]} - ((go && !rt[0]) ? need : 7'd0);
       cnt[1] <= cnt[1] + {4'd0, nev[1]} - ((go &&  rt[0]) ? need : 7'd0);
       if (go) begin act <= 1'b1; rr_addr <= '0; rr_par <= rt[0]; end
-      else if (act) begin
+      else if (iss) begin
         rr_addr <= rr_addr + 8'd1;
         if (rr_addr == 8'd255) begin act <= 1'b0; rr_clr <= 1'b1; rt <= rt + 16'd1; tiles_done <= tiles_done + 16'd1; end
       end
     end
   end
-  assign rr_en = act;
+  assign rr_en = iss;
   // the last read (address 255) is issued in the same cycle as rr_clr is registered; its data is captured at the
   // next edge (rr_data is masked with the slice's yval flag, cleared by rr_clr one cycle later -> still valid).
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin a1 <= 0; a2 <= 0; ra1 <= 0; ra2 <= 0; rt1 <= 0; rt2 <= 0; end
-    else begin a1 <= act && !start; ra1 <= rr_addr; rt1 <= rt; a2 <= a1; ra2 <= ra1; rt2 <= rt1; end
+    else begin a1 <= iss && !start; ra1 <= rr_addr; rt1 <= rt; a2 <= a1; ra2 <= ra1; rt2 <= rt1; end
   end
   // R2: S-way sum of 4 rows
   logic [4*36-1:0] sum;
@@ -78,11 +84,23 @@ module bs_reduce #(
     wire [35:0] v2 = rr_data[144*2 + 36*gk +: 36], v3 = rr_data[144*3 + 36*gk +: 36];
     assign sum[36*gk +: 36] = (v0 + v1) + (v2 + v3);
   end endgenerate
+  // Run 23: 4-entry output queue (pushed with the registered sum, popped by y_ready)
+  logic [15:0] qt [0:3]; logic [9:0] qr [0:3]; logic [4*36-1:0] qd [0:3];
+  logic [1:0]  qh, qtl;
+  wire         pop = y_valid && y_ready;
+  always_ff @(posedge clk) if (a1) begin qt[qtl] <= rt1; qr[qtl] <= {ra1[7:4], 2'b00, ra1[3:0]}; qd[qtl] <= sum; end
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin y_valid <= 1'b0; y_tau <= '0; y_row <= '0; y_data <= '0; end
+    if (!rst_n) begin used <= '0; qh <= '0; qtl <= '0; end
+    else if (start) begin used <= '0; qh <= '0; qtl <= '0; end
     else begin
-      y_valid <= a1; y_tau <= rt1; y_row <= {ra1[7:4], 2'b00, ra1[3:0]}; y_data <= sum;
+      if (a1) qtl <= qtl + 2'd1;
+      if (pop) qh <= qh + 2'd1;
+      used <= used + {2'd0, a1} - {2'd0, pop};
     end
   end
+  assign y_valid = (used != 3'd0);
+  assign y_tau   = qt[qh];
+  assign y_row   = qr[qh];
+  assign y_data  = qd[qh];
   assign done = (tiles_done == n_tiles) && !act && !a1 && !y_valid;
 endmodule

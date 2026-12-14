@@ -44,6 +44,7 @@ module bs_engine #(
   input  logic              v_ready,
   output logic [511:0]      v_data,
   output logic              y_valid,
+  input  logic              y_ready,       // Run 23: y beat accepted (scratchpad port B / tracker)
   output logic [15:0]       y_tau,
   output logic [9:0]        y_row,
   output logic [4*36-1:0]   y_data,
@@ -89,7 +90,7 @@ module bs_engine #(
   logic red_done;
   bs_reduce #(.S(S), .FAULT(FAULT)) u_red (
     .clk, .rst_n, .start(start && mode != 2'd2), .n_tiles, .n_units, .units_ok, .dd_valid, .dd_tau,
-    .rr_en, .rr_par, .rr_addr, .rr_data, .rr_clr, .y_valid, .y_tau, .y_row, .y_data, .tiles_done, .done(red_done));
+    .rr_en, .rr_par, .rr_addr, .rr_data, .rr_clr, .y_valid, .y_ready, .y_tau, .y_row, .y_data, .tiles_done, .done(red_done));
 
   assign done = r_done && ((mode == 2'd2) || (red_done && (l_busy == '0)));
 endmodule

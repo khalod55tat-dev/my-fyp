@@ -6,6 +6,7 @@
 //                     word address x_src + i); the front-end never reads during DESC.
 //   front-end tier stream --> planner --> Plan RAM (bs_engine)      (one 4-column tier word per cycle)
 //                         \-> x / tier RAMs of the 4 lane blocks (4-column write, Run 22 x_we4 port)
+//   Run 23 (Astra port 4): sb_ready back-pressures the reduce (4-entry y queue); a write happens on sb_we && sb_ready.
 //   y_tile (4 rows per cycle, rows row + 16k, k = 0..3) --> scratchpad port B: 64-b words, row r of tile tau at
 //                     y_dst + 1024*tau + r (36-b y_int sign-extended); the 4 rows differ in row[5:4], so a 4-bank
 //                     scratchpad (bank = row[5:4]) takes them in one cycle.
@@ -38,6 +39,7 @@ module bs_core #(
   output logic              sb_we,
   output logic [15:0]       sb_addr,      // address of the first of the 4 rows (rows sb_addr + 16k)
   output logic [4*36-1:0]   sb_wdata,
+  input  logic              sb_ready,     // Run 23: scratchpad port B accepts the 4-row write
   // AXI HP read ports
   output logic [S-1:0]      arvalid,
   input  logic [S-1:0]      arready,
@@ -101,7 +103,7 @@ module bs_core #(
     .st_start, .st_nreads, .x_we(1'b0), .x_wa(12'd0), .x_wd(10'd0), .x_we4, .x_wa4(xw), .x_wd4,
     .p_valid, .p_ready, .p_word, .p_empty,
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
-    .v_valid, .v_ready, .v_data, .y_valid, .y_tau, .y_row, .y_data, .tiles_done,
+    .v_valid, .v_ready, .v_data, .y_valid, .y_ready(sb_ready), .y_tau, .y_row, .y_data, .tiles_done,
     .done(eng_done), .err, .pr_wait(), .stall_cnt(stall_c), .beat_cnt(beat_c), .s_idle);
 
   // ---------------- y to the scratchpad

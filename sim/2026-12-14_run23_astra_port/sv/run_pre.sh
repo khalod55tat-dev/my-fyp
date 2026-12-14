@@ -10,6 +10,7 @@ mkdir -p $ROOT/work/run23/rtl_run22; git -C $ROOT show 04316ab:rtl/bs_core.sv > 
 bash build23.sh $B/old "" $ROOT/work/run23/rtl_run22
 run() { tag=$1; shift; r=$(timeout ${TMO:-3000} vvp -n $B/old "$@" 2>/dev/null | grep -E '^tb_core23 |TIMEOUT|exp|written|flag|irq|JOBS|BAD|RERR' | tail -4 | tr '\n' ' ');
         echo "PRE $tag: ${r:-killed by timeout} " | tee -a $RES; }
+run "1 maxplan (2 tiles)" +CASE=$W/maxplan_d4096 +SEED=3 $NOM
 run "1 maxplan_t1" +CASE=$W/maxplan_d4096_t1 +SEED=3 $NOM
 run "2 empty_m0" +CASE=$V/empty_m0 +SEED=3 $NOM
 run "2 empty_m1_2t" +CASE=$V/empty_m1_2t +SEED=3 $NOM
