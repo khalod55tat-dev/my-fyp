@@ -1,0 +1,11 @@
+flowchart TB
+  KEY["seed key<br/>64 bits"] --> KS["key schedule<br/>22 round keys"]
+  CTR["counter<br/>step and vocab index"] --> R0["round 0<br/>ror7 add xor rol2 xor"]
+  KS --> R0
+  R0 --> R1["rounds 1 to 20<br/>same ARX cell"]
+  KS --> R1
+  R1 --> R21["round 21"]
+  KS --> R21
+  R21 -->|"32 random bits"| ROM["Gumbel ROM<br/>-log -log u"]
+  ROM --> ADD["add to logit<br/>running argmax"]
+  LCG["ThundeRiNG alternative<br/>shared LCG root"] --> SOU["per-stream adder<br/>permute and xorshift"]

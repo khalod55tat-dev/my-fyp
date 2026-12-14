@@ -1,0 +1,23 @@
+flowchart TB
+  subgraph PSside["PS"]
+    CTRL["Global controller<br/>monitors progress"]
+    PCAP["PCAP<br/>partial bitstream load ~45 ms"]
+    DDR["DDR4<br/>ternary weights + FP16 KV cache"]
+  end
+  subgraph STATIC["PL static region"]
+    TLL["Table-lookup linear engine<br/>ternary, 320 DSP"]
+    ELEM["RMSNorm, SiLU, RoPE,<br/>residual, dequant"]
+  end
+  subgraph RP["PL reconfigurable partition - attention"]
+    PRE["Prefill RM<br/>FlashAttention-like,<br/>reverse scheduling"]
+    DEC["Decode RM<br/>single-query GEMV over KV"]
+  end
+  CTRL --> PCAP
+  PCAP -->|"swap after last prefill attention"| RP
+  DDR -->|"weights"| TLL
+  TLL --> ELEM
+  ELEM --> PRE
+  ELEM --> DEC
+  DDR -->|"HP x2 for K"| DEC
+  DDR -->|"HP x2 for V"| DEC
+  DEC --> TLL

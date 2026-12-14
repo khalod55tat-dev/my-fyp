@@ -1,0 +1,19 @@
+flowchart TB
+  H["Host CPU/GPU<br/>CXL.mem load"]
+  subgraph DEV["CXL Type-3 device controller"]
+    FE["Request front-end<br/>base or alias, plane mask"]
+    MD["Plane Index metadata<br/>64 B per 4 KB block, SRAM cache"]
+    SC["Plane-aware scheduler<br/>per-bank plane FIFOs"]
+    CD["Codec complex<br/>32 lanes LZ4/ZSTD"]
+    RC["Rounding with guard planes<br/>inverse transpose"]
+    WB["Write staging buffer<br/>transpose + exponent delta"]
+  end
+  subgraph DRAM["Device DDR"]
+    PL["Compressed bit-planes<br/>sign, exponent, mantissa"]
+  end
+  H -->|"read address"| FE --> MD --> SC
+  SC -->|"only masked planes"| PL
+  PL --> CD --> RC
+  RC -->|"64 B cache lines"| H
+  H -->|"write"| WB --> CD
+  CD -->|"compressed planes"| PL

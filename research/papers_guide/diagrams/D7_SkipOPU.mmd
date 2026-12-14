@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph PL["U280 FPGA overlay"]
+    RT["Fused router plus RMSNorm<br/>skip bitmask per token"]
+    PE["Mixed-precision PE array<br/>INT4 x FP16, 4096 DSP"]
+    NPE["Nonlinear engine<br/>RoPE SwiGLU softmax"]
+    KVB["KV invariance buffer<br/>URAM, reused KV"]
+    SCH["Memory scheduler<br/>token-wise port mapping"]
+  end
+  subgraph MEM["Off-chip memory"]
+    HBM["HBM2 ports<br/>weights and current-layer KV"]
+    DDR["DDR4"]
+  end
+  RT -->|"bitmask"| SCH
+  RT -->|"bitmask"| KVB
+  SCH -->|"long AXI bursts"| HBM
+  HBM -->|"weights and KV"| PE
+  KVB -->|"reused KV"| PE
+  PE --> NPE
+  NPE --> RT
+  SCH -.-> DDR

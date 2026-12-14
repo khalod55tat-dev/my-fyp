@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph HOST["Host and compiler"]
+    COMP["Mapping flow<br/>compress, IR, fuse,<br/>length-adaptive instr"]
+  end
+  subgraph MEM["Off-chip memory"]
+    HBM["HBM<br/>weights 2/3/4-bit + KV cache"]
+    DDRm["DDR<br/>softmax / SiLU LUT tables"]
+  end
+  subgraph CORE["FPGA core, several per device"]
+    SCH["Instruction scheduler<br/>LD ST MM MV MISC SYS"]
+    MMU["MMU<br/>8 HBM channels to buffers"]
+    BUF["On-chip buffers<br/>URAM activations,<br/>BRAM weight / index"]
+    MPE["MPE<br/>CSD-Chain, 2 INT8 MAC per DSP,<br/>sparse MUX"]
+    SFU["SFU<br/>FP16 softmax, LayerNorm"]
+  end
+  COMP -->|"instruction stream"| SCH
+  SCH --> MMU
+  HBM -->|"LD weights / KV"| MMU
+  DDRm --> SFU
+  MMU --> BUF
+  BUF -->|"dequant to INT8"| MPE
+  MPE --> SFU
+  SFU -->|"activation stays on-chip"| BUF

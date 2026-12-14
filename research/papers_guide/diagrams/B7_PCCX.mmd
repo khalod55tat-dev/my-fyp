@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph PS["PS - Arm"]
+    DRV["C/C++ driver<br/>64-bit VLIW instr,<br/>KV_MAX_TOKENS"]
+    DDR["DDR4<br/>INT4 weights, KV cache"]
+  end
+  subgraph AXI["PL 250 MHz domain"]
+    HP01["HP0/HP1 128b<br/>weights to GEMM"]
+    HP23["HP2/HP3 128b<br/>weights to GEMV"]
+    ACP["ACP<br/>MEMCPY fmap / results"]
+  end
+  subgraph CORE["PL 400 MHz domain"]
+    DEC["Decoder / dispatcher<br/>GEMV GEMM MEMCPY MEMSET CVO"]
+    WB["Weight buffer<br/>INT4 broadcast"]
+    L2["L2 URAM 1.75 MB<br/>activations, intermediates"]
+    GEMM["GEMM 32x32 systolic<br/>2 MAC per DSP"]
+    GEMV["GEMV 4 x 32 MAC<br/>reduction tree"]
+    SFU["SFU BF16<br/>softmax, RMSNorm, RoPE, GELU"]
+  end
+  DRV -->|"AXI-Lite control"| DEC
+  DDR --> HP01
+  DDR --> HP23
+  DDR <--> ACP
+  HP01 -->|"async FIFO"| WB
+  HP23 -->|"async FIFO"| WB
+  ACP <--> L2
+  WB --> GEMM
+  WB --> GEMV
+  L2 --> GEMV
+  L2 --> GEMM
+  GEMV -->|"direct FIFO"| SFU
+  SFU --> L2
+  GEMM --> L2
+  DEC -.-> GEMV

@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph FE["Frontend"]
+    T["Trace file or gem5<br/>read or write plus address"]
+  end
+  subgraph CTRL["Memory controller"]
+    AM["Address mapper<br/>channel rank bankgroup bank row column"]
+    Q["Request buffers<br/>read write priority"]
+    RM["Refresh manager<br/>enqueues REF"]
+    SCH["Scheduler<br/>picks best request"]
+    PL["Plugins<br/>update cmd addr"]
+  end
+  subgraph DEV["DRAM device model"]
+    SPEC["Spec: levels commands timings<br/>lambdas for prerequisites"]
+    ST["Bank state and timing tables"]
+  end
+  T -->|"request"| AM
+  AM --> Q
+  RM -->|"priority request"| Q
+  Q --> SCH
+  SCH -->|"ask prerequisite: ACT, PRE or RD"| SPEC
+  SPEC --> ST
+  SCH -->|"issue command"| ST
+  SCH --> PL
+  ST -->|"callback when data done"| T

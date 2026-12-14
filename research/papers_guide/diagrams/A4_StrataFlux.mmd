@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph GPUMEM["GPU memory: resident"]
+    WB["Low-bit base weights<br/>e.g. 2-bit YAQA"]
+    KB["Compact KV for all tokens"]
+  end
+  subgraph SLOW["Host RAM or SSD + RAM cache"]
+    WR["4-bit weight refinements<br/>per channel, own scales"]
+    KR["KV refinement bits<br/>per token group"]
+  end
+  subgraph GPU["GPU kernels, per token"]
+    X["Residual-stream activation<br/>s blocks early: lead"]
+    SEL["Top-k abs x per 1024-channel chunk<br/>radix-sort select"]
+    BASE["Base GEMV"]
+    COR["Correction kernel<br/>add x_i times refinement"]
+    AT["Attention scores pick<br/>1/128 of KV groups"]
+  end
+  X --> SEL
+  SEL -->|"async copy, CUDA streams"| WR
+  WR --> COR
+  WB --> BASE --> COR
+  AT -->|"fetch +4/+4 bits"| KR
+  KB --> AT

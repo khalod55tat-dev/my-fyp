@@ -1,0 +1,23 @@
+flowchart TB
+  HBM["HBM<br/>tables, weight indices, KV"]
+  subgraph LUTL["LUTLinear engine"]
+    BPCSU["BPCSU<br/>16 x 4 dPE chains<br/>Chebyshev distance"]
+    PSUM["2D-PSum<br/>fetch table row<br/>MUX by weight index"]
+    ACC["SIMD accumulator"]
+    DQ["Dequantiser to FP32"]
+  end
+  TBUF["2D table buffer<br/>BRAM, URAM, LUTRAM"]
+  subgraph ATT["Dataflow attention engine"]
+    QK["FP32 QK GEMV<br/>RoPE, softmax"]
+    AV["FP32 AV GEMV"]
+  end
+  SFU["SFUs<br/>SwiGLU, LayerNorm"]
+  HBM --> TBUF
+  BPCSU -->|"activation centroid index"| PSUM
+  TBUF -->|"one row"| PSUM
+  HBM -->|"weight centroid indices"| PSUM
+  PSUM --> ACC
+  ACC --> DQ
+  DQ --> QK
+  QK --> AV
+  AV --> SFU

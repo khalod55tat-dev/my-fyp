@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph PL["PL at 100 MHz"]
+    HA1["HW-task 1<br/>NR NW, burst B, phi outstanding"]
+    HA2["HW-task 2"]
+    HA3["HW-task 3"]
+    HA4["HW-task 4"]
+    IC1["SmartConnect level 2<br/>round-robin"]
+    IC0["SmartConnect root<br/>d_addr 12, d_data 11 cycles"]
+  end
+  subgraph PS["PS"]
+    HP["HP0 port"]
+    PSD["PS interconnect plus DDRC<br/>modelled as d_PS read 50, write 40"]
+  end
+  subgraph MEM["DRAM"]
+    DDR["DDR memory"]
+  end
+  HA1 --> IC1
+  HA2 --> IC1
+  IC1 -->|"indirect interference"| IC0
+  HA3 -->|"direct interference"| IC0
+  HA4 --> IC0
+  IC0 -->|"AXI AR and R"| HP
+  HP --> PSD
+  PSD --> DDR

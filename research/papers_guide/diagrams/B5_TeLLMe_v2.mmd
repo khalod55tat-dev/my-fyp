@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph PS["PS - Arm"]
+    LMH["LM head<br/>W8A8 NEON, 9 ms"]
+    DDR["DDR4<br/>5-bit ternary indices,<br/>KV cache, sin/cos"]
+  end
+  subgraph PL["PL - 250 MHz, HLS dataflow"]
+    URAM["URAM weight buffer<br/>72b x 4096 each"]
+    TAB["Table builder<br/>27 sums per 3 activations<br/>LUTRAM x16 copies"]
+    TLMM["TLMM engine<br/>T=28 tables x Q=16<br/>448 lookups per cycle"]
+    FUSE["TLMM-FUSE<br/>dequant, SiLU,<br/>residual, RoPE"]
+    RMS["RMS-MAX<br/>RMSNorm + absmax quant"]
+    RPA["Prefill attention RPA<br/>reverse order, online softmax"]
+    DA["Decode attention DA<br/>Q on-chip, K/V streamed"]
+  end
+  DDR -->|"HP0, HP1, HP3 x 256b, burst 16"| URAM
+  URAM -->|"140-bit index words"| TLMM
+  RMS -->|"INT8 activations"| TAB
+  TAB --> TLMM
+  TLMM --> FUSE
+  FUSE --> DA
+  FUSE --> RPA
+  DDR -->|"K/V stream"| DA
+  DA --> RMS
+  RPA --> RMS
+  RMS -->|"final hidden state"| LMH

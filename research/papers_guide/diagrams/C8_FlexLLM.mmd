@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph LIB["FlexLLM HLS library on TAPA"]
+    LIN["Linear module<br/>TP, BP, WP params"]
+    NL["Non-linear modules<br/>RoPE, Softmax, LayerNorm"]
+    QZ["Quantiser and dequantiser<br/>rotation, FHT"]
+  end
+  ILP["ILP plus latency models<br/>choose TP and WP"]
+  subgraph PRE["Prefill design"]
+    P2D["2D systolic array<br/>TP x WP PEs, II 1"]
+    PSH["Shared QK and VO modules<br/>streaming dataflow"]
+  end
+  subgraph DEC["Decode design"]
+    D1D["BP sets of 1D arrays<br/>WP over BP PEs each"]
+    DMHA["MHA dataflow<br/>head overlap"]
+  end
+  HBM["HBM<br/>weights and KV cache"]
+  HMT["HMT plug-in<br/>memory attention"]
+  LIB --> PRE
+  LIB --> DEC
+  ILP -.-> PRE
+  P2D --> PSH
+  PSH -->|"K and V"| HBM
+  HBM --> D1D
+  D1D --> DMHA
+  HMT -.-> PRE

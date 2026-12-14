@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph DRAM["DDR4 64 GB/s"]
+    XIN["Input x<br/>reshaped V x 8"]
+    IDX["Weight indices<br/>8-bit, C codebooks"]
+  end
+  subgraph CORE["Reconfigurable systolic array"]
+    SA["32 x 8 FP16 mode<br/>built from INT8 PEs"]
+  end
+  WC["Weight codebook SRAM<br/>16 KB, 256 centroids"]
+  OC["Output codebook SRAM<br/>192 KB, one bank per row"]
+  subgraph EPI["4 Epilogue units"]
+    LK["32 parallel lookups<br/>conflict-free"]
+    ADD["32 adders<br/>tree or diagonal sum"]
+  end
+  OUTB["Output buffer 32 KB"]
+  XIN --> SA
+  WC --> SA
+  SA -->|"O = X times B"| OC
+  IDX -->|"index"| LK
+  OC --> LK
+  LK --> ADD
+  ADD --> OUTB

@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph HOST["Processor-centric side"]
+    CPU["CPU or FPGA accelerator<br/>BitSieve PL is here"]
+    MC["Memory controller<br/>PNM option"]
+  end
+  CH["Narrow external memory channel<br/>64 bit DDR4"]
+  subgraph MOD["Memory module or 3D stack"]
+    BUF["DIMM buffer chip or logic layer<br/>PNM: AxDIMM, Tesseract"]
+    subgraph CHIP["DRAM chip"]
+      NB["Near-bank logic<br/>PNM: UPMEM DPU, HBM-PIM, AiM"]
+      SA["Subarray sense amplifiers and bitlines<br/>PUM: RowClone, Ambit"]
+    end
+  end
+  CPU -->|"AXI or load store"| MC
+  MC -->|"DDR commands"| CH
+  CH --> BUF
+  BUF -->|"TSVs high internal bandwidth"| NB
+  NB --> SA

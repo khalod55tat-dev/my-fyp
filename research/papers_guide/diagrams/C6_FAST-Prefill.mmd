@@ -1,0 +1,26 @@
+flowchart LR
+  HBM["HBM 460 GB/s<br/>weights, KV blocks"]
+  FSM["Global FSM<br/>128-token chunks"]
+  subgraph SIG["SIGU"]
+    KB["Key block buffer<br/>URAM"]
+    ACCS["Vertical and slash accumulators<br/>LUT exp approx"]
+    TOPK["Streaming top-k"]
+  end
+  CACHE["Liveness KV cache<br/>hot and cold tiers"]
+  SAU["Sparse attention unit<br/>block-major, keyed accumulate"]
+  subgraph MPU["Hybrid MPU"]
+    DSPA["6 DSP arrays<br/>32 x 32 INT8"]
+    LUTA["6 LUT bit-plane arrays<br/>32 x 32, nibble products"]
+  end
+  SFU["SFU<br/>softmax, norm, SiLU"]
+  HBM --> KB
+  KB --> ACCS
+  ACCS --> TOPK
+  TOPK -->|"sparse index"| CACHE
+  HBM --> CACHE
+  CACHE --> SAU
+  FSM -.-> MPU
+  HBM --> DSPA
+  HBM --> LUTA
+  MPU -->|"Q K V and FFN"| SAU
+  SAU --> SFU

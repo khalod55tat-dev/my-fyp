@@ -1,0 +1,10 @@
+flowchart TB
+  IN["mask or values<br/>b0..b7"] --> L1["level 1<br/>combine with i-1"]
+  L1 --> L2["level 2<br/>combine with i-2"]
+  L2 --> L3["level 3<br/>combine with i-4"]
+  L3 --> OUT["prefix y0..y7<br/>after log2 N levels"]
+  OP["associative operator<br/>add, max, OR, g-p carry"] --> L1
+  OP --> L2
+  OP --> L3
+  OUT --> RUN["run starts and ends<br/>packed addresses"]
+  RUN --> DESC["burst descriptors<br/>start, length, dest"]

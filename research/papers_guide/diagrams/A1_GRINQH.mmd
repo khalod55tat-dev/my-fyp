@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph OFF["Offline software"]
+    Q["Quantize W to bmax bits<br/>RTN / GPTQ / AnyPrec"]
+    S["Split into 2-bit slices<br/>MSB first, channel-major"]
+    C["Calibrate thresholds<br/>128 Pile samples, percentiles"]
+  end
+  subgraph DRAM["Off-chip DRAM"]
+    P["Bit-planar weights<br/>bmax/2 precision zones"]
+  end
+  subgraph GPU["GPU Triton kernel, per token"]
+    X["Activation x"]
+    D["Compare abs x_i with thresholds<br/>b_i in 0,2,4,6,8"]
+    F["Fetch top b_i/2 slices<br/>skip b_i = 0"]
+    R["Rebuild w = s times q_b shifted + phi, + z"]
+    G["GEMV y = W x"]
+  end
+  Q --> S --> P
+  C -->|"thresholds per layer"| D
+  X --> D
+  D -->|"bits per channel"| F
+  P -->|"MSB slices only"| F
+  F --> R --> G
+  X --> G

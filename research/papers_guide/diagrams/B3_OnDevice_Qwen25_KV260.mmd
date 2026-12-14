@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph PS["PS - Arm Cortex-A53, C program"]
+    SW["llama2.c-style runtime<br/>RMSNorm, RoPE, SiLU,<br/>attention bookkeeping"]
+    DDR["DDR4<br/>AWQ_MACRO blocks<br/>INT4 GS=64 + scales + zeros"]
+  end
+  subgraph PL["PL - 200 MHz"]
+    UNP["Unpacking unit<br/>32b word to 8 x INT4"]
+    PE["PE array<br/>zero-subtract, x scale,<br/>FP32 multiply"]
+    TREE["Adder tree<br/>partial sums"]
+  end
+  DDR -->|"4 AXI channels x 128b"| UNP
+  UNP --> PE
+  PE --> TREE
+  TREE -->|"MAC results"| SW
+  SW -->|"start next projection"| UNP

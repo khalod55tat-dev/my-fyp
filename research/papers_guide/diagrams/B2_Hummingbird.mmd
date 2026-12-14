@@ -1,0 +1,23 @@
+flowchart TB
+  subgraph EXT["Off-chip storage"]
+    SD["SD card<br/>embedding table"]
+    DDR["PS DDR4 4 GB<br/>W4 GPTQ + 8-bit KV"]
+  end
+  subgraph PL["PL - 300 MHz"]
+    EMB["Embedding buffer<br/>FIFO via PL bypass"]
+    MMU["MMU<br/>column-aligned 4-port reads<br/>KV cache buffering"]
+    VPU["VPU<br/>INT24 GEMV<br/>150 DSP chains"]
+    SPU["SPU FP16<br/>scales, RoPE, softmax,<br/>LayerNorm, SiLU, quant"]
+    ACT["Activation buffer"]
+    DCU["DCU<br/>dataflow control"]
+  end
+  SD -->|"fast seek + bypass"| EMB
+  DDR -->|"4 x 128b AXI, same row + bank"| MMU
+  MMU -->|"weights + KV"| VPU
+  EMB --> ACT
+  ACT --> VPU
+  VPU -->|"INT24 to FP16"| SPU
+  SPU --> ACT
+  SPU -->|"new K/V 8-bit"| MMU
+  DCU -.-> MMU
+  DCU -.-> VPU

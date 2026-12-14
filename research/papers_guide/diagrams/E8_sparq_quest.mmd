@@ -1,0 +1,12 @@
+flowchart TB
+  Q["query q<br/>one head"] --> SQ["SparQ: top-r<br/>query channels"]
+  Q --> QB["Quest: per-page bound<br/>sum max q m, q M"]
+  KC["K cache<br/>channel-major copy"] -->|"r columns, all tokens"| SQS["approximate scores<br/>softmax with tau"]
+  SQ --> SQS
+  MD["page metadata<br/>min and max keys"] --> QB
+  SQS --> TK["top-k tokens"]
+  QB --> TP["top-K pages"]
+  TK --> FETCH["fetch full K and V rows<br/>only selected"]
+  TP --> FETCH
+  FETCH --> ATT["exact attention<br/>online softmax"]
+  ATT --> MIX["SparQ only: mix with<br/>mean value v-bar"]

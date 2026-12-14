@@ -1,0 +1,23 @@
+flowchart TB
+  subgraph OFF["Offline, CPU"]
+    S3["Seed: SqueezeLLM 3-bit<br/>per-channel centroids"]
+    UP["Incremental upscaling<br/>split each cluster, +1 bit"]
+    P8["8-bit parent indices<br/>+ table per bit-width"]
+  end
+  subgraph MEM["GPU DRAM"]
+    BP["Bit-planes 7 down to 0<br/>WLO byte permutation"]
+    LUT["Centroid tables<br/>2^k per output channel"]
+  end
+  subgraph KER["GEMV kernel, per thread"]
+    LD["Load 32 activations<br/>+ top k plane words"]
+    TR["Bit-transpose, IBT"]
+    IX["Shift and mask<br/>k-bit index"]
+    LK["Centroid lookup<br/>shared memory"]
+    MAC["Multiply-accumulate"]
+  end
+  S3 --> UP --> P8
+  P8 --> BP
+  P8 --> LUT
+  BP -->|"only top k planes"| LD
+  LD --> TR --> IX --> LK --> MAC
+  LUT --> LK

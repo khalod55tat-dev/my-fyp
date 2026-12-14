@@ -1,0 +1,25 @@
+flowchart TB
+  HBM["HBM2<br/>BSTC-coded weights, KV bit-planes"]
+  subgraph MEM["On-chip SRAM 1248 KB"]
+    WS["Weight SRAM 768 KB"]
+    TS["Token SRAM 384 KB"]
+  end
+  DEC["BSTC decoder<br/>0 to 0000, 1xxxx to xxxx"]
+  subgraph PE["BRCR PE"]
+    CAM["CAM 512 B<br/>match 4-bit pattern"]
+    AMU["16 add-merge units<br/>bucket sums Z"]
+    RU["Reconstruction unit<br/>16 buckets to 4 rows"]
+  end
+  SH["Shift-add over bit-slices<br/>output-stationary"]
+  BGPP["BGPP unit<br/>MSB-first key filtering"]
+  APU["APU<br/>FP16 softmax, quantiser"]
+  HBM --> WS
+  WS --> DEC
+  DEC --> CAM
+  TS -->|"activations"| AMU
+  CAM -->|"match bitmap"| AMU
+  AMU --> RU
+  RU --> SH
+  HBM -->|"key bit-planes"| BGPP
+  BGPP -->|"surviving keys"| APU
+  SH --> APU

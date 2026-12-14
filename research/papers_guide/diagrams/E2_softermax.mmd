@@ -1,0 +1,13 @@
+flowchart TB
+  S["8-bit scores<br/>Q 6.2 slice"] --> IM["IntMax unit<br/>ceil then max"]
+  IM -->|"integer running max m"| P2["Power-of-Two unit<br/>split int and frac"]
+  S --> P2
+  P2 --> LUT["4-entry LPW table<br/>2^frac"]
+  LUT --> SH["shift by<br/>integer part"]
+  SH --> RD["Reduction unit<br/>adder tree"]
+  IM -->|"max changed: shift old sum"| RD
+  SH --> BUF["unnormed numerators<br/>Q 1.15 buffer"]
+  RD -->|"PowSum d"| RCP["LPW reciprocal<br/>1/d"]
+  BUF --> NU["Normalization unit<br/>shift and multiply"]
+  RCP --> NU
+  NU --> OUT["8-bit probabilities<br/>Q 1.7"]

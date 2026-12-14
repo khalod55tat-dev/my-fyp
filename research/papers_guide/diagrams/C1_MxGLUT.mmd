@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph MEM["On-chip SRAM 384 KB"]
+    ACT["Activation SRAM<br/>FP8"]
+    WGT["Weight SRAM<br/>INT4 bit-planes or FP8"]
+    OUT["Output SRAM<br/>FP32"]
+  end
+  subgraph LPE["One MxLPE"]
+    GEN["LUT generator<br/>8 entries"]
+    LUT["LUT block<br/>8 x 8-bit entries<br/>shift once per entry"]
+    subgraph RACS["64 RAC units"]
+      MUX["8-to-1 MUX<br/>plus sign or exponent fix"]
+      ACC["FP32 adder<br/>WS or OS registers"]
+    end
+  end
+  VPU["VPU<br/>Softmax and LayerNorm only"]
+  ACT -->|"4 x FP8 or 1 x FP8"| GEN
+  GEN --> LUT
+  LUT -->|"row broadcast"| MUX
+  WGT -->|"3-bit index plus MSB"| MUX
+  MUX --> ACC
+  ACC -->|"final FP32"| OUT
+  OUT --> VPU

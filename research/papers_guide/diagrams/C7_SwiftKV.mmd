@@ -1,0 +1,23 @@
+flowchart TB
+  HBM["HBM 460 GB/s<br/>weights and KV cache"]
+  DISP["Dispatcher<br/>split x into 32 chunks"]
+  subgraph PROC["SKV Processor x 32, one per head"]
+    KVM["KV-Weight memory"]
+    MAC["Public MAC array<br/>128 DSPs, W4A8 or FXP32"]
+    ROPE["RoPE unit<br/>angle-addition update"]
+    CMP["Compare and select<br/>alpha or beta branch"]
+    EXP["Exp unit<br/>shift plus 32-entry LUT"]
+    UPD["Update Z and Y"]
+  end
+  SFU["SFU<br/>EM-Add, RMSNorm, SiLU, Y over Z"]
+  GBUF["Global buffer"]
+  HBM --> KVM
+  DISP --> MAC
+  KVM -->|"k_t, v_t stream"| MAC
+  ROPE --> MAC
+  MAC -->|"score s_t"| CMP
+  CMP --> EXP
+  EXP --> UPD
+  UPD --> SFU
+  MAC -->|"GEMV partials"| SFU
+  SFU --> GBUF

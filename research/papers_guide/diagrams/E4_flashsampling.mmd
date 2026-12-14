@@ -1,0 +1,11 @@
+flowchart TB
+  H["hidden vector h<br/>length D"] --> MM["tile GEMM<br/>FP32 accumulate"]
+  W["LM-head weights<br/>vocab tile"] --> MM
+  MM --> TR["temperature<br/>bias and mask"]
+  RNG["counter RNG<br/>key, index b i"] --> GN["Gumbel noise<br/>g = -log -log u"]
+  TR --> ADD["s = y / tau + g"]
+  GN --> ADD
+  ADD --> AM["tile-local argmax"]
+  AM -->|"max, global index"| CAND["small candidate buffer<br/>one pair per tile"]
+  CAND --> RED["stage 2 argmax"]
+  RED --> TOK["sampled token"]

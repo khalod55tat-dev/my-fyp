@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph PL["PL - BitSieve engine"]
+    HP0["HP0 port"]
+    HP1["HP1 port"]
+    HP2["HP2 port"]
+    HP3["HP3 port"]
+  end
+  subgraph PS["PS interconnect"]
+    APU["APU 4x A53<br/>via CCI-400"]
+    SW4["Shared path to P4<br/>HP1 plus HP2"]
+    subgraph DDRC["DDRC uMCTL2"]
+      P12["Ports P1 P2<br/>APU"]
+      P3["Port P3"]
+      P4["Port P4"]
+      P5["Port P5"]
+      ARB["Port arbiter<br/>QoS classes, round-robin<br/>reorder limit 4"]
+    end
+  end
+  subgraph MEM["DRAM"]
+    DDR["DDR4"]
+  end
+  APU --> P12
+  HP0 -->|"AXI read QoS"| P3
+  HP1 --> SW4
+  HP2 --> SW4
+  SW4 -->|"shared"| P4
+  HP3 -->|"AXI read QoS"| P5
+  P12 --> ARB
+  P3 --> ARB
+  P4 --> ARB
+  P5 --> ARB
+  ARB -->|"DDR commands"| DDR

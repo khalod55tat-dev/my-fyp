@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph PS["PS - Arm, bare metal"]
+    TOK["Tokenizer<br/>bare-metal C"]
+    DDR["DDR4 4 GB<br/>19.2 GB/s<br/>interleaved W4 + scales + zeros"]
+  end
+  subgraph PL["PL - 300 MHz"]
+    CMD["Memory command<br/>generator - MCU"]
+    CAT["Sync + concat<br/>4 x 128b to 512b"]
+    DMX["Demux<br/>scales / zeros / weights / embeddings"]
+    VPU["VPU<br/>128 FP16 multipliers<br/>adder tree + scale + acc"]
+    SPU["SPU<br/>RoPE, RMSNorm, softmax,<br/>SiLU, KV quant"]
+    FIFO["DOT operand FIFO<br/>hidden state stays on-chip"]
+  end
+  TOK -->|"AXI-Lite token index"| CMD
+  CMD -->|"4 split command streams"| DDR
+  DDR -->|"4 AXI ports x 128b"| CAT
+  CAT --> DMX
+  DMX -->|"weights + scales"| VPU
+  VPU --> SPU
+  SPU --> FIFO
+  FIFO --> VPU
+  SPU -->|"8-bit K/V + 16-token scale packs"| DDR

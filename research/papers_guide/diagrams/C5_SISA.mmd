@@ -1,0 +1,23 @@
+flowchart TB
+  GB["Global SRAM<br/>activations and weights"]
+  subgraph S1["Slab 1: 16 x 128 PEs"]
+    LB1["Local act and weight banks"]
+    PE1["BF16 MAC rows<br/>output-stationary"]
+  end
+  subgraph S2["Slab 2: 16 x 128 PEs"]
+    MX2["Bypass MUX<br/>local or fused"]
+    PE2["BF16 MAC rows"]
+  end
+  S8["Slabs 3 to 8<br/>same structure, power-gated if idle"]
+  OB["Global output buffer<br/>multi-banked"]
+  CTRL["Static mapper<br/>split or fuse by M"]
+  GB --> LB1
+  LB1 --> PE1
+  GB --> MX2
+  PE1 -->|"weights forwarded when fused"| MX2
+  MX2 --> PE2
+  PE2 --> S8
+  PE1 --> OB
+  PE2 --> OB
+  S8 --> OB
+  CTRL -.-> MX2

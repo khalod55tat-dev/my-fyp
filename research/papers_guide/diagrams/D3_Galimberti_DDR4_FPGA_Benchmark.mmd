@@ -1,0 +1,18 @@
+flowchart TB
+  PC["Host PC"]
+  subgraph FPGA["Kintex UltraScale XCKU115 FPGA"]
+    HC["Host controller<br/>UART commands and stats"]
+    TG["Traffic generator per channel<br/>seq or random, burst 1 to 128<br/>blocking, non-blocking, aggressive"]
+    MC["Soft memory controller<br/>reorders, ACT CAS PRE, refresh"]
+    PHY["DDR4 PHY<br/>4x AXI clock"]
+  end
+  subgraph MEM["DDR4 daughter board"]
+    DR["DDR4 chips<br/>up to 2400 MT/s"]
+  end
+  PC -->|"UART"| HC
+  HC -->|"configure and start"| TG
+  TG -->|"AXI4 AR AW W"| MC
+  MC -->|"AXI4 R B"| TG
+  MC --> PHY
+  PHY -->|"DDR4 commands and data"| DR
+  TG -->|"cycle counts"| HC

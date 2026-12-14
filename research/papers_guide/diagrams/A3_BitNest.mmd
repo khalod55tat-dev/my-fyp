@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph OFF["Offline quantization"]
+    W0["Pretrained W"]
+    ROT["Fold rotation<br/>SpinQuant"]
+    B["GPTQ base, G=128<br/>q4, scale s4"]
+    RF["Residual W' - q4 s4<br/>qr at scale s4/16"]
+  end
+  subgraph MEM["GPU memory"]
+    PB["Base plane<br/>N/2 bytes"]
+    PR["Refinement plane<br/>N/2 bytes"]
+    KV["KV cache<br/>KV4 base + KV8 refine"]
+  end
+  subgraph RUN["Speculative loop, Triton kernels"]
+    DR["Draft gamma tokens<br/>W4, reads base only"]
+    VF["Verify in one pass<br/>W8 = 16 q4 + qr"]
+    AC["Accept prefix<br/>drop rejected KV"]
+  end
+  W0 --> ROT --> B --> RF
+  B --> PB
+  RF --> PR
+  PB -->|"draft read"| DR
+  PB -->|"verify read"| VF
+  PR -->|"verify read"| VF
+  KV --> DR
+  KV --> VF
+  DR --> VF --> AC
+  AC -->|"next round"| DR

@@ -1,0 +1,13 @@
+flowchart TB
+  G["GEMM m x n x k"] --> T["cut into tiles<br/>BLK_M x BLK_N"]
+  T --> I["linearise MAC iterations<br/>tile by tile, k innermost"]
+  I --> S["split total T into g<br/>equal contiguous ranges"]
+  S --> C0["CTA 0 range"]
+  S --> C1["CTA 1 range"]
+  S --> C2["CTA g-1 range"]
+  C1 -->|"partial tile and flag"| WS["global workspace<br/>partials plus flags"]
+  C2 -->|"partial tile and flag"| WS
+  WS -->|"wait then add"| C0
+  C0 --> OUT["final C tiles"]
+  C1 --> OUT
+  C2 --> OUT

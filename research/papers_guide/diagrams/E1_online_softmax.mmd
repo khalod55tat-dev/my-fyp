@@ -1,0 +1,10 @@
+flowchart LR
+  X1["scores block 1<br/>x1..x256"] --> P1["block max m1<br/>and sum d1"]
+  X2["scores block 2<br/>x257..x512"] --> P2["block max m2<br/>and sum d2"]
+  P1 --> MRG["merge<br/>M = max m1 m2"]
+  P2 --> MRG
+  MRG -->|"rescale by e^(m - M)"| ST["running state<br/>m, d, top-K list"]
+  X1 --> TK["top-K tracker<br/>values and indices"]
+  X2 --> TK
+  TK --> ST
+  ST -->|"pass 2 or K survivors"| OUT["y = e^(x - m) / d"]

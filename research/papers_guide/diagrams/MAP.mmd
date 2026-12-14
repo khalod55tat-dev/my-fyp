@@ -1,0 +1,54 @@
+flowchart TB
+  BS["BitSieve on KV260<br/>per-token column budget<br/>bit-plane bursts, 4 slices x 64 lanes"]
+  subgraph GA["A - Closest prior art: what to fetch, at which precision"]
+    A1["GRINQH"]
+    A2["SpAx"]
+    A3["BitNest"]
+    A4["StrataFlux"]
+    A5["Any-Precision LLM"]
+    A6["CXL-NDP / TRACE"]
+    A7["Compression-aware MC"]
+  end
+  subgraph GB["B - FPGA LLM decoders: the baselines"]
+    B1["Li et al. KV260"]
+    B2["Hummingbird"]
+    B3["Qwen2.5 on KV260"]
+    B4["PD-Swap"]
+    B5["TeLLMe v2"]
+    B6["FlightLLM"]
+    B7["PCCX"]
+  end
+  subgraph GC["C - Compute datapaths and cores"]
+    C1["MxGLUT"]
+    C2["EVA"]
+    C3["LUT-LLM"]
+    C4["MCBP"]
+    C5["SISA"]
+    C6["FAST-Prefill"]
+    C7["SwiftKV"]
+    C8["FlexLLM"]
+  end
+  subgraph GD["D - Memory system and platform"]
+    D1["Ramulator 2.0 / 2.1"]
+    D2["Cleaning up the Mess"]
+    D3["Galimberti DDR4"]
+    D4["Serrano-Cases HP QoS"]
+    D5["Restuccia AXI bounds"]
+    D6["Mutlu PIM primer"]
+    D7["SkipOPU"]
+  end
+  subgraph GE["E - Hardware units and kernels"]
+    E1["Online softmax"]
+    E2["Softermax"]
+    E3["Salca"]
+    E4["FlashSampling"]
+    E5["Stream-K"]
+    E6["Kogge-Stone"]
+    E7["Speck / Random123 / ThundeRiNG"]
+    E8["SparQ / Quest"]
+  end
+  GA -->|"front-end, planner, plane layout"| BS
+  GB -->|"board, ports, baselines"| BS
+  GC -->|"lanes, scale DSPs, VU"| BS
+  GD -->|"HP ports, DRAM model, claims"| BS
+  GE -->|"VU, tracker, planner, dispatch"| BS

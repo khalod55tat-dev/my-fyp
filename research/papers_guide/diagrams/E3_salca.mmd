@@ -1,0 +1,11 @@
+flowchart TB
+  Q["query q<br/>heavy channels 3-bit"] --> REL["Stage 1 relevance<br/>low-bit dot products"]
+  CF["core features<br/>2-bit heavy key channels in HBM"] --> REL
+  REL --> QZ["INT8 quantise<br/>plus max-pool"]
+  QZ --> HIST["256-bin histogram<br/>read-accumulate-write"]
+  HIST --> SCAN["scan bins high to low<br/>until count reaches K"]
+  SCAN -->|"threshold T"| TRV["Stage 3 traverse<br/>mask and compaction"]
+  QZ --> TRV
+  TRV -->|"index list"| RW["reorder window<br/>avoid PC conflicts"]
+  RW --> KV["fetch selected<br/>full K and V rows"]
+  KV --> ATT["Stages 4-5<br/>QK, online softmax, PV"]

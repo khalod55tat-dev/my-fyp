@@ -1,0 +1,23 @@
+flowchart TB
+  subgraph GEN["Mess Request Generator frontend"]
+    P["Random probe reads<br/>one at a time"]
+    S["Stream reads and writes<br/>read ratio 0.5 to 1.0"]
+    N["NOP insertion<br/>sets load 1 to 10000"]
+  end
+  subgraph MC["Ramulator 2.0 controller"]
+    RQ["Read queue 32 entries"]
+    WQ["Write queue 32 entries"]
+    FR["FR-FCFS scheduler<br/>all-bank refresh"]
+  end
+  subgraph DR["DRAM"]
+    D5["DDR5-4800AN<br/>16 channels x 32 bit<br/>8 bank groups x 4 banks"]
+  end
+  OUT["Bandwidth-latency curve<br/>max 281.1 GB/s"]
+  N --> S
+  P -->|"latency probe"| RQ
+  S -->|"reads"| RQ
+  S -->|"writes"| WQ
+  RQ --> FR
+  WQ --> FR
+  FR -->|"ACT PRE RD WR REF"| D5
+  D5 -->|"probe latency and bandwidth"| OUT

@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph OFF["Offline"]
+    E["Encode every column<br/>2-bit scalar or trellis"]
+    K["Calibrate k_top, k_mid<br/>greedy then grid, WikiText-2"]
+  end
+  subgraph HOST["Host memory: CPU RAM or NVMe"]
+    W["Full columns<br/>BF16 or Q4_K_M"]
+    C["2-bit code region<br/>plus per-column scales"]
+  end
+  subgraph GPU["GPU, per token"]
+    X["Activation x"]
+    R["Rank abs x_i<br/>shared per input group"]
+    T["Assign tiers<br/>top / middle / skip"]
+    D["Rebuild middle-tier columns"]
+    Y["y = top cols times x + approx cols times x"]
+  end
+  E --> C
+  K -->|"tier sizes"| T
+  X --> R --> T
+  T -->|"merged reads, PCIe"| W
+  T -->|"merged reads, PCIe"| C
+  W -->|"top-tier columns"| Y
+  C -->|"codes"| D --> Y

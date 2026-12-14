@@ -1,0 +1,21 @@
+flowchart TB
+  CF["Compute fabric<br/>sees normal BF16"]
+  subgraph MC["Compression-aware memory controller"]
+    KA["Channel-wise KV aggregator<br/>buffer n tokens"]
+    SUB["Exponent delta<br/>minus base beta_j"]
+    BA["Bit-plane aggregator<br/>shuffle network, 1-4 KB buffers"]
+    CE["Compression engine<br/>LZ4 / ZSTD, encode + decode"]
+    HD["Block header<br/>plane offsets, beta_j"]
+    CL["Control logic<br/>plane select for FP8/FP4 view"]
+  end
+  subgraph DR["DRAM"]
+    BL["Compressed bit-plane blocks<br/>4 KB"]
+  end
+  CF -->|"KV write"| KA --> SUB --> BA
+  CF -->|"weight write"| BA
+  BA --> CE --> BL
+  CE --> HD
+  CF -->|"read, precision"| CL
+  CL -->|"fetch needed planes"| BL
+  BL -->|"decompress, unshuffle"| CE
+  CE -->|"rebuilt BF16"| CF
