@@ -10,6 +10,7 @@ module bs_engine #(
   parameter int S     = 4,
   parameter int OUT   = 16,
   parameter int AW    = 40,
+  parameter int PF    = 0,         // Run 22: AGU next-entry prefetch (0 = Run-20/21 behaviour, adopted; 1 / 2 measured, no gain)
   parameter int FAULT = 0          // 1-6 replay side (Run 20), 7-9 lanes / drain, 10 reduce
 ) (
   input  logic              clk,
@@ -24,6 +25,9 @@ module bs_engine #(
   input  logic              x_we,
   input  logic [11:0]       x_wa,
   input  logic [9:0]        x_wd,
+  input  logic              x_we4,         // Run 22: 4-column x / tier write (front-end pass 2)
+  input  logic [9:0]        x_wa4,
+  input  logic [39:0]       x_wd4,
   input  logic              p_valid,
   output logic              p_ready,
   input  logic [31:0]       p_word,
@@ -47,7 +51,8 @@ module bs_engine #(
   output logic              err,
   output logic [31:0]       pr_wait,
   output logic [S*32-1:0]   stall_cnt,
-  output logic [S*32-1:0]   beat_cnt
+  output logic [S*32-1:0]   beat_cnt,
+  output logic [S-1:0]      s_idle          // Run 22: per-slice idle (monitor SLICE_IDLE)
 );
   logic [S-1:0]   o_valid, o_ready, o_gend;
   logic [S*2-1:0] o_kind, o_pt;
@@ -61,17 +66,17 @@ module bs_engine #(
   logic            rr_en, rr_par, rr_clr; logic [7:0] rr_addr;
   logic [S*144-1:0] rr_data;
 
-  bs_replay #(.S(S), .OUT(OUT), .AW(AW), .FAULT(FAULT)) u_rep (
+  bs_replay #(.S(S), .OUT(OUT), .AW(AW), .PF(PF), .FAULT(FAULT)) u_rep (
     .clk, .rst_n, .start, .mode, .d_in, .n_tiles, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads,
     .p_valid, .p_ready, .p_word, .tiles_done,
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
     .o_valid, .o_ready, .o_kind, .o_data, .o_pt, .o_col, .o_beat, .o_row, .o_tau, .o_gend,
-    .v_valid, .v_ready, .v_data, .done(r_done), .err, .pr_wait, .n_units, .units_ok);
+    .v_valid, .v_ready, .v_data, .done(r_done), .err, .pr_wait, .n_units, .units_ok, .s_idle);
 
   genvar gs;
   generate for (gs = 0; gs < S; gs++) begin : g_l
     bs_lanes #(.FAULT(FAULT)) u_l (
-      .clk, .rst_n, .start, .promo_en, .x_we, .x_wa, .x_wd,
+      .clk, .rst_n, .start, .promo_en, .x_we, .x_wa, .x_wd, .x_we4, .x_wa4, .x_wd4,
       .i_valid(o_valid[gs]), .i_ready(o_ready[gs]), .i_kind(o_kind[2*gs +: 2]), .i_data(o_data[128*gs +: 128]),
       .i_pt(o_pt[2*gs +: 2]), .i_col(o_col[12*gs +: 12]), .i_beat(o_beat[4*gs +: 4]), .i_row(o_row[10*gs +: 10]),
       .i_tau(o_tau[12*gs +: 12]), .i_gend(o_gend[gs]),

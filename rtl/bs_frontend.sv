@@ -38,6 +38,7 @@ module bs_frontend #(
   input  logic                 t_ready,
   output logic [2*CPC-1:0]     t_data,          // column k of the word in bits [2k+1:2k]
   output logic                 t_last,
+  output logic [8*CPC-1:0]     t_x,             // Run 22: the word's x bytes (for the lanes' x / tier RAMs)
   // scan result and histogram (monitor / test)
   output logic                 scan_valid,      // high from the end of the scan until the next start
   output logic [3:0]           bh, ba,          // b_full_hi, b_full_any
@@ -88,6 +89,8 @@ module bs_frontend #(
 
   // output FIFO (depth 4) for pass 2
   logic [2*CPC:0] fifo [4];
+  logic [8*CPC-1:0] fifox [4];       // Run 22: x bytes of each tier word
+  logic [8*CPC-1:0] xq;              // Run 22: x word next to bq
   logic [1:0]     wp, rp;
   logic [2:0]     cnt;
   logic [1:0]     inflight;          // pass-2 words issued but not yet pushed (read + bin stage)
@@ -98,6 +101,7 @@ module bs_frontend #(
   assign t_valid = (cnt != 0);
   assign t_data  = fifo[rp][2*CPC-1:0];
   assign t_last  = fifo[rp][2*CPC];
+  assign t_x     = fifox[rp];
 
   genvar gb, gk;
   generate for (gb = 0; gb < NB; gb++) begin : g_h
@@ -141,7 +145,7 @@ module bs_frontend #(
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       st <= S_IDLE; md <= 0; nh <= 0; na <= 0; nw <= 0; ra_ptr <= 0; rd_all <= 1'b1; rv <= 0; rv_last <= 0;
-      bq <= 0; bv <= 0; bl <= 0;
+      bq <= 0; xq <= 0; bv <= 0; bl <= 0;
       sb <= 0; cum_h <= 0; cum_a <= 0; stop_h <= 0; stop_a <= 0; ah <= 0; aa <= 0;
       bh <= 0; ba <= 0; rh <= 0; ra <= 0; scan_valid <= 0; done <= 0;
       wp <= 0; rp <= 0; cnt <= 0; inflight <= 0;
@@ -155,6 +159,7 @@ module bs_frontend #(
       bv       <= rv;
       bl       <= rv_last;
       if (rv) for (int k = 0; k < CPC; k++) bq[4*k +: 4] <= lod_bin(x_rdata[8*k +: 8]);
+      if (rv) xq <= x_rdata;
       inflight <= inflight + ((issue && st == S_P2) ? 2'd1 : 2'd0) - ((bv && st == S_P2) ? 2'd1 : 2'd0);
       if (issue) begin
         ra_ptr <= ra_ptr + 1'b1;
@@ -198,7 +203,7 @@ module bs_frontend #(
         end
         S_P2: begin
           if (bv) begin
-            fifo[wp] <= {bl, tw}; wp <= wp + 1'b1; ah <= ah_n; aa <= aa_n;
+            fifo[wp] <= {bl, tw}; fifox[wp] <= xq; wp <= wp + 1'b1; ah <= ah_n; aa <= aa_n;
           end
           if (!bv && rd_all && cnt == 0 && inflight == 0) begin st <= S_DONE; end
         end

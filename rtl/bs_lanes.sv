@@ -32,6 +32,10 @@ module bs_lanes #(
   input  logic          x_we,
   input  logic [11:0]   x_wa,
   input  logic [9:0]    x_wd,          // {tier[1:0], x[7:0]}
+  // Run 22: 4-column write port (the front-end's pass-2 tier word: columns 4*x_wa4 + k, k = 0..3, in x_wd4[10k +: 10])
+  input  logic          x_we4,
+  input  logic [9:0]    x_wa4,
+  input  logic [39:0]   x_wd4,
   // labelled beats from the router
   input  logic          i_valid,
   output logic          i_ready,
@@ -59,13 +63,21 @@ module bs_lanes #(
 );
   localparam int L = 64, AW = 24, YW = 36;   // v4: one 24-b accumulator a = 16*acc0 + acc1 per row
 
-  // ---------------- x / tier RAM (registered read)
-  logic [9:0] xram [0:4095];
+  // ---------------- x / tier RAM (registered read). Run 22: 4 banks of 1024 x 10 b (bank = column mod 4), so the
+  // front-end can write a whole 4-column tier word per cycle (x_we4); the 1-column port x_we is kept for testbenches.
+  logic [9:0] xb0 [0:1023], xb1 [0:1023], xb2 [0:1023], xb3 [0:1023];
+  logic [9:0] xq0, xq1, xq2, xq3;         // registered read of every bank (so each bank maps to one RAMB18)
   logic [9:0] xr;
+  logic [1:0] xcs;                        // registered column mod 4: selects the bank after the read register
   always_ff @(posedge clk) begin
-    if (x_we) xram[x_wa] <= x_wd;
-    xr <= xram[i_col];
+    if (x_we4 || (x_we && x_wa[1:0] == 2'd0)) xb0[x_we4 ? x_wa4 : x_wa[11:2]] <= x_we4 ? x_wd4[9:0]   : x_wd;
+    if (x_we4 || (x_we && x_wa[1:0] == 2'd1)) xb1[x_we4 ? x_wa4 : x_wa[11:2]] <= x_we4 ? x_wd4[19:10] : x_wd;
+    if (x_we4 || (x_we && x_wa[1:0] == 2'd2)) xb2[x_we4 ? x_wa4 : x_wa[11:2]] <= x_we4 ? x_wd4[29:20] : x_wd;
+    if (x_we4 || (x_we && x_wa[1:0] == 2'd3)) xb3[x_we4 ? x_wa4 : x_wa[11:2]] <= x_we4 ? x_wd4[39:30] : x_wd;
+    xq0 <= xb0[i_col[11:2]]; xq1 <= xb1[i_col[11:2]]; xq2 <= xb2[i_col[11:2]]; xq3 <= xb3[i_col[11:2]];
+    xcs <= i_col[1:0];
   end
+  always_comb case (xcs) 2'd0: xr = xq0; 2'd1: xr = xq1; 2'd2: xr = xq2; default: xr = xq3; endcase
 
   // ---------------- accept stage
   logic draining, dpend;                 // drain running / about to start

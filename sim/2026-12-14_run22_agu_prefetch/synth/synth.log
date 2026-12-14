@@ -1,0 +1,5 @@
+bs_agu_pf0: Longest topological path in bs_agu (length=13): |  FDCE 305; FDPE 1; LUT1 1; LUT2 166; LUT3 59; LUT4 23; LUT5 79; LUT6 93;
+bs_agu_pf1: Longest topological path in bs_agu (length=13): |  FDCE 306; FDPE 1; LUT2 164; LUT3 66; LUT4 26; LUT5 80; LUT6 101;
+bs_agu_pf2: Longest topological path in bs_agu (length=13): |  FDCE 363; FDPE 1; LUT1 3; LUT2 186; LUT3 82; LUT4 38; LUT5 68; LUT6 170;
+bs_ctrl: Longest topological path in bs_ctrl (length=20): |  FDCE 856; LUT1 2; LUT2 258; LUT3 226; LUT4 70; LUT5 163; LUT6 337;
+bs_frontend: Longest topological path in bs_frontend (length=9): |  FDCE 1181; FDPE 1; FDRE 164; LUT1 3; LUT2 217; LUT3 288; LUT4 763; LUT5 292; LUT6 1105;

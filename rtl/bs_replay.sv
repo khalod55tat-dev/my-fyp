@@ -13,6 +13,7 @@ module bs_replay #(
   parameter int S        = 4,
   parameter int OUT      = 16,
   parameter int AW       = 40,
+  parameter int PF       = 0,      // Run 22: AGU next-entry prefetch (0 off, 1 prefetch, 2 prefetch + preload)
   parameter int FAULT    = 0       // 1-3 AGU, 4 router, 5 dispatcher, 6 stream merge (verification only)
 ) (
   input  logic              clk,
@@ -58,7 +59,8 @@ module bs_replay #(
   output logic              err,
   output logic [31:0]       pr_wait,        // cycles some AGU waited for the Plan RAM port while another was served
   output logic [5:0]        n_units,        // Run 21: units per tile and plan-complete flag (for the reduce)
-  output logic              units_ok
+  output logic              units_ok,
+  output logic [S-1:0]      s_idle           // Run 22: slice has no unit in hand and nothing outstanding (SLICE_IDLE)
 );
   localparam int TW = 38;
   // ---------------- Plan RAM
@@ -111,12 +113,12 @@ module bs_replay #(
   logic [1:0]   ro_kind [0:S-1];
   genvar gs;
   generate for (gs = 0; gs < S; gs++) begin : g_slice
-    bs_agu #(.SID(gs), .S(S), .OUT(OUT), .AW(AW), .TW(TW), .FAULT(FAULT)) u_agu (
+    bs_agu #(.SID(gs), .S(S), .OUT(OUT), .AW(AW), .TW(TW), .PF(PF), .FAULT(FAULT)) u_agu (
       .clk, .rst_n, .start, .mode, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads, .disp_done(dall),
       .req(dreq[gs]), .gnt(dgnt[gs]), .g_first, .g_tau, .g_noff, .g_scoff,
       .pr_req(pr_req[gs]), .pr_addr(pr_addr[12*gs +: 12]), .pr_gnt(pr_gnt[gs]), .pr_rvalid(pr_rv[gs]), .pr_data,
       .arvalid(arvalid[gs]), .arready(arready[gs]), .araddr(araddr[AW*gs +: AW]), .arlen(arlen[8*gs +: 8]),
-      .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]), .r_done(r_done[gs]), .idle(), .done(s_done[gs]));
+      .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]), .r_done(r_done[gs]), .idle(s_idle[gs]), .done(s_done[gs]));
     bs_router #(.OUT(OUT), .TW(TW), .FAULT(FAULT)) u_rt (
       .clk, .rst_n, .start, .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]),
       .rvalid(rvalid[gs]), .rready(rready[gs]), .rdata(rdata[128*gs +: 128]), .rlast(rlast[gs]), .r_done(r_done[gs]),

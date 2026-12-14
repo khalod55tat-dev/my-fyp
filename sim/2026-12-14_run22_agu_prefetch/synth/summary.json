@@ -1,0 +1,56 @@
+{
+ "agu_pf0": {
+  "LUT": 421,
+  "FF": 306,
+  "RAMB18": 0,
+  "RAM32M16": 0,
+  "RAM64M8": 0,
+  "DSP": 0,
+  "CARRY": 77
+ },
+ "agu_pf1": {
+  "LUT": 437,
+  "FF": 307,
+  "RAMB18": 0,
+  "RAM32M16": 0,
+  "RAM64M8": 0,
+  "DSP": 0,
+  "CARRY": 77
+ },
+ "agu_pf2": {
+  "LUT": 547,
+  "FF": 364,
+  "RAMB18": 0,
+  "RAM32M16": 0,
+  "RAM64M8": 0,
+  "DSP": 0,
+  "CARRY": 83
+ },
+ "ctrl": {
+  "LUT": 1066,
+  "FF": 898,
+  "RAMB18": 0,
+  "RAM32M16": 0,
+  "RAM64M8": 0,
+  "DSP": 0,
+  "CARRY": 176
+ },
+ "frontend": {
+  "LUT": 2668,
+  "FF": 1346,
+  "RAMB18": 0,
+  "RAM32M16": 0,
+  "RAM64M8": 0,
+  "DSP": 0,
+  "CARRY": 143
+ },
+ "lanes": {
+  "LUT": 11286,
+  "FF": 599,
+  "RAMB18": 12,
+  "RAM32M16": 236,
+  "RAM64M8": 0,
+  "DSP": 4,
+  "CARRY": 890
+ }
+}

@@ -1,5 +1,44 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 22 · 2026-12-14 · AM · RTL block 7 (control FSM, descriptor fetch, counters) + bs_core descriptor → y top; AGU prefetch measured and rejected
+
+**Model** (simulated: Icarus Verilog 12; `tb_engine` = Run-21 engine RTL (blocks 3–6) + PF parameter + per-slice, per-cycle attribution of every port cycle; `tb_core` = new `rtl/bs_core.sv` (blocks 1–7: control + front-end + planner + engine) with only the scratchpad and the 4 HP ports (Run-12 randomised AXI BFM) modelled; inputs synthetic (Run-8, relocated) and real (Qwen3-0.6B weights × real activations: 3 Run-8 real cases, 48 + 3 Run-20 real runs), STREAM = Run-12 cases; estimated: Yosys 0.33 synth_xilinx (xcup), not Vivado)
+- RTL: `rtl/bs_agu.sv` parameter PF (0 = Run 20, default; 1 = next-entry prefetch register; 2 = + preloaded address); new `rtl/bs_ctrl.sv` (FSM IDLE/DESC/START/RUN/FLUSH/DONE, descriptor fetch + w6 chaining, 64-b counters 0–8 + 11 JOBS) and top `rtl/bs_core.sv`; `bs_frontend.sv` passes x with each tier word (`t_x`); `bs_lanes.sv` x / tier RAM in 4 banks with a 4-column write port and a registered read per bank; `bs_replay` / `bs_engine` export `s_idle`.
+- Decision (unattended): the Run-21 next item (AGU prefetch, then block 7 and a front-end → y top) taken as the main item, all three done.
+
+**Key numbers**
+- Regressions [sim]: tb_engine 128 / 128 PASS (perf 63 = 3 real cases × nominal / harsh / ideal × PF 0/1/2, base 14, real 51: 316 355 reads, 5.06 M beats), faults 10 / 10 detected; **tb_core 65 / 65 PASS** (7 Run-8 + 4 relocated as 2-descriptor chains, 3 STREAM, 51 real), counters = plan in every run, control faults 3 / 3 detected. CI: 34 positive + 32 negative checks, 0 unexpected.
+- Prefetch [sim]: PF 1 / PF 2 vs PF 0 −0.64 … +0.34 % cycles (ideal profile: identical); real set PF 1 / PF 0 cycles 1.0003 (0.9970–1.0034), port utilisation 0.8865 → 0.8862. **Not adopted** (PF = 0).
+- Port-cycle attribution, 48 real matrices, nominal [sim]: beats 90.1 %, data in flight 5.2 %, end-of-matrix imbalance 2.4 % (o 7.1 %), drain + reduce tail 1.8 % (o 3.2 %), plan not written 0.4 %, entry pipeline 0.02 %, ping-pong window 0.00 %, lane stall 0.04 %.
+- bs_core on 51 real matrices [sim]: first Plan RAM entry at d/4 + 58 + 11 cycles after bs.run; +511 cycles (+2.3 %, 198–920) over the engine-only tb; CYC_FRONT 0.7 % (gate;up) – 3.6 % (down) of a matrix; SLICE_IDLE 3.7 % (gate;up) – 14.4 % (o) of slice-cycles; port utilisation 0.867.
+- Yosys [est]: AGU PF 0 / 1 / 2 421 / 437 / 547 LUT; bs_ctrl 1 066 LUT / 898 FF (20 levels = 64-b counter add); front-end 2 668 LUT; lane block 11 286 logic LUT (Run 21: 10 902), 12 RAMB18 (x RAM 4 banks; the first banked version went to LUTRAM, +1 k LUT, fixed with a registered read per bank).
+
+**Findings**
+1. The engine runs a complete matrix from a descriptor in RTL, with descriptor chaining and counters that reproduce the plan; the front-end costs 11 more cycles than Run 19 measured (descriptor fetch + start).
+2. The AGU entry change is not a bottleneck: 16 outstanding reads hide it. The Run-20 "1–2 points" come from end-of-matrix imbalance and memory latency.
+3. The next engine-speed lever is the end of the matrix (imbalance + tail ≈ 4.3 % of real slice-cycles, ≈ 10 % on o).
+
+**Design changes** (A3 edited: version line, §6.1 note, §6.3 prefetch note, §6.5 x RAM note, §6.7 RTL notes, §7.3 counter rules, §10 Run-22 kit, §11 item 2, §12; project and repo `docs/`)
+- §6.7 control FSM as RTL (one start pulse, overlap through valid/ready, w6 chaining, scratchpad ports A/B); §7.3 counters as implemented + new 11 JOBS; §6.1/§6.5 x with each tier word, x / tier RAM 4 banks with a 4-column write (+1 RAMB18 per slice).
+- Rejected: AGU next-entry prefetch (PF 1 / 2; kept as a parameter, default 0).
+
+**New in this run:** PCCX (KV260 open-source decode accelerator, GitHub), Stream-K (PPoPP 2023, 2301.03598), FlexLLM (2601.15710); checked SISA (2603.29913).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** block 8 `bs_pcpi` + PicoRV32 firmware running one real layer's descriptor chain through `bs_core`; then end-of-matrix imbalance (Stream-K-style split); lane LUT reduction once Vivado numbers arrive.
+
+**Repo:** HASHLINE
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_ctrl.sv`, `rtl/bs_core.sv` (new), `rtl/bs_agu.sv` (PF), `rtl/bs_frontend.sv` (t_x), `rtl/bs_lanes.sv` (x RAM banks, x_we4), `rtl/bs_replay.sv`, `rtl/bs_engine.sv` (PF, x_we4, s_idle), `rtl/README.md`
+- sim: `sim/2026-12-14_run22_agu_prefetch/` (README.md, analyse.py, charts.py, analysis.json, tables.md, sv_results.txt, cycles.csv, attrib.csv, core_results.txt, core_cycles.csv, run_*.log, R22_2..R22_3 PNGs, `sv/` (tb_engine.sv, tb_core.sv, build.sh, build_core.sh, run_sv.sh, run_core.sh), `synth/` (synth.sh, *_stat.txt, *_depth.txt, synth.log, summary.json)); Run-21 `sv/tb_engine.sv` ties the new x_we4 port
+- CI: `scripts/ci_sv.sh` (tb_core + PF 1 build added)
+- tools: `tools/runs/r22_fig1.py`, `tools/report/figs_run22.json`
+- diagrams: `diagrams/daily/R22_1_Ctrl_Core_Top_F6.{drawio,png}`
+- reports: `research/reports/2026-12-14_Run22_AM_report.md`, `reports/BitSieve_Run22_2026-12-14_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-14_Run22_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 21 · 2026-12-13 · AM · RTL blocks 5–6: lanes, drain, reduce (engine RTL from the Plan RAM to y_tile)
 
 **Model** (simulated: Icarus Verilog 12, RTL DUT `rtl/bs_engine.sv` = Run-20 replay + 4 × lanes/drain + reduce on 4 ports of the Run-12 randomised AXI read-slave BFM; planner modelled by writing the golden plan at a random 50 % rate, front-end modelled by writing x / tiers; `tiles_done` from the RTL reduce; inputs synthetic (Run-8 synthetic, relocated) and real (Qwen3-0.6B weights × real activations: 3 Run-8 real cases, 48 + 3 Run-20 real runs); STREAM = Run-12 cases; estimated: Yosys 0.33 synth_xilinx (xcup) + abc -lut 6 / ltp depth, not Vivado)

@@ -52,8 +52,15 @@ for c in syn_m1_d256 syn_m0_th2_promo syn_worst_d512; do pos vvp -n $B/tbe +CASE
 pos vvp -n $B/tbe +STREAM=$R12/vectors/stream_syn +SEED=3
 for fc in "7 syn_worst_d512" "8 syn_m1_d256" "9 syn_worst_d512" "10 syn_worst_d512"; do   # syn_worst has equal s8 bytes, so fault 8 needs another case
   set -- $fc; bash build.sh $B/tbe_f$1 "-Ptb_engine.FAULT=$1" >/dev/null 2>&1; neg vvp -n $B/tbe_f$1 +CASE=$R20/vectors/shift/$2 +SEED=3 +PW=50; done
+R22=$ROOT/sim/2026-12-14_run22_agu_prefetch                   # Run 22: block 7 + top (rtl/bs_core.sv: ctrl + front-end + planner + engine), AGU prefetch
+cd $R22/sv && bash build_core.sh $B/tbc || true; bash build.sh $B/tbe1 "-Ptb_engine.PFP=1" || true
+pos vvp -n $B/tbc +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 +CHAIN
+pos vvp -n $B/tbc +CASE=$R20/vectors/shift/syn_m0_th2_promo +SEED=3 +CHAIN; pos vvp -n $B/tbc +STREAM=$R12/vectors/stream_syn +SEED=3
+pos vvp -n $B/tbe1 +CASE=$R20/vectors/shift/syn_worst_d512 +SEED=3 +PW=50
+for f in 1 3; do bash build_core.sh $B/tbc_c$f "-Ptb_core.FAULT_CTL=$f" >/dev/null 2>&1; neg vvp -n $B/tbc_c$f +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 +CHAIN; done
+bash build_core.sh $B/tbc_c2 "-Ptb_core.FAULT_CTL=2" >/dev/null 2>&1; neg vvp -n $B/tbc_c2 +CASE=$R20/vectors/shift/syn_m0_th2_promo +SEED=3
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 30 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 34 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

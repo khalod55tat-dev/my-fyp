@@ -1,0 +1,11 @@
+fault 1: 4 of 6 runs FAIL -> DETECTED
+fault 2: 3 of 6 runs FAIL -> DETECTED
+fault 3: 5 of 6 runs FAIL -> DETECTED
+fault 4: 5 of 6 runs FAIL -> DETECTED
+fault 5: 2 of 6 runs FAIL -> DETECTED
+fault 6: 1 of 6 runs FAIL -> DETECTED
+fault 7: 5 of 6 runs FAIL -> DETECTED
+fault 8: 4 of 6 runs FAIL -> DETECTED
+fault 9: 5 of 6 runs FAIL -> DETECTED
+fault 10: 5 of 6 runs FAIL -> DETECTED
+JOB_F_DONE

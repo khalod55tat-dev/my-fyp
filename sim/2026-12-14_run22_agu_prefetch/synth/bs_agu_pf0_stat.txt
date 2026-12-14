@@ -1,0 +1,29 @@
+
+4. Printing statistics.
+
+=== bs_agu ===
+
+   Number of wires:                738
+   Number of wire bits:           3093
+   Number of public wires:          58
+   Number of public wire bits:     808
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1559
+     BUFG                            1
+     CARRY4                         77
+     FDCE                          305
+     FDPE                            1
+     IBUF                          296
+     INV                           339
+     LUT1                            1
+     LUT2                          166
+     LUT3                           59
+     LUT4                           23
+     LUT5                           79
+     LUT6                           93
+     MUXF7                          13
+     MUXF8                           2
+     OBUF                          104
+
