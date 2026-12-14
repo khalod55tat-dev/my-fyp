@@ -10,6 +10,7 @@
 localparam int NP = 4, QD = 64;
 int  p_ar = 70, p_rv = 80, lmin = 40, lmax = 160, max_out = 16, fault = 0, seed = 1;
 int  bfm_err = 0;
+int  rerr_port = -1, rerr_id = -1;   // Run 23: +RERR=<port> +RERRID=<k>: read k of that port returns RRESP = SLVERR (2) on every beat
 // per-port AR queue
 longint q_addr [NP][QD];
 int     q_len  [NP][QD], q_rdy [NP][QD], q_id [NP][QD];
@@ -20,6 +21,7 @@ longint araddr  [NP];
 int     arlen   [NP], arid_tag [NP];
 logic   rvalid  [NP], rready [NP], rlast [NP];
 logic [127:0] rdata [NP];
+logic [1:0]   rresp [NP];          // Run 23 (Astra port): read response (0 OKAY), valid with rvalid
 int     rtag    [NP];
 longint cyc = 0;
 
@@ -29,19 +31,20 @@ endfunction
 
 task automatic bfm_reset();
   for (int p = 0; p < NP; p++) begin q_h[p] = 0; q_t[p] = 0; q_n[p] = 0; beat_i[p] = 0; rd_cnt[p] = 0;
-    arready[p] = 0; rvalid[p] = 0; rlast[p] = 0; rdata[p] = '0; end
+    arready[p] = 0; rvalid[p] = 0; rlast[p] = 0; rdata[p] = '0; rresp[p] = 2'd0; end
 endtask
 
 // drive ARREADY and the R channel for this cycle (call before the master samples)
 task automatic bfm_drive();
   for (int p = 0; p < NP; p++) begin
     arready[p] = (q_n[p] < QD) && (rnd100() < p_ar);
-    rvalid[p] = 0; rlast[p] = 0;
+    rvalid[p] = 0; rlast[p] = 0; rresp[p] = 2'd0;
     if (q_n[p] > 0 && q_rdy[p][q_h[p]] <= cyc && rnd100() < p_rv) begin
       int b; longint w; b = beat_i[p];
       if (fault == 1 && p == 0 && q_id[p][q_h[p]] == 9 && (b == 3 || b == 4)) b = 7 - b;
       w = (q_addr[p][q_h[p]] >> 4) + b;
       rvalid[p] = 1; rdata[p] = mem[w]; rtag[p] = q_id[p][q_h[p]];
+      if (p == rerr_port && q_id[p][q_h[p]] == rerr_id) rresp[p] = 2'd2;
       if (fault == 2 && p == 1 && q_id[p][q_h[p]] == 5 && beat_i[p] == 2) rdata[p][77] = ~rdata[p][77];
       rlast[p] = (beat_i[p] == q_len[p][q_h[p]]) || (fault == 3 && p == 0 && q_id[p][q_h[p]] == 7 && beat_i[p] == q_len[p][q_h[p]] - 1);
     end
@@ -72,4 +75,5 @@ task automatic bfm_args();
   void'($value$plusargs("SEED=%d", seed)); void'($value$plusargs("PAR=%d", p_ar)); void'($value$plusargs("PRV=%d", p_rv));
   void'($value$plusargs("LMIN=%d", lmin)); void'($value$plusargs("LMAX=%d", lmax)); void'($value$plusargs("OUT=%d", max_out));
   void'($value$plusargs("FAULT=%d", fault));
+  void'($value$plusargs("RERR=%d", rerr_port)); void'($value$plusargs("RERRID=%d", rerr_id));
 endtask

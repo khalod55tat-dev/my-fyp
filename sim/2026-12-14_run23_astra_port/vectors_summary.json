@@ -1,0 +1,54 @@
+{
+ "maxplan_d4096": {
+  "entries": 4128,
+  "units": 32,
+  "n_tiles": 2,
+  "d_in": 4096,
+  "mode": 1,
+  "N_hi": 2048,
+  "N_any": 2048,
+  "reads": 16640,
+  "beats": 266240,
+  "bytes": 4259840,
+  "image_bytes": 8454144
+ },
+ "maxplan_d4096_t1": {
+  "entries": 4128,
+  "units": 32,
+  "n_tiles": 1,
+  "d_in": 4096,
+  "mode": 1,
+  "N_hi": 2048,
+  "N_any": 2048,
+  "reads": 8320,
+  "beats": 133120,
+  "bytes": 2129920,
+  "image_bytes": 4227072
+ },
+ "empty_m0": {
+  "entries": 0,
+  "units": 0,
+  "n_tiles": 1,
+  "d_in": 256,
+  "mode": 0,
+  "N_hi": 0,
+  "N_any": 0,
+  "reads": 0,
+  "beats": 0,
+  "bytes": 0,
+  "image_bytes": 135168
+ },
+ "empty_m1_2t": {
+  "entries": 0,
+  "units": 0,
+  "n_tiles": 2,
+  "d_in": 512,
+  "mode": 1,
+  "N_hi": 0,
+  "N_any": 0,
+  "reads": 0,
+  "beats": 0,
+  "bytes": 0,
+  "image_bytes": 1056768
+ }
+}
