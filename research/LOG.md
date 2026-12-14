@@ -25,7 +25,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** block 8 `bs_pcpi` + PicoRV32 firmware running one real layer's descriptor chain through `bs_core`; then end-of-matrix imbalance (Stream-K-style split); a SymbiYosys response-bound proof (A-QED idea).
 
-**Repo:** pushed, commits 01fc043 … (Astra port 0/6–6/6) and the run commit; hash below.
+**Repo:** pushed directly: Astra-port commits 01fc043 (tests), e85dd11 (fixes 1+2), 8fa7eb7 (3), a69336b (4), 7da1190 (5), 07561ef (6), then the run commit 58ada4c (https://github.com/khalod55tat-dev/my-fyp/commit/58ada4c038109ea8055d7da02b94981663833825) and a LOG-mirror follow-up. No catch-up needed (Run 22 was complete at 08fff5b; 04316ab added Khalid's paper guide). Note: the container restarted twice during the regression (jobs rerun; results unaffected).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_replay.sv`, `rtl/bs_dispatch.sv`, `rtl/bs_agu.sv`, `rtl/bs_planner.sv`, `rtl/bs_reduce.sv`, `rtl/bs_engine.sv`, `rtl/bs_core.sv`, `rtl/bs_ctrl.sv`
