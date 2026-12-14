@@ -3,6 +3,7 @@
 The daily runs read this file. Khalid (or a chat session with him) adds entries here.
 
 ## Decisions from Khalid
+- **2026-12-14 (chat): ONE-TIME JOB for Run 23 — port the useful Astra fixes into `my-fyp`.** Khalid built "Astra" with another assistant in a separate private repo (`my-fyp-astra`, from Run-21 commit 98eb840). Decision: **the scheduled runs continue on `my-fyp`**; Run 23 makes the Astra port its main item, following `claude/fyp2/daily/ASTRA_PORT_NOTES.md` (project; copy in `research/ASTRA_PORT_NOTES.md`): Plan RAM capacity 4 128, empty-plan handling, planner finishing under back-pressure, y_ready FIFO in the reduce, single enabled Plan RAM read port, RRESP + descriptor checks; REUSE_X optional; ZERO_ELIDE not ported. Each fix gets a failing test first, then the fix, in CI. Keep commits clean and documented: **Khalid will merge both repos himself on the weekend of 19–20 Dec.** Do not change the thesis title / near-memory framing; just report it. Mark this job done in this file after Run 23.
 - **2026-12-06: scheduled runs now push to the repo.** The research task was re-created from a chat that has `khalod55tat-dev/my-fyp` with push access; the old task is disabled (kept, not deleted, so the Run 6/7 sessions and bundles stay available). Khalid then uploaded the Run 6 and Run 7 bundles; both original commits are merged into main (d101df7), so the repo is complete.
 - **2026-12-05: KV260 confirmed.** The lab says Khalid can use a KV260.
   - Board: the **KV260 Vision AI Starter Kit**, a Kria K26 SOM with 4 GB DDR4-2400 ×64 (19.2 GB/s).
