@@ -11,6 +11,9 @@
 // d_in 4096), 13-b addresses; a write when full is refused (p_ready = 0) and sets err (it cannot happen for a
 // descriptor that passes the bs_ctrl checks). The Run-20 RAM (4 096 x 32, 12-b addresses) wrapped silently: a
 // 4 128-entry plan overwrote entries 0..31, harmless for one tile but wrong when tile 1 re-reads the plan.
+// Run 23 (Astra port 5): the Plan RAM read is one enabled synchronous port: the granted AGU's address is muxed first
+// (read_index), then pr_data <= pram[read_index] when any grant is given (no reset on pr_data), so synthesis maps the
+// RAM to block RAM. The Run-20 form (one read statement per slice inside the grant loop) became 4 read ports in LUTRAM.
 // AXI channels are flattened per port: araddr[AW*s +: AW], arlen[8*s +: 8], rdata[128*s +: 128].
 `timescale 1ns/1ps
 module bs_replay #(
@@ -70,7 +73,7 @@ module bs_replay #(
   localparam int TW = 38;
   localparam int PD = 4128;         // Run 23: Plan RAM depth (analytic worst plan)
   // ---------------- Plan RAM
-  logic [31:0] pram [0:PD-1];
+  (* ram_style = "block" *) logic [31:0] pram [0:PD-1];
   logic [12:0] pwa;
   logic        povf;               // Run 23: write refused (Plan RAM full) -> err
   assign p_ready = (pwa < 13'(PD));
@@ -94,14 +97,21 @@ module bs_replay #(
     end
   end
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin prr <= '0; pr_rv <= '0; pr_data <= '0; pr_wait <= '0; end
+    if (!rst_n) begin prr <= '0; pr_rv <= '0; pr_wait <= '0; end
     else begin
       pr_rv <= pr_gnt;
       if (start) pr_wait <= '0;
       else if ((pr_req & ~pr_gnt) != '0) pr_wait <= pr_wait + 32'd1;
-      for (int s = 0; s < S; s++) if (pr_gnt[s]) begin pr_data <= pram[pr_addr[13*s +: 13]]; prr <= s + 1; end
+      for (int s = 0; s < S; s++) if (pr_gnt[s]) prr <= s + 1;
     end
   end
+  // Run 23: one enabled synchronous read port (address muxed before the RAM)
+  logic [12:0] read_index;
+  always_comb begin
+    read_index = '0;
+    for (int s = 0; s < S; s++) if (pr_gnt[s]) read_index = pr_addr[13*s +: 13];
+  end
+  always_ff @(posedge clk) if (|pr_gnt) pr_data <= pram[read_index];
 
   // ---------------- dispatcher
   logic [S-1:0] dreq, dgnt;
