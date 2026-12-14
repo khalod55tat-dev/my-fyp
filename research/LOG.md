@@ -28,7 +28,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** block 8 `bs_pcpi` + PicoRV32 firmware running one real layer's descriptor chain through `bs_core`; then end-of-matrix imbalance (Stream-K-style split); lane LUT reduction once Vivado numbers arrive.
 
-**Repo:** pushed, commit 76012ee (https://github.com/khalod55tat-dev/my-fyp/commit/76012ee4fb423f66ea7c382eff124050e52d6911) and a LOG-mirror follow-up. No catch-up needed (Run 21 was complete at 98eb840). Note: the 13 Dec PM run left no log entry, so this is Run 22.
+**Repo:** pushed, commit 76012ee (https://github.com/khalod55tat-dev/my-fyp/commit/76012ee4fb423f66ea7c382eff124050e52d6911) and a LOG-mirror follow-up (70091a3). No catch-up needed (Run 21 was complete at 98eb840). Note: the 13 Dec PM run left no log entry, so this is Run 22.
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_ctrl.sv`, `rtl/bs_core.sv` (new), `rtl/bs_agu.sv` (PF), `rtl/bs_frontend.sv` (t_x), `rtl/bs_lanes.sv` (x RAM banks, x_we4), `rtl/bs_replay.sv`, `rtl/bs_engine.sv` (PF, x_we4, s_idle), `rtl/README.md`
