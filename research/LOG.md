@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 23 · 2026-12-14 · PM · Astra port: six RTL corner-case fixes (Plan RAM 4 128, empty plan, planner finishing, y_ready, block-RAM Plan RAM port, descriptor / RRESP checks), each with a failing test first
+
+**Model** (simulated: Icarus Verilog 12, `tb_core23` = Run-22 tb_core + random scratchpad ready / BFM RRESP = SLVERR / invalid descriptors, `tb_planner_hold` = planner alone with the last word refused; DUT = Run-22 RTL snapshot (04316ab) first, then the fixed RTL; inputs synthetic (golden-model corner cases: max plan d_in 4 096 = 4 128 entries in 1 and 2 tiles, empty plans; Run-8 synthetic) and real (Qwen3-0.6B weights × real activations, the Run-20 48 + 3 set); estimated: Yosys 0.33 synth_xilinx xcup, not Vivado)
+- Decision (unattended): the INPUTS one-time job (Astra port) as the main item; PCPI decoder moves to Run 24. Fixes as separate commits for Khalid's 19–20 Dec merge.
+
+**Key numbers**
+- Failing test first [sim]: 14 / 15 new tests FAIL on the Run-22 RTL (max plan 2 tiles: 3 136 beats short + wrong y; empty plans: hang; planner hold: done / busy dropped with the last word pending on 7 / 7 cases; y_ready 70 %: rows lost; 8 bad descriptors: 6 ran, 2 hung; RRESP: ignored); the 1-tile max plan passes by luck. After the port: all PASS (20 runs incl. harsh BFM + y_ready on the 2-tile max plan, 3 RRESP positions, planner hold 7 cases × HOLD 0/1/100).
+- Regression [sim]: base 25 / 25 PASS (7 Run-8 + 4 relocated, 2-descriptor chains, scratchpad ready 100 % / 70 %; 3 STREAM); real 55 / 55 PASS; cycles identical to Run 22 in all 51 comparable runs (seed 7, nominal BFM); scratchpad ready 70 % on 4 layer-13 N3.0 matrices +0.42 % cycles on average (max +0.62 %), every row once and exact.
+- Yosys [est]: bs_replay 7 048 → 4 033 LUT, LUTRAM prims 420 → 160 (Plan RAM 260 RAM64M8 → 9 RAMB18); bs_reduce 571 → 586 LUT (y queue in 14 RAM32M16, FF 251 → 89); bs_planner 1 749 → 1 767; bs_ctrl 1 066 → 1 251 (checks); LUT levels unchanged (12 / 15 / 16 / 20 in this recipe).
+
+**Findings**
+1. Random-stimulus regressions (117 runs in Runs 20–22) never reached these corners: two were hangs, one (Plan RAM wrap) only shows when a tile re-reads the plan.
+2. All six fixes cost ≈ nothing in cycles on real data and save LUTs (block-RAM Plan RAM).
+3. M0 with N_hi = 0 is already our golden convention, so Astra's descriptor rule matches it.
+
+**Design changes** (A3 edited: version line, §6.2, §6.3, §6.6, §6.7, §7.1, §10, §11 item 2, §12; project and repo `docs/`)
+- Plan RAM 4 128 × 32 (13-b addresses; full → err) with one enabled block-RAM read port; planner `empty` / `finishing`; dispatcher `plan_empty`; reduce y_ready with a 4-entry queue; bs_ctrl sticky err, descriptor checks, RRESP bus errors, irq on error; new ports bs_core `sb_ready`, `rresp`.
+- Not ported: REUSE_X, ZERO_ELIDE, `bs_refine_agu` (BACKLOG). Thesis framing (near-memory vs FPGA DDR-traffic accelerator) left to Khalid / Dr Arnidza.
+
+**New in this run:** A-QED (DAC 2020), A-QED2 (FMCAD 2021); Astra's prior-work rows checked: Mutlu PIM primer (2012.03112), FlightLLM (2401.03868), PowerInfer (2312.12456), AMD UG1085.
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** block 8 `bs_pcpi` + PicoRV32 firmware running one real layer's descriptor chain through `bs_core`; then end-of-matrix imbalance (Stream-K-style split); a SymbiYosys response-bound proof (A-QED idea).
+
+**Repo:** pushed, commits 01fc043 … (Astra port 0/6–6/6) and the run commit; hash below.
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_replay.sv`, `rtl/bs_dispatch.sv`, `rtl/bs_agu.sv`, `rtl/bs_planner.sv`, `rtl/bs_reduce.sv`, `rtl/bs_engine.sv`, `rtl/bs_core.sv`, `rtl/bs_ctrl.sv`
+- sim: `sim/2026-12-14_run23_astra_port/` (README.md, gen_vectors.py, vectors/ (empty_m0, empty_m1_2t), vectors_summary.json, analyse.py, charts.py, analysis.json, tables.md, pre_results.txt, hold_pre.txt, post_results.txt, post_cycles.csv, R23_2..R23_3 PNGs, `sv/` (tb_core23.sv, tb_planner_hold.sv, build23.sh, run_pre.sh, run_post.sh), `synth/` (synth.sh, *_stat.txt, *_depth.txt, logs)); BFM `sim/2026-12-08_run12_verif_kit/sv/axi_rd_bfm.svh` (rresp); tie-offs in the Run-20/21/22 testbenches
+- CI: `scripts/ci_sv.sh` (+14 Run-23 checks), `.github/workflows/sv-regression.yml` (numpy)
+- tools: `tools/runs/r23_fig1.py`, `tools/report/figs_run23.json`
+- diagrams: `diagrams/daily/R23_1_Astra_Port_Fixes_F6.{drawio,png}`
+- reports: `research/reports/2026-12-14_Run23_PM_report.md`, `reports/BitSieve_Run23_2026-12-14_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-14_Run23_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 22 · 2026-12-14 · AM · RTL block 7 (control FSM, descriptor fetch, counters) + bs_core descriptor → y top; AGU prefetch measured and rejected
 
 **Model** (simulated: Icarus Verilog 12; `tb_engine` = Run-21 engine RTL (blocks 3–6) + PF parameter + per-slice, per-cycle attribution of every port cycle; `tb_core` = new `rtl/bs_core.sv` (blocks 1–7: control + front-end + planner + engine) with only the scratchpad and the 4 HP ports (Run-12 randomised AXI BFM) modelled; inputs synthetic (Run-8, relocated) and real (Qwen3-0.6B weights × real activations: 3 Run-8 real cases, 48 + 3 Run-20 real runs), STREAM = Run-12 cases; estimated: Yosys 0.33 synth_xilinx (xcup), not Vivado)

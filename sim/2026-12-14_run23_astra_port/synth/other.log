@@ -1,0 +1,6 @@
+bs_reduce_run22: Longest topological path in bs_reduce (length=15): |  FDCE 251; LUT2 38; LUT3 154; LUT4 20; LUT5 189; LUT6 170;
+bs_planner_run22: Longest topological path in bs_planner (length=16): |  FDCE 900; FDPE 1; LUT1 5; LUT2 403; LUT3 349; LUT4 109; LUT5 587; LUT6 296;
+bs_ctrl_run22: Longest topological path in bs_ctrl (length=20): |  FDCE 898; LUT1 1; LUT2 269; LUT3 229; LUT4 67; LUT5 290; LUT6 210;
+bs_reduce: Longest topological path in bs_reduce (length=15): |  FDCE 89; LUT2 46; LUT3 155; LUT4 61; LUT5 149; LUT6 175; RAM32M16 14;
+bs_planner: Longest topological path in bs_planner (length=16): |  FDCE 903; FDPE 1; LUT1 4; LUT2 395; LUT3 321; LUT4 124; LUT5 592; LUT6 331;
+bs_ctrl: Longest topological path in bs_ctrl (length=20): |  FDCE 899; LUT1 35; LUT2 163; LUT3 317; LUT4 70; LUT5 395; LUT6 271;

@@ -1,0 +1,560 @@
+{
+ "pre": {
+  "1 maxplan_t1": {
+   "verdict": "PASS",
+   "why": ""
+  },
+  "2 empty_m0": {
+   "verdict": "FAIL",
+   "why": "wrong / missing y"
+  },
+  "2 empty_m1_2t": {
+   "verdict": "FAIL",
+   "why": "wrong / missing y"
+  },
+  "4 y_ready 30%": {
+   "verdict": "FAIL",
+   "why": "wrong / missing y"
+  },
+  "6 bad desc 1": {
+   "verdict": "FAIL",
+   "why": "error flag not set"
+  },
+  "6 bad desc 2": {
+   "verdict": "FAIL",
+   "why": ""
+  },
+  "6 bad desc 3": {
+   "verdict": "FAIL",
+   "why": ""
+  },
+  "6 bad desc 4": {
+   "verdict": "FAIL",
+   "why": "TIMEOUT (hang)"
+  },
+  "6 bad desc 5": {
+   "verdict": "FAIL",
+   "why": ""
+  },
+  "6 bad desc 6": {
+   "verdict": "FAIL",
+   "why": ""
+  },
+  "6 bad desc 7": {
+   "verdict": "FAIL",
+   "why": "wrong / missing y"
+  },
+  "6 bad desc 8": {
+   "verdict": "FAIL",
+   "why": "wrong / missing y"
+  },
+  "6 rresp": {
+   "verdict": "FAIL",
+   "why": "error flag not set"
+  },
+  "1 maxplan (2 tiles)": {
+   "verdict": "FAIL",
+   "why": "reads / beats differ"
+  },
+  "3 planner hold (Run-8 cases x HOLD 0/1/100)": {
+   "verdict": "FAIL",
+   "why": ""
+  }
+ },
+ "post": {
+  "1 maxplan (2 tiles)": "PASS",
+  "1 maxplan_t1": "PASS",
+  "1 maxplan (2 tiles) harsh": "PASS",
+  "2 empty_m0": "PASS",
+  "2 empty_m1_2t": "PASS",
+  "2 empty_m1_2t chain": "PASS",
+  "4 y_ready 30%": "PASS",
+  "4 y_ready 70%": "PASS",
+  "6 bad desc 1": "PASS",
+  "6 bad desc 2": "PASS",
+  "6 bad desc 3": "PASS",
+  "6 bad desc 4": "PASS",
+  "6 bad desc 5": "PASS",
+  "6 bad desc 6": "PASS",
+  "6 bad desc 7": "PASS",
+  "6 bad desc 8": "PASS",
+  "6 rresp id 0": "PASS",
+  "6 rresp id 5": "PASS",
+  "6 rresp id 60": "PASS",
+  "3 planner hold (Run-8 cases x HOLD 0/1/100)": "PASS (21 runs)"
+ },
+ "base": {
+  "n": 25,
+  "passed": 25
+ },
+ "real": {
+  "n": 55,
+  "passed": 55
+ },
+ "real_cmp": {
+  "n": 51,
+  "delta_mean": 0,
+  "delta_min": 0,
+  "delta_max": 0,
+  "rel_mean": 0.0,
+  "rows": [
+   [
+    "en.0.down.t1.N3.0",
+    22311,
+    22311
+   ],
+   [
+    "en.0.down.t1.D4",
+    27879,
+    27879
+   ],
+   [
+    "en.0.down.t1.N3.5",
+    25311,
+    25311
+   ],
+   [
+    "en.0.down.t1.S2.5",
+    18776,
+    18776
+   ],
+   [
+    "en.0.gu.t1.N3.0",
+    41546,
+    41546
+   ],
+   [
+    "en.0.gu.t1.D4",
+    53703,
+    53703
+   ],
+   [
+    "en.0.gu.t1.S2.5",
+    34946,
+    34946
+   ],
+   [
+    "en.0.gu.t1.N3.5",
+    47666,
+    47666
+   ],
+   [
+    "en.0.o.t1.D4",
+    18966,
+    18966
+   ],
+   [
+    "en.0.o.t1.N3.0",
+    15956,
+    15956
+   ],
+   [
+    "en.0.o.t1.S2.5",
+    13839,
+    13839
+   ],
+   [
+    "en.0.o.t1.N3.5",
+    18265,
+    18265
+   ],
+   [
+    "en.0.qkv.t1.N3.0",
+    27767,
+    27767
+   ],
+   [
+    "en.0.qkv.t1.D4",
+    36179,
+    36179
+   ],
+   [
+    "en.0.qkv.t1.S2.5",
+    23395,
+    23395
+   ],
+   [
+    "en.0.qkv.t1.N3.5",
+    32485,
+    32485
+   ],
+   [
+    "en.13.down.t1.D4",
+    27879,
+    27879
+   ],
+   [
+    "en.13.down.t1.N3.0",
+    21736,
+    21736
+   ],
+   [
+    "en.13.down.t1.S2.5",
+    18894,
+    18894
+   ],
+   [
+    "en.13.down.t1.N3.5",
+    24975,
+    24975
+   ],
+   [
+    "en.13.gu.t1.N3.0",
+    41656,
+    41656
+   ],
+   [
+    "en.13.gu.t1.D4",
+    53703,
+    53703
+   ],
+   [
+    "en.13.gu.t1.S2.5",
+    36110,
+    36110
+   ],
+   [
+    "en.13.gu.t1.N3.5",
+    47963,
+    47963
+   ],
+   [
+    "en.13.o.t1.D4",
+    18966,
+    18966
+   ],
+   [
+    "en.13.o.t1.N3.0",
+    15798,
+    15798
+   ],
+   [
+    "en.13.o.t1.S2.5",
+    13640,
+    13640
+   ],
+   [
+    "en.13.o.t1.N3.5",
+    18062,
+    18062
+   ],
+   [
+    "en.13.qkv.t1.N3.0",
+    27939,
+    27939
+   ],
+   [
+    "en.13.qkv.t1.D4",
+    36179,
+    36179
+   ],
+   [
+    "en.13.qkv.t1.S2.5",
+    24552,
+    24552
+   ],
+   [
+    "en.13.qkv.t1.N3.5",
+    31992,
+    31992
+   ],
+   [
+    "en.27.down.t1.N3.0",
+    23919,
+    23919
+   ],
+   [
+    "en.27.down.t1.D4",
+    27879,
+    27879
+   ],
+   [
+    "en.27.down.t1.S2.5",
+    19058,
+    19058
+   ],
+   [
+    "en.27.down.t1.N3.5",
+    25733,
+    25733
+   ],
+   [
+    "en.27.gu.t1.N3.0",
+    41344,
+    41344
+   ],
+   [
+    "en.27.gu.t1.D4",
+    53703,
+    53703
+   ],
+   [
+    "en.27.gu.t1.S2.5",
+    34535,
+    34535
+   ],
+   [
+    "en.27.o.t1.D4",
+    18966,
+    18966
+   ],
+   [
+    "en.27.gu.t1.N3.5",
+    47581,
+    47581
+   ],
+   [
+    "en.27.o.t1.N3.0",
+    16359,
+    16359
+   ],
+   [
+    "en.27.o.t1.N3.5",
+    18802,
+    18802
+   ],
+   [
+    "en.27.o.t1.S2.5",
+    13689,
+    13689
+   ],
+   [
+    "en.27.qkv.t1.D4",
+    36179,
+    36179
+   ],
+   [
+    "en.27.qkv.t1.N3.0",
+    27885,
+    27885
+   ],
+   [
+    "en.27.qkv.t1.S2.5",
+    23445,
+    23445
+   ],
+   [
+    "en.27.qkv.t1.N3.5",
+    31960,
+    31960
+   ],
+   [
+    "real_L0_qkv_N30",
+    14459,
+    14459
+   ],
+   [
+    "real_L13_o_N35",
+    18301,
+    18301
+   ],
+   [
+    "real_L27_down_S25",
+    19080,
+    19080
+   ]
+  ]
+ },
+ "ybp30": {
+  "n": 4,
+  "slow_mean": 0.004248960486338549,
+  "slow_max": 0.006203316875553977,
+  "rows": [
+   [
+    "en.13.down.t1.N3.0",
+    21736,
+    21833
+   ],
+   [
+    "en.13.o.t1.N3.0",
+    15798,
+    15896
+   ],
+   [
+    "en.13.gu.t1.N3.0",
+    41656,
+    41784
+   ],
+   [
+    "en.13.qkv.t1.N3.0",
+    27939,
+    28030
+   ]
+  ]
+ },
+ "synth": {
+  "bs_replay": {
+   "before": {
+    "BUFG": 1,
+    "CARRY4": 448,
+    "FDCE": 2347,
+    "FDPE": 4,
+    "FDRE": 2848,
+    "IBUF": 776,
+    "INV": 2532,
+    "LUT1": 1898,
+    "LUT2": 770,
+    "LUT3": 1084,
+    "LUT4": 283,
+    "LUT5": 540,
+    "LUT6": 2473,
+    "MUXF7": 1642,
+    "MUXF8": 760,
+    "MUXF9": 376,
+    "OBUF": 1447,
+    "RAM32M16": 160,
+    "RAM64M8": 260,
+    "LUT": 7048,
+    "FF": 5199
+   },
+   "after": {
+    "BUFG": 1,
+    "CARRY4": 448,
+    "FDCE": 2324,
+    "FDPE": 4,
+    "FDRE": 2852,
+    "IBUF": 776,
+    "INV": 2509,
+    "LUT2": 776,
+    "LUT3": 497,
+    "LUT4": 263,
+    "LUT5": 426,
+    "LUT6": 2071,
+    "MUXF7": 87,
+    "MUXF8": 36,
+    "MUXF9": 9,
+    "OBUF": 1447,
+    "RAM32M16": 160,
+    "RAMB18E2": 9,
+    "LUT": 4033,
+    "FF": 5180
+   },
+   "depth_before": 12,
+   "depth_after": 12
+  },
+  "bs_reduce": {
+   "before": {
+    "BUFG": 1,
+    "CARRY4": 56,
+    "FDCE": 251,
+    "IBUF": 654,
+    "INV": 256,
+    "LUT2": 38,
+    "LUT3": 154,
+    "LUT4": 20,
+    "LUT5": 189,
+    "LUT6": 170,
+    "MUXF7": 15,
+    "MUXF8": 4,
+    "OBUF": 199,
+    "LUT": 571,
+    "FF": 251
+   },
+   "after": {
+    "BUFG": 1,
+    "CARRY4": 58,
+    "FDCE": 89,
+    "IBUF": 655,
+    "INV": 96,
+    "LUT2": 46,
+    "LUT3": 155,
+    "LUT4": 61,
+    "LUT5": 149,
+    "LUT6": 175,
+    "MUXF7": 17,
+    "MUXF8": 5,
+    "OBUF": 199,
+    "RAM32M16": 14,
+    "LUT": 586,
+    "FF": 89
+   },
+   "depth_before": 15,
+   "depth_after": 15
+  },
+  "bs_planner": {
+   "before": {
+    "BUFG": 1,
+    "CARRY4": 11,
+    "FDCE": 900,
+    "FDPE": 1,
+    "IBUF": 19,
+    "INV": 905,
+    "LUT1": 5,
+    "LUT2": 403,
+    "LUT3": 349,
+    "LUT4": 109,
+    "LUT5": 587,
+    "LUT6": 296,
+    "MUXF7": 195,
+    "MUXF8": 79,
+    "MUXF9": 27,
+    "OBUF": 36,
+    "LUT": 1749,
+    "FF": 901
+   },
+   "after": {
+    "BUFG": 1,
+    "CARRY4": 11,
+    "FDCE": 903,
+    "FDPE": 1,
+    "IBUF": 19,
+    "INV": 908,
+    "LUT1": 4,
+    "LUT2": 395,
+    "LUT3": 321,
+    "LUT4": 124,
+    "LUT5": 592,
+    "LUT6": 331,
+    "MUXF7": 224,
+    "MUXF8": 92,
+    "MUXF9": 33,
+    "OBUF": 37,
+    "LUT": 1767,
+    "FF": 904
+   },
+   "depth_before": 16,
+   "depth_after": 16
+  },
+  "bs_ctrl": {
+   "before": {
+    "BUFG": 1,
+    "CARRY4": 176,
+    "FDCE": 898,
+    "IBUF": 141,
+    "INV": 904,
+    "LUT1": 1,
+    "LUT2": 269,
+    "LUT3": 229,
+    "LUT4": 67,
+    "LUT5": 290,
+    "LUT6": 210,
+    "MUXF7": 12,
+    "MUXF8": 5,
+    "OBUF": 341,
+    "LUT": 1066,
+    "FF": 898
+   },
+   "after": {
+    "BUFG": 1,
+    "CARRY4": 182,
+    "FDCE": 899,
+    "IBUF": 142,
+    "INV": 909,
+    "LUT1": 35,
+    "LUT2": 163,
+    "LUT3": 317,
+    "LUT4": 70,
+    "LUT5": 395,
+    "LUT6": 271,
+    "MUXF7": 51,
+    "MUXF8": 9,
+    "MUXF9": 1,
+    "OBUF": 342,
+    "LUT": 1251,
+    "FF": 899
+   },
+   "depth_before": 20,
+   "depth_after": 20
+  }
+ }
+}

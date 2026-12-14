@@ -1,0 +1,30 @@
+
+3. Printing statistics.
+
+=== bs_planner ===
+
+   Number of wires:               1952
+   Number of wire bits:           5989
+   Number of public wires:          52
+   Number of public wire bits:    1464
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3996
+     BUFG                            1
+     CARRY4                         11
+     FDCE                          903
+     FDPE                            1
+     IBUF                           19
+     INV                           908
+     LUT1                            4
+     LUT2                          395
+     LUT3                          321
+     LUT4                          124
+     LUT5                          592
+     LUT6                          331
+     MUXF7                         224
+     MUXF8                          92
+     MUXF9                          33
+     OBUF                           37
+

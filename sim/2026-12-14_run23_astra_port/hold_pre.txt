@@ -1,0 +1,7 @@
+real_L0_qkv_N30: done at 317 before the last word was accepted busy low at 317 with the last word pending 
+real_L13_o_N35: done at 590 before the last word was accepted busy low at 590 with the last word pending 
+real_L27_down_S25: done at 802 before the last word was accepted busy low at 802 with the last word pending 
+syn_m0_th2_promo: done at 173 before the last word was accepted busy low at 173 with the last word pending 
+syn_m1_d256: done at 107 before the last word was accepted busy low at 107 with the last word pending 
+syn_m3_d256: done at 72 before the last word was accepted busy low at 72 with the last word pending 
+syn_worst_d512: done at 140 before the last word was accepted busy low at 140 with the last word pending 

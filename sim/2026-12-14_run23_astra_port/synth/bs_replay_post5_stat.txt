@@ -1,0 +1,32 @@
+
+7. Printing statistics.
+
+=== bs_replay ===
+
+   Number of wires:               5408
+   Number of wire bits:          28729
+   Number of public wires:         608
+   Number of public wire bits:   14036
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              14695
+     BUFG                            1
+     CARRY4                        448
+     FDCE                         2324
+     FDPE                            4
+     FDRE                         2852
+     IBUF                          776
+     INV                          2509
+     LUT2                          776
+     LUT3                          497
+     LUT4                          263
+     LUT5                          426
+     LUT6                         2071
+     MUXF7                          87
+     MUXF8                          36
+     MUXF9                           9
+     OBUF                         1447
+     RAM32M16                      160
+     RAMB18E2                        9
+

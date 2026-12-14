@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side and the Run-21 RTL lanes / drain / reduce in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core and the Run-23 Astra-port checks in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
@@ -59,8 +59,18 @@ pos vvp -n $B/tbc +CASE=$R20/vectors/shift/syn_m0_th2_promo +SEED=3 +CHAIN; pos 
 pos vvp -n $B/tbe1 +CASE=$R20/vectors/shift/syn_worst_d512 +SEED=3 +PW=50
 for f in 1 3; do bash build_core.sh $B/tbc_c$f "-Ptb_core.FAULT_CTL=$f" >/dev/null 2>&1; neg vvp -n $B/tbc_c$f +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 +CHAIN; done
 bash build_core.sh $B/tbc_c2 "-Ptb_core.FAULT_CTL=2" >/dev/null 2>&1; neg vvp -n $B/tbc_c2 +CASE=$R20/vectors/shift/syn_m0_th2_promo +SEED=3
+R23=$ROOT/sim/2026-12-14_run23_astra_port                     # Run 23: Astra port (Plan RAM 4128, empty plan, planner finishing, y_ready, descriptor / RRESP checks)
+W23=$B/run23v; RUN23_WORK=$W23 RUN23_ONLY_MAX=1 python3 $R23/gen_vectors.py >/dev/null 2>&1 || echo "POS tb_core23 max-plan vectors not built (numpy?) -> FAIL" | tee -a $OUT
+cd $R23/sv && bash build23.sh $B/tbc23 "-DA23 -DA23R" || true
+[ -d $W23/maxplan_d4096 ] && pos vvp -n $B/tbc23 +CASE=$W23/maxplan_d4096 +SEED=3 $NOM
+for c in empty_m0 empty_m1_2t; do pos vvp -n $B/tbc23 +CASE=../vectors/$c +SEED=3 $NOM; done
+pos vvp -n $B/tbc23 +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 $NOM +YBP=30 +CHAIN
+for b in 1 2 3 4 5 6 7; do pos vvp -n $B/tbc23 +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 $NOM +BAD=$b; done
+pos vvp -n $B/tbc23 +CASE=$R20/vectors/shift/syn_m0_th2_promo +SEED=3 $NOM +BAD=8
+pos vvp -n $B/tbc23 +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 $NOM +RERR=1 +RERRID=5 +CHAIN
+iverilog -g2012 -o $B/ph $ROOT/rtl/bs_planner.sv tb_planner_hold.sv && pos vvp -n $B/ph +CASE=$R8/vectors/syn_m1_d256 +HOLD=100
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 34 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 48 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]
