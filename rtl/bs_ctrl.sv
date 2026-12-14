@@ -24,6 +24,14 @@
 //   8 SLICE_IDLE     slice-cycles in RUN with no unit in hand and nothing outstanding (load balance + tails)
 //   11 JOBS          descriptors completed
 // (9 TRACE_CRC / 10 HEAD_CRC belong to the VU and read 0 here.)
+// Run 23 (Astra port 6): error checks. err is sticky until the next bs.cfg.
+//   - descriptor check in START (no start pulse, no read, chain stopped, DONE with irq if w0.irq_en): normal modes
+//     reject d_in = 0, d_in > 4096, d_in not a multiple of 128, n_tiles = 0 or > 4096, N_hi > N_any, N_any > d_in,
+//     M0 with N_hi != 0 (golden convention: budgets() / descriptor() give N_hi = 0 for M0), N0 / SC base (and N1 base
+//     in M1) not 16-B aligned; STREAM rejects n_reads = 0 and a start that is not 256-B aligned. Not counted in JOBS.
+//   - bus error: any accepted R beat with RRESP != OKAY sets err; the job still drains every response (no hang), its
+//     y writes are discarded by bs_core from then on, it counts in JOBS, and the chain stops after it.
+//   - DONE raises irq if w0.irq_en of the last descriptor is set or err is set.
 `timescale 1ns/1ps
 module bs_ctrl #(
   parameter int S     = 4,
@@ -66,8 +74,10 @@ module bs_ctrl #(
   input  logic [31:0]       ev_pword,
   input  logic              ev_tile,         // the reduce finished a tile
   input  logic [31:0]       ev_stall,        // sum of the lane blocks' per-matrix stall counters (read in FLUSH)
+  input  logic              ev_rerr,         // Run 23: an accepted R beat had RRESP != OKAY
   input  logic [3:0]        stat_sel,
-  output logic [63:0]       stat_data
+  output logic [63:0]       stat_data,
+  output logic              err              // Run 23: sticky (bus error or rejected descriptor) until bs.cfg
 );
   typedef enum logic [2:0] {C_IDLE, C_DESC, C_START, C_WAIT1, C_RUN, C_FLUSH, C_DONE} st_t;
   st_t st;
@@ -97,6 +107,15 @@ module bs_ctrl #(
   assign n_any    = w[7][28:16];
   assign stat_data = (stat_sel <= 4'd11) ? cnt[stat_sel] : 64'd0;
 
+  // Run 23: descriptor check (fields are stable in START)
+  logic desc_bad;
+  always_comb begin
+    if (mode == 2'd2) desc_bad = (st_nreads == 32'd0) || (st_start[7:0] != 8'd0);
+    else desc_bad = (d_in == 16'd0) || (d_in > 16'd4096) || (d_in[6:0] != 7'd0) || (n_tiles == 16'd0) ||
+                    (n_tiles > 16'd4096) || (n_hi > n_any) || ({3'd0, n_any} > d_in) || (mode == 2'd0 && n_hi != 13'd0) ||
+                    (n0_base[3:0] != 4'd0) || (sc_base[3:0] != 4'd0) || (mode == 2'd1 && n1_base[3:0] != 4'd0);
+  end
+
   function automatic logic [2:0] pc(input logic [S-1:0] v);
     pc = '0; for (int k = 0; k < S; k++) pc = pc + {2'd0, v[k]};
   endfunction
@@ -113,11 +132,12 @@ module bs_ctrl #(
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-      st <= C_IDLE; base <= '0; di <= '0; start <= 1'b0; irq <= 1'b0; job_done <= 1'b0; fr_on <= 1'b0; pb <= '0;
+      st <= C_IDLE; base <= '0; di <= '0; start <= 1'b0; irq <= 1'b0; job_done <= 1'b0; fr_on <= 1'b0; pb <= '0; err <= 1'b0;
       for (int k = 0; k < 8; k++) w[k] <= '0;
       for (int k = 0; k < 12; k++) cnt[k] <= '0;
     end else begin
       start <= 1'b0; irq <= 1'b0; job_done <= 1'b0;
+      if (ev_rerr && st != C_IDLE) err <= 1'b1;          // Run 23: bus error (sticky)
       // ---- counters
       if (st != C_IDLE) cnt[0] <= cnt[0] + 64'd1;
       if (fr_on) cnt[1] <= cnt[1] + 64'd1;
@@ -135,14 +155,15 @@ module bs_ctrl #(
       // ---- FSM
       case (st)
         C_IDLE: begin
-          if (cmd_cfg) begin base <= cmd_addr; for (int k = 0; k < 12; k++) cnt[k] <= '0; end
+          if (cmd_cfg) begin base <= cmd_addr; err <= 1'b0; for (int k = 0; k < 12; k++) cnt[k] <= '0; end
           if (cmd_run) begin di <= '0; st <= C_DESC; end
         end
         C_DESC: begin
           if (di != 4'd0) w[di - 4'd1] <= d_rdata;
           if (di == 4'd8) st <= C_START; else di <= di + 4'd1;
         end
-        C_START: begin
+        C_START: if (desc_bad) begin err <= 1'b1; st <= C_DONE; end   // Run 23: rejected, nothing started
+        else begin
           start <= 1'b1; pb <= '0;
           fr_on <= (w[0][1:0] != 2'd2);
           if (w[0][1:0] == 2'd2) cnt[3] <= cnt[3] + {28'd0, w[1], 4'd0};
@@ -153,10 +174,10 @@ module bs_ctrl #(
         C_FLUSH: begin
           cnt[7] <= cnt[7] + {32'd0, ev_stall};
           cnt[11] <= cnt[11] + 64'd1; job_done <= 1'b1; fr_on <= 1'b0;   // Run 23: empty plan has no first write
-          if (w[6] != 32'd0 && FAULT != 3) begin base <= w[6][15:0]; di <= '0; st <= C_DESC; end
+          if (w[6] != 32'd0 && FAULT != 3 && !err && !ev_rerr) begin base <= w[6][15:0]; di <= '0; st <= C_DESC; end   // Run 23: no chaining after an error
           else st <= C_DONE;
         end
-        C_DONE: begin irq <= w[0][24]; st <= C_IDLE; end
+        C_DONE: begin irq <= w[0][24] || err; st <= C_IDLE; end   // Run 23: an error always raises irq
         default: st <= C_IDLE;
       endcase
     end

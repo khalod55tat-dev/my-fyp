@@ -49,6 +49,7 @@ module bs_core #(
   output logic [S-1:0]      rready,
   input  logic [S*128-1:0]  rdata,
   input  logic [S-1:0]      rlast,
+  input  logic [S*2-1:0]    rresp,        // Run 23: AXI read response per port (0 OKAY), valid with rvalid
   // VU FIFO (STREAM)
   output logic              v_valid,
   input  logic              v_ready,
@@ -60,6 +61,7 @@ module bs_core #(
   logic [31:0] n0b, n1b, scb, st_start, st_nreads; logic [12:0] n_hi, n_any;
   logic d_re; logic [15:0] d_addr;
   logic eng_done, fe_busy, pl_busy, pw_fire, tile_ev, p_empty; logic [31:0] p_word; logic p_valid, p_ready;
+  logic ctl_err, eng_err, rerr_ev;
   logic [S-1:0] s_idle; logic [S*32-1:0] stall_c, beat_c; logic [15:0] tiles_done, td_q; logic [31:0] stall_sum;
   always_comb begin stall_sum = '0; for (int k = 0; k < S; k++) stall_sum = stall_sum + stall_c[32*k +: 32]; end
   always_ff @(posedge clk or negedge rst_n) if (!rst_n) td_q <= '0; else td_q <= tiles_done;
@@ -73,7 +75,10 @@ module bs_core #(
     .st_start, .st_nreads, .x_src, .y_dst, .n_hi, .n_any,
     .eng_done, .fe_busy, .pl_busy,
     .ev_rbeat(rvalid & rready), .ev_ar(arvalid & arready), .ev_rvalid(rvalid), .ev_idle(s_idle),
-    .ev_pw(pw_fire), .ev_pword(p_word), .ev_tile(tile_ev), .ev_stall(stall_sum), .stat_sel, .stat_data);
+    .ev_pw(pw_fire), .ev_pword(p_word), .ev_tile(tile_ev), .ev_stall(stall_sum), .ev_rerr(rerr_ev), .stat_sel, .stat_data,
+    .err(ctl_err));
+  // Run 23: bus error = an accepted R beat with RRESP != OKAY on any port
+  always_comb begin rerr_ev = 1'b0; for (int k = 0; k < S; k++) rerr_ev |= rvalid[k] && rready[k] && (rresp[2*k +: 2] != 2'b00); end
 
   // ---------------- front-end + planner (normal modes only)
   logic fs; assign fs = start && (mode != 2'd2);
@@ -103,11 +108,12 @@ module bs_core #(
     .st_start, .st_nreads, .x_we(1'b0), .x_wa(12'd0), .x_wd(10'd0), .x_we4, .x_wa4(xw), .x_wd4,
     .p_valid, .p_ready, .p_word, .p_empty,
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
-    .v_valid, .v_ready, .v_data, .y_valid, .y_ready(sb_ready), .y_tau, .y_row, .y_data, .tiles_done,
-    .done(eng_done), .err, .pr_wait(), .stall_cnt(stall_c), .beat_cnt(beat_c), .s_idle);
+    .v_valid, .v_ready, .v_data, .y_valid, .y_ready(sb_ready || ctl_err), .y_tau, .y_row, .y_data, .tiles_done,
+    .done(eng_done), .err(eng_err), .pr_wait(), .stall_cnt(stall_c), .beat_cnt(beat_c), .s_idle);
 
   // ---------------- y to the scratchpad
-  assign sb_we    = y_valid;
+  assign sb_we    = y_valid && !ctl_err;      // Run 23: results of an errored job are discarded (queue still drains)
+  assign err      = ctl_err || eng_err;
   assign sb_addr  = (FAULT_CTL == 2) ? y_dst + {6'd0, y_row} : y_dst + {y_tau[5:0], 10'd0} + {6'd0, y_row};
   assign sb_wdata = y_data;
 endmodule

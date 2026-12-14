@@ -24,7 +24,7 @@ module tb_core;
   logic v_valid, v_ready = 0; logic [511:0] v_data;
   bs_core #(.PF(PFP), .FAULT(FAULT), .FAULT_CTL(FAULT_CTL)) dut (
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done, .stat_sel, .stat_data,
-    .sa_re, .sa_addr, .sa_rdata, .sb_we, .sb_addr, .sb_wdata, .sb_ready(1'b1),   // Run 23: scratchpad always ready here
+    .sa_re, .sa_addr, .sa_rdata, .sb_we, .sb_addr, .sb_wdata, .sb_ready(1'b1), .rresp(8'd0),   // Run 23: scratchpad always ready, RRESP OKAY
     .arvalid(d_arvalid), .arready(d_arready), .araddr(d_araddr), .arlen(d_arlen),
     .rvalid(d_rvalid), .rready(d_rready), .rdata(d_rdata), .rlast(d_rlast), .v_valid, .v_ready, .v_data, .err(err_o));
 
