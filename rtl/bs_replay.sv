@@ -1,12 +1,16 @@
 // bs_replay.sv -- BitSieve A3.1 replay side up to the lanes: Plan RAM, dispatcher, S x (AGU + router), STREAM merge
 // (A3 §6.2 Plan RAM, §6.3, §6.4), top of RTL blocks 3-4 (Run 20, 2026-12-12).
 //
-//   planner --p_*--> Plan RAM (4096 x 32, 1 write + 1 read port, read latency 1)  <-- round-robin read arbiter <-- S AGUs
+//   planner --p_*--> Plan RAM (4128 x 32, 1 write + 1 read port, read latency 1)  <-- round-robin read arbiter <-- S AGUs
 //                \--> dispatcher (unit table from the write stream) --grants--> S AGUs --AR--> S AXI HP read ports
 //   S AXI R channels --> S routers (tag FIFOs) --> S labelled beat streams to the lanes (kind SC / operand)
 //                                              \-> STREAM beats --> stream merge (2 x 256 B per slice) --> VU FIFO (64 B/cycle)
 // One Plan RAM read port is enough: an entry yields >= 32 beats (>= 2 reads) per slice, so 4 slices need at most one
 // entry read every 8 cycles on average; the arbiter conflict cycles are counted (pr_wait) for the report.
+// Run 23 (Astra port 1): Plan RAM depth 4 128 = the analytic worst plan (32 groups x (1 SC + 64 N0 + 64 N1 runs) at
+// d_in 4096), 13-b addresses; a write when full is refused (p_ready = 0) and sets err (it cannot happen for a
+// descriptor that passes the bs_ctrl checks). The Run-20 RAM (4 096 x 32, 12-b addresses) wrapped silently: a
+// 4 128-entry plan overwrote entries 0..31, harmless for one tile but wrong when tile 1 re-reads the plan.
 // AXI channels are flattened per port: araddr[AW*s +: AW], arlen[8*s +: 8], rdata[128*s +: 128].
 `timescale 1ns/1ps
 module bs_replay #(
@@ -28,6 +32,7 @@ module bs_replay #(
   input  logic              p_valid,
   output logic              p_ready,
   input  logic [31:0]       p_word,
+  input  logic              p_empty,        // Run 23: planner finished without any entry
   // reduce progress
   input  logic [15:0]       tiles_done,
   // AXI HP read ports
@@ -63,17 +68,21 @@ module bs_replay #(
   output logic [S-1:0]      s_idle           // Run 22: slice has no unit in hand and nothing outstanding (SLICE_IDLE)
 );
   localparam int TW = 38;
+  localparam int PD = 4128;         // Run 23: Plan RAM depth (analytic worst plan)
   // ---------------- Plan RAM
-  logic [31:0] pram [0:4095];
-  logic [11:0] pwa;
-  assign p_ready = 1'b1;
+  logic [31:0] pram [0:PD-1];
+  logic [12:0] pwa;
+  logic        povf;               // Run 23: write refused (Plan RAM full) -> err
+  assign p_ready = (pwa < 13'(PD));
   wire pw_fire = p_valid && p_ready;
   always_ff @(posedge clk) if (pw_fire) pram[pwa] <= p_word;
-  always_ff @(posedge clk or negedge rst_n) if (!rst_n) pwa <= '0; else if (start) pwa <= '0; else if (pw_fire) pwa <= pwa + 12'd1;
+  always_ff @(posedge clk or negedge rst_n) if (!rst_n) pwa <= '0; else if (start) pwa <= '0; else if (pw_fire) pwa <= pwa + 13'd1;
+  always_ff @(posedge clk or negedge rst_n)
+    if (!rst_n) povf <= 1'b0; else if (start) povf <= 1'b0; else if (p_valid && !p_ready) povf <= 1'b1;
 
   // ---------------- Plan RAM read arbiter (round robin, 1 grant / cycle, data next cycle)
   logic [S-1:0]  pr_req, pr_gnt, pr_rv;
-  logic [S*12-1:0] pr_addr;
+  logic [S*13-1:0] pr_addr;
   logic [31:0]   pr_data;
   logic [$clog2(S)-1:0] prr;
   logic pf; logic [$clog2(S)-1:0] pix;  // S must be a power of two
@@ -90,16 +99,16 @@ module bs_replay #(
       pr_rv <= pr_gnt;
       if (start) pr_wait <= '0;
       else if ((pr_req & ~pr_gnt) != '0) pr_wait <= pr_wait + 32'd1;
-      for (int s = 0; s < S; s++) if (pr_gnt[s]) begin pr_data <= pram[pr_addr[12*s +: 12]]; prr <= s + 1; end
+      for (int s = 0; s < S; s++) if (pr_gnt[s]) begin pr_data <= pram[pr_addr[13*s +: 13]]; prr <= s + 1; end
     end
   end
 
   // ---------------- dispatcher
   logic [S-1:0] dreq, dgnt;
-  logic [11:0]  g_first; logic [15:0] g_tau; logic [31:0] g_noff, g_scoff;
+  logic [12:0]  g_first; logic [15:0] g_tau; logic [31:0] g_noff, g_scoff;
   logic dbusy, ddone, dall;
   bs_dispatch #(.S(S), .FAULT(FAULT)) u_disp (
-    .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .pw_fire, .pw_word(p_word), .tiles_done,
+    .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .plan_empty(p_empty), .pw_fire, .pw_word(p_word), .tiles_done,
     .req(dreq), .gnt(dgnt), .g_first, .g_tau, .g_noff, .g_scoff, .busy(dbusy), .done(ddone),
     .n_units, .plan_done(units_ok));
   always_ff @(posedge clk or negedge rst_n)
@@ -116,7 +125,7 @@ module bs_replay #(
     bs_agu #(.SID(gs), .S(S), .OUT(OUT), .AW(AW), .TW(TW), .PF(PF), .FAULT(FAULT)) u_agu (
       .clk, .rst_n, .start, .mode, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads, .disp_done(dall),
       .req(dreq[gs]), .gnt(dgnt[gs]), .g_first, .g_tau, .g_noff, .g_scoff,
-      .pr_req(pr_req[gs]), .pr_addr(pr_addr[12*gs +: 12]), .pr_gnt(pr_gnt[gs]), .pr_rvalid(pr_rv[gs]), .pr_data,
+      .pr_req(pr_req[gs]), .pr_addr(pr_addr[13*gs +: 13]), .pr_gnt(pr_gnt[gs]), .pr_rvalid(pr_rv[gs]), .pr_data,
       .arvalid(arvalid[gs]), .arready(arready[gs]), .araddr(araddr[AW*gs +: AW]), .arlen(arlen[8*gs +: 8]),
       .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]), .r_done(r_done[gs]), .idle(s_idle[gs]), .done(s_done[gs]));
     bs_router #(.OUT(OUT), .TW(TW), .FAULT(FAULT)) u_rt (
@@ -138,5 +147,5 @@ module bs_replay #(
     .in_data(o_data), .v_valid, .v_ready, .v_data, .done(m_done));
 
   assign done = (&s_done) && (o_valid == '0) && ((mode != 2'd2) || m_done);
-  assign err  = |s_err;
+  assign err  = (|s_err) || povf;
 endmodule

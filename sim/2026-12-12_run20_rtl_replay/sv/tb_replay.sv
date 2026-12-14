@@ -34,7 +34,7 @@ module tb_replay;
   logic        v_valid, v_ready = 0, d_done, d_err; logic [511:0] v_data; logic [31:0] pr_wait;
   bs_replay #(.FAULT(FAULT), .OUT(OUTP)) dut (
     .clk, .rst_n, .start, .mode, .d_in, .n_tiles, .n0_base(n0b), .n1_base(n1b), .sc_base(scb), .st_start, .st_nreads,
-    .p_valid, .p_ready, .p_word, .tiles_done,
+    .p_valid, .p_ready, .p_word, .p_empty(1'b0), .tiles_done,   // Run 23: p_empty tied (planner modelled)
     .arvalid(d_arvalid), .arready(d_arready), .araddr(d_araddr), .arlen(d_arlen),
     .rvalid(d_rvalid), .rready(d_rready), .rdata(d_rdata), .rlast(d_rlast),
     .o_valid(d_ovalid), .o_ready(d_oready), .o_kind(d_okind), .o_data(d_odata), .o_pt(d_opt), .o_col(d_ocol),

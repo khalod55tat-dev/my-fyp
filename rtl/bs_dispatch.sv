@@ -10,6 +10,9 @@
 // tiles_done = number of tiles the reduce stage has finished).
 // Tile offsets are formed incrementally (no multiplier): noff = tau * d_in * 512 (N0/N1 regions), scoff = tau * n_groups * 1024
 // = tau * d_in * 8 (SC region).
+// Run 23 (Astra port 1): Plan RAM addresses 13 b (depth 4 128): unit table, write counter and g_first.
+// Run 23 (Astra port 2): input plan_empty (planner pulse: no entry at all) -> plan complete with 0 units, done;
+// the AGUs finish without reads and the reduce emits zero rows for every tile (it needs 0 drain events).
 // FAULT (verification only): 5 = N0/N1 tile offset advances by d_in*256 instead of d_in*512.
 `timescale 1ns/1ps
 module bs_dispatch #(
@@ -23,6 +26,7 @@ module bs_dispatch #(
   input  logic [15:0]       d_in,
   input  logic [15:0]       n_tiles,
   // Plan RAM write snoop (the planner's write handshake)
+  input  logic              plan_empty,  // Run 23: the planner finished without writing any entry
   input  logic              pw_fire,
   input  logic [31:0]       pw_word,
   // reduce progress
@@ -30,7 +34,7 @@ module bs_dispatch #(
   // slice requests and grants
   input  logic [S-1:0]      req,
   output logic [S-1:0]      gnt,         // one-hot, one cycle; the g_* fields are valid in the same cycle
-  output logic [11:0]       g_first,     // Plan RAM address of the unit's first entry
+  output logic [12:0]       g_first,     // Plan RAM address of the unit's first entry
   output logic [15:0]       g_tau,
   output logic [31:0]       g_noff,
   output logic [31:0]       g_scoff,
@@ -40,8 +44,8 @@ module bs_dispatch #(
   output logic              plan_done
 );
   localparam int UW = $clog2(MAXU) + 1;
-  logic [11:0]   ut [0:MAXU-1];
-  logic [11:0]   wcnt;
+  logic [12:0]   ut [0:MAXU-1];
+  logic [12:0]   wcnt;
   logic          uopen, pdone, active;
   logic [UW-1:0] nu;                     // complete units written so far
   logic [UW-1:0] cu;                     // next unit to grant
@@ -79,8 +83,9 @@ module bs_dispatch #(
         noff <= '0; scoff <= '0; dn <= d_in; nt <= n_tiles;
       end else if (active) begin
         // ---- unit table from the Plan RAM write stream
+        if (plan_empty) begin pdone <= 1'b1; active <= 1'b0; done <= 1'b1; end   // Run 23: no units at all
         if (pw_fire) begin
-          wcnt <= wcnt + 12'd1;
+          wcnt <= wcnt + 13'd1;
           if (!uopen) begin ut[nu] <= wcnt; uopen <= 1'b1; end
           if (pw_word[7]) begin nu <= nu + 1'b1; uopen <= 1'b0; end
           if (pw_word[6]) pdone <= 1'b1;

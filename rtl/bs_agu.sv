@@ -13,6 +13,7 @@
 // The tile offsets come from the dispatcher (no multiplier here); entry address = tile base register + (col << 9).
 // FAULT (verification only): 1 = no 4 KB split, 2 = N1 entries use the N0 base, 3 = unit_end tag on the entry's
 // first read instead of its last.
+// Run 23 (Astra port 1): Plan RAM addresses 13 b (cur, pr_addr, g_first; depth 4 128).
 // PF (Run 22, 2026-12-14): 0 = Run-20 entry pipeline (FETCH -> WAIT -> LOAD -> PREP -> ISSUE for every entry);
 // 1 = next-entry prefetch: while the current entry issues, the next entry of the same unit is read from the Plan RAM
 // into a 32-b prefetch register, so the entry change goes ISSUE -> LOAD -> PREP -> ISSUE (no FETCH / WAIT, no arbiter
@@ -38,12 +39,12 @@ module bs_agu #(
   // dispatcher
   output logic           req,
   input  logic           gnt,
-  input  logic [11:0]    g_first,
+  input  logic [12:0]    g_first,
   input  logic [15:0]    g_tau,
   input  logic [31:0]    g_noff, g_scoff,
   // Plan RAM read port (through the arbiter)
   output logic           pr_req,
-  output logic [11:0]    pr_addr,
+  output logic [12:0]    pr_addr,
   input  logic           pr_gnt,
   input  logic           pr_rvalid,
   input  logic [31:0]    pr_data,
@@ -62,7 +63,7 @@ module bs_agu #(
 );
   typedef enum logic [3:0] {IDLE, FETCH, WAIT, LOAD, PREP, ISSUE, SISSUE, FIN} st_t;
   st_t st;
-  logic [11:0] cur;                       // Plan RAM address of the current entry
+  logic [12:0] cur;                       // Plan RAM address of the current entry
   logic [15:0] tau;
   logic [31:0] n0t, n1t, sct;             // tile bases of the current unit
   logic [31:0] a;                         // byte offset of the next read
@@ -112,7 +113,7 @@ module bs_agu #(
   // PF = 2: preload registers (next entry's byte offset, region offset, beats, region, group_end), formed from pf_d
   logic        pl_have; logic [31:0] pl_a; logic [21:0] pl_ro; logic [12:0] pl_rem; logic [1:0] pl_reg; logic pl_gend;
   assign pr_req  = (st == FETCH) || pf_want;
-  assign pr_addr = (st == FETCH) ? cur : cur + 12'd1;
+  assign pr_addr = (st == FETCH) ? cur : cur + 13'd1;
   logic can_issue;
   assign can_issue = (outst < OUT) && !tq_full;
   assign arvalid = ((st == ISSUE) || (st == SISSUE)) && can_issue;
@@ -169,7 +170,7 @@ module bs_agu #(
                    if (last_r) begin
                      if (gend) st <= IDLE;
                      else begin
-                       cur <= cur + 12'd1;
+                       cur <= cur + 13'd1;
                        if (PF == 2 && pl_have) begin                    // preloaded: straight to PREP
                          a <= pl_a; ro <= pl_ro; rem <= pl_rem; reg_ <= pl_reg; gend <= pl_gend;
                          pl_have <= 1'b0; pf_have <= 1'b0; pf_pend <= 1'b0; st <= PREP;

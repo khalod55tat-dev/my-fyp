@@ -32,7 +32,7 @@ module tb_engine;
   logic [15:0] y_tau; logic [9:0] y_row; logic [143:0] y_data; logic [127:0] stall_c, beat_c;
   bs_engine #(.FAULT(FAULT), .OUT(OUTP), .PF(PFP)) dut (
     .clk, .rst_n, .start, .mode, .promo_en(promo), .d_in, .n_tiles, .n0_base(n0b), .n1_base(n1b), .sc_base(scb),
-    .st_start, .st_nreads, .x_we, .x_wa, .x_wd, .x_we4(1'b0), .x_wa4(10'd0), .x_wd4(40'd0), .p_valid, .p_ready, .p_word,
+    .st_start, .st_nreads, .x_we, .x_wa, .x_wd, .x_we4(1'b0), .x_wa4(10'd0), .x_wd4(40'd0), .p_valid, .p_ready, .p_word, .p_empty(1'b0),
     .arvalid(d_arvalid), .arready(d_arready), .araddr(d_araddr), .arlen(d_arlen),
     .rvalid(d_rvalid), .rready(d_rready), .rdata(d_rdata), .rlast(d_rlast),
     .v_valid, .v_ready, .v_data, .y_valid, .y_tau, .y_row, .y_data, .tiles_done,

@@ -152,7 +152,7 @@ module bs_ctrl #(
         C_RUN: if (eng_done && !fe_busy && !pl_busy) st <= C_FLUSH;
         C_FLUSH: begin
           cnt[7] <= cnt[7] + {32'd0, ev_stall};
-          cnt[11] <= cnt[11] + 64'd1; job_done <= 1'b1;
+          cnt[11] <= cnt[11] + 64'd1; job_done <= 1'b1; fr_on <= 1'b0;   // Run 23: empty plan has no first write
           if (w[6] != 32'd0 && FAULT != 3) begin base <= w[6][15:0]; di <= '0; st <= C_DESC; end
           else st <= C_DONE;
         end

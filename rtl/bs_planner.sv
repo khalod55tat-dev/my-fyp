@@ -21,6 +21,8 @@
 // the merge logic (see sim/2026-12-12_run19_rtl_frontend/synth/).
 //
 // Bit-exact target: model/golden/bitsieve_a3.py  plan / plan_word.
+// Run 23 (Astra port 2): output 'empty' pulses with done when the matrix produced no entry at all (every column
+// skipped, e.g. N_any = 0); the dispatcher then finishes without units and the reduce writes zero rows.
 // FAULT (verification only): 1 = theta merge also applied to N1 runs, 2 = 'last' flag never set,
 //                            3 = SC entry not suppressed for an empty group.
 `timescale 1ns/1ps
@@ -44,7 +46,8 @@ module bs_planner #(
   input  logic                p_ready,
   output logic [31:0]         p_word,
   output logic                busy,
-  output logic                done            // one-cycle pulse after the last entry has been accepted
+  output logic                done,           // one-cycle pulse after the last entry has been accepted
+  output logic                empty           // Run 23: pulse with done when no entry was written for this matrix
 );
   localparam int PW  = $clog2(G) + 1;         // position width (0..128)
   localparam int BPG = G / CPC;               // beats per group
@@ -100,6 +103,7 @@ module bs_planner #(
   logic [PW-1:0] pend;
   logic [11:0]   pgrp;
   logic          pge, ghad;
+  logic          anyw;                        // Run 23: an entry has been emitted for this matrix
   wire  [11:0]   p_sc = (preg == 2'd0) ? pgrp : {pgrp[4:0], pst};   // SC: group index; runs: absolute column
   wire  [7:0]    p_nc = (preg == 2'd0) ? 8'd0 : 8'(pend - {1'b0, pst});
 
@@ -117,13 +121,14 @@ module bs_planner #(
       es <= E_IDLE; s0 <= 0; e0 <= 0; s1 <= 0; e1 <= 0; egrp <= 0; elast <= 0;
       bv <= 0; bt <= 0; breg <= 0; bs <= 0; be <= 0; bgrp <= 0;
       pv <= 0; preg <= 0; pst <= 0; pend <= 0; pgrp <= 0; pge <= 0; ghad <= 0;
-      p_valid <= 0; p_word <= 0; done <= 0;
+      p_valid <= 0; p_word <= 0; done <= 0; empty <= 0; anyw <= 0;
     end else begin
-      done <= 1'b0;
+      done <= 1'b0; empty <= 1'b0;
+      if (p_valid) anyw <= 1'b1;
       if (p_valid && p_ready) p_valid <= 1'b0;
       if (start) begin
         active <= 1'b1; md <= mode; th <= theta; cbeat <= 0; cgrp <= 0; cfull <= 0; clast <= 0;
-        es <= E_IDLE; bv <= 0; pv <= 0; ghad <= 0;
+        es <= E_IDLE; bv <= 0; pv <= 0; ghad <= 0; anyw <= 1'b0;
       end
       // ---- collector ----
       if (t_valid && t_ready) begin
@@ -156,7 +161,7 @@ module bs_planner #(
           V_GEND: begin if (ghad) pge <= 1'b1; ghad <= 1'b0; end    // the pending entry is the group's last
           V_MEND: begin
             if (pv) begin p_word <= pack(preg, p_sc, p_nc, pge, (FAULT == 2) ? 1'b0 : 1'b1); p_valid <= 1'b1; end
-            pv <= 1'b0; active <= 1'b0; done <= 1'b1;
+            pv <= 1'b0; active <= 1'b0; done <= 1'b1; empty <= !pv && !anyw && !p_valid;
           end
         endcase
       end

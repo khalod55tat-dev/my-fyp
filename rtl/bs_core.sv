@@ -57,7 +57,7 @@ module bs_core #(
   logic start; logic [1:0] mode; logic promo; logic [2:0] theta; logic [15:0] d_in, n_tiles, x_src, y_dst;
   logic [31:0] n0b, n1b, scb, st_start, st_nreads; logic [12:0] n_hi, n_any;
   logic d_re; logic [15:0] d_addr;
-  logic eng_done, fe_busy, pl_busy, pw_fire, tile_ev; logic [31:0] p_word; logic p_valid, p_ready;
+  logic eng_done, fe_busy, pl_busy, pw_fire, tile_ev, p_empty; logic [31:0] p_word; logic p_valid, p_ready;
   logic [S-1:0] s_idle; logic [S*32-1:0] stall_c, beat_c; logic [15:0] tiles_done, td_q; logic [31:0] stall_sum;
   always_comb begin stall_sum = '0; for (int k = 0; k < S; k++) stall_sum = stall_sum + stall_c[32*k +: 32]; end
   always_ff @(posedge clk or negedge rst_n) if (!rst_n) td_q <= '0; else td_q <= tiles_done;
@@ -83,7 +83,7 @@ module bs_core #(
     .scan_valid(), .bh(), .ba(), .rh(), .ra(), .hist_o(), .part_o(), .busy(fe_busy), .done());
   bs_planner #(.CPC(4), .G(128)) u_pl (
     .clk, .rst_n, .start(fs), .mode, .theta, .t_valid, .t_ready, .t_data, .t_last,
-    .p_valid, .p_ready, .p_word, .busy(pl_busy), .done());
+    .p_valid, .p_ready, .p_word, .busy(pl_busy), .done(), .empty(p_empty));
   assign sa_re   = d_re || fx_re;
   assign sa_addr = d_re ? d_addr : x_src + {6'd0, fx_addr};
 
@@ -99,7 +99,7 @@ module bs_core #(
   bs_engine #(.S(S), .OUT(OUT), .AW(AW), .PF(PF), .FAULT(FAULT)) u_eng (
     .clk, .rst_n, .start, .mode, .promo_en(promo), .d_in, .n_tiles, .n0_base(n0b), .n1_base(n1b), .sc_base(scb),
     .st_start, .st_nreads, .x_we(1'b0), .x_wa(12'd0), .x_wd(10'd0), .x_we4, .x_wa4(xw), .x_wd4,
-    .p_valid, .p_ready, .p_word,
+    .p_valid, .p_ready, .p_word, .p_empty,
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
     .v_valid, .v_ready, .v_data, .y_valid, .y_tau, .y_row, .y_data, .tiles_done,
     .done(eng_done), .err, .pr_wait(), .stall_cnt(stall_c), .beat_cnt(beat_c), .s_idle);

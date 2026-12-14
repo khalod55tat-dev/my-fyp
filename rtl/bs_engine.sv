@@ -31,6 +31,7 @@ module bs_engine #(
   input  logic              p_valid,
   output logic              p_ready,
   input  logic [31:0]       p_word,
+  input  logic              p_empty,       // Run 23: planner finished without any entry (empty plan)
   output logic [S-1:0]      arvalid,
   input  logic [S-1:0]      arready,
   output logic [S*AW-1:0]   araddr,
@@ -68,7 +69,7 @@ module bs_engine #(
 
   bs_replay #(.S(S), .OUT(OUT), .AW(AW), .PF(PF), .FAULT(FAULT)) u_rep (
     .clk, .rst_n, .start, .mode, .d_in, .n_tiles, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads,
-    .p_valid, .p_ready, .p_word, .tiles_done,
+    .p_valid, .p_ready, .p_word, .p_empty, .tiles_done,
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
     .o_valid, .o_ready, .o_kind, .o_data, .o_pt, .o_col, .o_beat, .o_row, .o_tau, .o_gend,
     .v_valid, .v_ready, .v_data, .done(r_done), .err, .pr_wait, .n_units, .units_ok, .s_idle);
