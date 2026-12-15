@@ -23,7 +23,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** end-of-matrix imbalance (Stream-K split, `tb_engine +ATT`), then the top-K tracker RTL; G-QED for bs_ctrl in BACKLOG; Week-3 digest Sat 19 Dec PM.
 
-**Repo:** COMMIT_PLACEHOLDER
+**Repo:** pushed, commit ded8c77 (https://github.com/khalod55tat-dev/my-fyp/commit/ded8c77c7793652f63eb9df3b8841b79e5e72eb2) and a LOG-mirror follow-up. No catch-up needed (Run 24 was complete at 2871330).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - sim: `sim/2026-12-15_run25_formal_aqed/` (README.md, analyse.py, charts.py, vcd_rows.py, analysis.json, tables.md, R25_2_formal_results.png, cex_planner_pre.{vcd,json}, cex_dispatch_pre.vcd, `rtl_pre/` (Run-22 bs_planner / bs_dispatch / bs_agu / bs_ctrl), `formal/` (fv_planner.sv, fv_dispatch.sv, fv_agu.sv, *.sby, fvrun.sh, replay.sh, run_all.sh, run_extra.sh, results.txt))
