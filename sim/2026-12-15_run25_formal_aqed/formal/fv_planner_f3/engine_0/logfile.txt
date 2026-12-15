@@ -1,0 +1,21 @@
+ABC command line: "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 44 -v; write_cex -a engine_0/trace.aiw".
+Warning: The last 42 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 505/37/415. And =   6763. Lev =    46. ObjNums =  3485.
+Params: FramesMax = 44. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+4 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+5 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+6 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+7 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+8 + : Var =     741. Cla =     1299. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+9 + : Var =    1271. Cla =     2474. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+10 + : Var =    2353. Cla =     5604. Conf =    210. Learn =    201.    0 MB   4 MB     0.03 sec
+11 + : Var =    3707. Cla =     9710. Conf =    856. Learn =    834.    0 MB   4 MB     0.05 sec
+12 + : Var =    5048. Cla =    13889. Conf =   2091. Learn =   2051.    0 MB   4 MB     0.08 sec
+Runtime:  CNF = 0.0 sec (7.0 %)  UNSAT = 0.0 sec (58.0 %)  SAT = 0.0 sec (0.7 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 5048  Used = 5048 (100.00 %)
+Buffs = 2011. Dups = 0.   Hash hits = 425.  Hash misses = 3342.  UniProps = 0.
+Output 33 of miter "model/design_aiger" was asserted in frame 12. Time =     0.08 sec

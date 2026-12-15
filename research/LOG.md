@@ -1,5 +1,37 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 25 · 2026-12-15 · PM · A-QED-style bounded formal checks of the replay control (planner, dispatcher, AGU)
+
+**Model** (formal, bounded: SymbiYosys (yosys-0.33 tag) + Yosys 0.33 + ABC bmc3, symbolic inputs and timing (fairness: a stall lasts ≤ 1–2 cycles), not real-weight data; DUT = current `rtl/bs_planner.sv`, `bs_dispatch.sv`, `bs_agu.sv` unchanged, and the Run-22 versions (commit 04316ab) in `rtl_pre/`; planner at G = 8 / 16 instead of 128)
+- Decision (unattended): the Run-23/24 next item (A-QED response-bound check) as the main item; Stream-K imbalance moves to Run 26. Ubuntu Boolector (2013) cannot read smtbmc SMT2 and z3 4.8 was too slow, so ABC engines with `aigsmt none`; counterexamples replayed with `yosys-witness` + `yosys sim`.
+
+**Key numbers**
+- Current RTL, no violation [formal, bounded]: planner SAC + coverage + RB always-ready G = 8 / 2 groups depth 44 (31 s), G = 16 depth 56 (31 s); handshake + per-word SAC with back-pressure depth 32 (416 s); two-copy FC depth 18 (timeout 600 s); dispatcher D1–D5 + RB depth 48 (40 s); AGU A1–A5 depth 23 (timeout, bases < 2^31 and < 2^20).
+- Run-22 RTL [formal]: planner done + busy low while the last word is refused, 14-cycle trace in 4 s; dispatcher empty plan never finishes (RB), 48 cycles in 37 s. Planted faults 7 / 7 caught in 3–6 s (traces 7–15 cycles), each by the intended assertion.
+- ABC pdr (unbounded) on the planner: frame 13 after ≈ 2 min, did not converge.
+
+**Findings**
+1. Bounded formal checks find, in seconds, the two Run-22 bugs that 117 random runs never reached; the same harnesses pass on the current RTL.
+2. The interface contract planner → dispatcher → AGU (well-formed, maximal runs, every column once; each unit once and complete; every entry read once, ≤ 16 beats, no 4 KB crossing) is now written down as formal assumptions / guarantees (A-QED2 decomposition).
+3. BMC depth limits: full-matrix coverage only at reduced G; unbounded proofs need invariants.
+
+**Design changes** (A3 edited: version line, §10 Run-25 kit, §12; project and repo `docs/`): none to RTL or datapath.
+
+**New in this run:** A-QED2 (arXiv 2108.06081), G-QED (DAC 2023), AutoSVA (DAC 2021); SymbiYosys / ABC.
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** end-of-matrix imbalance (Stream-K split, `tb_engine +ATT`), then the top-K tracker RTL; G-QED for bs_ctrl in BACKLOG; Week-3 digest Sat 19 Dec PM.
+
+**Repo:** COMMIT_PLACEHOLDER
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-15_run25_formal_aqed/` (README.md, analyse.py, charts.py, vcd_rows.py, analysis.json, tables.md, R25_2_formal_results.png, cex_planner_pre.{vcd,json}, cex_dispatch_pre.vcd, `rtl_pre/` (Run-22 bs_planner / bs_dispatch / bs_agu / bs_ctrl), `formal/` (fv_planner.sv, fv_dispatch.sv, fv_agu.sv, *.sby, fvrun.sh, replay.sh, run_all.sh, run_extra.sh, results.txt))
+- tools: `tools/runs/r25_fig1.py`, `tools/report/figs_run25.json`
+- diagrams: `diagrams/daily/R25_1_AQED_Formal_Loop_F4.{drawio,png}`
+- reports: `research/reports/2026-12-15_Run25_PM_report.md`, `reports/BitSieve_Run25_2026-12-15_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-15_Run25_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 24 · 2026-12-15 · AM · RTL block 8 (bs_pcpi) + PicoRV32 firmware running real layers through bs_core
 
 **Model** (simulated: Icarus Verilog 12, `tb_soc` = new `rtl/bs_soc.sv` (PicoRV32 RV32I + PCPI from YosysHQ, 64 KB firmware BRAM, 4-bank 64 KB scratchpad, mailbox, Run-23 bs_core) with only the 4 HP ports modelled (Run-12 randomised AXI BFM, nominal, seed 7); firmware C (`fw/`, riscv64-unknown-elf-gcc 13.2 -march=rv32i); inputs real (Qwen3-0.6B weights × real activations, Run-19 real_mini, prompt 'en', last position, layers 0 / 13 / 27 at N3.0, 4 matrices packed in one DRAM image) and synthetic (CI layer); estimated: Yosys 0.33 synth_xilinx xcup, not Vivado)

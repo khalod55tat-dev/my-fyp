@@ -1,0 +1,57 @@
+ABC command line: "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 48 -v; write_cex -a engine_0/trace.aiw".
+Warning: The last 14 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 849/16/815. And =  16101. Lev =    32. ObjNums =  6939.
+Params: FramesMax = 48. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+4 + : Var =     393. Cla =      804. Conf =      0. Learn =      0.    0 MB   4 MB     0.05 sec
+5 + : Var =     735. Cla =     1317. Conf =     19. Learn =     17.    0 MB   4 MB     0.05 sec
+6 + : Var =    1256. Cla =     2696. Conf =    109. Learn =     96.    0 MB   4 MB     0.05 sec
+7 + : Var =    2283. Cla =     5583. Conf =    294. Learn =    266.    0 MB   4 MB     0.05 sec
+8 + : Var =    4026. Cla =    10639. Conf =    706. Learn =    665.    0 MB   4 MB     0.07 sec
+9 + : Var =    7243. Cla =    20135. Conf =   1540. Learn =   1487.    0 MB   5 MB     0.11 sec
+10 + : Var =   13629. Cla =    39257. Conf =   3304. Learn =   3239.    0 MB   6 MB     0.19 sec
+11 + : Var =   16529. Cla =    49443. Conf =   5965. Learn =   5888.    0 MB   6 MB     0.36 sec
+12 + : Var =   19471. Cla =    59811. Conf =  10671. Learn =   8590.    0 MB   7 MB     0.81 sec
+13 + : Var =   22453. Cla =    70359. Conf =  16185. Learn =  11720.    0 MB   9 MB     1.59 sec
+14 + : Var =   25483. Cla =    81115. Conf =  22412. Learn =  15428.    0 MB  10 MB     3.15 sec
+15 + : Var =   28559. Cla =    92068. Conf =  29479. Learn =  16311.    0 MB  10 MB     4.62 sec
+16 + : Var =   31682. Cla =   103221. Conf =  37674. Learn =  21047.    0 MB  11 MB     6.41 sec
+17 + : Var =   34840. Cla =   114520. Conf =  46952. Learn =  21893.    0 MB  13 MB     8.34 sec
+18 + : Var =   38038. Cla =   126002. Conf =  58749. Learn =  24305.    1 MB  14 MB    11.15 sec
+19 + : Var =   41269. Cla =   137596. Conf =  69879. Learn =  30184.    1 MB  15 MB    13.95 sec
+20 + : Var =   44533. Cla =   149295. Conf =  82538. Learn =  31674.    1 MB  17 MB    17.12 sec
+21 + : Var =   47826. Cla =   161106. Conf =  94056. Learn =  37256.    1 MB  19 MB    20.60 sec
+22 + : Var =   51134. Cla =   173012. Conf = 102116. Learn =  39069.    1 MB  22 MB    23.16 sec
+23 + : Var =   54442. Cla =   184953. Conf = 110653. Learn =  34988.    1 MB  22 MB    26.32 sec
+24 + : Var =   57750. Cla =   196895. Conf = 116395. Learn =  40719.    1 MB  25 MB    27.97 sec
+25 + : Var =   61058. Cla =   208837. Conf = 120723. Learn =  36698.    1 MB  24 MB    29.21 sec
+26 + : Var =   64366. Cla =   220779. Conf = 123953. Learn =  39917.    1 MB  25 MB    30.17 sec
+27 + : Var =   67674. Cla =   232721. Conf = 125879. Learn =  41832.    1 MB  26 MB    31.06 sec
+28 + : Var =   70982. Cla =   244663. Conf = 127002. Learn =  42944.    1 MB  27 MB    31.62 sec
+29 + : Var =   74290. Cla =   256605. Conf = 127733. Learn =  43664.    1 MB  28 MB    32.09 sec
+30 + : Var =   77598. Cla =   268547. Conf = 128429. Learn =  36694.    1 MB  26 MB    32.43 sec
+31 + : Var =   80906. Cla =   280489. Conf = 128845. Learn =  37102.    1 MB  27 MB    32.69 sec
+32 + : Var =   84214. Cla =   292431. Conf = 128935. Learn =  37187.    1 MB  27 MB    32.79 sec
+33 + : Var =   87522. Cla =   304373. Conf = 129077. Learn =  37321.    1 MB  27 MB    32.92 sec
+34 + : Var =   90830. Cla =   316315. Conf = 129224. Learn =  37462.    1 MB  29 MB    33.03 sec
+35 + : Var =   94138. Cla =   328257. Conf = 129359. Learn =  37591.    1 MB  29 MB    33.14 sec
+36 + : Var =   97446. Cla =   340199. Conf = 129590. Learn =  37816.    1 MB  29 MB    33.28 sec
+37 + : Var =  100754. Cla =   352141. Conf = 129681. Learn =  37899.    1 MB  35 MB    33.38 sec
+38 + : Var =  104062. Cla =   364083. Conf = 129807. Learn =  38013.    1 MB  36 MB    33.53 sec
+39 + : Var =  107370. Cla =   376025. Conf = 129908. Learn =  38102.    1 MB  36 MB    33.67 sec
+40 + : Var =  110678. Cla =   387967. Conf = 130021. Learn =  38207.    1 MB  37 MB    33.78 sec
+41 + : Var =  113986. Cla =   399909. Conf = 130094. Learn =  38274.    1 MB  37 MB    33.90 sec
+42 + : Var =  117294. Cla =   411851. Conf = 130171. Learn =  38346.    1 MB  37 MB    33.98 sec
+43 + : Var =  120602. Cla =   423793. Conf = 130323. Learn =  38488.    1 MB  39 MB    34.14 sec
+44 + : Var =  123910. Cla =   435735. Conf = 130422. Learn =  38580.    1 MB  39 MB    34.24 sec
+45 + : Var =  127218. Cla =   447677. Conf = 130538. Learn =  38689.    1 MB  39 MB    34.43 sec
+46 + : Var =  130526. Cla =   459619. Conf = 130654. Learn =  38799.    1 MB  40 MB    34.58 sec
+47 + : Var =  133839. Cla =   471567. Conf = 132415. Learn =  40553.    1 MB  42 MB    35.40 sec
+Runtime:  CNF = 0.2 sec (0.6 %)  UNSAT = 35.1 sec (99.2 %)  SAT = 0.0 sec (0.0 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 18  Vars = 133839  Used = 90151 (67.36 %)
+Buffs = 64079. Dups = 0.   Hash hits = 6102.  Hash misses = 101489.  UniProps = 0.
+No output asserted in 48 frames. Resource limit reached (conf limit 0). Time =    35.42 sec
+Counter-example is not available.

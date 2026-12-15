@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-12-15T13:47:42" hostname="vm" package="fv_planner" id="0" name="fc" tests="1" errors="0" failures="1" time="4" skipped="0">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="TIMEOUT"/>
+</properties>
+<testcase classname="fc" name="fc" time="4">
+<failure type="assert" message="TIMEOUT" />
+</testcase>
+<system-out>SBY 13:37:40 [fv_planner_fc] Removing directory '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_fc'.
+SBY 13:37:40 [fv_planner_fc] Copy '/home/claude/my-fyp/rtl/bs_planner.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_fc/src/bs_planner.sv'.
+SBY 13:37:40 [fv_planner_fc] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/rtl_pre/bs_planner.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_fc/src/bs_planner_pre.sv'.
+SBY 13:37:40 [fv_planner_fc] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_fc/src/fv_planner.sv'.
+SBY 13:37:40 [fv_planner_fc] engine_0: abc bmc3
+SBY 13:37:40 [fv_planner_fc] base: starting process &quot;cd fv_planner_fc/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 13:37:40 [fv_planner_fc] base: Warning: Replacing memory \hiv with list of registers. See fv_planner.sv:74
+SBY 13:37:40 [fv_planner_fc] base: Warning: Replacing memory \nsk with list of registers. See fv_planner.sv:76, fv_planner.sv:73
+SBY 13:37:41 [fv_planner_fc] base: finished (returncode=0)
+SBY 13:37:41 [fv_planner_fc] prep: starting process &quot;cd fv_planner_fc/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 13:37:41 [fv_planner_fc] prep: finished (returncode=0)
+SBY 13:37:41 [fv_planner_fc] aig: starting process &quot;cd fv_planner_fc/model; yosys -ql design_aiger.log design_aiger.ys&quot;
+SBY 13:37:44 [fv_planner_fc] aig: finished (returncode=0)
+SBY 13:37:44 [fv_planner_fc] engine_0: starting process &quot;cd fv_planner_fc; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 28 -v; write_cex -a engine_0/trace.aiw'&quot;
+SBY 13:37:45 [fv_planner_fc] engine_0: ABC command line: &quot;read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 28 -v; write_cex -a engine_0/trace.aiw&quot;.
+SBY 13:37:45 [fv_planner_fc] engine_0: Warning: The last 42 outputs are interpreted as constraints.
+SBY 13:37:45 [fv_planner_fc] engine_0: Running &quot;bmc3&quot;. PI/PO/Reg = 808/37/716. And =  11901. Lev =    50. ObjNums =  5907.
+SBY 13:37:45 [fv_planner_fc] engine_0: Params: FramesMax = 28. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 13:37:45 [fv_planner_fc] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 4 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 5 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 6 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 7 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 8 + : Var =     997. Cla =     1876. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 9 + : Var =    1896. Cla =     4028. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 10 + : Var =    4647. Cla =     9877. Conf =    202. Learn =    187.    0 MB   4 MB     0.04 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 11 + : Var =    6975. Cla =    16982. Conf =   1468. Learn =   1433.    0 MB   5 MB     0.08 sec
+SBY 13:37:45 [fv_planner_fc] engine_0: 12 + : Var =    9366. Cla =    24523. Conf =   6038. Learn =   5972.    0 MB   5 MB     0.31 sec
+SBY 13:37:46 [fv_planner_fc] engine_0: 13 + : Var =   11855. Cla =    32513. Conf =  24039. Learn =  13318.    0 MB   7 MB     1.81 sec
+SBY 13:37:53 [fv_planner_fc] engine_0: 14 + : Var =   14458. Cla =    40939. Conf =  71741. Learn =  27077.    0 MB  12 MB     8.29 sec
+SBY 13:38:21 [fv_planner_fc] engine_0: 15 + : Var =   17160. Cla =    49738. Conf = 221083. Learn =  52260.    0 MB  19 MB    35.60 sec
+SBY 13:39:13 [fv_planner_fc] engine_0: 16 + : Var =   19956. Cla =    58880. Conf = 439282. Learn =  64511.    0 MB  24 MB    87.12 sec
+SBY 13:40:51 [fv_planner_fc] engine_0: 17 + : Var =   22834. Cla =    68219. Conf = 776889. Learn =  91475.    0 MB  35 MB   183.61 sec
+SBY 13:44:03 [fv_planner_fc] engine_0: 18 + : Var =   25783. Cla =    77790. Conf =1316435. Learn =  83398.    0 MB  29 MB   374.25 sec
+SBY 13:47:42 [fv_planner_fc] Reached TIMEOUT (600 seconds). Terminating all subprocesses.
+SBY 13:47:42 [fv_planner_fc] engine_0: terminating process
+SBY 13:47:42 [fv_planner_fc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:10:01 (601)
+SBY 13:47:42 [fv_planner_fc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:04 (4)
+SBY 13:47:42 [fv_planner_fc] summary: engine_0 (abc bmc3) did not return a status
+SBY 13:47:42 [fv_planner_fc] summary: engine_0 did not produce any traces
+SBY 13:47:42 [fv_planner_fc] DONE (TIMEOUT, rc=8)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

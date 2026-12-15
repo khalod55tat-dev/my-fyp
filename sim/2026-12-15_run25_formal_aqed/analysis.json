@@ -1,0 +1,208 @@
+{
+ "fv_planner_f2": {
+  "status": "FAIL",
+  "seconds": 3,
+  "cex_steps": 15,
+  "failed": [
+   {
+    "ref": "fv_planner.sv:221",
+    "assert": "assert(lastcnt == ((nne != 0) ? 1 : 0));"
+   }
+  ],
+  "block": "planner",
+  "what": "FAULT 2: 'last' flag never set",
+  "expected": "FAIL",
+  "as_expected": true
+ },
+ "fv_planner_f1": {
+  "status": "FAIL",
+  "seconds": 4,
+  "cex_steps": 14,
+  "failed": [
+   {
+    "ref": "fv_planner.sv:207",
+    "assert": "assert((ghi & rmask) == rmask);                      // N1: hi columns only"
+   }
+  ],
+  "block": "planner",
+  "what": "FAULT 1: theta merge applied to N1 runs",
+  "expected": "FAIL",
+  "as_expected": true
+ },
+ "fv_planner_f3": {
+  "status": "FAIL",
+  "seconds": 3,
+  "cex_steps": 13,
+  "failed": [
+   {
+    "ref": "fv_planner.sv:230",
+    "assert": "if (done_a) assert((wa != 0 || fa) == (nne != 0));"
+   }
+  ],
+  "block": "planner",
+  "what": "FAULT 3: SC entry for an empty group",
+  "expected": "FAIL",
+  "as_expected": true
+ },
+ "fv_planner_bp_pre": {
+  "status": "FAIL",
+  "seconds": 4,
+  "cex_steps": 14,
+  "failed": [
+   {
+    "ref": "fv_planner.sv:188",
+    "assert": "if (dna != 0) begin assert(!p_valid_a); assert(!busy_a); end"
+   },
+   {
+    "ref": "fv_planner.sv:220",
+    "assert": "assert(gecnt == nne);"
+   },
+   {
+    "ref": "fv_planner.sv:221",
+    "assert": "assert(lastcnt == ((nne != 0) ? 1 : 0));"
+   },
+   {
+    "ref": "fv_planner.sv:223",
+    "assert": "assert(geq == (gne[qg] ? 1 : 0));"
+   }
+  ],
+  "block": "planner",
+  "what": "Run-22 snapshot (before the Astra port), back-pressure",
+  "expected": "FAIL",
+  "as_expected": true
+ },
+ "fv_dispatch_f5": {
+  "status": "FAIL",
+  "seconds": 4,
+  "cex_steps": 7,
+  "failed": [
+   {
+    "ref": "fv_dispatch.sv:146",
+    "assert": "assert(g_noff == (tmul(g_tau, {16'd0, d_in}) << 9));   // tau * d_in * 512"
+   }
+  ],
+  "block": "dispatcher",
+  "what": "FAULT 5: N0/N1 tile offset d_in*256",
+  "expected": "FAIL",
+  "as_expected": true
+ },
+ "fv_agu_f1": {
+  "status": "FAIL",
+  "seconds": 4,
+  "cex_steps": 9,
+  "failed": [
+   {
+    "ref": "fv_agu.sv:164",
+    "assert": "assert({1'b0, araddr[11:0]} + {8'd0, nb, 4'd0} <= 13'd4096);"
+   }
+  ],
+  "block": "AGU",
+  "what": "FAULT 1: no 4 KB split",
+  "expected": "FAIL",
+  "as_expected": true
+ },
+ "fv_agu_f2": {
+  "status": "FAIL",
+  "seconds": 3,
+  "cex_steps": 9,
+  "failed": [
+   {
+    "ref": "fv_agu.sv:168",
+    "assert": "assert(araddr[31:0] == ea);"
+   }
+  ],
+  "block": "AGU",
+  "what": "FAULT 2: N1 entries use the N0 base",
+  "expected": "FAIL",
+  "as_expected": true
+ },
+ "fv_agu_f3": {
+  "status": "FAIL",
+  "seconds": 6,
+  "cex_steps": 9,
+  "failed": [
+   {
+    "ref": "fv_agu.sv:174",
+    "assert": "assert(tq_tag[25] == unit_last_read);"
+   }
+  ],
+  "block": "AGU",
+  "what": "FAULT 3: unit_end tag on the entry's first read",
+  "expected": "FAIL",
+  "as_expected": true
+ },
+ "fv_dispatch_pre": {
+  "status": "FAIL",
+  "seconds": 37,
+  "cex_steps": 48,
+  "failed": [
+   {
+    "ref": "fv_dispatch.sv:158",
+    "assert": "if (cyc >= BOUND) assert(dn == 1);"
+   }
+  ],
+  "block": "dispatcher",
+  "what": "Run-22 snapshot (no plan_empty input)",
+  "expected": "FAIL",
+  "as_expected": true
+ },
+ "fv_planner_sac": {
+  "status": "PASS",
+  "seconds": 31,
+  "block": "planner",
+  "what": "SAC + completeness + RB, always ready (G = 8, 1-2 groups)",
+  "expected": "PASS",
+  "as_expected": true
+ },
+ "fv_dispatch_main": {
+  "status": "PASS",
+  "seconds": 40,
+  "block": "dispatcher",
+  "what": "D1-D5 + RB (S = 4, MAXU = 32, 0-3 units, 1-3 tiles)",
+  "expected": "PASS",
+  "as_expected": true
+ },
+ "fv_planner_bp": {
+  "status": "PASS",
+  "seconds": 416,
+  "block": "planner",
+  "what": "handshake + per-word SAC under free back-pressure",
+  "expected": "PASS",
+  "as_expected": true
+ },
+ "fv_agu_main": {
+  "status": "BOUNDED",
+  "seconds": 601,
+  "frames": 23,
+  "block": "AGU",
+  "what": "A1-A5 + RB (OUT = 16, PF = 0, 1-2 units of 1-2 entries)",
+  "expected": "PASS",
+  "as_expected": true
+ },
+ "fv_planner_fc": {
+  "status": "BOUNDED",
+  "seconds": 602,
+  "frames": 18,
+  "block": "planner",
+  "what": "functional consistency, 2 copies, independent back-pressure",
+  "expected": "PASS",
+  "as_expected": true
+ },
+ "fv_agu_main20": {
+  "status": "BOUNDED",
+  "seconds": 602,
+  "frames": 23,
+  "block": "AGU",
+  "what": "A1-A5, bases < 2^20 (faster solver, same logic)",
+  "expected": "PASS",
+  "as_expected": true
+ },
+ "fv_planner_sac16": {
+  "status": "PASS",
+  "seconds": 31,
+  "block": "planner",
+  "what": "SAC + completeness + RB, always ready (G = 16, 1 group)",
+  "expected": "PASS",
+  "as_expected": true
+ }
+}

@@ -1,0 +1,46 @@
+SBY 13:30:18 [fv_agu_main] Removing directory '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_agu_main'.
+SBY 13:30:18 [fv_agu_main] Copy '/home/claude/my-fyp/rtl/bs_agu.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_agu_main/src/bs_agu.sv'.
+SBY 13:30:18 [fv_agu_main] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_agu.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_agu_main/src/fv_agu.sv'.
+SBY 13:30:18 [fv_agu_main] engine_0: abc bmc3
+SBY 13:30:18 [fv_agu_main] base: starting process "cd fv_agu_main/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 13:30:18 [fv_agu_main] base: finished (returncode=0)
+SBY 13:30:18 [fv_agu_main] prep: starting process "cd fv_agu_main/model; yosys -ql design_prep.log design_prep.ys"
+SBY 13:30:18 [fv_agu_main] prep: finished (returncode=0)
+SBY 13:30:18 [fv_agu_main] aig: starting process "cd fv_agu_main/model; yosys -ql design_aiger.log design_aiger.ys"
+SBY 13:30:21 [fv_agu_main] aig: finished (returncode=0)
+SBY 13:30:21 [fv_agu_main] engine_0: starting process "cd fv_agu_main; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 60 -v; write_cex -a engine_0/trace.aiw'"
+SBY 13:30:21 [fv_agu_main] engine_0: ABC command line: "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 60 -v; write_cex -a engine_0/trace.aiw".
+SBY 13:30:21 [fv_agu_main] engine_0: Warning: The last 51 outputs are interpreted as constraints.
+SBY 13:30:21 [fv_agu_main] engine_0: Running "bmc3". PI/PO/Reg = 763/21/680. And =  12180. Lev =    59. ObjNums =  6039.
+SBY 13:30:21 [fv_agu_main] engine_0: Params: FramesMax = 60. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 13:30:21 [fv_agu_main] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:30:21 [fv_agu_main] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:30:21 [fv_agu_main] engine_0: 2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:30:21 [fv_agu_main] engine_0: 3 + : Var =    3236. Cla =     9151. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:30:21 [fv_agu_main] engine_0: 4 + : Var =    4045. Cla =    10809. Conf =      3. Learn =      2.    0 MB   4 MB     0.03 sec
+SBY 13:30:21 [fv_agu_main] engine_0: 5 + : Var =    5843. Cla =    16289. Conf =     12. Learn =      7.    0 MB   4 MB     0.03 sec
+SBY 13:30:21 [fv_agu_main] engine_0: 6 + : Var =    8531. Cla =    24454. Conf =     39. Learn =     28.    0 MB   5 MB     0.03 sec
+SBY 13:30:21 [fv_agu_main] engine_0: 7 + : Var =   11407. Cla =    34001. Conf =     65. Learn =     50.    0 MB   5 MB     0.04 sec
+SBY 13:30:21 [fv_agu_main] engine_0: 8 + : Var =   14336. Cla =    43802. Conf =   3502. Learn =   3473.    0 MB   6 MB     0.11 sec
+SBY 13:30:22 [fv_agu_main] engine_0: 9 + : Var =   17303. Cla =    53756. Conf =  11018. Learn =   9005.    0 MB   7 MB     0.31 sec
+SBY 13:30:22 [fv_agu_main] engine_0: 10 + : Var =   20295. Cla =    63826. Conf =  21055. Learn =  13826.    0 MB   9 MB     0.65 sec
+SBY 13:30:22 [fv_agu_main] engine_0: 11 + : Var =   23299. Cla =    73943. Conf =  28546. Learn =  14461.    0 MB   9 MB     0.92 sec
+SBY 13:30:22 [fv_agu_main] engine_0: 12 + : Var =   26313. Cla =    84095. Conf =  33574. Learn =  19472.    0 MB  11 MB     1.12 sec
+SBY 13:30:23 [fv_agu_main] engine_0: 13 + : Var =   29341. Cla =    94297. Conf =  36065. Learn =  17852.    0 MB  11 MB     1.32 sec
+SBY 13:30:23 [fv_agu_main] engine_0: 14 + : Var =   32377. Cla =   104529. Conf =  39508. Learn =  21278.    0 MB  12 MB     1.72 sec
+SBY 13:30:25 [fv_agu_main] engine_0: 15 + : Var =   35428. Cla =   114815. Conf =  56021. Learn =  23562.    0 MB  14 MB     3.29 sec
+SBY 13:30:28 [fv_agu_main] engine_0: 16 + : Var =   38488. Cla =   125135. Conf =  95382. Learn =  31266.    0 MB  16 MB     6.19 sec
+SBY 13:30:34 [fv_agu_main] engine_0: 17 + : Var =   41550. Cla =   135467. Conf = 179662. Learn =  44307.    0 MB  19 MB    12.63 sec
+SBY 13:30:47 [fv_agu_main] engine_0: 18 + : Var =   44612. Cla =   145799. Conf = 302032. Learn =  65702.    0 MB  25 MB    25.83 sec
+SBY 13:31:03 [fv_agu_main] engine_0: 19 + : Var =   47674. Cla =   156131. Conf = 455124. Learn =  65860.    0 MB  25 MB    41.63 sec
+SBY 13:31:39 [fv_agu_main] engine_0: 20 + : Var =   50736. Cla =   166463. Conf = 729365. Learn =  85451.    0 MB  34 MB    76.93 sec
+SBY 13:33:17 [fv_agu_main] engine_0: 21 + : Var =   53798. Cla =   176795. Conf =1321560. Learn =  96458.    1 MB  37 MB   174.01 sec
+SBY 13:36:28 [fv_agu_main] engine_0: 22 + : Var =   56860. Cla =   187127. Conf =2297110. Learn = 126806.    1 MB  48 MB   363.14 sec
+SBY 13:40:14 [fv_agu_main] engine_0: 23 + : Var =   59922. Cla =   197459. Conf =3340047. Learn = 142863.    1 MB  52 MB   587.64 sec
+SBY 13:40:19 [fv_agu_main] Reached TIMEOUT (600 seconds). Terminating all subprocesses.
+SBY 13:40:19 [fv_agu_main] engine_0: terminating process
+SBY 13:40:19 [fv_agu_main] summary: Elapsed clock time [H:MM:SS (secs)]: 0:10:01 (601)
+SBY 13:40:19 [fv_agu_main] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:03 (3)
+SBY 13:40:19 [fv_agu_main] summary: engine_0 (abc bmc3) did not return a status
+SBY 13:40:19 [fv_agu_main] summary: engine_0 did not produce any traces
+SBY 13:40:19 [fv_agu_main] DONE (TIMEOUT, rc=8)

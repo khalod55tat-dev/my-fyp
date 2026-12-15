@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-12-15T13:30:04" hostname="vm" package="fv_dispatch" id="0" name="pre" tests="1" errors="0" failures="1" time="35" skipped="0">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="FAIL"/>
+</properties>
+<testcase classname="pre" name="pre" time="35">
+<failure type="assert" message="FAIL" />
+</testcase>
+<system-out>SBY 13:29:27 [fv_dispatch_pre] Removing directory '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch_pre'.
+SBY 13:29:27 [fv_dispatch_pre] Copy '/home/claude/my-fyp/rtl/bs_dispatch.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch_pre/src/bs_dispatch.sv'.
+SBY 13:29:27 [fv_dispatch_pre] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/rtl_pre/bs_dispatch.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch_pre/src/bs_dispatch_pre.sv'.
+SBY 13:29:27 [fv_dispatch_pre] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch_pre/src/fv_dispatch.sv'.
+SBY 13:29:27 [fv_dispatch_pre] engine_0: abc bmc3
+SBY 13:29:27 [fv_dispatch_pre] base: starting process &quot;cd fv_dispatch_pre/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 13:29:27 [fv_dispatch_pre] base: Warning: Replacing memory \lb with list of registers. See fv_dispatch.sv:100
+SBY 13:29:27 [fv_dispatch_pre] base: Warning: Replacing memory \ut with list of registers. See bs_dispatch_pre.sv:84
+SBY 13:29:27 [fv_dispatch_pre] base: finished (returncode=0)
+SBY 13:29:27 [fv_dispatch_pre] prep: starting process &quot;cd fv_dispatch_pre/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 13:29:28 [fv_dispatch_pre] prep: finished (returncode=0)
+SBY 13:29:28 [fv_dispatch_pre] aig: starting process &quot;cd fv_dispatch_pre/model; yosys -ql design_aiger.log design_aiger.ys&quot;
+SBY 13:29:31 [fv_dispatch_pre] aig: finished (returncode=0)
+SBY 13:29:31 [fv_dispatch_pre] engine_0: starting process &quot;cd fv_dispatch_pre; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 48 -v; write_cex -a engine_0/trace.aiw'&quot;
+SBY 13:29:31 [fv_dispatch_pre] engine_0: ABC command line: &quot;read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 48 -v; write_cex -a engine_0/trace.aiw&quot;.
+SBY 13:29:31 [fv_dispatch_pre] engine_0: Warning: The last 14 outputs are interpreted as constraints.
+SBY 13:29:31 [fv_dispatch_pre] engine_0: Running &quot;bmc3&quot;. PI/PO/Reg = 814/16/781. And =  15316. Lev =    32. ObjNums =  6639.
+SBY 13:29:31 [fv_dispatch_pre] engine_0: Params: FramesMax = 48. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 4 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 5 + : Var =     671. Cla =     1190. Conf =      9. Learn =      8.    0 MB   4 MB     0.04 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 6 + : Var =    1127. Cla =     2333. Conf =     89. Learn =     78.    0 MB   4 MB     0.04 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 7 + : Var =    2082. Cla =     4980. Conf =    228. Learn =    207.    0 MB   4 MB     0.05 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 8 + : Var =    3685. Cla =     9582. Conf =    669. Learn =    637.    0 MB   4 MB     0.06 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 9 + : Var =    6609. Cla =    18123. Conf =   1513. Learn =   1470.    0 MB   5 MB     0.10 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 10 + : Var =   12373. Cla =    35199. Conf =   3277. Learn =   3220.    0 MB   6 MB     0.20 sec
+SBY 13:29:31 [fv_dispatch_pre] engine_0: 11 + : Var =   15114. Cla =    44755. Conf =   5935. Learn =   5867.    0 MB   6 MB     0.41 sec
+SBY 13:29:32 [fv_dispatch_pre] engine_0: 12 + : Var =   17897. Cla =    54496. Conf =   9866. Learn =   9787.    0 MB   7 MB     0.83 sec
+SBY 13:29:32 [fv_dispatch_pre] engine_0: 13 + : Var =   20721. Cla =    64419. Conf =  14887. Learn =  10429.    0 MB   8 MB     1.60 sec
+SBY 13:29:33 [fv_dispatch_pre] engine_0: 14 + : Var =   23593. Cla =    74547. Conf =  19562. Learn =  12432.    0 MB   9 MB     2.54 sec
+SBY 13:29:35 [fv_dispatch_pre] engine_0: 15 + : Var =   26511. Cla =    84871. Conf =  26447. Learn =  16607.    0 MB  10 MB     4.27 sec
+SBY 13:29:37 [fv_dispatch_pre] engine_0: 16 + : Var =   29476. Cla =    95398. Conf =  35432. Learn =  18957.    0 MB  11 MB     6.18 sec
+SBY 13:29:39 [fv_dispatch_pre] engine_0: 17 + : Var =   32476. Cla =   106072. Conf =  44033. Learn =  23818.    0 MB  14 MB     8.20 sec
+SBY 13:29:42 [fv_dispatch_pre] engine_0: 18 + : Var =   35511. Cla =   116923. Conf =  54188. Learn =  25269.    0 MB  14 MB    10.44 sec
+SBY 13:29:44 [fv_dispatch_pre] engine_0: 19 + : Var =   38579. Cla =   127897. Conf =  63711. Learn =  20124.    1 MB  13 MB    12.89 sec
+SBY 13:29:47 [fv_dispatch_pre] engine_0: 20 + : Var =   41680. Cla =   138998. Conf =  75920. Learn =  25906.    1 MB  15 MB    15.21 sec
+SBY 13:29:49 [fv_dispatch_pre] engine_0: 21 + : Var =   44810. Cla =   150204. Conf =  85646. Learn =  28793.    1 MB  17 MB    17.62 sec
+SBY 13:29:51 [fv_dispatch_pre] engine_0: 22 + : Var =   47956. Cla =   161497. Conf =  91068. Learn =  34204.    1 MB  18 MB    19.08 sec
+SBY 13:29:52 [fv_dispatch_pre] engine_0: 23 + : Var =   51102. Cla =   172824. Conf =  96340. Learn =  32650.    1 MB  20 MB    20.52 sec
+SBY 13:29:54 [fv_dispatch_pre] engine_0: 24 + : Var =   54248. Cla =   184152. Conf = 101862. Learn =  31765.    1 MB  21 MB    22.35 sec
+SBY 13:29:55 [fv_dispatch_pre] engine_0: 25 + : Var =   57394. Cla =   195480. Conf = 106643. Learn =  36535.    1 MB  23 MB    23.96 sec
+SBY 13:29:57 [fv_dispatch_pre] engine_0: 26 + : Var =   60540. Cla =   206808. Conf = 110680. Learn =  30846.    1 MB  21 MB    25.27 sec
+SBY 13:29:58 [fv_dispatch_pre] engine_0: 27 + : Var =   63686. Cla =   218136. Conf = 113546. Learn =  33701.    1 MB  23 MB    26.64 sec
+SBY 13:30:00 [fv_dispatch_pre] engine_0: 28 + : Var =   66832. Cla =   229464. Conf = 117034. Learn =  37178.    1 MB  24 MB    28.26 sec
+SBY 13:30:01 [fv_dispatch_pre] engine_0: 29 + : Var =   69978. Cla =   240792. Conf = 119700. Learn =  39833.    1 MB  25 MB    29.35 sec
+SBY 13:30:02 [fv_dispatch_pre] engine_0: 30 + : Var =   73124. Cla =   252120. Conf = 122003. Learn =  34567.    1 MB  25 MB    30.79 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 31 + : Var =   76270. Cla =   263448. Conf = 122431. Learn =  34992.    1 MB  25 MB    30.96 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 32 + : Var =   79416. Cla =   274776. Conf = 122689. Learn =  35247.    1 MB  25 MB    31.06 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 33 + : Var =   82562. Cla =   286104. Conf = 122826. Learn =  35381.    1 MB  26 MB    31.13 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 34 + : Var =   85708. Cla =   297432. Conf = 123028. Learn =  35580.    1 MB  27 MB    31.18 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 35 + : Var =   88854. Cla =   308760. Conf = 123144. Learn =  35693.    1 MB  27 MB    31.23 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 36 + : Var =   92000. Cla =   320088. Conf = 123369. Learn =  35915.    1 MB  29 MB    31.29 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 37 + : Var =   95146. Cla =   331416. Conf = 123562. Learn =  36105.    1 MB  29 MB    31.36 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 38 + : Var =   98292. Cla =   342744. Conf = 123729. Learn =  36269.    1 MB  29 MB    31.42 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 39 + : Var =  101438. Cla =   354072. Conf = 123865. Learn =  36402.    1 MB  36 MB    31.47 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 40 + : Var =  104584. Cla =   365400. Conf = 123984. Learn =  36518.    1 MB  36 MB    31.53 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 41 + : Var =  107730. Cla =   376728. Conf = 124136. Learn =  36667.    1 MB  36 MB    31.60 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 42 + : Var =  110876. Cla =   388056. Conf = 124249. Learn =  36777.    1 MB  37 MB    31.67 sec
+SBY 13:30:03 [fv_dispatch_pre] engine_0: 43 + : Var =  114022. Cla =   399384. Conf = 124356. Learn =  36881.    1 MB  37 MB    31.73 sec
+SBY 13:30:04 [fv_dispatch_pre] engine_0: 44 + : Var =  117168. Cla =   410712. Conf = 124492. Learn =  37014.    1 MB  37 MB    31.82 sec
+SBY 13:30:04 [fv_dispatch_pre] engine_0: 45 + : Var =  120314. Cla =   422040. Conf = 124636. Learn =  37155.    1 MB  39 MB    31.90 sec
+SBY 13:30:04 [fv_dispatch_pre] engine_0: 46 + : Var =  123460. Cla =   433368. Conf = 124749. Learn =  37265.    1 MB  39 MB    31.97 sec
+SBY 13:30:04 [fv_dispatch_pre] engine_0: 47 + : Var =  126611. Cla =   444702. Conf = 124957. Learn =  37470.    1 MB  39 MB    32.06 sec
+SBY 13:30:04 [fv_dispatch_pre] engine_0: Runtime:  CNF = 0.2 sec (0.6 %)  UNSAT = 31.8 sec (99.1 %)  SAT = 0.0 sec (0.1 %)  UNDEC = 0.0 sec (0.0 %)
+SBY 13:30:04 [fv_dispatch_pre] engine_0: LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 17  Vars = 126611  Used = 126611 (100.00 %)
+SBY 13:30:04 [fv_dispatch_pre] engine_0: Buffs = 60999. Dups = 0.   Hash hits = 6076.  Hash misses = 95827.  UniProps = 0.
+SBY 13:30:04 [fv_dispatch_pre] engine_0: Output 15 of miter &quot;model/design_aiger&quot; was asserted in frame 47. Time =    32.07 sec
+SBY 13:30:04 [fv_dispatch_pre] engine_0: finished (returncode=0)
+SBY 13:30:04 [fv_dispatch_pre] engine_0: Status returned by engine: FAIL
+SBY 13:30:04 [fv_dispatch_pre] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:36 (36)
+SBY 13:30:04 [fv_dispatch_pre] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:35 (35)
+SBY 13:30:04 [fv_dispatch_pre] summary: engine_0 (abc bmc3) returned FAIL
+SBY 13:30:04 [fv_dispatch_pre] summary: engine_0 did not produce any traces
+SBY 13:30:04 [fv_dispatch_pre] DONE (FAIL, rc=2)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

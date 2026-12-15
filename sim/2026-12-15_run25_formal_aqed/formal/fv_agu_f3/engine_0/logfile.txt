@@ -1,0 +1,17 @@
+ABC command line: "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 60 -v; write_cex -a engine_0/trace.aiw".
+Warning: The last 51 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 763/21/680. And =  12180. Lev =    59. ObjNums =  6037.
+Params: FramesMax = 60. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+3 + : Var =    3236. Cla =     9155. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+4 + : Var =    4045. Cla =    10813. Conf =      3. Learn =      2.    0 MB   4 MB     0.04 sec
+5 + : Var =    5843. Cla =    16295. Conf =     12. Learn =      7.    0 MB   4 MB     0.05 sec
+6 + : Var =    8531. Cla =    24463. Conf =     39. Learn =     28.    0 MB   5 MB     0.05 sec
+7 + : Var =   11406. Cla =    34009. Conf =     65. Learn =     50.    0 MB   5 MB     0.06 sec
+8 + : Var =   14153. Cla =    43314. Conf =   3952. Learn =   3929.    0 MB   6 MB     0.18 sec
+Runtime:  CNF = 0.0 sec (9.5 %)  UNSAT = 0.1 sec (65.8 %)  SAT = 0.0 sec (3.0 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 14153  Used = 14153 (100.00 %)
+Buffs = 5889. Dups = 0.   Hash hits = 3314.  Hash misses = 10219.  UniProps = 0.
+Output 11 of miter "model/design_aiger" was asserted in frame 8. Time =     0.18 sec

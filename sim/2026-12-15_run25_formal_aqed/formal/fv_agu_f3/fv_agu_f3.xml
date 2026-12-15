@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-12-15T13:29:47" hostname="vm" package="fv_agu" id="0" name="f3" tests="1" errors="0" failures="1" time="5" skipped="0">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="FAIL"/>
+</properties>
+<testcase classname="f3" name="f3" time="5">
+<failure type="assert" message="FAIL" />
+</testcase>
+<system-out>SBY 13:29:41 [fv_agu_f3] Removing directory '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_agu_f3'.
+SBY 13:29:41 [fv_agu_f3] Copy '/home/claude/my-fyp/rtl/bs_agu.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_agu_f3/src/bs_agu.sv'.
+SBY 13:29:41 [fv_agu_f3] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_agu.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_agu_f3/src/fv_agu.sv'.
+SBY 13:29:41 [fv_agu_f3] engine_0: abc bmc3
+SBY 13:29:41 [fv_agu_f3] base: starting process &quot;cd fv_agu_f3/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 13:29:42 [fv_agu_f3] base: finished (returncode=0)
+SBY 13:29:42 [fv_agu_f3] prep: starting process &quot;cd fv_agu_f3/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 13:29:42 [fv_agu_f3] prep: finished (returncode=0)
+SBY 13:29:42 [fv_agu_f3] aig: starting process &quot;cd fv_agu_f3/model; yosys -ql design_aiger.log design_aiger.ys&quot;
+SBY 13:29:46 [fv_agu_f3] aig: finished (returncode=0)
+SBY 13:29:46 [fv_agu_f3] engine_0: starting process &quot;cd fv_agu_f3; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 60 -v; write_cex -a engine_0/trace.aiw'&quot;
+SBY 13:29:46 [fv_agu_f3] engine_0: ABC command line: &quot;read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 60 -v; write_cex -a engine_0/trace.aiw&quot;.
+SBY 13:29:46 [fv_agu_f3] engine_0: Warning: The last 51 outputs are interpreted as constraints.
+SBY 13:29:46 [fv_agu_f3] engine_0: Running &quot;bmc3&quot;. PI/PO/Reg = 763/21/680. And =  12180. Lev =    59. ObjNums =  6037.
+SBY 13:29:46 [fv_agu_f3] engine_0: Params: FramesMax = 60. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 13:29:46 [fv_agu_f3] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:46 [fv_agu_f3] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:46 [fv_agu_f3] engine_0: 2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:46 [fv_agu_f3] engine_0: 3 + : Var =    3236. Cla =     9155. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:46 [fv_agu_f3] engine_0: 4 + : Var =    4045. Cla =    10813. Conf =      3. Learn =      2.    0 MB   4 MB     0.04 sec
+SBY 13:29:46 [fv_agu_f3] engine_0: 5 + : Var =    5843. Cla =    16295. Conf =     12. Learn =      7.    0 MB   4 MB     0.05 sec
+SBY 13:29:46 [fv_agu_f3] engine_0: 6 + : Var =    8531. Cla =    24463. Conf =     39. Learn =     28.    0 MB   5 MB     0.05 sec
+SBY 13:29:46 [fv_agu_f3] engine_0: 7 + : Var =   11406. Cla =    34009. Conf =     65. Learn =     50.    0 MB   5 MB     0.06 sec
+SBY 13:29:47 [fv_agu_f3] engine_0: 8 + : Var =   14153. Cla =    43314. Conf =   3952. Learn =   3929.    0 MB   6 MB     0.18 sec
+SBY 13:29:47 [fv_agu_f3] engine_0: Runtime:  CNF = 0.0 sec (9.5 %)  UNSAT = 0.1 sec (65.8 %)  SAT = 0.0 sec (3.0 %)  UNDEC = 0.0 sec (0.0 %)
+SBY 13:29:47 [fv_agu_f3] engine_0: LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 14153  Used = 14153 (100.00 %)
+SBY 13:29:47 [fv_agu_f3] engine_0: Buffs = 5889. Dups = 0.   Hash hits = 3314.  Hash misses = 10219.  UniProps = 0.
+SBY 13:29:47 [fv_agu_f3] engine_0: Output 11 of miter &quot;model/design_aiger&quot; was asserted in frame 8. Time =     0.18 sec
+SBY 13:29:47 [fv_agu_f3] engine_0: finished (returncode=0)
+SBY 13:29:47 [fv_agu_f3] engine_0: Status returned by engine: FAIL
+SBY 13:29:47 [fv_agu_f3] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:05 (5)
+SBY 13:29:47 [fv_agu_f3] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:05 (5)
+SBY 13:29:47 [fv_agu_f3] summary: engine_0 (abc bmc3) returned FAIL
+SBY 13:29:47 [fv_agu_f3] summary: engine_0 did not produce any traces
+SBY 13:29:47 [fv_agu_f3] DONE (FAIL, rc=2)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

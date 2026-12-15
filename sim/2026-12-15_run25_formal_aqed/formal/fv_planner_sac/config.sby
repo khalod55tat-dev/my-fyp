@@ -1,0 +1,26 @@
+# Run 25: formal checks of rtl/bs_planner.sv (A-QED style), ABC bmc3 (bounded). Group size reduced to G = 8 (2 beats
+# per group, 1-2 groups); the RTL is parametric in G and the search / merge logic is the same at G = 128.
+# sac    : copy A, source always valid / sink always ready, depth covers the whole matrix -> SAC + completeness + RB
+# bp     : copy A, free back-pressure (stall <= 1 cycle at a time) -> handshake + every written word checked
+# fc     : copies A and B with independent free back-pressure -> functional consistency (J-th words equal)
+# bp_pre, sac_pre, fc_pre : the same on the Run-22 snapshot (rtl_pre/, before the Astra port)
+# f1-f3  : sac with planted faults FAULT = 1..3 -> expected FAIL
+[options]
+mode bmc
+aigsmt none
+timeout 600
+depth 44
+
+[engines]
+abc bmc3
+
+[script]
+read -formal bs_planner.sv
+read -formal fv_planner.sv
+chparam -set G 8 -set NGMAX 2 -set STALL 0 -set FC 0 -set BOUND 40 fv_planner
+prep -top fv_planner
+
+[files]
+../../../rtl/bs_planner.sv
+bs_planner_pre.sv ../rtl_pre/bs_planner.sv
+fv_planner.sv

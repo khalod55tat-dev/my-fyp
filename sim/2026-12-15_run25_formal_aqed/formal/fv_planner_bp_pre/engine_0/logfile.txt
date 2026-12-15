@@ -1,0 +1,22 @@
+ABC command line: "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 32 -v; write_cex -a engine_0/trace.aiw".
+Warning: The last 42 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 523/37/429. And =   6916. Lev =    50. ObjNums =  3583.
+Params: FramesMax = 32. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+4 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+5 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+6 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+7 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+8 + : Var =     943. Cla =     1742. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+9 + : Var =    1437. Cla =     2859. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+10 + : Var =    2560. Cla =     6061. Conf =    228. Learn =    215.    0 MB   4 MB     0.03 sec
+11 + : Var =    3948. Cla =    10211. Conf =   1280. Learn =   1250.    0 MB   4 MB     0.05 sec
+12 + : Var =    5328. Cla =    14492. Conf =   3821. Learn =   3760.    0 MB   5 MB     0.13 sec
+13 + : Var =    6243. Cla =    17444. Conf =   3886. Learn =   3824.    0 MB   5 MB     0.13 sec
+Runtime:  CNF = 0.0 sec (4.5 %)  UNSAT = 0.1 sec (76.2 %)  SAT = 0.0 sec (0.7 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 6243  Used = 6243 (100.00 %)
+Buffs = 2432. Dups = 0.   Hash hits = 496.  Hash misses = 4224.  UniProps = 0.
+Output 2 of miter "model/design_aiger" was asserted in frame 13. Time =     0.13 sec

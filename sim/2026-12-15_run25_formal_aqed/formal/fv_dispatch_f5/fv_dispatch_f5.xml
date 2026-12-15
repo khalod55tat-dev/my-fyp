@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-12-15T13:29:32" hostname="vm" package="fv_dispatch" id="0" name="f5" tests="1" errors="0" failures="1" time="4" skipped="0">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="FAIL"/>
+</properties>
+<testcase classname="f5" name="f5" time="4">
+<failure type="assert" message="FAIL" />
+</testcase>
+<system-out>SBY 13:29:28 [fv_dispatch_f5] Removing directory '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch_f5'.
+SBY 13:29:28 [fv_dispatch_f5] Copy '/home/claude/my-fyp/rtl/bs_dispatch.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch_f5/src/bs_dispatch.sv'.
+SBY 13:29:28 [fv_dispatch_f5] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/rtl_pre/bs_dispatch.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch_f5/src/bs_dispatch_pre.sv'.
+SBY 13:29:28 [fv_dispatch_f5] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_dispatch_f5/src/fv_dispatch.sv'.
+SBY 13:29:28 [fv_dispatch_f5] engine_0: abc bmc3
+SBY 13:29:28 [fv_dispatch_f5] base: starting process &quot;cd fv_dispatch_f5/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 13:29:28 [fv_dispatch_f5] base: Warning: Replacing memory \lb with list of registers. See fv_dispatch.sv:100
+SBY 13:29:28 [fv_dispatch_f5] base: Warning: Replacing memory \ut with list of registers. See bs_dispatch.sv:89
+SBY 13:29:28 [fv_dispatch_f5] base: finished (returncode=0)
+SBY 13:29:28 [fv_dispatch_f5] prep: starting process &quot;cd fv_dispatch_f5/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 13:29:28 [fv_dispatch_f5] prep: finished (returncode=0)
+SBY 13:29:28 [fv_dispatch_f5] aig: starting process &quot;cd fv_dispatch_f5/model; yosys -ql design_aiger.log design_aiger.ys&quot;
+SBY 13:29:32 [fv_dispatch_f5] aig: finished (returncode=0)
+SBY 13:29:32 [fv_dispatch_f5] engine_0: starting process &quot;cd fv_dispatch_f5; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 48 -v; write_cex -a engine_0/trace.aiw'&quot;
+SBY 13:29:32 [fv_dispatch_f5] engine_0: ABC command line: &quot;read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 48 -v; write_cex -a engine_0/trace.aiw&quot;.
+SBY 13:29:32 [fv_dispatch_f5] engine_0: Warning: The last 14 outputs are interpreted as constraints.
+SBY 13:29:32 [fv_dispatch_f5] engine_0: Running &quot;bmc3&quot;. PI/PO/Reg = 849/16/815. And =  16114. Lev =    32. ObjNums =  6943.
+SBY 13:29:32 [fv_dispatch_f5] engine_0: Params: FramesMax = 48. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 13:29:32 [fv_dispatch_f5] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:32 [fv_dispatch_f5] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:32 [fv_dispatch_f5] engine_0: 2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:32 [fv_dispatch_f5] engine_0: 3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:32 [fv_dispatch_f5] engine_0: 4 + : Var =     393. Cla =      804. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec
+SBY 13:29:32 [fv_dispatch_f5] engine_0: 5 + : Var =     735. Cla =     1317. Conf =     19. Learn =     17.    0 MB   4 MB     0.04 sec
+SBY 13:29:32 [fv_dispatch_f5] engine_0: 6 + : Var =    1174. Cla =     2502. Conf =     60. Learn =     51.    0 MB   4 MB     0.05 sec
+SBY 13:29:32 [fv_dispatch_f5] engine_0: Runtime:  CNF = 0.0 sec (5.9 %)  UNSAT = 0.0 sec (1.3 %)  SAT = 0.0 sec (0.3 %)  UNDEC = 0.0 sec (0.0 %)
+SBY 13:29:32 [fv_dispatch_f5] engine_0: LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 1174  Used = 1174 (100.00 %)
+SBY 13:29:32 [fv_dispatch_f5] engine_0: Buffs = 1082. Dups = 0.   Hash hits = 120.  Hash misses = 612.  UniProps = 0.
+SBY 13:29:32 [fv_dispatch_f5] engine_0: Output 8 of miter &quot;model/design_aiger&quot; was asserted in frame 6. Time =     0.05 sec
+SBY 13:29:32 [fv_dispatch_f5] engine_0: finished (returncode=0)
+SBY 13:29:32 [fv_dispatch_f5] engine_0: Status returned by engine: FAIL
+SBY 13:29:32 [fv_dispatch_f5] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:04 (4)
+SBY 13:29:32 [fv_dispatch_f5] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:04 (4)
+SBY 13:29:32 [fv_dispatch_f5] summary: engine_0 (abc bmc3) returned FAIL
+SBY 13:29:32 [fv_dispatch_f5] summary: engine_0 did not produce any traces
+SBY 13:29:32 [fv_dispatch_f5] DONE (FAIL, rc=2)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

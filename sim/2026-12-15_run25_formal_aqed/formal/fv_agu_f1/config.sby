@@ -1,0 +1,22 @@
+# Run 25: formal checks of rtl/bs_agu.sv (A-QED style), ABC bmc3. Real OUT = 16, PF = 0; 1-2 units of 1-2 entries,
+# 1-2 columns per run, stalls <= 2 cycles everywhere.
+# main : A1-A5 + response bound     f1 / f2 / f3 : planted faults (no 4 KB split / N1 base / unit_end position)
+[options]
+mode bmc
+aigsmt none
+timeout 600
+depth 60
+
+[engines]
+abc bmc3
+
+[script]
+read -formal bs_agu.sv
+read -formal fv_agu.sv
+chparam -set STALL 2 -set BOUND 1000 fv_agu
+chparam -set FAULT 1 fv_agu
+prep -top fv_agu
+
+[files]
+../../../rtl/bs_agu.sv
+fv_agu.sv

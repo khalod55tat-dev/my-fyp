@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-12-15T13:29:28" hostname="vm" package="fv_planner" id="0" name="bp_pre" tests="1" errors="0" failures="1" time="3" skipped="0">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="FAIL"/>
+</properties>
+<testcase classname="bp_pre" name="bp_pre" time="3">
+<failure type="assert" message="FAIL" />
+</testcase>
+<system-out>SBY 13:29:24 [fv_planner_bp_pre] Removing directory '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_bp_pre'.
+SBY 13:29:24 [fv_planner_bp_pre] Copy '/home/claude/my-fyp/rtl/bs_planner.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_bp_pre/src/bs_planner.sv'.
+SBY 13:29:24 [fv_planner_bp_pre] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/rtl_pre/bs_planner.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_bp_pre/src/bs_planner_pre.sv'.
+SBY 13:29:24 [fv_planner_bp_pre] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_bp_pre/src/fv_planner.sv'.
+SBY 13:29:24 [fv_planner_bp_pre] engine_0: abc bmc3
+SBY 13:29:24 [fv_planner_bp_pre] base: starting process &quot;cd fv_planner_bp_pre/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 13:29:24 [fv_planner_bp_pre] base: Warning: Replacing memory \hiv with list of registers. See fv_planner.sv:74
+SBY 13:29:24 [fv_planner_bp_pre] base: Warning: Replacing memory \nsk with list of registers. See fv_planner.sv:76, fv_planner.sv:73
+SBY 13:29:25 [fv_planner_bp_pre] base: finished (returncode=0)
+SBY 13:29:25 [fv_planner_bp_pre] prep: starting process &quot;cd fv_planner_bp_pre/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 13:29:25 [fv_planner_bp_pre] prep: finished (returncode=0)
+SBY 13:29:25 [fv_planner_bp_pre] aig: starting process &quot;cd fv_planner_bp_pre/model; yosys -ql design_aiger.log design_aiger.ys&quot;
+SBY 13:29:27 [fv_planner_bp_pre] aig: finished (returncode=0)
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: starting process &quot;cd fv_planner_bp_pre; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 32 -v; write_cex -a engine_0/trace.aiw'&quot;
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: ABC command line: &quot;read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 32 -v; write_cex -a engine_0/trace.aiw&quot;.
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: Warning: The last 42 outputs are interpreted as constraints.
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: Running &quot;bmc3&quot;. PI/PO/Reg = 523/37/429. And =   6916. Lev =    50. ObjNums =  3583.
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: Params: FramesMax = 32. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 4 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 5 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 6 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 7 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 8 + : Var =     943. Cla =     1742. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 9 + : Var =    1437. Cla =     2859. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+SBY 13:29:27 [fv_planner_bp_pre] engine_0: 10 + : Var =    2560. Cla =     6061. Conf =    228. Learn =    215.    0 MB   4 MB     0.03 sec
+SBY 13:29:28 [fv_planner_bp_pre] engine_0: 11 + : Var =    3948. Cla =    10211. Conf =   1280. Learn =   1250.    0 MB   4 MB     0.05 sec
+SBY 13:29:28 [fv_planner_bp_pre] engine_0: 12 + : Var =    5328. Cla =    14492. Conf =   3821. Learn =   3760.    0 MB   5 MB     0.13 sec
+SBY 13:29:28 [fv_planner_bp_pre] engine_0: 13 + : Var =    6243. Cla =    17444. Conf =   3886. Learn =   3824.    0 MB   5 MB     0.13 sec
+SBY 13:29:28 [fv_planner_bp_pre] engine_0: Runtime:  CNF = 0.0 sec (4.5 %)  UNSAT = 0.1 sec (76.2 %)  SAT = 0.0 sec (0.7 %)  UNDEC = 0.0 sec (0.0 %)
+SBY 13:29:28 [fv_planner_bp_pre] engine_0: LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 6243  Used = 6243 (100.00 %)
+SBY 13:29:28 [fv_planner_bp_pre] engine_0: Buffs = 2432. Dups = 0.   Hash hits = 496.  Hash misses = 4224.  UniProps = 0.
+SBY 13:29:28 [fv_planner_bp_pre] engine_0: Output 2 of miter &quot;model/design_aiger&quot; was asserted in frame 13. Time =     0.13 sec
+SBY 13:29:28 [fv_planner_bp_pre] engine_0: finished (returncode=0)
+SBY 13:29:28 [fv_planner_bp_pre] engine_0: Status returned by engine: FAIL
+SBY 13:29:28 [fv_planner_bp_pre] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:03 (3)
+SBY 13:29:28 [fv_planner_bp_pre] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:03 (3)
+SBY 13:29:28 [fv_planner_bp_pre] summary: engine_0 (abc bmc3) returned FAIL
+SBY 13:29:28 [fv_planner_bp_pre] summary: engine_0 did not produce any traces
+SBY 13:29:28 [fv_planner_bp_pre] DONE (FAIL, rc=2)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

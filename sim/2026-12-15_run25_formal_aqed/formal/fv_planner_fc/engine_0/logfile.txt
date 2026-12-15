@@ -1,0 +1,23 @@
+ABC command line: "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 28 -v; write_cex -a engine_0/trace.aiw".
+Warning: The last 42 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 808/37/716. And =  11901. Lev =    50. ObjNums =  5907.
+Params: FramesMax = 28. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+4 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+5 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+6 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+7 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+8 + : Var =     997. Cla =     1876. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+9 + : Var =    1896. Cla =     4028. Conf =      0. Learn =      0.    0 MB   4 MB     0.03 sec
+10 + : Var =    4647. Cla =     9877. Conf =    202. Learn =    187.    0 MB   4 MB     0.04 sec
+11 + : Var =    6975. Cla =    16982. Conf =   1468. Learn =   1433.    0 MB   5 MB     0.08 sec
+12 + : Var =    9366. Cla =    24523. Conf =   6038. Learn =   5972.    0 MB   5 MB     0.31 sec
+13 + : Var =   11855. Cla =    32513. Conf =  24039. Learn =  13318.    0 MB   7 MB     1.81 sec
+14 + : Var =   14458. Cla =    40939. Conf =  71741. Learn =  27077.    0 MB  12 MB     8.29 sec
+15 + : Var =   17160. Cla =    49738. Conf = 221083. Learn =  52260.    0 MB  19 MB    35.60 sec
+16 + : Var =   19956. Cla =    58880. Conf = 439282. Learn =  64511.    0 MB  24 MB    87.12 sec
+17 + : Var =   22834. Cla =    68219. Conf = 776889. Learn =  91475.    0 MB  35 MB   183.61 sec
+18 + : Var =   25783. Cla =    77790. Conf =1316435. Learn =  83398.    0 MB  29 MB   374.25 sec

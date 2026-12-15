@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-12-15T13:37:40" hostname="vm" package="fv_planner" id="0" name="bp" tests="1" errors="0" failures="0" time="411" skipped="0">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="PASS"/>
+</properties>
+<testcase classname="bp" name="bp" time="411">
+</testcase>
+<system-out>SBY 13:30:44 [fv_planner_bp] Removing directory '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_bp'.
+SBY 13:30:44 [fv_planner_bp] Copy '/home/claude/my-fyp/rtl/bs_planner.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_bp/src/bs_planner.sv'.
+SBY 13:30:44 [fv_planner_bp] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/rtl_pre/bs_planner.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_bp/src/bs_planner_pre.sv'.
+SBY 13:30:44 [fv_planner_bp] Copy '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner.sv' to '/home/claude/my-fyp/sim/2026-12-15_run25_formal_aqed/formal/fv_planner_bp/src/fv_planner.sv'.
+SBY 13:30:44 [fv_planner_bp] engine_0: abc bmc3
+SBY 13:30:44 [fv_planner_bp] base: starting process &quot;cd fv_planner_bp/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 13:30:44 [fv_planner_bp] base: Warning: Replacing memory \hiv with list of registers. See fv_planner.sv:74
+SBY 13:30:44 [fv_planner_bp] base: Warning: Replacing memory \nsk with list of registers. See fv_planner.sv:76, fv_planner.sv:73
+SBY 13:30:45 [fv_planner_bp] base: finished (returncode=0)
+SBY 13:30:45 [fv_planner_bp] prep: starting process &quot;cd fv_planner_bp/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 13:30:45 [fv_planner_bp] prep: finished (returncode=0)
+SBY 13:30:45 [fv_planner_bp] aig: starting process &quot;cd fv_planner_bp/model; yosys -ql design_aiger.log design_aiger.ys&quot;
+SBY 13:30:47 [fv_planner_bp] aig: finished (returncode=0)
+SBY 13:30:47 [fv_planner_bp] engine_0: starting process &quot;cd fv_planner_bp; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 32 -v; write_cex -a engine_0/trace.aiw'&quot;
+SBY 13:30:47 [fv_planner_bp] engine_0: ABC command line: &quot;read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 32 -v; write_cex -a engine_0/trace.aiw&quot;.
+SBY 13:30:47 [fv_planner_bp] engine_0: Warning: The last 42 outputs are interpreted as constraints.
+SBY 13:30:47 [fv_planner_bp] engine_0: Running &quot;bmc3&quot;. PI/PO/Reg = 526/37/432. And =   6957. Lev =    50. ObjNums =  3602.
+SBY 13:30:47 [fv_planner_bp] engine_0: Params: FramesMax = 32. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 13:30:47 [fv_planner_bp] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 4 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 5 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 6 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 7 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 8 + : Var =     943. Cla =     1742. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 9 + : Var =    1437. Cla =     2859. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 10 + : Var =    2559. Cla =     6062. Conf =    230. Learn =    217.    0 MB   4 MB     0.03 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 11 + : Var =    3961. Cla =    10267. Conf =   1400. Learn =   1371.    0 MB   4 MB     0.05 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 12 + : Var =    5356. Cla =    14534. Conf =   3875. Learn =   3822.    0 MB   5 MB     0.13 sec
+SBY 13:30:47 [fv_planner_bp] engine_0: 13 + : Var =    6817. Cla =    19036. Conf =   8067. Learn =   7982.    0 MB   6 MB     0.29 sec
+SBY 13:30:48 [fv_planner_bp] engine_0: 14 + : Var =    8352. Cla =    23812. Conf =  14480. Learn =   9997.    0 MB   6 MB     0.60 sec
+SBY 13:30:48 [fv_planner_bp] engine_0: 15 + : Var =    9952. Cla =    28862. Conf =  24250. Learn =  13779.    0 MB   6 MB     1.22 sec
+SBY 13:30:49 [fv_planner_bp] engine_0: 16 + : Var =   11613. Cla =    34160. Conf =  38896. Learn =  21806.    0 MB   8 MB     2.37 sec
+SBY 13:30:51 [fv_planner_bp] engine_0: 17 + : Var =   13323. Cla =    39682. Conf =  58333. Learn =  26623.    0 MB  10 MB     4.38 sec
+SBY 13:30:55 [fv_planner_bp] engine_0: 18 + : Var =   15074. Cla =    45378. Conf =  84340. Learn =  28814.    0 MB  11 MB     7.83 sec
+SBY 13:31:00 [fv_planner_bp] engine_0: 19 + : Var =   16854. Cla =    51204. Conf = 118597. Learn =  37567.    0 MB  13 MB    12.67 sec
+SBY 13:31:07 [fv_planner_bp] engine_0: 20 + : Var =   18657. Cla =    57134. Conf = 159694. Learn =  48117.    0 MB  16 MB    19.39 sec
+SBY 13:31:16 [fv_planner_bp] engine_0: 21 + : Var =   20472. Cla =    63132. Conf = 207086. Learn =  49618.    0 MB  17 MB    28.07 sec
+SBY 13:31:32 [fv_planner_bp] engine_0: 22 + : Var =   22290. Cla =    69173. Conf = 266092. Learn =  56948.    0 MB  19 MB    44.43 sec
+SBY 13:31:49 [fv_planner_bp] engine_0: 23 + : Var =   24112. Cla =    75229. Conf = 334409. Learn =  63682.    0 MB  21 MB    61.21 sec
+SBY 13:32:15 [fv_planner_bp] engine_0: 24 + : Var =   25937. Cla =    81276. Conf = 417783. Learn =  79061.    0 MB  28 MB    87.15 sec
+SBY 13:32:43 [fv_planner_bp] engine_0: 25 + : Var =   27765. Cla =    87334. Conf = 499161. Learn =  91723.    0 MB  33 MB   114.93 sec
+SBY 13:33:18 [fv_planner_bp] engine_0: 26 + : Var =   29593. Cla =    93401. Conf = 590950. Learn =  97129.    0 MB  34 MB   149.35 sec
+SBY 13:34:07 [fv_planner_bp] engine_0: 27 + : Var =   31421. Cla =    99468. Conf = 712053. Learn = 102369.    0 MB  36 MB   198.05 sec
+SBY 13:34:56 [fv_planner_bp] engine_0: 28 + : Var =   33249. Cla =   105545. Conf = 834563. Learn = 115477.    0 MB  41 MB   246.89 sec
+SBY 13:35:48 [fv_planner_bp] engine_0: 29 + : Var =   35077. Cla =   111622. Conf = 961045. Learn = 124388.    0 MB  45 MB   297.67 sec
+SBY 13:36:46 [fv_planner_bp] engine_0: 30 + : Var =   36905. Cla =   117699. Conf =1091739. Learn = 125054.    0 MB  44 MB   355.56 sec
+SBY 13:37:40 [fv_planner_bp] engine_0: 31 + : Var =   38733. Cla =   123779. Conf =1224365. Learn = 148623.    0 MB  58 MB   409.05 sec
+SBY 13:37:40 [fv_planner_bp] engine_0: Runtime:  CNF = 0.1 sec (0.0 %)  UNSAT = 409.0 sec (100.0 %)  SAT = 0.0 sec (0.0 %)  UNDEC = 0.0 sec (0.0 %)
+SBY 13:37:40 [fv_planner_bp] engine_0: LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 72  Vars = 38733  Used = 35107 (90.64 %)
+SBY 13:37:40 [fv_planner_bp] engine_0: Buffs = 12157. Dups = 0.   Hash hits = 2401.  Hash misses = 28451.  UniProps = 0.
+SBY 13:37:40 [fv_planner_bp] engine_0: No output asserted in 32 frames. Resource limit reached (conf limit 0). Time =   409.05 sec
+SBY 13:37:40 [fv_planner_bp] engine_0: Counter-example is not available.
+SBY 13:37:40 [fv_planner_bp] engine_0: finished (returncode=0)
+SBY 13:37:40 [fv_planner_bp] engine_0: Status returned by engine: PASS
+SBY 13:37:40 [fv_planner_bp] summary: Elapsed clock time [H:MM:SS (secs)]: 0:06:56 (416)
+SBY 13:37:40 [fv_planner_bp] summary: Elapsed process time [H:MM:SS (secs)]: 0:06:51 (411)
+SBY 13:37:40 [fv_planner_bp] summary: engine_0 (abc bmc3) returned PASS
+SBY 13:37:40 [fv_planner_bp] summary: engine_0 did not produce any traces
+SBY 13:37:40 [fv_planner_bp] DONE (PASS, rc=0)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

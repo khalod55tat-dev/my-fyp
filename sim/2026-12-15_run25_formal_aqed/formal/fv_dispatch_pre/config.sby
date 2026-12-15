@@ -1,0 +1,22 @@
+# Run 25: formal checks of rtl/bs_dispatch.sv (A-QED style), ABC bmc3. Real S = 4, MAXU = 32; plan of 0-3 units of
+# 1-2 entries, 1-3 tiles, abstract AGUs / reduce with stalls <= 2 cycles.
+# main : D1-D5 + response bound      pre : Run-22 snapshot (no plan_empty)      f5 : planted FAULT 5 (tile offset)
+[options]
+mode bmc
+aigsmt none
+timeout 600
+depth 48
+
+[engines]
+abc bmc3
+
+[script]
+read -formal -D PRE bs_dispatch_pre.sv
+read -formal -D PRE fv_dispatch.sv
+chparam -set STALL 2 -set BOUND 46 fv_dispatch
+prep -top fv_dispatch
+
+[files]
+../../../rtl/bs_dispatch.sv
+bs_dispatch_pre.sv ../rtl_pre/bs_dispatch.sv
+fv_dispatch.sv

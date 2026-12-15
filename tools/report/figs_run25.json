@@ -1,0 +1,10 @@
+[
+ [
+  "diagrams/daily/R25_1_AQED_Formal_Loop_F4.png",
+  "Figure R25.1 (format F4, loop / agent flow). The Run-25 formal loop: a symbolic environment (long-dashed: every tier pattern, mode, \u03b8, plan, base and handshake timing within a fairness limit) drives the RTL under test (maze: two planner copies as an A-QED miter, the dispatcher, the AGU); the solver (agent: ABC bmc3 via SymbiYosys) searches for an input sequence that makes an assertion fail. Before \u2192 after: the real 14-cycle counterexample on the Run-22 planner (done pulses while a Plan RAM word is still refused) and the results on the fixed RTL. Right: the planner \u2192 dispatcher \u2192 AGU decomposition (guarantees of one block = assumptions of the next). Embedded chart R25.2 [formal, bounded]."
+ ],
+ [
+  "sim/2026-12-15_run25_formal_aqed/R25_2_formal_results.png",
+  "Figure R25.2 (chart, hatched bars). (a) Every formal job with its solver time (log scale): teal = no violation up to the bound (PASS) or to the depth reached before the 600 s timeout (BOUNDED), orange = FAIL as expected. (b) Counterexample length for every bug found: maroon = the two real Run-22 bugs, orange = planted faults [formal, bounded; symbolic inputs]."
+ ]
+]
