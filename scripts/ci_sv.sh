@@ -69,8 +69,12 @@ for b in 1 2 3 4 5 6 7; do pos vvp -n $B/tbc23 +CASE=$R8/vectors/syn_m1_d256 +EX
 pos vvp -n $B/tbc23 +CASE=$R20/vectors/shift/syn_m0_th2_promo +SEED=3 $NOM +BAD=8
 pos vvp -n $B/tbc23 +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 $NOM +RERR=1 +RERRID=5 +CHAIN
 iverilog -g2012 -o $B/ph $ROOT/rtl/bs_planner.sv tb_planner_hold.sv && pos vvp -n $B/ph +CASE=$R8/vectors/syn_m1_d256 +HOLD=100
+R24=$ROOT/sim/2026-12-15_run24_pcpi_firmware                 # Run 24: block 8 (rtl/bs_pcpi.sv) + PicoRV32 SoC top (rtl/bs_soc.sv), firmware test
+cd $R24/sv && bash build.sh $B/tbs || true
+pos sh -c "cd ../vectors/syn_layer && vvp -n $B/tbs +CASE=. +SEED=3 $NOM"
+for f in 1 2 3; do bash build.sh $B/tbs_f$f "-Ptb_soc.FAULT_PCPI=$f" >/dev/null 2>&1; neg sh -c "cd ../vectors/syn_layer && vvp -n $B/tbs_f$f +CASE=. +SEED=3 $NOM +STOPERR"; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 48 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 49 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

@@ -1,5 +1,44 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 24 · 2026-12-15 · AM · RTL block 8 (bs_pcpi) + PicoRV32 firmware running real layers through bs_core
+
+**Model** (simulated: Icarus Verilog 12, `tb_soc` = new `rtl/bs_soc.sv` (PicoRV32 RV32I + PCPI from YosysHQ, 64 KB firmware BRAM, 4-bank 64 KB scratchpad, mailbox, Run-23 bs_core) with only the 4 HP ports modelled (Run-12 randomised AXI BFM, nominal, seed 7); firmware C (`fw/`, riscv64-unknown-elf-gcc 13.2 -march=rv32i); inputs real (Qwen3-0.6B weights × real activations, Run-19 real_mini, prompt 'en', last position, layers 0 / 13 / 27 at N3.0, 4 matrices packed in one DRAM image) and synthetic (CI layer); estimated: Yosys 0.33 synth_xilinx xcup, not Vivado)
+- Decision (unattended): the Run-22/23 next item (PCPI decoder + firmware test) as the main item; the PL control top `bs_soc` written with it; the PS side left for the bring-up item.
+
+**Key numbers**
+- Firmware runs [sim]: layers 0 / 13 / 27 PASS: 8 descriptors and 7 mailbox records each (qkv, o, gate;up, down; chain qkv → o → down; invalid descriptor d_in = 0 → status 0x7, nothing read, JOBS 0; o again after the error), every y row once and exact, firmware check words = golden, counters = golden beats / reads. PCPI faults 1–3 (wait does not wait, cfg address +1 word, job id not counted) FAIL; synthetic CI layer PASS (1.07 M cycles).
+- Control cost per matrix [sim]: bs.cfg + bs.run 18 cycles, bs.wait return 2 cycles after idle, 8 × bs.stat 83 → 103 cycles = 0.38 % of a layer's engine time (layer busy 107 053 / 107 638 / 109 567 cycles for L13 / L0 / L27); ≈ 46 µs per token for 113 runs [est from sim].
+- Chain vs separate runs [sim]: qkv → o → down 65 382 vs 65 385 cycles (L13), −0.15 % / −0.21 % (L0 / L27), within BFM noise: chained descriptors do not overlap.
+- Firmware x copy ≈ 30 cycles per word: down 22 771 cycles vs 21 689 engine cycles [sim] → x must be written by the VU (A3 §7.4).
+- HP utilisation from bs.stat [sim]: qkv 0.90, gate;up 0.90–0.91, down 0.79–0.87, o 0.77–0.80.
+- Yosys [est]: bs_pcpi ≈ 100 LUT / 86 FF; PicoRV32 (RV32I, PCPI, counters) ≈ 1 099 LUT / 612 FF + 6 RAM32M16.
+
+**Findings**
+1. The control path is complete in RTL, from C firmware to y in the scratchpad; RISC-V control costs 0.38 % of the engine time (C5 now has a measured number).
+2. Hardware descriptor chaining gives no engine-time gain; its only value is fewer CPU instructions.
+3. The PicoRV32 cannot be in the x data path (its copy loop is as slow as the engine).
+
+**Design changes** (A3 edited: version line, §3 scratchpad row, §7.2 encodings + measured cost, §10 Run-24 kit, §11 item 2, §12; project and repo `docs/`)
+- §7.2: bs.cfg rs1 = CPU address of the descriptor ([15:2] word address, ignored while busy); bs.run rd = job id (−1 when busy, no queue); bs.wait rd = {JOBS[15:0], irq, err, done}; bs.stat rs1[3:0] counter, rs1[4] high half; unknown funct3 / funct7 trap.
+- §3: scratchpad 4 × 2 048 × 64 b (word q in bank q[5:4]); y_dst 64-b word offset, x_src / descriptor 32-b word offsets; CPU waits while the engine owns the scratchpad. Blocks 1–7 unchanged.
+
+**New in this run:** RISCBench (2603.06580), FPGA-accelerated RISC-V ISA extensions (2511.06955), MARVEL (2508.01800), KU Leuven PCPI course page, YosysHQ PicoRV32.
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** A-QED-style SymbiYosys response-bound proof (planner + dispatcher, replay), then end-of-matrix imbalance (Stream-K split), then the top-K tracker RTL; Week-3 digest Sat 19 Dec PM.
+
+**Repo:** COMMIT_PLACEHOLDER
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_pcpi.sv`, `rtl/bs_soc.sv` (new), `rtl/third_party/picorv32.v` + `README.md`, `rtl/README.md`
+- sim: `sim/2026-12-15_run24_pcpi_firmware/` (README.md, gen_layer.py, analyse.py, charts.py, analysis.json, tables.md, sv_results.txt, `mb/` (mailbox logs), R24_2..R24_3 PNGs, `fw/` (start.S, link.ld, bs.h, main.c, build.sh), `sv/` (tb_soc.sv, build.sh, run_sv.sh), `vectors/syn_layer/`, `synth/` (synth.sh, *_stat.txt, logs))
+- CI: `scripts/ci_sv.sh` (+1 positive, +3 negative)
+- tools: `tools/runs/r24_fig1.py`, `tools/report/figs_run24.json`
+- diagrams: `diagrams/daily/R24_1_PCPI_Firmware_SoC_F6.{drawio,png}`
+- reports: `research/reports/2026-12-15_Run24_AM_report.md`, `reports/BitSieve_Run24_2026-12-15_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `README.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-15_Run24_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 23 · 2026-12-14 · PM · Astra port: six RTL corner-case fixes (Plan RAM 4 128, empty plan, planner finishing, y_ready, block-RAM Plan RAM port, descriptor / RRESP checks), each with a failing test first
 
 **Model** (simulated: Icarus Verilog 12, `tb_core23` = Run-22 tb_core + random scratchpad ready / BFM RRESP = SLVERR / invalid descriptors, `tb_planner_hold` = planner alone with the last word refused; DUT = Run-22 RTL snapshot (04316ab) first, then the fixed RTL; inputs synthetic (golden-model corner cases: max plan d_in 4 096 = 4 128 entries in 1 and 2 tiles, empty plans; Run-8 synthetic) and real (Qwen3-0.6B weights × real activations, the Run-20 48 + 3 set); estimated: Yosys 0.33 synth_xilinx xcup, not Vivado)

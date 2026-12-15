@@ -1,0 +1,44 @@
+# Run 24 tb_soc results [sim] (Icarus 12; nominal BFM +PAR=90 +PRV=95 +PRR=95 +LMIN=40 +LMAX=160, seed 7; the run-time 'seed' printed by the first build is the BFM's state at the end, not the start seed)
+## layer 13 N3.0 (real)
+record 0: job 1 status 00010005 beats 100352 txn 6272 jobs 1 busy 27957 front 316 stall_dram 5821 slice_idle 5607 | copy 7920 cfg+run 18 run->wait-return 27959 stat 83 | crc ee47cf9c 00000000 00000000
+record 1: job 2 status 00010005 beats 50176 txn 3136 jobs 1 busy 15739 front 572 stall_dram 3133 slice_idle 9599 | copy 15347 cfg+run 18 run->wait-return 15741 stat 83 | crc 4ac65bf2 00000000 00000000
+record 2: job 3 status 00010005 beats 150528 txn 9408 jobs 1 busy 41668 front 316 stall_dram 8570 slice_idle 7526 | copy 7923 cfg+run 18 run->wait-return 41670 stat 83 | crc 521ef01e 00000000 00000000
+record 3: job 4 status 00010005 beats 75264 txn 4704 jobs 1 busy 21689 front 828 stall_dram 4390 slice_idle 7054 | copy 22771 cfg+run 18 run->wait-return 21691 stat 83 | crc 89383253 00000000 00000000
+record 4: job 5 status 00030005 beats 225792 txn 14112 jobs 3 busy 65382 front 1716 stall_dram 13435 slice_idle 22165 | copy 45977 cfg+run 18 run->wait-return 65384 stat 83 | crc ee47cf9c 4ac65bf2 89383253
+record 5: job 6 status 00000007 beats 0 txn 0 jobs 0 busy 11 front 0 stall_dram 0 slice_idle 0 | copy 7961 cfg+run 18 run->wait-return 13 stat 83 | crc 00000000 00000000 00000000
+record 6: job 7 status 00010005 beats 50176 txn 3136 jobs 1 busy 15767 front 572 stall_dram 3164 slice_idle 9680 | copy 15347 cfg+run 18 run->wait-return 15769 stat 83 | crc 4ac65bf2 00000000 00000000
+tb_soc . FAULT_PCPI 0 seed 1781718726 LAT 40-160: 2225357 cycles, 7 records, 8 descriptors, 0 mismatches -> PASS
+## layer 0 N3.0 (real)
+record 0: job 1 status 00010005 beats 100352 txn 6272 jobs 1 busy 27812 front 316 stall_dram 5730 slice_idle 5118 | copy 7920 cfg+run 18 run->wait-return 27814 stat 83 | crc 4899a713 00000000 00000000
+record 1: job 2 status 00010005 beats 50176 txn 3136 jobs 1 busy 15967 front 572 stall_dram 3170 slice_idle 10474 | copy 15347 cfg+run 18 run->wait-return 15969 stat 83 | crc 8fa45161 00000000 00000000
+record 2: job 3 status 00010005 beats 150528 txn 9408 jobs 1 busy 41527 front 316 stall_dram 8678 slice_idle 6854 | copy 7923 cfg+run 18 run->wait-return 41529 stat 83 | crc 6e0a9b96 00000000 00000000
+record 3: job 4 status 00010005 beats 75264 txn 4704 jobs 1 busy 22332 front 828 stall_dram 4477 slice_idle 9539 | copy 22771 cfg+run 18 run->wait-return 22334 stat 83 | crc 5f47c4fd 00000000 00000000
+record 4: job 5 status 00030005 beats 225792 txn 14112 jobs 3 busy 66012 front 1716 stall_dram 13137 slice_idle 24983 | copy 45977 cfg+run 18 run->wait-return 66014 stat 83 | crc 4899a713 8fa45161 5f47c4fd
+record 5: job 6 status 00000007 beats 0 txn 0 jobs 0 busy 11 front 0 stall_dram 0 slice_idle 0 | copy 7961 cfg+run 18 run->wait-return 13 stat 83 | crc 00000000 00000000 00000000
+record 6: job 7 status 00010005 beats 50176 txn 3136 jobs 1 busy 15923 front 572 stall_dram 3074 slice_idle 10394 | copy 15347 cfg+run 18 run->wait-return 15925 stat 83 | crc 8fa45161 00000000 00000000
+tb_soc . FAULT_PCPI 0 seed -1890619897 LAT 40-160: 2226728 cycles, 7 records, 8 descriptors, 0 mismatches -> PASS
+## layer 27 N3.0 (real)
+record 0: job 1 status 00010005 beats 100352 txn 6272 jobs 1 busy 27948 front 316 stall_dram 5883 slice_idle 5509 | copy 7920 cfg+run 18 run->wait-return 27950 stat 83 | crc 82f182c9 00000000 00000000
+record 1: job 2 status 00010005 beats 50176 txn 3136 jobs 1 busy 16341 front 572 stall_dram 3163 slice_idle 11977 | copy 15347 cfg+run 18 run->wait-return 16343 stat 83 | crc 0f683f25 00000000 00000000
+record 2: job 3 status 00010005 beats 150528 txn 9408 jobs 1 busy 41319 front 316 stall_dram 8398 slice_idle 6302 | copy 7923 cfg+run 18 run->wait-return 41321 stat 83 | crc c8bb1d8c 00000000 00000000
+record 3: job 4 status 00010005 beats 75200 txn 4700 jobs 1 busy 23959 front 828 stall_dram 4434 slice_idle 15697 | copy 22771 cfg+run 18 run->wait-return 23961 stat 83 | crc 829c068f 00000000 00000000
+record 4: job 5 status 00030005 beats 225728 txn 14108 jobs 3 busy 68103 front 1716 stall_dram 13261 slice_idle 32835 | copy 45977 cfg+run 18 run->wait-return 68105 stat 83 | crc 82f182c9 0f683f25 829c068f
+record 5: job 6 status 00000007 beats 0 txn 0 jobs 0 busy 11 front 0 stall_dram 0 slice_idle 0 | copy 7961 cfg+run 18 run->wait-return 13 stat 83 | crc 00000000 00000000 00000000
+record 6: job 7 status 00010005 beats 50176 txn 3136 jobs 1 busy 16356 front 572 stall_dram 3219 slice_idle 11981 | copy 15347 cfg+run 18 run->wait-return 16358 stat 83 | crc 0f683f25 00000000 00000000
+tb_soc . FAULT_PCPI 0 seed -736259398 LAT 40-160: 2231181 cycles, 7 records, 8 descriptors, 0 mismatches -> PASS
+## synthetic CI layer (seed 3)
+record 0: job 1 status 00010005 beats 6272 txn 392 jobs 1 busy 4309 front 92 stall_dram 528 slice_idle 10388 | copy 1424 cfg+run 18 run->wait-return 4311 stat 83 | crc 46e6f4d8 00000000 00000000
+record 1: job 2 status 00010005 beats 6272 txn 392 jobs 1 busy 4487 front 124 stall_dram 604 slice_idle 11024 | copy 2355 cfg+run 18 run->wait-return 4489 stat 83 | crc d8fdb384 00000000 00000000
+record 2: job 3 status 00010005 beats 3136 txn 196 jobs 1 busy 4100 front 92 stall_dram 298 slice_idle 12918 | copy 1427 cfg+run 18 run->wait-return 4102 stat 83 | crc 1beac8f5 00000000 00000000
+record 3: job 4 status 00010005 beats 9408 txn 588 jobs 1 busy 4535 front 156 stall_dram 882 slice_idle 7802 | copy 3283 cfg+run 18 run->wait-return 4537 stat 83 | crc c2d8bf1b 00000000 00000000
+record 4: job 5 status 00030005 beats 21952 txn 1372 jobs 3 busy 13317 front 372 stall_dram 2025 slice_idle 29155 | copy 7001 cfg+run 18 run->wait-return 13319 stat 83 | crc 46e6f4d8 d8fdb384 c2d8bf1b
+record 5: job 6 status 00000007 beats 0 txn 0 jobs 0 busy 11 front 0 stall_dram 0 slice_idle 0 | copy 1465 cfg+run 18 run->wait-return 13 stat 83 | crc 00000000 00000000 00000000
+record 6: job 7 status 00010005 beats 6272 txn 392 jobs 1 busy 4443 front 124 stall_dram 550 slice_idle 10902 | copy 2355 cfg+run 18 run->wait-return 4445 stat 83 | crc d8fdb384 00000000 00000000
+tb_soc . FAULT_PCPI 0 seed 3 LAT 40-160: 1065238 cycles, 7 records, 8 descriptors, 0 mismatches -> PASS
+## PCPI planted faults (layer 13, +STOPERR)
+tb_soc . FAULT_PCPI 1 seed 253125173 LAT 40-160: 438176 cycles, 1 records, 1 descriptors, 15366 mismatches -> FAIL
+pcpi fault 1: 1 of 1 runs FAIL -> DETECTED
+tb_soc . FAULT_PCPI 2 seed -22422005 LAT 40-160: 410495 cycles, 1 records, 0 descriptors, 19462 mismatches -> FAIL
+pcpi fault 2: 1 of 1 runs FAIL -> DETECTED
+tb_soc . FAULT_PCPI 3 seed -453165501 LAT 40-160: 570861 cycles, 2 records, 2 descriptors, 14339 mismatches -> FAIL
+pcpi fault 3: 1 of 1 runs FAIL -> DETECTED

@@ -1,0 +1,31 @@
+
+4. Printing statistics.
+
+=== picorv32 ===
+
+   Number of wires:               1208
+   Number of wire bits:           5205
+   Number of public wires:         154
+   Number of public wire bits:    1321
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               2609
+     BUFG                            1
+     CARRY4                         98
+     FDRE                          602
+     FDSE                           10
+     IBUF                          102
+     INV                           268
+     LUT1                           17
+     LUT2                          203
+     LUT3                          236
+     LUT4                          139
+     LUT5                          139
+     LUT6                          365
+     MUXF7                          81
+     MUXF8                          27
+     MUXF9                           8
+     OBUF                          307
+     RAM32M16                        6
+

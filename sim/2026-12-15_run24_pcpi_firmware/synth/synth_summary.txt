@@ -1,0 +1,20 @@
+== bs_pcpi
+   Number of cells:                569
+     FDCE                           86
+     LUT1                            2
+     LUT2                           13
+     LUT3                           34
+     LUT4                            2
+     LUT5                           16
+     LUT6                           33
+== picorv32
+   Number of cells:               2609
+     FDRE                          602
+     FDSE                           10
+     LUT1                           17
+     LUT2                          203
+     LUT3                          236
+     LUT4                          139
+     LUT5                          139
+     LUT6                          365
+     RAM32M16                        6

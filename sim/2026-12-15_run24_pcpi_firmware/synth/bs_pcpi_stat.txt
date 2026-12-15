@@ -1,0 +1,28 @@
+
+3. Printing statistics.
+
+=== bs_pcpi ===
+
+   Number of wires:                257
+   Number of wire bits:           1046
+   Number of public wires:          23
+   Number of public wire bits:     262
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                569
+     BUFG                            1
+     CARRY4                          8
+     FDCE                           86
+     IBUF                          166
+     INV                            87
+     LUT1                            2
+     LUT2                           13
+     LUT3                           34
+     LUT4                            2
+     LUT5                           16
+     LUT6                           33
+     MUXF7                          23
+     MUXF8                           9
+     OBUF                           89
+
