@@ -28,7 +28,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** A-QED-style SymbiYosys response-bound proof (planner + dispatcher, replay), then end-of-matrix imbalance (Stream-K split), then the top-K tracker RTL; Week-3 digest Sat 19 Dec PM.
 
-**Repo:** COMMIT_PLACEHOLDER
+**Repo:** pushed, commit b00c291 (https://github.com/khalod55tat-dev/my-fyp/commit/b00c2918d138a770336c1563585baf748f0b87ef) and a LOG-mirror follow-up. No catch-up needed (Run 23 was complete at 7954695).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_pcpi.sv`, `rtl/bs_soc.sv` (new), `rtl/third_party/picorv32.v` + `README.md`, `rtl/README.md`
