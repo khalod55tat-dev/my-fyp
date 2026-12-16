@@ -21,6 +21,7 @@ module bs_replay #(
   parameter int OUT      = 16,
   parameter int AW       = 40,
   parameter int PF       = 0,      // Run 22: AGU next-entry prefetch (0 off, 1 prefetch, 2 prefetch + preload)
+  parameter int ORD      = 0,      // Run 26: dispatch order (0 plan order, 1 largest unit first once the plan is complete)
   parameter int FAULT    = 0       // 1-3 AGU, 4 router, 5 dispatcher, 6 stream merge (verification only)
 ) (
   input  logic              clk,
@@ -117,7 +118,7 @@ module bs_replay #(
   logic [S-1:0] dreq, dgnt;
   logic [12:0]  g_first; logic [15:0] g_tau; logic [31:0] g_noff, g_scoff;
   logic dbusy, ddone, dall;
-  bs_dispatch #(.S(S), .FAULT(FAULT)) u_disp (
+  bs_dispatch #(.S(S), .ORD(ORD), .FAULT(FAULT)) u_disp (
     .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .plan_empty(p_empty), .pw_fire, .pw_word(p_word), .tiles_done,
     .req(dreq), .gnt(dgnt), .g_first, .g_tau, .g_noff, .g_scoff, .busy(dbusy), .done(ddone),
     .n_units, .plan_done(units_ok));

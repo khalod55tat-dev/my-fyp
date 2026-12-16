@@ -1,0 +1,25 @@
+tb_engine /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/real_L0_qkv_N30 PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 3136 reads, 50176 beats, 14218 cycles, util 88 %, first_ar 92, plan_done 457, last_beat 13697, last_y 14216, pr_wait 7, stall_scale 0, slice beats 12352/12704/12352/12768, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/real_L13_o_N35 PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 3648 reads, 58368 beats, 16392 cycles, util 89 %, first_ar 68, plan_done 867, last_beat 15871, last_y 16390, pr_wait 2, stall_scale 0, slice beats 14880/14688/14432/14368, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/real_L27_down_S25 PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 3936 reads, 62976 beats, 18172 cycles, util 86 %, first_ar 8, plan_done 186, last_beat 17651, last_y 18170, pr_wait 0, stall_scale 240, slice beats 16640/16640/14912/14784, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m0_th2_promo PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 1844 reads, 29504 beats, 8554 cycles, util 86 %, first_ar 19, plan_done 41, last_beat 8033, last_y 8552, pr_wait 2, stall_scale 0, slice beats 7424/7328/7424/7328, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 392 reads, 6272 beats, 4097 cycles, util 38 %, first_ar 64, plan_done 118, last_beat 3576, last_y 4095, pr_wait 0, stall_scale 0, slice beats 3168/3104/0/0, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m3_d256 PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 520 reads, 8320 beats, 5061 cycles, util 41 %, first_ar 8, plan_done 4, last_beat 4540, last_y 5059, pr_wait 0, stall_scale 0, slice beats 4160/4160/0/0, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_worst_d512 PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 2064 reads, 33024 beats, 9386 cycles, util 87 %, first_ar 9, plan_done 28, last_beat 8865, last_y 9384, pr_wait 1, stall_scale 0, slice beats 8256/8256/8256/8256, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_m0_th2_promo PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 1882 reads, 29504 beats, 8525 cycles, util 86 %, first_ar 19, plan_done 41, last_beat 8004, last_y 8523, pr_wait 0, stall_scale 0, slice beats 7424/7328/7424/7328, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_m1_d256 PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 416 reads, 6272 beats, 4076 cycles, util 38 %, first_ar 64, plan_done 118, last_beat 3555, last_y 4074, pr_wait 0, stall_scale 0, slice beats 3168/3104/0/0, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_m3_d256 PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 522 reads, 8320 beats, 5066 cycles, util 41 %, first_ar 8, plan_done 4, last_beat 4545, last_y 5064, pr_wait 0, stall_scale 0, slice beats 4160/4160/0/0, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 2073 reads, 33024 beats, 9387 cycles, util 87 %, first_ar 9, plan_done 28, last_beat 8866, last_y 9385, pr_wait 1, stall_scale 0, slice beats 8256/8256/8256/8256, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-08_run12_verif_kit/vectors/stream_syn PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 37 reads, 592 beats, 303 cycles, util 48 %, first_ar 0, plan_done -1, last_beat 0, last_y 0, pr_wait 0, stall_scale 0, slice beats 0/0/0/0, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-08_run12_verif_kit/vectors/stream_realK PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 64 reads, 1024 beats, 411 cycles, util 62 %, first_ar 0, plan_done -1, last_beat 0, last_y 0, pr_wait 0, stall_scale 0, slice beats 0/0/0/0, 0 mismatches -> PASS
+tb_engine /home/claude/my-fyp/sim/2026-12-08_run12_verif_kit/vectors/stream_long PF 0 ORD 1 FAULT 0 seed 1 PW 50 LAT 40-160 OUT 16: 1024 reads, 16384 beats, 4251 cycles, util 96 %, first_ar 0, plan_done -1, last_beat 0, last_y 0, pr_wait 0, stall_scale 0, slice beats 0/0/0/0, 0 mismatches -> PASS
+fault 1: 4 of 6 runs FAIL -> DETECTED
+fault 2: 3 of 6 runs FAIL -> DETECTED
+fault 3: 5 of 6 runs FAIL -> DETECTED
+fault 4: 5 of 6 runs FAIL -> DETECTED
+fault 5: 2 of 6 runs FAIL -> DETECTED
+fault 6: 1 of 6 runs FAIL -> DETECTED
+fault 7: 5 of 6 runs FAIL -> DETECTED
+fault 8: 4 of 6 runs FAIL -> DETECTED
+fault 9: 5 of 6 runs FAIL -> DETECTED
+fault 10: 5 of 6 runs FAIL -> DETECTED
+fault 11: 5 of 6 runs FAIL -> DETECTED

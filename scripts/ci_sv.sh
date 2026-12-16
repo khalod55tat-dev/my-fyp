@@ -73,8 +73,13 @@ R24=$ROOT/sim/2026-12-15_run24_pcpi_firmware                 # Run 24: block 8 (
 cd $R24/sv && bash build.sh $B/tbs || true
 pos sh -c "cd ../vectors/syn_layer && vvp -n $B/tbs +CASE=. +SEED=3 $NOM"
 for f in 1 2 3; do bash build.sh $B/tbs_f$f "-Ptb_soc.FAULT_PCPI=$f" >/dev/null 2>&1; neg sh -c "cd ../vectors/syn_layer && vvp -n $B/tbs_f$f +CASE=. +SEED=3 $NOM +STOPERR"; done
+R26=$ROOT/sim/2026-12-16_run26_matrix_tail                   # Run 26: dispatcher ORD 1 (largest unit first once the plan is complete)
+cd $R26/sv && bash build.sh $B/tbo1 "-Ptb_engine.ORDP=1" || true; bash build.sh $B/tbo1_f11 "-Ptb_engine.ORDP=1 -Ptb_engine.FAULT=11" >/dev/null 2>&1
+pos vvp -n $B/tbo1 +CASE=$R8/vectors/real_L13_o_N35 +EXP=$R20/vectors/run8/real_L13_o_N35 +SEED=3 +PW=50 $NOM
+pos vvp -n $B/tbo1 +CASE=$R20/vectors/shift/syn_worst_d512 +SEED=3 +PW=50
+neg vvp -n $B/tbo1_f11 +CASE=$R8/vectors/real_L13_o_N35 +EXP=$R20/vectors/run8/real_L13_o_N35 +SEED=3 +PW=50 $NOM
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 49 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 51 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

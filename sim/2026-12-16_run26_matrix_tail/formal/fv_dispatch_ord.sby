@@ -1,0 +1,27 @@
+# Run 26: formal checks of rtl/bs_dispatch.sv with ORD = 1 (largest unit first), ABC bmc3. Real S = 4, MAXU = 32; plan of
+# 0-3 units of 1-2 entries with symbolic region / ncols (so symbolic unit beats), 1-3 tiles, abstract AGUs / reduce.
+# main : D1, D2' (each unit once per tile, any order, only complete units), L1 (largest-first after plan complete), D3-D5, RB
+# f11  : planted FAULT 11 (scanner ignores the taken mask)
+[tasks]
+main
+f11
+
+[options]
+mode bmc
+aigsmt none
+timeout 900
+depth 48
+
+[engines]
+abc bmc3
+
+[script]
+read -formal bs_dispatch.sv
+read -formal fv_dispatch_ord.sv
+chparam -set STALL 2 -set BOUND 46 fv_dispatch_ord
+f11: chparam -set FAULT 11 fv_dispatch_ord
+prep -top fv_dispatch_ord
+
+[files]
+../../../rtl/bs_dispatch.sv
+fv_dispatch_ord.sv

@@ -1,5 +1,43 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 26 · 2026-12-16 · AM · End-of-matrix imbalance: largest-unit-first dispatch in RTL (ORD 1) + Stream-K tail estimate
+
+**Model** (simulated: Icarus Verilog 12, Run-22 `tb_engine` (+ ORDP) = RTL engine with the Run-12 randomised AXI BFM, nominal, seed 7, per-cycle port attribution; inputs real (Qwen3-0.6B weights × Run-19 real_mini activations, layers 0/13/27 × qkv / o / gate;up / down × N3.0 / N3.5 / S2.5 = 36 runs, each with ORD 0 and ORD 1) and synthetic (Run-8, relocated, STREAM); behavioural unit-level policy model fitted to the RTL; formal bounded (SymbiYosys + ABC bmc3); estimated: Yosys 0.33, not Vivado)
+- Decision (unattended): the Run-22/25 next item (end-of-matrix imbalance) as the main item; option (b) largest-unit-first in RTL, option (a) Stream-K only in a model. D4 left out of the real set to save Icarus time.
+
+**Key numbers**
+- ORD 1 vs ORD 0 [sim, 36 real runs]: cycles −2.36 % mean (o −6.58 %, range −1.90 … −9.65 %; down −0.99 %; gate;up −1.11 %; qkv −0.74 %; 9 runs +0.05 … +0.63 %); end-of-matrix imbalance 4.35 → 2.05 % of slice-cycles (o 9.77 → 3.39 %); port utilisation 0.875 → 0.896. All 72 runs PASS bit-exact; base 14 / 14 PASS; faults 1–11 all detected.
+- Per token [est from sim, 28 layers, engine only]: −0.20 ms at N3.0 (−1.7 % of layer time), −0.15 ms N3.5, −0.26 ms S2.5; indicatively 62.2 → ≈ 63.0 tok/s at ctx 512.
+- Unit model [sim]: r = 0.95 beats/cycle, L = 140 cycles fitted to ORD 0 (MAE 0.11 %), predicts ORD 1 with MAE 0.14 % (max 0.34 %); Stream-K tail split on top of ORD 1: o −7.8 % vs −6.0 %, down −3.1 % vs −0.8 %; perfect balance o −10.5 %.
+- Yosys [est]: bs_dispatch 505 → 860 LUT, 634 → 1 094 FF, 9 LUT levels.
+- Formal [bounded]: FAULT 11 found in 6 s (10 cycles); D1, D2' (each unit once per tile, any order), L1 (largest-first after plan completion), D3–D5 hold to depth 46; the Run-25 46-cycle response bound fails at cycle 47 (scanner adds ≤ nu + 2 cycles per grant; expected).
+
+**Findings**
+1. Half of the end-of-matrix idle time is an ordering problem: dispatching each tile's units largest-first once the plan is complete removes it at no datapath cost.
+2. The gain sits in the single-tile matrices (o, down); Run 8's "+0.3 %" was a token-weighted unit-level figure dominated by multi-tile qkv / gate;up.
+3. A Stream-K split would add ≤ 2 points on o / down; not worth a reduce change now.
+
+**Design changes** (A3 edited: version line, §6.3 new "Dispatch order (Run 26)" bullet, §10 Run-26 kit, §12; project and repo `docs/`)
+- §6.3: dispatch order = largest unit first once the plan is complete (`bs_dispatch` ORD 1; default 1 in `bs_core`, 0 in the lower blocks for the in-order unit tests). No interface or datapath change.
+- Not adopted: Stream-K split of the matrix tail (BACKLOG).
+
+**New in this run:** Graham's LPT bound, MAD-HiSpMV (TRETS 2025, hybrid row distribution), LazyWeights (2611.17108), Chimera (2611.21677); Stream-K (2301.03598) re-used; BASIL (2612.19859) found but not verified (fetch rate limit).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** top-K tracker RTL (A3 §6.6), then the noise unit; Week-3 digest Sat 19 Dec PM.
+
+**Repo:** COMMIT_PLACEHOLDER. No catch-up needed (Run 25 was complete at c14411f).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_dispatch.sv` (ORD, FAULT 11), `rtl/bs_replay.sv`, `rtl/bs_engine.sv`, `rtl/bs_core.sv` (ORD parameter; default 1 in bs_core)
+- sim: `sim/2026-12-16_run26_matrix_tail/` (README.md, tailmodel.py, analyse.py, charts.py, tailmodel.json, analysis.json, tables.md, cycles.csv, attrib.csv, sv_results.txt, run_*.log, R26_2..R26_3 PNGs, `sv/` (tb_engine.sv, build.sh, run_sv.sh), `formal/` (fv_dispatch_ord.sv, .sby, fvrun.sh, results.txt), `synth/` (synth.sh, *_stat.txt, *_depth.txt, synth_summary.txt))
+- CI: `scripts/ci_sv.sh` (+2 positive, +1 negative)
+- tools: `tools/runs/r26_fig1.py`, `tools/report/figs_run26.json`
+- diagrams: `diagrams/daily/R26_1_Matrix_Tail_Dispatch_F1.{drawio,png}`
+- reports: `research/reports/2026-12-16_Run26_AM_report.md`, `reports/BitSieve_Run26_2026-12-16_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-16_Run26_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 25 · 2026-12-15 · PM · A-QED-style bounded formal checks of the replay control (planner, dispatcher, AGU)
 
 **Model** (formal, bounded: SymbiYosys (yosys-0.33 tag) + Yosys 0.33 + ABC bmc3, symbolic inputs and timing (fairness: a stall lasts ≤ 1–2 cycles), not real-weight data; DUT = current `rtl/bs_planner.sv`, `bs_dispatch.sv`, `bs_agu.sv` unchanged, and the Run-22 versions (commit 04316ab) in `rtl_pre/`; planner at G = 8 / 16 instead of 128)

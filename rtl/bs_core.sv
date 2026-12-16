@@ -17,6 +17,8 @@ module bs_core #(
   parameter int OUT   = 16,
   parameter int AW    = 40,
   parameter int PF    = 0,          // AGU next-entry prefetch (Run 22: no gain, off)
+  parameter int ORD   = 1,          // Run 26: dispatch order (bs_dispatch): 1 = largest unit first once the plan is complete (adopted;
+                                    // bs_engine / bs_replay / bs_dispatch keep default 0 for the in-order unit tests of Runs 20-25)
   parameter int FAULT = 0,
   parameter int FAULT_CTL = 0      // 1 = x RAM word address not advanced (lanes read stale x), 2 = y written at y_dst + row only,
                                    // 3 = descriptor chain ignored (bs_ctrl)
@@ -103,7 +105,7 @@ module bs_core #(
 
   // ---------------- engine (blocks 3-6)
   logic y_valid; logic [15:0] y_tau; logic [9:0] y_row; logic [4*36-1:0] y_data;
-  bs_engine #(.S(S), .OUT(OUT), .AW(AW), .PF(PF), .FAULT(FAULT)) u_eng (
+  bs_engine #(.S(S), .OUT(OUT), .AW(AW), .PF(PF), .ORD(ORD), .FAULT(FAULT)) u_eng (
     .clk, .rst_n, .start, .mode, .promo_en(promo), .d_in, .n_tiles, .n0_base(n0b), .n1_base(n1b), .sc_base(scb),
     .st_start, .st_nreads, .x_we(1'b0), .x_wa(12'd0), .x_wd(10'd0), .x_we4, .x_wa4(xw), .x_wd4,
     .p_valid, .p_ready, .p_word, .p_empty,

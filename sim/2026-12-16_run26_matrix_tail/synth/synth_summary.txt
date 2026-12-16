@@ -1,0 +1,2 @@
+bs_dispatch_ord0: Longest topological path in bs_dispatch (length=9): |  Number of cells: 1675; FDCE 218; FDRE 416; LUT2 115; LUT3 59; LUT4 18; LUT5 98; LUT6 215;
+bs_dispatch_ord1: Longest topological path in bs_dispatch (length=9): |  Number of cells: 2581; FDCE 294; FDRE 800; LUT2 209; LUT3 87; LUT4 22; LUT5 42; LUT6 500;

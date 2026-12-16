@@ -11,6 +11,7 @@ module bs_engine #(
   parameter int OUT   = 16,
   parameter int AW    = 40,
   parameter int PF    = 0,         // Run 22: AGU next-entry prefetch (0 = Run-20/21 behaviour, adopted; 1 / 2 measured, no gain)
+  parameter int ORD   = 0,         // Run 26: dispatch order (bs_dispatch)
   parameter int FAULT = 0          // 1-6 replay side (Run 20), 7-9 lanes / drain, 10 reduce
 ) (
   input  logic              clk,
@@ -68,7 +69,7 @@ module bs_engine #(
   logic            rr_en, rr_par, rr_clr; logic [7:0] rr_addr;
   logic [S*144-1:0] rr_data;
 
-  bs_replay #(.S(S), .OUT(OUT), .AW(AW), .PF(PF), .FAULT(FAULT)) u_rep (
+  bs_replay #(.S(S), .OUT(OUT), .AW(AW), .PF(PF), .ORD(ORD), .FAULT(FAULT)) u_rep (
     .clk, .rst_n, .start, .mode, .d_in, .n_tiles, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads,
     .p_valid, .p_ready, .p_word, .p_empty, .tiles_done,
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
