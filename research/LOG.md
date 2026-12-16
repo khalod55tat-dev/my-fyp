@@ -27,7 +27,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** top-K tracker RTL (A3 §6.6), then the noise unit; Week-3 digest Sat 19 Dec PM.
 
-**Repo:** COMMIT_PLACEHOLDER. No catch-up needed (Run 25 was complete at c14411f).
+**Repo:** pushed, commit d2e4199 (https://github.com/khalod55tat-dev/my-fyp/commit/d2e41991b6a046ea566742afbc8f480c2b24517a) and a LOG-mirror follow-up. No catch-up needed (Run 25 was complete at c14411f).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_dispatch.sv` (ORD, FAULT 11), `rtl/bs_replay.sv`, `rtl/bs_engine.sv`, `rtl/bs_core.sv` (ORD parameter; default 1 in bs_core)

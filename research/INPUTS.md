@@ -24,7 +24,7 @@ The daily runs read this file. Khalid (or a chat session with him) adds entries 
 ## Notes for the daily runs
 - **Architecture:** A3.1 is the canonical version. If a result changes the design, edit the affected A3 section (in the project and in the repo `docs/`) and add a dated line to §12.
 - **Repo:** `khalod55tat-dev/my-fyp`; push works from the scheduled runs since 6 Dec. It is the working copy for code, simulation results, diagrams and reports.
-  - **Run 26 (16 Dec AM):** pushed directly (see LOG).
+  - **Run 26 (16 Dec AM):** pushed directly (d2e4199 + LOG mirror).
   - **Run 25 (15 Dec PM):** pushed directly (ded8c77 + LOG mirror).
   - **Run 24 (15 Dec AM):** pushed directly (b00c291 + LOG mirror).
   - **Run 23 (14 Dec PM):** pushed directly (Astra port 01fc043 … 07561ef, run commit 58ada4c + LOG mirror).
