@@ -25,7 +25,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** bs_topk in bs_core (topk_en path) + Gumbel noise-unit RTL; bs_topk 13 → ≤ 10 levels; Week-3 digest Sat 19 Dec PM.
 
-**Repo:** pushed, commit HASHFULL (https://github.com/khalod55tat-dev/my-fyp/commit/HASHFULL) and a LOG-mirror follow-up. No catch-up needed (Run 26 was complete at 02616dd).
+**Repo:** pushed, commit afe9211b87494a96da08f039fbfa0c8366914a15 (https://github.com/khalod55tat-dev/my-fyp/commit/afe9211b87494a96da08f039fbfa0c8366914a15) and a LOG-mirror follow-up. No catch-up needed (Run 26 was complete at 02616dd).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_topk.sv` (new)
