@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 27 · 2026-12-16 · PM · RTL block 9: LM-head top-K tracker (`rtl/bs_topk.sv`)
+
+**Model** (simulated: Icarus Verilog 12, `tb_topk_rtl` = new `rtl/bs_topk.sv` driven by a behavioural reduce stream in the RTL reduce order (tile period 4 418 / 6 443 cycles or back-to-back, random valid gaps, random result ready, garbage padding rows); inputs real (Qwen3-0.6B tied head, Run-16 uniform-S planes; FP-model hidden states on two own prompts 'en' / 'code', 5 positions; S2.0 / N3.0 screens with the golden front-end; Gumbel keys from the golden segmented-ROM unit, T = 1) and synthetic; golden = `topk_reference` (set + order) and `topk_tracker` (counters); estimated: Yosys 0.33, not Vivado)
+- Decision (unattended): the Run-26 next item (top-K tracker RTL, A3 §6.6) as the main item; the Gumbel noise unit and the bs_core topk_en integration are next.
+
+**Key numbers**
+- Regression [sim]: **58 / 58 PASS** bit-exact, set and descending order (11 synthetic + Run-12/14 vectors, 27 stress (gaps 30 %, ready 40 %, o_base 100, 3 seeds), 15 real + 5 real back-to-back); planted faults 1–7 all caught (17 / 28 case runs FAIL); CI +3 positive / +7 negative.
+- Real screens [sim]: inserts per token S2.0 K 512 1 286–1 662, Gumbel K 128 429–592, N3.0 K 128 431–556 (= exact replay in reduce order; golden row order < 1 % off); reduce stalls 7.9–10.2 k / 1.8–2.5 k cycles per token, **last tile never delayed**; 90 % of inserts in the first 7–19 of 149 tiles.
+- Cost per token [sim]: fill 519 cycles (K 512, 1 row/cycle), heapify ≈ 1.1 k (≈ 300 at K 128), insert 7.98 cycles at K 128 / **9.98 at K 512**, sorted output **5.3 k cycles exposed at K 512** (≈ 21 µs, ≈ 0.13 % of a 62 tok/s token [est]), 1.1 k at K 128.
+- Yosys [est]: first RTL ≈ 4.9 k LUT, 64 RAM64M8, 18 levels → final ≈ 2.6 k LUT, 1.2 k FF, **2 RAMB36E2**, 13 levels (address register without reset; three parallel compares in the sift step).
+
+**Findings**
+1. The A3 tracker can be built as specified with one simple dual-port RAM; on real head screens it never delays the engine.
+2. Run 12's "≤ 8-cycle insert" holds only up to K = 128; at K = 512 an insert is 10 cycles, still hidden.
+3. The sorted output (needed for the golden order / HEAD_CRC) is the only exposed cost (21 µs per token at K = 512).
+
+**Design changes** (A3 edited: version line, §6.6 new "RTL (Run 27)" bullet, §10 Run-27 kit, §11 item 4, §12; project and repo `docs/`)
+- §6.6: fill 1 row per cycle (was 4); insert = log2K + 1 cycles (was ≤ 8); heap = root register + sibling-pair RAM; output = K extract-min steps in the golden descending order, 64-b words {row, ok}. No interface change to blocks 1–8.
+
+**New in this run:** TRINE (2603.22867, FPGA bitonic + merge top-k), VitaLLM (2605.00320, comparison-free histogram top-K), pipelined heaps (Bhagwan & Lin INFOCOM 2000; Ioannou & Katevenis ToN 2007); Qrita / SonicSampler re-used; BASIL still unverified.
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** bs_topk in bs_core (topk_en path) + Gumbel noise-unit RTL; bs_topk 13 → ≤ 10 levels; Week-3 digest Sat 19 Dec PM.
+
+**Repo:** pushed, commit HASHFULL (https://github.com/khalod55tat-dev/my-fyp/commit/HASHFULL) and a LOG-mirror follow-up. No catch-up needed (Run 26 was complete at 02616dd).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_topk.sv` (new)
+- sim: `sim/2026-12-16_run27_topk_rtl/` (README.md, gen_vectors.py, analyse.py, charts.py, analysis.json, tables.md, cycles.csv, sv_results.txt, sv_results_v1.txt, run_*.log, gen_*.log, R27_2..R27_3 PNGs, `vectors/` (8 syn cases, syn_summary.json, real_summary.json), `sv/` (tb_topk_rtl.sv, build.sh, run_sv.sh), `synth/` (synth.sh, *_stat.txt, *_depth.txt, synth_summary.txt))
+- CI: `scripts/ci_sv.sh` (+3 positive, +7 negative)
+- tools: `tools/runs/r27_fig1.py`, `tools/report/figs_run27.json`
+- diagrams: `diagrams/daily/R27_1_TopK_Tracker_RTL_F6.{drawio,png}`
+- reports: `research/reports/2026-12-16_Run27_PM_report.md`, `reports/BitSieve_Run27_2026-12-16_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-16_Run27_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 26 · 2026-12-16 · AM · End-of-matrix imbalance: largest-unit-first dispatch in RTL (ORD 1) + Stream-K tail estimate
 
 **Model** (simulated: Icarus Verilog 12, Run-22 `tb_engine` (+ ORDP) = RTL engine with the Run-12 randomised AXI BFM, nominal, seed 7, per-cycle port attribution; inputs real (Qwen3-0.6B weights × Run-19 real_mini activations, layers 0/13/27 × qkv / o / gate;up / down × N3.0 / N3.5 / S2.5 = 36 runs, each with ORD 0 and ORD 1) and synthetic (Run-8, relocated, STREAM); behavioural unit-level policy model fitted to the RTL; formal bounded (SymbiYosys + ABC bmc3); estimated: Yosys 0.33, not Vivado)

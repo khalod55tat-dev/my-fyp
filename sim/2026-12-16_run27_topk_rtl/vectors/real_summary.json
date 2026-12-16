@@ -1,0 +1,237 @@
+{
+ "real_en_p37_S2_K512": {
+  "source": "real Qwen3-0.6B head, S2.0 screen, normal mode, en position 37 (FP layers)",
+  "n_rows": 151936,
+  "log2K": 9,
+  "K": 512,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 1603,
+   "inserts": 1588,
+   "max_fifo": 8,
+   "stall_cycles": 9974,
+   "done": 653960,
+   "exposed": 0
+  }
+ },
+ "real_en_p37_S2G_K128": {
+  "source": "real, S2.0 screen + Gumbel keys (T = 1, seed 1918..0100, tok 37), en position 37",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 541,
+   "inserts": 524,
+   "max_fifo": 8,
+   "stall_cycles": 2977,
+   "done": 653960,
+   "exposed": 0
+  },
+  "GSCALE": 249146,
+  "GSH": 11
+ },
+ "real_en_p37_N3_K128": {
+  "source": "real, N3.0 screen, K = 128, en position 37",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 6443,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 502,
+   "inserts": 488,
+   "max_fifo": 8,
+   "stall_cycles": 2757,
+   "done": 953660,
+   "exposed": 0
+  }
+ },
+ "real_en_p19_S2_K512": {
+  "source": "real Qwen3-0.6B head, S2.0 screen, normal mode, en position 19 (FP layers)",
+  "n_rows": 151936,
+  "log2K": 9,
+  "K": 512,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 1679,
+   "inserts": 1661,
+   "max_fifo": 8,
+   "stall_cycles": 9741,
+   "done": 653960,
+   "exposed": 0
+  }
+ },
+ "real_en_p19_S2G_K128": {
+  "source": "real, S2.0 screen + Gumbel keys (T = 1, seed 1918..0100, tok 19), en position 19",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 595,
+   "inserts": 579,
+   "max_fifo": 8,
+   "stall_cycles": 2803,
+   "done": 653960,
+   "exposed": 0
+  },
+  "GSCALE": 202932,
+  "GSH": 11
+ },
+ "real_en_p19_N3_K128": {
+  "source": "real, N3.0 screen, K = 128, en position 19",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 6443,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 562,
+   "inserts": 546,
+   "max_fifo": 8,
+   "stall_cycles": 2774,
+   "done": 953660,
+   "exposed": 0
+  }
+ },
+ "real_en_p4_S2_K512": {
+  "source": "real Qwen3-0.6B head, S2.0 screen, normal mode, en position 4 (FP layers)",
+  "n_rows": 151936,
+  "log2K": 9,
+  "K": 512,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 1604,
+   "inserts": 1589,
+   "max_fifo": 8,
+   "stall_cycles": 8424,
+   "done": 653960,
+   "exposed": 0
+  }
+ },
+ "real_en_p4_S2G_K128": {
+  "source": "real, S2.0 screen + Gumbel keys (T = 1, seed 1918..0100, tok 4), en position 4",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 530,
+   "inserts": 512,
+   "max_fifo": 8,
+   "stall_cycles": 2467,
+   "done": 653960,
+   "exposed": 0
+  },
+  "GSCALE": 144899,
+  "GSH": 10
+ },
+ "real_en_p4_N3_K128": {
+  "source": "real, N3.0 screen, K = 128, en position 4",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 6443,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 454,
+   "inserts": 436,
+   "max_fifo": 8,
+   "stall_cycles": 2367,
+   "done": 953660,
+   "exposed": 0
+  }
+ },
+ "real_code_p35_S2_K512": {
+  "source": "real Qwen3-0.6B head, S2.0 screen, normal mode, code position 35 (FP layers)",
+  "n_rows": 151936,
+  "log2K": 9,
+  "K": 512,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 1521,
+   "inserts": 1505,
+   "max_fifo": 8,
+   "stall_cycles": 9922,
+   "done": 653960,
+   "exposed": 0
+  }
+ },
+ "real_code_p35_S2G_K128": {
+  "source": "real, S2.0 screen + Gumbel keys (T = 1, seed 1918..0100, tok 35), code position 35",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 589,
+   "inserts": 576,
+   "max_fifo": 8,
+   "stall_cycles": 2877,
+   "done": 653960,
+   "exposed": 0
+  },
+  "GSCALE": 164365,
+  "GSH": 11
+ },
+ "real_code_p35_N3_K128": {
+  "source": "real, N3.0 screen, K = 128, code position 35",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 6443,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 527,
+   "inserts": 508,
+   "max_fifo": 8,
+   "stall_cycles": 2765,
+   "done": 953660,
+   "exposed": 0
+  }
+ },
+ "real_code_p18_S2_K512": {
+  "source": "real Qwen3-0.6B head, S2.0 screen, normal mode, code position 18 (FP layers)",
+  "n_rows": 151936,
+  "log2K": 9,
+  "K": 512,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 1298,
+   "inserts": 1283,
+   "max_fifo": 8,
+   "stall_cycles": 8070,
+   "done": 653960,
+   "exposed": 0
+  }
+ },
+ "real_code_p18_S2G_K128": {
+  "source": "real, S2.0 screen + Gumbel keys (T = 1, seed 1918..0100, tok 18), code position 18",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 4418,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 445,
+   "inserts": 420,
+   "max_fifo": 8,
+   "stall_cycles": 2320,
+   "done": 653960,
+   "exposed": 0
+  },
+  "GSCALE": 141852,
+  "GSH": 10
+ },
+ "real_code_p18_N3_K128": {
+  "source": "real, N3.0 screen, K = 128, code position 18",
+  "n_rows": 151936,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 6443,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 442,
+   "inserts": 424,
+   "max_fifo": 8,
+   "stall_cycles": 2346,
+   "done": 953660,
+   "exposed": 0
+  }
+ }
+}

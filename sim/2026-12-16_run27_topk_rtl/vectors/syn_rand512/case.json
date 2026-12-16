@@ -1,0 +1,15 @@
+{
+ "source": "uniform random int36, 20 000 rows (last tile partial)",
+ "n_rows": 20000,
+ "log2K": 9,
+ "K": 512,
+ "PERIOD": 0,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 1864,
+  "inserts": 1843,
+  "max_fifo": 8,
+  "stall_cycles": 12399,
+  "done": 17399,
+  "exposed": 0
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "source": "all equal: order decided by the row (lower row wins)",
+ "n_rows": 4096,
+ "log2K": 6,
+ "K": 64,
+ "PERIOD": 0,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 0,
+  "inserts": 0,
+  "max_fifo": 0,
+  "stall_cycles": 0,
+  "done": 1024,
+  "exposed": 0
+ }
+}

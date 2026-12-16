@@ -1,0 +1,15 @@
+{
+ "source": "K = 2, extremes -2^35 / 2^35-1 and many small ties, 3 006 rows",
+ "n_rows": 3006,
+ "log2K": 1,
+ "K": 2,
+ "PERIOD": 0,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 9,
+  "inserts": 2,
+  "max_fifo": 8,
+  "stall_cycles": 12,
+  "done": 764,
+  "exposed": 0
+ }
+}

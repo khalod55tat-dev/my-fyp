@@ -1,0 +1,15 @@
+{
+ "source": "ascending: every row after the fill is an insert (FIFO / insert-rate stress)",
+ "n_rows": 8192,
+ "log2K": 7,
+ "K": 128,
+ "PERIOD": 0,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 8064,
+  "inserts": 8064,
+  "max_fifo": 8,
+  "stall_cycles": 62872,
+  "done": 64991,
+  "exposed": 71
+ }
+}

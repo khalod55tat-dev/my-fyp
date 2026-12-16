@@ -1,0 +1,15 @@
+{
+ "source": "n_rows = 600 (one partial tile), K = 512 (> 4/5 of the rows)",
+ "n_rows": 600,
+ "log2K": 9,
+ "K": 512,
+ "PERIOD": 0,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 86,
+  "inserts": 86,
+  "max_fifo": 8,
+  "stall_cycles": 2898,
+  "done": 3119,
+  "exposed": 71
+ }
+}

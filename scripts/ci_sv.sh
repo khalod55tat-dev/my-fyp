@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core and the Run-23 Astra-port checks in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core, the Run-23 Astra-port checks, Run-24 SoC, Run-26 ORD 1 and the Run-27 top-K tracker in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
@@ -78,8 +78,15 @@ cd $R26/sv && bash build.sh $B/tbo1 "-Ptb_engine.ORDP=1" || true; bash build.sh 
 pos vvp -n $B/tbo1 +CASE=$R8/vectors/real_L13_o_N35 +EXP=$R20/vectors/run8/real_L13_o_N35 +SEED=3 +PW=50 $NOM
 pos vvp -n $B/tbo1 +CASE=$R20/vectors/shift/syn_worst_d512 +SEED=3 +PW=50
 neg vvp -n $B/tbo1_f11 +CASE=$R8/vectors/real_L13_o_N35 +EXP=$R20/vectors/run8/real_L13_o_N35 +SEED=3 +PW=50 $NOM
+R27=$ROOT/sim/2026-12-16_run27_topk_rtl                      # Run 27: block 9 (rtl/bs_topk.sv), LM-head top-K tracker
+cd $R27/sv && bash build.sh $B/tbk -Ptb_topk_rtl.LK=9 || true
+pos vvp -n $B/tbk +CASE=../vectors/syn_equal64 +LK=6 +NROWS=4096 +GAP=20 +ORDY=60 +TAG=equal64
+pos vvp -n $B/tbk +CASE=../vectors/syn_ext16 +LK=4 +NROWS=3006 +GAP=20 +ORDY=60 +OBASE=100 +TAG=ext16
+pos vvp -n $B/tbk +CASE=../vectors/syn_rand512 +LK=9 +NROWS=20000 +TAG=rand512
+for fc in "1 syn_equal64 6 4096" "2 syn_equal64 6 4096" "3 syn_ext16 4 3006" "4 syn_equal64 6 4096" "5 syn_ext16 4 3006" "6 syn_ext16 4 3006" "7 syn_rand512 9 20000"; do
+  set -- $fc; bash build.sh $B/tbk_f$1 -Ptb_topk_rtl.LK=9 -Ptb_topk_rtl.FAULT=$1 >/dev/null 2>&1; neg vvp -n $B/tbk_f$1 +CASE=../vectors/$2 +LK=$3 +NROWS=$4 +TAG=F$1; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 51 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 54 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

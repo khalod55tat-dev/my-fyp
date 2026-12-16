@@ -1,0 +1,15 @@
+{
+ "source": "ascending, K = 512: insert cost at 9 heap levels",
+ "n_rows": 8192,
+ "log2K": 9,
+ "K": 512,
+ "PERIOD": 0,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 7680,
+  "inserts": 7680,
+  "max_fifo": 8,
+  "stall_cycles": 61752,
+  "done": 63871,
+  "exposed": 71
+ }
+}

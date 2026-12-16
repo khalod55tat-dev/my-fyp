@@ -1,0 +1,8 @@
+syn_rand512 {'candidates': 1864, 'inserts': 1843, 'max_fifo': 8, 'stall_cycles': 12399, 'done': 17399, 'exposed': 0}
+syn_asc128 {'candidates': 8064, 'inserts': 8064, 'max_fifo': 8, 'stall_cycles': 62872, 'done': 64991, 'exposed': 71}
+syn_asc512 {'candidates': 7680, 'inserts': 7680, 'max_fifo': 8, 'stall_cycles': 61752, 'done': 63871, 'exposed': 71}
+syn_desc128 {'candidates': 0, 'inserts': 0, 'max_fifo': 0, 'stall_cycles': 0, 'done': 2048, 'exposed': 0}
+syn_equal64 {'candidates': 0, 'inserts': 0, 'max_fifo': 0, 'stall_cycles': 0, 'done': 1024, 'exposed': 0}
+syn_ext2 {'candidates': 9, 'inserts': 2, 'max_fifo': 8, 'stall_cycles': 12, 'done': 764, 'exposed': 0}
+syn_ext16 {'candidates': 75, 'inserts': 56, 'max_fifo': 8, 'stall_cycles': 371, 'done': 1123, 'exposed': 0}
+syn_few512 {'candidates': 86, 'inserts': 86, 'max_fifo': 8, 'stall_cycles': 2898, 'done': 3119, 'exposed': 71}

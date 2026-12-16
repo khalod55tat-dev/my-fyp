@@ -1,0 +1,2 @@
+bs_topk_lk9: Longest topological path in bs_topk (length=13): |  Number of cells: 5223; CARRY4 135; FDCE 484; FDPE 1; FDRE 675; LUT1 29; LUT2 188; LUT3 452; LUT4 164; LUT5 285; LUT6 1522; RAMB36E2 2;
+bs_topk_lk7: Longest topological path in bs_topk (length=12): |  Number of cells: 10324; CARRY4 134; FDCE 474; FDPE 1; FDRE 623; LUT1 1411; LUT2 268; LUT3 189; LUT4 1713; LUT5 604; LUT6 955; RAM64M8 16;

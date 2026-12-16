@@ -1,0 +1,15 @@
+{
+ "source": "descending: no insert after the fill",
+ "n_rows": 8192,
+ "log2K": 7,
+ "K": 128,
+ "PERIOD": 0,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 0,
+  "inserts": 0,
+  "max_fifo": 0,
+  "stall_cycles": 0,
+  "done": 2048,
+  "exposed": 0
+ }
+}

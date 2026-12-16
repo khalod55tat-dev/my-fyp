@@ -1,0 +1,122 @@
+{
+ "syn_rand512": {
+  "source": "uniform random int36, 20 000 rows (last tile partial)",
+  "n_rows": 20000,
+  "log2K": 9,
+  "K": 512,
+  "PERIOD": 0,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 1864,
+   "inserts": 1843,
+   "max_fifo": 8,
+   "stall_cycles": 12399,
+   "done": 17399,
+   "exposed": 0
+  }
+ },
+ "syn_asc128": {
+  "source": "ascending: every row after the fill is an insert (FIFO / insert-rate stress)",
+  "n_rows": 8192,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 0,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 8064,
+   "inserts": 8064,
+   "max_fifo": 8,
+   "stall_cycles": 62872,
+   "done": 64991,
+   "exposed": 71
+  }
+ },
+ "syn_asc512": {
+  "source": "ascending, K = 512: insert cost at 9 heap levels",
+  "n_rows": 8192,
+  "log2K": 9,
+  "K": 512,
+  "PERIOD": 0,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 7680,
+   "inserts": 7680,
+   "max_fifo": 8,
+   "stall_cycles": 61752,
+   "done": 63871,
+   "exposed": 71
+  }
+ },
+ "syn_desc128": {
+  "source": "descending: no insert after the fill",
+  "n_rows": 8192,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 0,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 0,
+   "inserts": 0,
+   "max_fifo": 0,
+   "stall_cycles": 0,
+   "done": 2048,
+   "exposed": 0
+  }
+ },
+ "syn_equal64": {
+  "source": "all equal: order decided by the row (lower row wins)",
+  "n_rows": 4096,
+  "log2K": 6,
+  "K": 64,
+  "PERIOD": 0,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 0,
+   "inserts": 0,
+   "max_fifo": 0,
+   "stall_cycles": 0,
+   "done": 1024,
+   "exposed": 0
+  }
+ },
+ "syn_ext2": {
+  "source": "K = 2, extremes -2^35 / 2^35-1 and many small ties, 3 006 rows",
+  "n_rows": 3006,
+  "log2K": 1,
+  "K": 2,
+  "PERIOD": 0,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 9,
+   "inserts": 2,
+   "max_fifo": 8,
+   "stall_cycles": 12,
+   "done": 764,
+   "exposed": 0
+  }
+ },
+ "syn_ext16": {
+  "source": "K = 16 on the same rows",
+  "n_rows": 3006,
+  "log2K": 4,
+  "K": 16,
+  "PERIOD": 0,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 75,
+   "inserts": 56,
+   "max_fifo": 8,
+   "stall_cycles": 371,
+   "done": 1123,
+   "exposed": 0
+  }
+ },
+ "syn_few512": {
+  "source": "n_rows = 600 (one partial tile), K = 512 (> 4/5 of the rows)",
+  "n_rows": 600,
+  "log2K": 9,
+  "K": 512,
+  "PERIOD": 0,
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 86,
+   "inserts": 86,
+   "max_fifo": 8,
+   "stall_cycles": 2898,
+   "done": 3119,
+   "exposed": 71
+  }
+ }
+}

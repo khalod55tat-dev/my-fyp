@@ -1,0 +1,11 @@
+PASS syn_rand512 K=512 rows=20000 tiles=20 period=0 gap=0 ordy=100 fault=0 cand=1874 ins=1843 stall=13247 cyc=23677 last_in=18372 first_out=18375 fill_end=519 heap_end=1643 done=23682 exposed=5310 writes=512 errs=0
+PASS syn_asc512 K=512 rows=8192 tiles=8 period=0 gap=0 ordy=100 fault=0 cand=7680 ins=7680 stall=75908 cyc=83424 last_in=77961 first_out=78092 fill_end=519 heap_end=1321 done=83429 exposed=5468 writes=512 errs=0
+PASS syn_asc128 K=128 rows=8192 tiles=8 period=0 gap=0 ordy=100 fault=0 cand=8064 ins=8064 stall=62638 cyc=65858 last_in=64691 first_out=64795 fill_end=135 heap_end=361 done=65863 exposed=1172 writes=128 errs=0
+PASS syn_desc128 K=128 rows=8192 tiles=8 period=0 gap=0 ordy=100 fault=0 cand=4 ins=0 stall=409 cyc=3536 last_in=2462 first_out=2465 fill_end=135 heap_end=448 done=3541 exposed=1079 writes=128 errs=0
+PASS syn_equal64 K=64 rows=4096 tiles=4 period=0 gap=0 ordy=100 fault=0 cand=4 ins=0 stall=201 cyc=1706 last_in=1230 first_out=1233 fill_end=71 heap_end=224 done=1711 exposed=481 writes=64 errs=0
+PASS syn_ext2 K=2 rows=3006 tiles=3 period=0 gap=0 ordy=100 fault=0 cand=18 ins=6 stall=16 cyc=792 last_in=789 first_out=792 fill_end=9 heap_end=11 done=797 exposed=8 writes=2 errs=0
+PASS syn_ext16 K=16 rows=3006 tiles=3 period=0 gap=0 ordy=100 fault=0 cand=75 ins=56 stall=150 cyc=1010 last_in=923 first_out=926 fill_end=23 heap_end=52 done=1015 exposed=92 writes=16 errs=0
+PASS syn_few512 K=512 rows=600 tiles=1 period=0 gap=0 ordy=100 fault=0 cand=86 ins=85 stall=2209 cyc=7767 last_in=2470 first_out=2473 fill_end=519 heap_end=1666 done=7772 exposed=5302 writes=512 errs=0
+PASS topk_real K=128 rows=151936 tiles=149 period=0 gap=0 ordy=100 fault=0 cand=499 ins=477 stall=2123 cyc=41343 last_in=40272 first_out=40275 fill_end=135 heap_end=438 done=41348 exposed=1076 writes=128 errs=0
+PASS topk_ties K=16 rows=4096 tiles=4 period=0 gap=0 ordy=100 fault=0 cand=55 ins=31 stall=135 cyc=1251 last_in=1164 first_out=1167 fill_end=23 heap_end=59 done=1256 exposed=92 writes=16 errs=0
+PASS topk_gumbel_real K=32 rows=151936 tiles=149 period=0 gap=0 ordy=100 fault=0 cand=100 ins=85 stall=276 cyc=38631 last_in=38425 first_out=38428 fill_end=39 heap_end=106 done=38636 exposed=211 writes=32 errs=0

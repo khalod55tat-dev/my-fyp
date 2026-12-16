@@ -1,0 +1,15 @@
+{
+ "source": "K = 16 on the same rows",
+ "n_rows": 3006,
+ "log2K": 4,
+ "K": 16,
+ "PERIOD": 0,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 75,
+  "inserts": 56,
+  "max_fifo": 8,
+  "stall_cycles": 371,
+  "done": 1123,
+  "exposed": 0
+ }
+}

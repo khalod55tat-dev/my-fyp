@@ -1,0 +1,32 @@
+
+4. Printing statistics.
+
+=== bs_topk ===
+
+   Number of wires:               7976
+   Number of wire bits:          16180
+   Number of public wires:          79
+   Number of public wire bits:    2532
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              10324
+     BUFG                            1
+     CARRY4                        134
+     FDCE                          474
+     FDPE                            1
+     FDRE                          623
+     IBUF                          229
+     INV                           589
+     LUT1                         1411
+     LUT2                          268
+     LUT3                          189
+     LUT4                         1713
+     LUT5                          604
+     LUT6                          955
+     MUXF7                        1775
+     MUXF8                         755
+     MUXF9                         375
+     OBUF                          212
+     RAM64M8                        16
+
