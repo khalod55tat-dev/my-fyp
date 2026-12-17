@@ -1,0 +1,67 @@
+{
+ "text": "worked example [real, 'en' position 37, T = 1, GSCALE 249146, GSH 11]\nscreen top 1: row 311 'to'  y = 4,771,728\nGumbel winner: row 311 'to'  y = 4,771,728 (screen rank 1)\n  n = +235,278  → key = 5,007,006\nkey ranks 2, 3: 'in' (screen rank 7), 'daily' (rank 6)\nmax |n| on this screen 3,477,339 LSB (< 2^23)",
+ "screen_top": [
+  [
+   311,
+   " to",
+   4771728
+  ],
+  [
+   504,
+   " from",
+   4575104
+  ],
+  [
+   553,
+   " by",
+   4283616
+  ],
+  [
+   1119,
+   " into",
+   4133520
+  ],
+  [
+   4566,
+   " via",
+   4127872
+  ]
+ ],
+ "gumbel_top": [
+  [
+   311,
+   " to",
+   4771728,
+   235278,
+   1
+  ],
+  [
+   304,
+   " in",
+   4008992,
+   593060,
+   7
+  ],
+  [
+   7298,
+   " daily",
+   4034576,
+   370678,
+   6
+  ],
+  [
+   553,
+   " by",
+   4283616,
+   60948,
+   3
+  ],
+  [
+   504,
+   " from",
+   4575104,
+   -248538,
+   2
+  ]
+ ]
+}

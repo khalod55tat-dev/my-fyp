@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 28 · 2026-12-17 · AM · RTL block 10: Gumbel noise unit (`rtl/bs_gumbel.sv`)
+
+**Model** (simulated: Icarus Verilog 12; `tb_gnu_lane` = one RTL lane + key schedule against the Run-14 golden vectors (every field), `tb_gumbel_rtl` = reduce stream in RTL order → new `rtl/bs_gumbel.sv` → Run-27 `rtl/bs_topk.sv` (tile period 4 418 or back-to-back, random valid gaps, random result ready, garbage padding rows); inputs real (Qwen3-0.6B tied head, Run-16 uniform-S planes, FP-model hidden states, S2.0 screen with the golden front-end, Run-27 prompts 'en' / 'code', 5 positions; Gumbel keys from the golden `gumbel_unit_seg`, seed 1918111009080100, TOK = position, T 0.7 / 1.0 / 1.5; Run-14 gnu_real rows) and synthetic; estimated: Yosys 0.33, not Vivado)
+- Decision (unattended): the noise-unit half of the Run-27 next item as the main item (self-contained, golden vectors ready); the bs_core integration (topk_en / gumbel_en path) is next.
+
+**Key numbers**
+- Regression [sim]: lane 9 / 9 PASS (1 024 Speck vectors incl. the published one; gnu_real 16 384 + gnu_edge 4 096 rows, all fields v / index / g / n / key, 30 % stall + 20 % bubbles, 3 seeds); chain **30 / 30 PASS, 1 726 048 keys checked** (5 synthetic + 15 stressed + 10 real); planted faults 1–7 all caught; CI +6 positive / +7 negative.
+- Real screens [sim]: T = 1 inserts 429–592 per token = Run 27 (bs_topk alone, golden keys) exactly; bypass K = 512 1 595 = Run 27; every token done **+30 cycles** (0.12 µs); max |n| 1.6–5.2 M LSB (< 2^23), no real key saturated; tracker stalls 1.8–2.5 k cycles (unchanged).
+- Noise values [sim]: 759 680 real rows (T = 1) follow the Gumbel law, max g 15.07 (flat u16 LUT max 11.78).
+- Yosys [est]: unit ≈ 5.8 k LUT, 4.1 k FF, 170 SRL, 4 DSP48E2, 4 RAMB36, 16 LUT levels (39-b saturating add, CARRY8 in Vivado); one lane 1.43 k LUT; key schedule 1.1 k → 89 LUT (index decoder → shift register).
+
+**Findings**
+1. The A3 §6.6 noise unit can be built as specified: 4 × 30-stage lanes give bit-exact keys at the reduce rate and do not change the tracker's work.
+2. Speck dominates the area (≈ 1.1 k LUT per lane, as Maene & Verbauwhede's unrolled Speck32/64); ≈ 5 % of the XCK26 for a mode the greedy demo does not need.
+3. The A3 rounding (p + 2^(GSH−1)) ⋙ GSH is computed as ((p ⋙ (GSH−1)) + 1) ⋙ 1 (same bits, one adder less per stage).
+
+**Design changes** (A3 edited: version line, §6.6 new "RTL (Run 28)" bullet, §7.1 Gumbel CSRs, §10 Run-28 kit, §11 item 4, §12; project and repo `docs/`)
+- §6.6: noise unit = 30-stage lane (s0 block, s1–s22 Speck, s23 lead-1, s24 index, s25 ROM, s26 DSP, s27 shift, s28 round, s29 sat36 with top-bit overflow), 4 lanes, one stall enable; one ROM per lane (4 RAMB36). §7.1: GSEED write starts a 21-cycle round-key FSM (rk_ok); bs.run waits for it. No change to blocks 1–9.
+
+**New in this run:** Maene & Verbauwhede (NIST LWC 2015, unrolled Speck32/64 1 513 LUT), Lee et al. (IEEE TC 2006, LZD range reduction for −ln u), DART (2601.20706, sampling hardware), Patel & Singh (2608.28048, memory-wall survey).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** bs_gumbel → bs_topk in bs_core (topk_en / log2K / gumbel_en, Gumbel CSRs, y → noise → tracker → scratchpad) with a synthetic multi-tile head through tb_core; Week-3 digest Sat 19 Dec PM.
+
+**Repo:** COMMIT_PLACEHOLDER. No catch-up needed (Run 27 was complete at d8ef713).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_gumbel.sv`, `rtl/bs_gumbel_rom.hex` (new), `rtl/README.md`
+- sim: `sim/2026-12-17_run28_gumbel_rtl/` (README.md, gen_vectors.py, analyse.py, charts.py, worked_example.py, analysis.json, tables.md, noise_hist.json, worked_example.json, sv_results.txt, run_*.log, gen_real.log, R28_2..R28_3 PNGs, `vectors/` (syn_g_rand, syn_g_sat, syn_g_gsh0, syn_g_bypass, r14_gnu_real, syn_summary.json, real_summary.json), `sv/` (tb_gnu_lane.sv, tb_gumbel_rtl.sv, build.sh, run_sv.sh, run_real_half.sh), `synth/` (synth.sh, *_stat.txt, *_depth.txt, synth_summary.txt))
+- CI: `scripts/ci_sv.sh` (+6 positive, +7 negative)
+- tools: `tools/runs/r28_fig1.py`, `tools/report/figs_run28.json`
+- diagrams: `diagrams/daily/R28_1_Gumbel_Noise_Unit_RTL_F6.{drawio,png}`
+- reports: `research/reports/2026-12-17_Run28_AM_report.md`, `reports/BitSieve_Run28_2026-12-17_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-17_Run28_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 27 · 2026-12-16 · PM · RTL block 9: LM-head top-K tracker (`rtl/bs_topk.sv`)
 
 **Model** (simulated: Icarus Verilog 12, `tb_topk_rtl` = new `rtl/bs_topk.sv` driven by a behavioural reduce stream in the RTL reduce order (tile period 4 418 / 6 443 cycles or back-to-back, random valid gaps, random result ready, garbage padding rows); inputs real (Qwen3-0.6B tied head, Run-16 uniform-S planes; FP-model hidden states on two own prompts 'en' / 'code', 5 positions; S2.0 / N3.0 screens with the golden front-end; Gumbel keys from the golden segmented-ROM unit, T = 1) and synthetic; golden = `topk_reference` (set + order) and `topk_tracker` (counters); estimated: Yosys 0.33, not Vivado)

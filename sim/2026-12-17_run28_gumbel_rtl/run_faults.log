@@ -1,0 +1,25 @@
+LANE F1_speck tb_gnu_lane: speck FAIL 
+LANE F1_edge tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL 
+LANE F2_speck tb_gnu_lane: speck PASS 
+LANE F2_edge tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL 
+LANE F3_speck tb_gnu_lane: speck PASS 
+LANE F3_edge tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL 
+LANE F4_speck tb_gnu_lane: speck FAIL 
+LANE F4_edge tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL 
+LANE F5_speck tb_gnu_lane: speck FAIL 
+LANE F5_edge tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL 
+FAIL F1_syn_g_sat K=64 rows=4096 tiles=4 gen=1 tok=16383 gs=262143 gsh=0 period=0 gap=0 ordy=60 fault=1 keys=4096 keyerr=3243 sat=1506 lat=30 cand=45 ins=35 tstall=345 ystall=345 cyc=1935 last_in=1397 last_key=1427 done=1963 exposed=566 errs=63
+FAIL F1_r14_gnu_real K=128 rows=16384 tiles=16 gen=1 tok=7 gs=159109 gsh=10 period=0 gap=0 ordy=60 fault=1 keys=16384 keyerr=16289 sat=0 lat=30 cand=421 ins=396 tstall=2092 ystall=2092 cyc=7383 last_in=6216 last_key=6246 done=7411 exposed=1195 errs=129
+PASS F2_syn_g_sat K=64 rows=4096 tiles=4 gen=1 tok=16383 gs=262143 gsh=0 period=0 gap=0 ordy=60 fault=2 keys=4096 keyerr=0 sat=1508 lat=30 cand=53 ins=42 tstall=356 ystall=356 cyc=1927 last_in=1408 last_key=1438 done=1955 exposed=547 errs=0
+FAIL F2_r14_gnu_real K=128 rows=16384 tiles=16 gen=1 tok=7 gs=159109 gsh=10 period=0 gap=0 ordy=60 fault=2 keys=16384 keyerr=8048 sat=0 lat=30 cand=430 ins=410 tstall=2124 ystall=2124 cyc=7402 last_in=6248 last_key=6278 done=7430 exposed=1182 errs=65
+FAIL F3_syn_g_sat K=64 rows=4096 tiles=4 gen=1 tok=16383 gs=262143 gsh=0 period=0 gap=0 ordy=60 fault=3 keys=4096 keyerr=1508 sat=0 lat=30 cand=277 ins=242 tstall=1027 ystall=1027 cyc=2596 last_in=2079 last_key=2109 done=2624 exposed=545 errs=65
+PASS F3_r14_gnu_real K=128 rows=16384 tiles=16 gen=1 tok=7 gs=159109 gsh=10 period=0 gap=0 ordy=60 fault=3 keys=16384 keyerr=0 sat=0 lat=30 cand=430 ins=410 tstall=2124 ystall=2124 cyc=7402 last_in=6248 last_key=6278 done=7430 exposed=1182 errs=0
+FAIL F4_syn_g_sat K=64 rows=4096 tiles=4 gen=1 tok=16383 gs=262143 gsh=0 period=0 gap=0 ordy=60 fault=4 keys=4096 keyerr=3303 sat=1475 lat=30 cand=45 ins=36 tstall=325 ystall=325 cyc=1912 last_in=1377 last_key=1407 done=1940 exposed=563 errs=65
+FAIL F4_r14_gnu_real K=128 rows=16384 tiles=16 gen=1 tok=7 gs=159109 gsh=10 period=0 gap=0 ordy=60 fault=4 keys=16384 keyerr=16292 sat=0 lat=30 cand=435 ins=408 tstall=2136 ystall=2136 cyc=7407 last_in=6260 last_key=6290 done=7435 exposed=1175 errs=129
+FAIL F5_syn_g_sat K=64 rows=4096 tiles=4 gen=1 tok=16383 gs=262143 gsh=0 period=0 gap=0 ordy=60 fault=5 keys=4096 keyerr=3280 sat=1475 lat=30 cand=45 ins=39 tstall=353 ystall=353 cyc=1923 last_in=1405 last_key=1435 done=1951 exposed=546 errs=55
+FAIL F5_r14_gnu_real K=128 rows=16384 tiles=16 gen=1 tok=7 gs=159109 gsh=10 period=0 gap=0 ordy=60 fault=5 keys=16384 keyerr=16298 sat=0 lat=30 cand=437 ins=410 tstall=2158 ystall=2158 cyc=7451 last_in=6282 last_key=6312 done=7479 exposed=1197 errs=129
+FAIL F6_syn_g_sat K=64 rows=4096 tiles=4 gen=1 tok=16383 gs=262143 gsh=0 period=0 gap=0 ordy=60 fault=6 keys=4096 keyerr=2468 sat=1480 lat=30 cand=47 ins=39 tstall=345 ystall=345 cyc=1938 last_in=1397 last_key=1427 done=1966 exposed=569 errs=47
+FAIL F6_r14_gnu_real K=128 rows=16384 tiles=16 gen=1 tok=7 gs=159109 gsh=10 period=0 gap=0 ordy=60 fault=6 keys=16384 keyerr=12231 sat=0 lat=30 cand=422 ins=398 tstall=2050 ystall=2050 cyc=7333 last_in=6174 last_key=6204 done=7361 exposed=1187 errs=129
+FAIL F7_syn_g_sat TIMEOUT +ORDY=60
+FAIL F7_r14_gnu_real TIMEOUT +ORDY=60
+ALLDONE

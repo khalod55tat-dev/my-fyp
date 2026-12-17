@@ -85,8 +85,16 @@ pos vvp -n $B/tbk +CASE=../vectors/syn_ext16 +LK=4 +NROWS=3006 +GAP=20 +ORDY=60 
 pos vvp -n $B/tbk +CASE=../vectors/syn_rand512 +LK=9 +NROWS=20000 +TAG=rand512
 for fc in "1 syn_equal64 6 4096" "2 syn_equal64 6 4096" "3 syn_ext16 4 3006" "4 syn_equal64 6 4096" "5 syn_ext16 4 3006" "6 syn_ext16 4 3006" "7 syn_rand512 9 20000"; do
   set -- $fc; bash build.sh $B/tbk_f$1 -Ptb_topk_rtl.LK=9 -Ptb_topk_rtl.FAULT=$1 >/dev/null 2>&1; neg vvp -n $B/tbk_f$1 +CASE=../vectors/$2 +LK=$3 +NROWS=$4 +TAG=F$1; done
+R28=$ROOT/sim/2026-12-17_run28_gumbel_rtl                     # Run 28: block 10 (rtl/bs_gumbel.sv), Gumbel noise unit -> bs_topk
+V14=$ROOT/sim/2026-12-09_run14_gumbel_blkagu/vectors
+cd $R28/sv && bash build.sh lane $B/tgl || true; bash build.sh chain $B/tgc || true
+pos vvp -n $B/tgl +SPECK=$V14/gnu_speck/speck.hex +CASE=$V14/gnu_edge +STALL=30 +GAP=20
+pos vvp -n $B/tgc +CASE=../vectors/syn_g_sat +LK=6 +NROWS=4096 +GAP=20 +ORDY=60 +TAG=g_sat
+pos vvp -n $B/tgc +CASE=../vectors/syn_g_gsh0 +LK=4 +NROWS=3000 +GAP=20 +ORDY=60 +TAG=g_gsh0
+for f in 1 2 3 4 5; do bash build.sh lane $B/tgl_f$f -Ptb_gnu_lane.FAULT=$f >/dev/null 2>&1; neg vvp -n $B/tgl_f$f +CASE=$V14/gnu_edge; done
+for f in 6 7; do bash build.sh chain $B/tgc_f$f -Ptb_gumbel_rtl.FAULT=$f >/dev/null 2>&1; neg vvp -n $B/tgc_f$f +CASE=../vectors/syn_g_gsh0 +LK=4 +NROWS=3000 +ORDY=60 +TAG=F$f; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-[ "$(grep -c '^POS' $OUT)" -ge 54 ] || bad=$((bad + 1))          # every positive check must have printed its line
+[ "$(grep -c '^POS' $OUT)" -ge 60 ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI: $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

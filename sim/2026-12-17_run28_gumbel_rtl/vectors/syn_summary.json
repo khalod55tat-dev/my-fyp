@@ -1,0 +1,178 @@
+{
+ "rom": {
+  "entries": 2048,
+  "g_min": -3508,
+  "g_max": 44596
+ },
+ "syn_g_rand": {
+  "source": "uniform random y in +-2^30, 20 000 rows (last tile partial), Gumbel T=1 scale",
+  "n_rows": 20000,
+  "log2K": 9,
+  "K": 512,
+  "PERIOD": 0,
+  "gumbel_en": 1,
+  "GSEED": "0123456789abcdef",
+  "TOK": 5,
+  "GSCALE": 159109,
+  "GSH": 10,
+  "noise": {
+   "n_absmax": 3361178,
+   "sat": 0
+  },
+  "topk_rows": [
+   835,
+   5690,
+   18751,
+   2460,
+   19978,
+   6130,
+   16775,
+   257
+  ],
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 1840,
+   "inserts": 1810,
+   "max_fifo": 8,
+   "stall_cycles": 12105,
+   "done": 17151,
+   "exposed": 46
+  }
+ },
+ "syn_g_sat": {
+  "source": "4 096 rows, 1 500 within 2^22 of +2^35, 1 500 of -2^35 (saturating add), K = 64 (ties at +max by row)",
+  "n_rows": 4096,
+  "log2K": 6,
+  "K": 64,
+  "PERIOD": 0,
+  "gumbel_en": 1,
+  "GSEED": "fedcba9876543210",
+  "TOK": 16383,
+  "GSCALE": 262143,
+  "GSH": 0,
+  "noise": {
+   "n_absmax": 4309893063,
+   "sat": 1508
+  },
+  "topk_rows": [
+   2,
+   4,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 38,
+   "inserts": 32,
+   "max_fifo": 8,
+   "stall_cycles": 428,
+   "done": 1452,
+   "exposed": 0
+  }
+ },
+ "syn_g_gsh0": {
+  "source": "GSH = 0 (no rounding term), GSCALE = 2^18 - 1: |n| up to 2^34.4",
+  "n_rows": 3000,
+  "log2K": 4,
+  "K": 16,
+  "PERIOD": 0,
+  "gumbel_en": 1,
+  "GSEED": "00000000ffffffff",
+  "TOK": 1,
+  "GSCALE": 262143,
+  "GSH": 0,
+  "noise": {
+   "n_absmax": 4116955815,
+   "sat": 0
+  },
+  "topk_rows": [
+   2740,
+   483,
+   1418,
+   2052,
+   2438,
+   1715,
+   659,
+   299
+  ],
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 110,
+   "inserts": 94,
+   "max_fifo": 8,
+   "stall_cycles": 498,
+   "done": 1248,
+   "exposed": 0
+  }
+ },
+ "syn_g_bypass": {
+  "source": "gumbel_en = 0: keys = y (ascending, every row an insert)",
+  "n_rows": 8192,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 0,
+  "gumbel_en": 0,
+  "GSEED": "0123456789abcdef",
+  "TOK": 5,
+  "GSCALE": 159109,
+  "GSH": 10,
+  "noise": {
+   "n_absmax": 0,
+   "sat": 0
+  },
+  "topk_rows": [
+   8191,
+   8190,
+   8189,
+   8188,
+   8187,
+   8186,
+   8185,
+   8184
+  ],
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 8064,
+   "inserts": 8064,
+   "max_fifo": 8,
+   "stall_cycles": 62872,
+   "done": 64991,
+   "exposed": 71
+  }
+ },
+ "r14_gnu_real": {
+  "source": "Run-14 gnu_real rows (real screen rows 0..16 383, position 384, FP layers)",
+  "n_rows": 16384,
+  "log2K": 7,
+  "K": 128,
+  "PERIOD": 0,
+  "gumbel_en": 1,
+  "GSEED": "0123456789abcdef",
+  "TOK": 7,
+  "GSCALE": 159109,
+  "GSH": 10,
+  "noise": {
+   "n_absmax": 3433274,
+   "sat": 0
+  },
+  "topk_rows": [
+   293,
+   1089,
+   61,
+   666,
+   11,
+   62,
+   7647,
+   15159
+  ],
+  "golden_tracker_fifo8_cins8": {
+   "candidates": 419,
+   "inserts": 399,
+   "max_fifo": 8,
+   "stall_cycles": 2621,
+   "done": 6717,
+   "exposed": 0
+  },
+  "matches_run14_exp_hex": true
+ }
+}

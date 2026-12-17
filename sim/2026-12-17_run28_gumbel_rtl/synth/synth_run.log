@@ -1,0 +1,7 @@
+bs_gumbel: Longest topological path in bs_gumbel (length=16): |  Number of cells: 13076; CARRY4 487; DSP48E2 4; FDCE 100; FDRE 3853; FDSE 20; LUT1 85; LUT2 3256; LUT3 740; LUT4 118; LUT5 1961; LUT6 752; RAMB36E2 4; SRLC32E 170;
+bs_gnu_lane_carry0: Longest topological path in bs_gnu_lane (length=16): |  Number of cells: 3150; CARRY4 116; DSP48E2 1; FDRE 889; FDSE 5; LUT1 1; LUT2 1127; LUT3 206; LUT4 9; LUT5 69; LUT6 60; RAMB36E2 1; SRLC32E 36;
+bs_gnu_ks: Longest topological path in bs_gnu_ks (length=8): |  Number of cells: 2887; CARRY4 17; FDCE 71; FDRE 352; LUT1 91; LUT2 99; LUT3 166; LUT4 90; LUT5 282; LUT6 396;
+
+real	2m25.968s
+user	2m23.370s
+sys	0m2.082s

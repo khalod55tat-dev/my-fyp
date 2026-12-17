@@ -1,0 +1,24 @@
+Warning: Replacing memory \ghd with list of registers. See /home/claude/my-fyp/rtl/bs_gumbel.sv:87
+Warning: Replacing memory \gsd with list of registers. See /home/claude/my-fyp/rtl/bs_gumbel.sv:86
+Warning: Replacing memory \yd with list of registers. See /home/claude/my-fyp/rtl/bs_gumbel.sv:85
+Warning: Replacing memory \td with list of registers. See /home/claude/my-fyp/rtl/bs_gumbel.sv:195
+Warning: Resizing cell port bs_gumbel.g_lane[0].u_l.rom.0.0.ADDRARDADDR from 16 bits to 15 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[0].u_l.rom.0.0.DOUTADOUT from 64 bits to 32 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[0].u_l.rom.0.0.DOUTBDOUT from 64 bits to 32 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[0].u_l.rom.0.0.DOUTPADOUTP from 8 bits to 4 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[0].u_l.rom.0.0.DOUTPBDOUTP from 8 bits to 4 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[1].u_l.rom.0.0.ADDRARDADDR from 16 bits to 15 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[1].u_l.rom.0.0.DOUTADOUT from 64 bits to 32 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[1].u_l.rom.0.0.DOUTBDOUT from 64 bits to 32 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[1].u_l.rom.0.0.DOUTPADOUTP from 8 bits to 4 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[1].u_l.rom.0.0.DOUTPBDOUTP from 8 bits to 4 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[2].u_l.rom.0.0.ADDRARDADDR from 16 bits to 15 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[2].u_l.rom.0.0.DOUTADOUT from 64 bits to 32 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[2].u_l.rom.0.0.DOUTBDOUT from 64 bits to 32 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[2].u_l.rom.0.0.DOUTPADOUTP from 8 bits to 4 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[2].u_l.rom.0.0.DOUTPBDOUTP from 8 bits to 4 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[3].u_l.rom.0.0.ADDRARDADDR from 16 bits to 15 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[3].u_l.rom.0.0.DOUTADOUT from 64 bits to 32 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[3].u_l.rom.0.0.DOUTBDOUT from 64 bits to 32 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[3].u_l.rom.0.0.DOUTPADOUTP from 8 bits to 4 bits.
+Warning: Resizing cell port bs_gumbel.g_lane[3].u_l.rom.0.0.DOUTPBDOUTP from 8 bits to 4 bits.

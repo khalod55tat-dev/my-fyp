@@ -1,0 +1,26 @@
+
+3. Printing statistics.
+
+=== bs_gnu_ks ===
+
+   Number of wires:                224
+   Number of wire bits:           1329
+   Number of public wires:          14
+   Number of public wire bits:     522
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1014
+     BUFG                            1
+     CARRY4                          6
+     FDCE                           71
+     FDRE                          352
+     IBUF                           67
+     INV                            73
+     LUT2                           18
+     LUT4                           16
+     LUT5                           48
+     LUT6                            7
+     MUXF7                           2
+     OBUF                          353
+
