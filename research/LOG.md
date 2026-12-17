@@ -25,7 +25,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** bs_gumbel → bs_topk in bs_core (topk_en / log2K / gumbel_en, Gumbel CSRs, y → noise → tracker → scratchpad) with a synthetic multi-tile head through tb_core; Week-3 digest Sat 19 Dec PM.
 
-**Repo:** COMMIT_PLACEHOLDER. No catch-up needed (Run 27 was complete at d8ef713).
+**Repo:** pushed, commit 545e9c3 (https://github.com/khalod55tat-dev/my-fyp/commit/545e9c329d0a34724e782bd698fcc864a5bbe4a4) and a LOG-mirror follow-up. No catch-up needed (Run 27 was complete at d8ef713).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_gumbel.sv`, `rtl/bs_gumbel_rom.hex` (new), `rtl/README.md`
