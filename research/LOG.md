@@ -1,5 +1,40 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 29 · 2026-12-17 · PM · LM-head pass 1 in bs_core (top-K tracker + Gumbel noise unit integrated)
+
+**Model** (simulated: Icarus Verilog 12, `tb_head` = new head testbench of `rtl/bs_core.sv` (blocks 1–7 + 9 + 10) with the Run-12 randomised AXI BFM (ARREADY 70 %, RVALID 80 %, latency 40–160; harsh 100–400 with port-B ready 40 %); inputs real (Qwen3-0.6B tied head, Run-16 uniform-S planes packed as full 149-tile DDR images, FP-model final hidden state of the Run-27 prompts 'en' p37 / 'code' p35, S2.0 screen; Gumbel T = 1, seed 1918111009080100, TOK = position) and synthetic (4 head descriptors with large garbage rows in the padding); estimated: Yosys 0.33, not Vivado)
+- Decision (unattended): the Run-28 next item (bs_gumbel → bs_topk in bs_core) as the main item; the full 149-tile head simulated (≈ 20 CPU-minutes per run) rather than a cut-down head. The N3.0 K = 128 real case was first run with a too-small testbench memory (157 MB image > 2^23 words), killed after 59 CPU-minutes and restarted with MAXW = 2^24; not counted.
+
+**Key numbers**
+- Real full head [sim]: S2.0 K = 512 'en' / 'code' and S2.0 + Gumbel K = 128 'en' **bit-exact** (every result word = golden top-K, set and order); 2 517 504 beats and 157 344 reads (= golden); done at 793 437 / 793 551 / 789 029 cycles = **3.17 / 3.17 / 3.16 ms per token at 250 MHz** (Run-17 model: 2.63 nominal / 3.56 pessimistic); port utilisation 0.79; noise unit +30 cycles; sorted output 5.3 k cycles (K 512) / 1.1 k (K 128) after the last y; inserts 1 595 / 1 503 / 527 (= Run 27/28); reduce held 9.9 k / 10.1 k / 2.5 k cycles, never the last tile.
+- Synthetic [sim]: 16 / 16 PASS (2 seeds, harsh BFM + port-B 40 %, port-B 70 % + PREWAIT); invalid head descriptors B1–B9 9 / 9 rejected (err, irq, no read / write, JOBS 0); faults F4 (no noise), F5 (n_pad ignored), F6 (RUN ends before the tracker), F8 (result address + 1) caught; F7 (START does not wait for rk_ok) not observable (first y reaches the noise unit thousands of cycles after the 21-cycle key schedule). CI 64 positive / 54 negative checks, 0 unexpected (incl. tb_soc with the changed bs_soc).
+- Yosys [est]: bs_ctrl 1 149 LUT / 906 FF with the head fields (Run 28 in the same recipe 1 251 / 899), 20 levels (64-b counters).
+
+**Findings**
+1. The LM-head pass 1 runs as one descriptor in RTL from x in the scratchpad to the top-K rows, bit-exact on the real Qwen3-0.6B head; the tracker and noise unit cost 30 cycles + the sorted output on top of the engine.
+2. RTL pass-1 time under the randomised BFM (3.17 ms) lies between the Run-17 cycle model's nominal and pessimistic bounds.
+3. The START wait for rk_ok is a safety interlock only; no reachable timing makes it matter.
+
+**Design changes** (A3 edited: version line, §6.6 new "In bs_core (Run 29)" bullet, §6.7 RUN condition, §7.1 w6 row + head-field checks, §7.3 registers 12–15, §10 Run-29 kit, §11 item 4, §12; project and repo `docs/`)
+- §7.1: **w6[31:16] = n_pad** for topk_en descriptors (n_rows = 1024·n_tiles − n_pad; Qwen3 head 640), chain pointer = w6[15:0]; new checks (blk_en, topk + STREAM, log2K ∉ 1..9, n_pad > 1023, n_tiles > 256, K > n_rows, TOPK = 0, gumbel without topk / GSEED). §6.6: y stream → bs_gumbel → bs_topk, result words through a new `sk_*` port at y_dst + i; Gumbel CSRs as bs_core ports; §7.3 registers 12 TOPK_CAND, 13 TOPK_INS, 14 TOPK_STALL, 15 TOPK_CYC. No change to blocks 1–6, 9, 10.
+
+**New in this run:** TeLLMe (2504.16266, KV260 ternary, LM head on the attention hardware), HADES (2412.19925, speculative accept/resample in Verilog), compiler-assisted speculative sampling on an edge SoC (2602.08060); BASIL still unverified.
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Gumbel CSRs in the bs_soc CPU map + firmware head run (greedy and Gumbel), then VU pass 2 RTL; finish the N3.0 head run; Week-3 digest Sat 19 Dec PM.
+
+**Repo:** pushed, commit 6f1464c (https://github.com/khalod55tat-dev/my-fyp/commit/6f1464cd2fe2451d84d168043bd41d2687ed9015) and a LOG-mirror follow-up. No catch-up needed (Run 28 was complete at b186fe8).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_core.sv`, `rtl/bs_ctrl.sv`, `rtl/bs_soc.sv`, `rtl/README.md`; build scripts of Runs 22 / 23 / 24 (+ bs_gumbel, bs_topk)
+- sim: `sim/2026-12-17_run29_head_core/` (README.md, gen_vectors.py, analyse.py, charts.py, analysis.json, tables.md, cycles.csv, sv_results.txt, worked_example.json, ci_summary.txt, gen_real.log, R29_2..R29_3 PNGs, `vectors/` (syn_s2_k64, syn_s2_g16, syn_n3_k128, syn_n3_g32, syn_summary.json, real_summary.json), `sv/` (tb_head.sv, build.sh, run_sv.sh), `synth/` (synth.sh, *_stat.txt, *_depth.txt, synth_summary.txt))
+- CI: `scripts/ci_sv.sh` (+4 positive, +4 negative)
+- tools: `tools/runs/r29_fig1.py`, `tools/report/figs_run29.json`
+- diagrams: `diagrams/daily/R29_1_Head_Pass1_in_bs_core_F6.{drawio,png}`
+- reports: `research/reports/2026-12-17_Run29_PM_report.md`, `reports/BitSieve_Run29_2026-12-17_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-17_Run29_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 28 · 2026-12-17 · AM · RTL block 10: Gumbel noise unit (`rtl/bs_gumbel.sv`)
 
 **Model** (simulated: Icarus Verilog 12; `tb_gnu_lane` = one RTL lane + key schedule against the Run-14 golden vectors (every field), `tb_gumbel_rtl` = reduce stream in RTL order → new `rtl/bs_gumbel.sv` → Run-27 `rtl/bs_topk.sv` (tile period 4 418 or back-to-back, random valid gaps, random result ready, garbage padding rows); inputs real (Qwen3-0.6B tied head, Run-16 uniform-S planes, FP-model hidden states, S2.0 screen with the golden front-end, Run-27 prompts 'en' / 'code', 5 positions; Gumbel keys from the golden `gumbel_unit_seg`, seed 1918111009080100, TOK = position, T 0.7 / 1.0 / 1.5; Run-14 gnu_real rows) and synthetic; estimated: Yosys 0.33, not Vivado)
