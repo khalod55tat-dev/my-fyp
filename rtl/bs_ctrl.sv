@@ -32,10 +32,21 @@
 //   - bus error: any accepted R beat with RRESP != OKAY sets err; the job still drains every response (no hang), its
 //     y writes are discarded by bs_core from then on, it counts in JOBS, and the chain stops after it.
 //   - DONE raises irq if w0.irq_en of the last descriptor is set or err is set.
+// Run 29: LM-head descriptors (A3 §6.6, §7.1). w0.topk_en[25] routes the reduce stream through the Gumbel noise unit
+//   (block 10) into the top-K tracker (block 9) instead of the scratchpad; w0.log2K[29:26]; w0.gumbel_en[30] adds the
+//   noise (else the unit passes y unchanged); w6[31:16] = n_pad, the padding rows of the last tile
+//   (n_rows = 1024 n_tiles - n_pad, rows >= n_rows are ignored); the chain pointer is w6[15:0] only.
+//   Extra checks (rejected like the Run-23 ones): blk_en[31] (block refine is not in RTL v1); topk_en with STREAM,
+//   log2K = 0 or > LK, n_pad > 1023, n_tiles > 256 (row ids are 18 b), K > n_rows, topk_en without the tracker built
+//   (TOPK = 0); gumbel_en without topk_en or before any GSEED write. A Gumbel descriptor waits in START until the
+//   round keys are ready (rk_ok, <= 21 cycles after a GSEED write). RUN also waits for the tracker (tk_busy).
 `timescale 1ns/1ps
 module bs_ctrl #(
   parameter int S     = 4,
-  parameter int FAULT = 0          // verification only: 3 = descriptor chain (w6) ignored
+  parameter int TOPK  = 1,         // Run 29: tracker + noise unit built in bs_core
+  parameter int LK    = 9,         // Run 29: K <= 2^LK
+  parameter int FAULT = 0          // verification only: 3 = descriptor chain (w6) ignored; Run 29: 6 = RUN ends without
+                                   // waiting for the tracker, 7 = START does not wait for rk_ok, 5 = n_pad ignored
 ) (
   input  logic              clk,
   input  logic              rst_n,
@@ -61,6 +72,13 @@ module bs_ctrl #(
   output logic [31:0]       st_start, st_nreads,
   output logic [15:0]       x_src, y_dst,
   output logic [12:0]       n_hi, n_any,
+  output logic              topk_en,         // Run 29
+  output logic [3:0]        log2k,
+  output logic              gumbel_en,
+  output logic [17:0]       n_rows,
+  input  logic              tk_busy,         // tracker (incl. its sorted output) not finished
+  input  logic              g_seeded,        // a GSEED write happened since reset
+  input  logic              g_rk_ok,         // round keys ready
   // status from the blocks
   input  logic              eng_done,
   input  logic              fe_busy,
@@ -105,6 +123,12 @@ module bs_ctrl #(
   assign y_dst    = w[5][31:16];
   assign n_hi     = w[7][12:0];
   assign n_any    = w[7][28:16];
+  assign topk_en  = w[0][25];
+  assign log2k    = w[0][29:26];
+  assign gumbel_en = w[0][30];
+  logic [25:0] nrows26;
+  assign nrows26  = {n_tiles[15:0], 10'd0} - ((FAULT == 5) ? 26'd0 : {16'd0, w[6][25:16]});
+  assign n_rows   = nrows26[17:0];
   assign stat_data = (stat_sel <= 4'd11) ? cnt[stat_sel] : 64'd0;
 
   // Run 23: descriptor check (fields are stable in START)
@@ -114,6 +138,11 @@ module bs_ctrl #(
     else desc_bad = (d_in == 16'd0) || (d_in > 16'd4096) || (d_in[6:0] != 7'd0) || (n_tiles == 16'd0) ||
                     (n_tiles > 16'd4096) || (n_hi > n_any) || ({3'd0, n_any} > d_in) || (mode == 2'd0 && n_hi != 13'd0) ||
                     (n0_base[3:0] != 4'd0) || (sc_base[3:0] != 4'd0) || (mode == 2'd1 && n1_base[3:0] != 4'd0);
+    // Run 29: LM-head (top-K / Gumbel) fields
+    if (w[0][31]) desc_bad = 1'b1;
+    if (topk_en && (TOPK == 0 || mode == 2'd2 || log2k == 4'd0 || {28'd0, log2k} > LK || w[6][31:26] != 6'd0 ||
+                    n_tiles > 16'd256 || (26'd1 << log2k) > nrows26)) desc_bad = 1'b1;
+    if (gumbel_en && (!topk_en || !g_seeded)) desc_bad = 1'b1;
   end
 
   function automatic logic [2:0] pc(input logic [S-1:0] v);
@@ -163,6 +192,7 @@ module bs_ctrl #(
           if (di == 4'd8) st <= C_START; else di <= di + 4'd1;
         end
         C_START: if (desc_bad) begin err <= 1'b1; st <= C_DONE; end   // Run 23: rejected, nothing started
+        else if (gumbel_en && !g_rk_ok && FAULT != 7) st <= C_START;     // Run 29: wait for the round keys
         else begin
           start <= 1'b1; pb <= '0;
           fr_on <= (w[0][1:0] != 2'd2);
@@ -170,11 +200,11 @@ module bs_ctrl #(
           st <= C_WAIT1;
         end
         C_WAIT1: st <= C_RUN;                   // the blocks leave their done states in the cycle after start
-        C_RUN: if (eng_done && !fe_busy && !pl_busy) st <= C_FLUSH;
+        C_RUN: if (eng_done && !fe_busy && !pl_busy && (!tk_busy || FAULT == 6)) st <= C_FLUSH;   // Run 29: + tracker
         C_FLUSH: begin
           cnt[7] <= cnt[7] + {32'd0, ev_stall};
           cnt[11] <= cnt[11] + 64'd1; job_done <= 1'b1; fr_on <= 1'b0;   // Run 23: empty plan has no first write
-          if (w[6] != 32'd0 && FAULT != 3 && !err && !ev_rerr) begin base <= w[6][15:0]; di <= '0; st <= C_DESC; end   // Run 23: no chaining after an error
+          if (w[6][15:0] != 16'd0 && FAULT != 3 && !err && !ev_rerr) begin base <= w[6][15:0]; di <= '0; st <= C_DESC; end   // Run 23: no chaining after an error
           else st <= C_DONE;
         end
         C_DONE: begin irq <= w[0][24] || err; st <= C_IDLE; end   // Run 23: an error always raises irq

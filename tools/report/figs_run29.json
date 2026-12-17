@@ -1,0 +1,14 @@
+[
+ [
+  "diagrams/daily/R29_1_Head_Pass1_in_bs_core_F6.png",
+  "Figure R29.1 (format F6, CPU-microarchitecture, pastel regions). The LM-head pass 1 as one descriptor in bs_core: the controller decodes topk_en / log2K / gumbel_en / n_pad = w6[31:16], checks them and waits for rk_ok and the tracker (pink); the reduce stream is switched from port B to bs_gumbel and bs_topk (yellow); the K result words land at y_dst + i in the golden order and the tracker counters are monitor registers 12\u201315 (blue). Worked example: real Qwen3-0.6B head, prompt 'en' position 37, S2.0, K = 512. Embedded: R29.2 and R29.3 [sim, est]."
+ ],
+ [
+  "sim/2026-12-17_run29_head_core/R29_2_head_core_timeline.png",
+  "Figure R29.2 (chart, timeline + hatched bars). (a) Cycle timeline of the real full-head runs through bs_core: descriptor + front-end, replay / lanes / reduce over 149 tiles, the 30-cycle noise unit and the tracker's sorted output (hatched); labels give pass-1 ms at 250 MHz, output cycles and heap inserts. (b) Pass-1 time in RTL vs the Run-17 cycle model (nominal / pessimistic DRAM) [sim]."
+ ],
+ [
+  "sim/2026-12-17_run29_head_core/R29_3_head_core_verif.png",
+  "Figure R29.3 (chart, heat map + status bars). (a) Synthetic head descriptors through bs_core under four conditions (seeds, harsh BFM with 40 % port-B ready, 70 % port-B ready with a testbench rk_ok wait): all PASS, cycles in the cells. (b) Planted faults F4\u2013F8 (F7 masked by construction) and invalid head descriptors B1\u2013B9 (all rejected) [sim]."
+ ]
+]

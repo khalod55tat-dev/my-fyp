@@ -66,9 +66,13 @@ module bs_soc #(
     .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .err, .stat_sel, .stat_data, .job_id);
 
   logic sa_re, sb_we; logic [15:0] sa_addr, sb_addr; logic [31:0] sa_rdata; logic [4*36-1:0] sb_wdata;
+  logic sk_we; logic [15:0] sk_addr; logic [63:0] sk_wdata;     // Run 29: LM-head result words (topk_en descriptors)
   bs_core #(.S(S), .AW(AW)) u_core (
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done, .stat_sel, .stat_data,
     .sa_re, .sa_addr, .sa_rdata, .sb_we, .sb_addr, .sb_wdata, .sb_ready(1'b1),
+    .sk_we, .sk_addr, .sk_wdata,
+    // Run 29: Gumbel CSRs not mapped to the CPU yet (gumbel_en descriptors are rejected: no GSEED write)
+    .g_seed(64'd0), .g_seed_load(1'b0), .g_rk_ok(), .g_tok(14'd0), .g_scale(18'd0), .g_sh(5'd0),
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast, .rresp,
     .v_valid, .v_ready, .v_data, .err);
 
@@ -119,6 +123,10 @@ module bs_soc #(
         w_dat[yr[k][5:4]] = {{28{sb_wdata[36*k + 35]}}, sb_wdata[36*k +: 36]};
         w_be[yr[k][5:4]]  = 8'hFF;
       end
+    end else if (sk_we) begin                     // Run 29: one 64-b result word (row, key) at sk_addr
+      w_idx[sk_addr[5:4]] = {sk_addr[12:6], sk_addr[3:0]};
+      w_dat[sk_addr[5:4]] = sk_wdata;
+      w_be[sk_addr[5:4]]  = 8'hFF;
     end else if (acc && is_sp && (mem_wstrb != 4'd0)) begin
       w_idx[cq[5:4]] = {cq[12:6], cq[3:0]};
       w_dat[cq[5:4]] = {mem_wdata, mem_wdata};

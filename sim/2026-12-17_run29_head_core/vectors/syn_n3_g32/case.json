@@ -1,0 +1,20 @@
+{
+ "source": "synthetic random weights, mode 1, B 3.0, gumbel 1",
+ "n_rows": 1048,
+ "n_tiles": 2,
+ "d_in": 384,
+ "log2K": 5,
+ "K": 32,
+ "golden_reads": 1376,
+ "golden_beats": 22016,
+ "plan_entries": 41,
+ "top_row": 947,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 126,
+  "inserts": 106,
+  "max_fifo": 8,
+  "stall_cycles": 771,
+  "done": 1095,
+  "exposed": 62
+ }
+}

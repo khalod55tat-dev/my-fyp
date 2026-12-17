@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core, the Run-23 Astra-port checks, Run-24 SoC, Run-26 ORD 1 and the Run-27 top-K tracker in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core, the Run-23 Astra-port checks, Run-24 SoC, Run-26 ORD 1, the Run-27 top-K tracker, the Run-28 noise unit and the Run-29 LM-head path in bs_core in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
@@ -93,6 +93,13 @@ pos vvp -n $B/tgc +CASE=../vectors/syn_g_sat +LK=6 +NROWS=4096 +GAP=20 +ORDY=60 
 pos vvp -n $B/tgc +CASE=../vectors/syn_g_gsh0 +LK=4 +NROWS=3000 +GAP=20 +ORDY=60 +TAG=g_gsh0
 for f in 1 2 3 4 5; do bash build.sh lane $B/tgl_f$f -Ptb_gnu_lane.FAULT=$f >/dev/null 2>&1; neg vvp -n $B/tgl_f$f +CASE=$V14/gnu_edge; done
 for f in 6 7; do bash build.sh chain $B/tgc_f$f -Ptb_gumbel_rtl.FAULT=$f >/dev/null 2>&1; neg vvp -n $B/tgc_f$f +CASE=../vectors/syn_g_gsh0 +LK=4 +NROWS=3000 +ORDY=60 +TAG=F$f; done
+R29=$ROOT/sim/2026-12-17_run29_head_core                      # Run 29: LM-head pass 1 in bs_core (engine -> bs_gumbel -> bs_topk)
+cd $R29/sv && bash build.sh $B/tbh || true
+pos vvp -n $B/tbh +CASE=../vectors/syn_s2_k64 +SEED=3 +SBR=70
+pos vvp -n $B/tbh +CASE=../vectors/syn_n3_g32 +SEED=5
+pos vvp -n $B/tbh +CASE=../vectors/syn_s2_g16 +BAD=1; pos vvp -n $B/tbh +CASE=../vectors/syn_s2_g16 +BAD=4
+for fc in "4 syn_s2_g16" "5 syn_s2_k64" "6 syn_s2_k64" "8 syn_s2_k64"; do
+  set -- $fc; bash build.sh $B/tbh_f$1 -Ptb_head.FAULT_CTL=$1 >/dev/null 2>&1; neg vvp -n $B/tbh_f$1 +CASE=../vectors/$2 +SEED=3; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
 [ "$(grep -c '^POS' $OUT)" -ge 60 ] || bad=$((bad + 1))          # every positive check must have printed its line

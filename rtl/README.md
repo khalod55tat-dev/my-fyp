@@ -29,3 +29,6 @@ SystemVerilog, parameterised, vendor primitives wrapped (FPGA ↔ ASIC). Build o
 - Blocks 1–2 are in CI (`scripts/ci_sv.sh`, testbench `sim/2026-12-12_run19_rtl_frontend/sv/tb_fe_plan.sv`).
 - Yosys 0.33 estimate: front-end ≈ 2.6 k LUT / 1.2 k FF, planner ≈ 1.7 k LUT / 0.9 k FF (≈ 3.7 % of the XCK26 LUTs together), ≤ 11 LUT levels between flops. Vivado synthesis + timing at 250 MHz still to be run (Khalid's machine).
 - The PS-side MIG row of item 9 applies to the A7-Lite only; on the KV260 the engine uses the PS DDR4 through the HP ports (A3.1).
+
+## Status (Run 29)
+- `bs_core.sv` (TOPK = 1) now contains blocks 9 (`bs_topk.sv`) and 10 (`bs_gumbel.sv`) on the y stream for topk_en descriptors; new ports `sk_we/sk_addr/sk_wdata` (result words) and `g_seed/g_seed_load/g_rk_ok/g_tok/g_scale/g_sh` (Gumbel CSRs); `bs_ctrl.sv` takes the chain pointer from w6[15:0] and n_pad from w6[31:16]. Builds that compile `bs_core.sv` must also compile `bs_gumbel.sv` and `bs_topk.sv` (ROM file `bs_gumbel_rom.hex`, parameter ROM_FILE). Testbench: `sim/2026-12-17_run29_head_core/sv/tb_head.sv`.

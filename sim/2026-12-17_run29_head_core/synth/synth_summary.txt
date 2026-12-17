@@ -1,0 +1,2 @@
+bs_ctrl: Longest topological path in bs_ctrl (length=20): |  FDCE 906; LUT2 293; LUT3 104; LUT4 299; LUT5 200; LUT6 253;
+bs_ctrl_r28: Longest topological path in bs_ctrl (length=20): |  FDCE 899; LUT1 35; LUT2 163; LUT3 317; LUT4 70; LUT5 395; LUT6 271;
