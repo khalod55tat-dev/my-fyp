@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** VU pass 2 in RTL (K rows via STREAM / `bs_refine_agu`, INT8 MACs, final scale, greedy / Gumbel pick); Week-3 digest Sat 19 Dec PM.
 
-**Repo:** @@COMMIT@@
+**Repo:** pushed, commit 48a9020 (https://github.com/khalod55tat-dev/my-fyp/commit/48a9020ba3ee0ac8f249308fa2795bc53ca3e29f) and a LOG-mirror follow-up. No catch-up needed (Run 29 was complete at 78abec6).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_soc.sv` (CSR block, FAULT_CSR), `rtl/README.md`
