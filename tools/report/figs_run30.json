@@ -1,0 +1,8 @@
+[
+ ["diagrams/daily/R30_1_SoC_Gumbel_CSRs_Firmware_Head_F6.png",
+  "Figure R30.1 (format F6, CPU-microarchitecture, pastel regions). The KV260 PL control subsystem with the Gumbel CSRs mapped at 0x1100_0000: the firmware record steps on the PicoRV32 (pink; new steps orange), the bs_soc address map, the CSR block and its wires into bs_gumbel inside bs_core (yellow), and the scratchpad / mailbox with the synthetic TOK t vs t+1 example and the real S2.0 head results (blue). Embedded: R30.2 and R30.3 [sim, est]."],
+ ["sim/2026-12-18_run30_soc_head/R30_2_soc_head_timeline.png",
+  "Figure R30.2 (chart, timeline on a log axis + hatched bars). (a) PicoRV32 cycles per firmware head record (CSR writes, bs.cfg + bs.run, engine until bs.wait returns) for the synthetic program and the real Qwen3-0.6B S2.0 head; labels give engine cycles and the control share. (b) Control cost per head record in CPU cycles [sim]."],
+ ["sim/2026-12-18_run30_soc_head/R30_3_soc_head_verif.png",
+  "Figure R30.3 (chart, heat map + hatched bars). (a) Every record of every positive run PASS (cells: engine cycles; rej. = rejected as designed), synthetic seeds 1–3, harsh BFM and the real head. (b) Planted faults CSR 1–4 and PCPI 1–3: 7 / 7 caught [sim]."]
+]

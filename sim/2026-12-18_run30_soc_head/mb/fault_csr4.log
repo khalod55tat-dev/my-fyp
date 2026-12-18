@@ -1,0 +1,26 @@
+record 0: job 1 status 00000007 beats 0 txn 0 jobs 0 check 00000000 top 0 | cand 0 ins 0 stall 0 tcyc 0 | csr 33 polls 0 cfg+run 21 run->wait 17
+record 1: job 2 status 00010005 beats 12672 txn 792 jobs 1 check bf232f75 top 1309 | cand 255 ins 223 stall 955 tcyc 7727 | csr 33 polls 0 cfg+run 21 run->wait 7743
+desc 1: word 15 = 000aba0800ccac0e exp 000525080126da4c
+desc 1: word 14 = 0009030800cefa85 exp 0009be080127a711
+desc 1: word 13 = 0006e80800d2f949 exp 00070008012bac88
+desc 1: word 12 = 00002c0800d5a71d exp 0007ea08012c3d25
+desc 1: word 11 = 0009b90800d7942b exp 000000080131452a
+desc 1: word 10 = 0009ce0800d97d66 exp 0007a4080135c039
+desc 1: word 9 = 0004070800dadd31 exp 0003a20801398df2
+record 2 check word 3dd95ccc exp 38471f8f
+record 2 top row 354 exp 2449
+record 2: job 3 status 00010005 beats 12672 txn 792 jobs 1 check 3dd95ccc top 354 | cand 104 ins 84 stall 162 tcyc 6354 | csr 172 polls 1 cfg+run 21 run->wait 6370
+record 3 check word 52e8b684 exp a81562a2
+record 3 top row 354 exp 2474
+record 3: job 4 status 00010005 beats 12672 txn 792 jobs 1 check 52e8b684 top 354 | cand 104 ins 84 stall 160 tcyc 6268 | csr 93 polls 0 cfg+run 21 run->wait 6284
+record 4 check word 6cfecef7 exp 42da039d
+record 4 top row 170 exp 947
+record 4: job 5 status 00010005 beats 22016 txn 1376 jobs 1 check 6cfecef7 top 170 | cand 118 ins 99 stall 381 tcyc 8714 | csr 93 polls 0 cfg+run 21 run->wait 8730
+record 5: job 6 status 00010005 beats 12672 txn 792 jobs 1 check bf232f75 top 1309 | cand 255 ins 223 stall 955 tcyc 7766 | csr 33 polls 0 cfg+run 21 run->wait 7782
+desc 0: bs.run -> job_done 7741 cycles
+desc 1: bs.run -> job_done 6368 cycles
+desc 2: bs.run -> job_done 6282 cycles
+desc 3: bs.run -> job_done 8728 cycles
+desc 4: bs.run -> job_done 7780 cycles
+tb_soc_head . FAULT_PCPI 0 FAULT_CSR 4 seed 1 LAT 40-160: 79252 cycles, 6 records, 5 descriptors, 70 mismatches -> FAIL
+tb_soc_head.sv:126: $finish called at 317020000 (1ps)

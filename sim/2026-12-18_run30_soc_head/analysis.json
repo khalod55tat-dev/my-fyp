@@ -1,0 +1,1474 @@
+{
+ "runs": {
+  "fault_csr1": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7727,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7743
+    },
+    {
+     "record": 2,
+     "job": 3,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "3f19bd76",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7727,
+     "csr": 26152,
+     "polls": 1000,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 3,
+     "job": 4,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "3f19bd76",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7727,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 4,
+     "job": 5,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "22415d28",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7727,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 5,
+     "job": 6,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7756,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7772
+    }
+   ],
+   "final": {
+    "seed": 1,
+    "lat": "40-160",
+    "cycles": 83889,
+    "records": 6,
+    "descriptors": 2,
+    "mismatches": 195,
+    "result": "FAIL"
+   }
+  },
+  "fault_csr2": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7727,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7743
+    },
+    {
+     "record": 2,
+     "job": 3,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "09bc3715",
+     "top": 1875,
+     "cand": 95,
+     "ins": 74,
+     "stall": 143,
+     "tcyc": 6314,
+     "csr": 172,
+     "polls": 1,
+     "cfg_run": 21,
+     "run_wait": 6330
+    },
+    {
+     "record": 3,
+     "job": 4,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "09bc3715",
+     "top": 1875,
+     "cand": 95,
+     "ins": 74,
+     "stall": 143,
+     "tcyc": 6252,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 6268
+    },
+    {
+     "record": 4,
+     "job": 5,
+     "status": "00010005",
+     "beats": 22016,
+     "txn": 1376,
+     "jobs": 1,
+     "check": "9d64b0e6",
+     "top": 247,
+     "cand": 121,
+     "ins": 107,
+     "stall": 406,
+     "tcyc": 8704,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 8720
+    },
+    {
+     "record": 5,
+     "job": 6,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7769,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7785
+    }
+   ],
+   "final": {
+    "seed": 1,
+    "lat": "40-160",
+    "cycles": 79189,
+    "records": 6,
+    "descriptors": 5,
+    "mismatches": 70,
+    "result": "FAIL"
+   }
+  },
+  "fault_csr3": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7727,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7743
+    },
+    {
+     "record": 2,
+     "job": 3,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "21e6ad2b",
+     "top": 2444,
+     "cand": 91,
+     "ins": 77,
+     "stall": 160,
+     "tcyc": 6312,
+     "csr": 172,
+     "polls": 1,
+     "cfg_run": 21,
+     "run_wait": 6328
+    },
+    {
+     "record": 3,
+     "job": 4,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "60d41375",
+     "top": 2272,
+     "cand": 106,
+     "ins": 86,
+     "stall": 174,
+     "tcyc": 6367,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 6383
+    },
+    {
+     "record": 4,
+     "job": 5,
+     "status": "00010005",
+     "beats": 22016,
+     "txn": 1376,
+     "jobs": 1,
+     "check": "da1ada68",
+     "top": 637,
+     "cand": 117,
+     "ins": 98,
+     "stall": 394,
+     "tcyc": 8738,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 8754
+    },
+    {
+     "record": 5,
+     "job": 6,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7778,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7794
+    }
+   ],
+   "final": {
+    "seed": 1,
+    "lat": "40-160",
+    "cycles": 79345,
+    "records": 6,
+    "descriptors": 5,
+    "mismatches": 70,
+    "result": "FAIL"
+   }
+  },
+  "fault_csr4": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7727,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7743
+    },
+    {
+     "record": 2,
+     "job": 3,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "3dd95ccc",
+     "top": 354,
+     "cand": 104,
+     "ins": 84,
+     "stall": 162,
+     "tcyc": 6354,
+     "csr": 172,
+     "polls": 1,
+     "cfg_run": 21,
+     "run_wait": 6370
+    },
+    {
+     "record": 3,
+     "job": 4,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "52e8b684",
+     "top": 354,
+     "cand": 104,
+     "ins": 84,
+     "stall": 160,
+     "tcyc": 6268,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 6284
+    },
+    {
+     "record": 4,
+     "job": 5,
+     "status": "00010005",
+     "beats": 22016,
+     "txn": 1376,
+     "jobs": 1,
+     "check": "6cfecef7",
+     "top": 170,
+     "cand": 118,
+     "ins": 99,
+     "stall": 381,
+     "tcyc": 8714,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 8730
+    },
+    {
+     "record": 5,
+     "job": 6,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7766,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7782
+    }
+   ],
+   "final": {
+    "seed": 1,
+    "lat": "40-160",
+    "cycles": 79252,
+    "records": 6,
+    "descriptors": 5,
+    "mismatches": 70,
+    "result": "FAIL"
+   }
+  },
+  "fault_pcpi1": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00000001",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 85,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    }
+   ],
+   "final": {
+    "seed": 1,
+    "lat": "40-160",
+    "cycles": 21282,
+    "records": 2,
+    "descriptors": 1,
+    "mismatches": 134,
+    "result": "FAIL"
+   }
+  },
+  "fault_pcpi2": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    }
+   ],
+   "final": {
+    "seed": 1,
+    "lat": "40-160",
+    "cycles": 13737,
+    "records": 2,
+    "descriptors": 0,
+    "mismatches": 198,
+    "result": "FAIL"
+   }
+  },
+  "fault_pcpi3": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 1,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7727,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7743
+    }
+   ],
+   "final": {
+    "seed": 1,
+    "lat": "40-160",
+    "cycles": 21463,
+    "records": 2,
+    "descriptors": 1,
+    "mismatches": 131,
+    "result": "FAIL"
+   }
+  },
+  "real_s2": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 14,
+     "run_wait": 13
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00010005",
+     "beats": 2517504,
+     "txn": 157344,
+     "jobs": 1,
+     "check": "013a5886",
+     "top": 311,
+     "cand": 1616,
+     "ins": 1595,
+     "stall": 9950,
+     "tcyc": 793466,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 14,
+     "run_wait": 793482
+    },
+    {
+     "record": 2,
+     "job": 3,
+     "status": "00010005",
+     "beats": 2517504,
+     "txn": 157344,
+     "jobs": 1,
+     "check": "edb3742d",
+     "top": 311,
+     "cand": 548,
+     "ins": 527,
+     "stall": 2484,
+     "tcyc": 788796,
+     "csr": 184,
+     "polls": 1,
+     "cfg_run": 14,
+     "run_wait": 788812
+    }
+   ],
+   "final": {
+    "seed": 7,
+    "lat": "40-160",
+    "cycles": 1677552,
+    "records": 3,
+    "descriptors": 2,
+    "mismatches": 0,
+    "result": "PASS"
+   }
+  },
+  "syn_harsh": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 10921,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 10937
+    },
+    {
+     "record": 2,
+     "job": 3,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "38471f8f",
+     "top": 2449,
+     "cand": 102,
+     "ins": 78,
+     "stall": 185,
+     "tcyc": 9297,
+     "csr": 172,
+     "polls": 1,
+     "cfg_run": 21,
+     "run_wait": 9313
+    },
+    {
+     "record": 3,
+     "job": 4,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "a81562a2",
+     "top": 2474,
+     "cand": 94,
+     "ins": 70,
+     "stall": 136,
+     "tcyc": 9085,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 9101
+    },
+    {
+     "record": 4,
+     "job": 5,
+     "status": "00010005",
+     "beats": 22016,
+     "txn": 1376,
+     "jobs": 1,
+     "check": "42da039d",
+     "top": 947,
+     "cand": 127,
+     "ins": 102,
+     "stall": 384,
+     "tcyc": 13116,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 13132
+    },
+    {
+     "record": 5,
+     "job": 6,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 10944,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 10960
+    }
+   ],
+   "final": {
+    "seed": 7,
+    "lat": "20-300",
+    "cycles": 95786,
+    "records": 6,
+    "descriptors": 5,
+    "mismatches": 0,
+    "result": "PASS"
+   }
+  },
+  "syn_s1": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7727,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7743
+    },
+    {
+     "record": 2,
+     "job": 3,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "38471f8f",
+     "top": 2449,
+     "cand": 102,
+     "ins": 78,
+     "stall": 185,
+     "tcyc": 6333,
+     "csr": 172,
+     "polls": 1,
+     "cfg_run": 21,
+     "run_wait": 6349
+    },
+    {
+     "record": 3,
+     "job": 4,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "a81562a2",
+     "top": 2474,
+     "cand": 94,
+     "ins": 70,
+     "stall": 136,
+     "tcyc": 6268,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 6284
+    },
+    {
+     "record": 4,
+     "job": 5,
+     "status": "00010005",
+     "beats": 22016,
+     "txn": 1376,
+     "jobs": 1,
+     "check": "42da039d",
+     "top": 947,
+     "cand": 127,
+     "ins": 102,
+     "stall": 384,
+     "tcyc": 8754,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 8770
+    },
+    {
+     "record": 5,
+     "job": 6,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7766,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7782
+    }
+   ],
+   "final": {
+    "seed": 1,
+    "lat": "40-160",
+    "cycles": 79271,
+    "records": 6,
+    "descriptors": 5,
+    "mismatches": 0,
+    "result": "PASS"
+   }
+  },
+  "syn_s2": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7766,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7782
+    },
+    {
+     "record": 2,
+     "job": 3,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "38471f8f",
+     "top": 2449,
+     "cand": 102,
+     "ins": 78,
+     "stall": 185,
+     "tcyc": 6271,
+     "csr": 172,
+     "polls": 1,
+     "cfg_run": 21,
+     "run_wait": 6287
+    },
+    {
+     "record": 3,
+     "job": 4,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "a81562a2",
+     "top": 2474,
+     "cand": 94,
+     "ins": 70,
+     "stall": 136,
+     "tcyc": 6301,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 6317
+    },
+    {
+     "record": 4,
+     "job": 5,
+     "status": "00010005",
+     "beats": 22016,
+     "txn": 1376,
+     "jobs": 1,
+     "check": "42da039d",
+     "top": 947,
+     "cand": 127,
+     "ins": 102,
+     "stall": 384,
+     "tcyc": 8745,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 8761
+    },
+    {
+     "record": 5,
+     "job": 6,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7743,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7759
+    }
+   ],
+   "final": {
+    "seed": 2,
+    "lat": "40-160",
+    "cycles": 79249,
+    "records": 6,
+    "descriptors": 5,
+    "mismatches": 0,
+    "result": "PASS"
+   }
+  },
+  "syn_s3": {
+   "records": [
+    {
+     "record": 0,
+     "job": 1,
+     "status": "00000007",
+     "beats": 0,
+     "txn": 0,
+     "jobs": 0,
+     "check": "00000000",
+     "top": 0,
+     "cand": 0,
+     "ins": 0,
+     "stall": 0,
+     "tcyc": 0,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 17
+    },
+    {
+     "record": 1,
+     "job": 2,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7785,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7801
+    },
+    {
+     "record": 2,
+     "job": 3,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "38471f8f",
+     "top": 2449,
+     "cand": 102,
+     "ins": 78,
+     "stall": 185,
+     "tcyc": 6290,
+     "csr": 172,
+     "polls": 1,
+     "cfg_run": 21,
+     "run_wait": 6306
+    },
+    {
+     "record": 3,
+     "job": 4,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "a81562a2",
+     "top": 2474,
+     "cand": 94,
+     "ins": 70,
+     "stall": 136,
+     "tcyc": 6242,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 6258
+    },
+    {
+     "record": 4,
+     "job": 5,
+     "status": "00010005",
+     "beats": 22016,
+     "txn": 1376,
+     "jobs": 1,
+     "check": "42da039d",
+     "top": 947,
+     "cand": 127,
+     "ins": 102,
+     "stall": 384,
+     "tcyc": 8783,
+     "csr": 93,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 8799
+    },
+    {
+     "record": 5,
+     "job": 6,
+     "status": "00010005",
+     "beats": 12672,
+     "txn": 792,
+     "jobs": 1,
+     "check": "bf232f75",
+     "top": 1309,
+     "cand": 255,
+     "ins": 223,
+     "stall": 955,
+     "tcyc": 7749,
+     "csr": 33,
+     "polls": 0,
+     "cfg_run": 21,
+     "run_wait": 7765
+    }
+   ],
+   "final": {
+    "seed": 3,
+    "lat": "40-160",
+    "cycles": 79272,
+    "records": 6,
+    "descriptors": 5,
+    "mismatches": 0,
+    "result": "PASS"
+   }
+  }
+ },
+ "syn_case": {
+  "set": "syn",
+  "source": "synthetic heads (Run-29 RNG), golden A3.1 model",
+  "tok_change_top16_overlap": 1,
+  "ddr_bytes": 1597440,
+  "heads": [
+   {
+    "name": "syn_s2_k64",
+    "base": 0,
+    "nreads": 792,
+    "nbeats": 12672,
+    "K": 64,
+    "n_rows": 2772,
+    "n_pad": 300
+   },
+   {
+    "name": "syn_s2_g16",
+    "base": 401408,
+    "nreads": 792,
+    "nbeats": 12672,
+    "K": 16,
+    "n_rows": 2772,
+    "n_pad": 300
+   },
+   {
+    "name": "syn_n3_g32",
+    "base": 802816,
+    "nreads": 1376,
+    "nbeats": 22016,
+    "K": 32,
+    "n_rows": 1048,
+    "n_pad": 1000
+   }
+  ],
+  "records": [
+   {
+    "record": 0,
+    "bad": 1
+   },
+   {
+    "record": 1,
+    "head": 0,
+    "K": 64,
+    "tok": 0,
+    "gscale": 0,
+    "gsh": 0,
+    "check": "bf232f75",
+    "top_row": 1309,
+    "beats": 12672,
+    "reads": 792
+   },
+   {
+    "record": 2,
+    "head": 1,
+    "K": 16,
+    "tok": 1238,
+    "gscale": 168135,
+    "gsh": 7,
+    "check": "38471f8f",
+    "top_row": 2449,
+    "beats": 12672,
+    "reads": 792
+   },
+   {
+    "record": 3,
+    "head": 1,
+    "K": 16,
+    "tok": 1239,
+    "gscale": 168135,
+    "gsh": 7,
+    "check": "a81562a2",
+    "top_row": 2474,
+    "beats": 12672,
+    "reads": 792
+   },
+   {
+    "record": 4,
+    "head": 2,
+    "K": 32,
+    "tok": 1239,
+    "gscale": 203649,
+    "gsh": 7,
+    "check": "42da039d",
+    "top_row": 947,
+    "beats": 22016,
+    "reads": 1376
+   },
+   {
+    "record": 5,
+    "head": 0,
+    "K": 64,
+    "tok": 0,
+    "gscale": 0,
+    "gsh": 0,
+    "check": "bf232f75",
+    "top_row": 1309,
+    "beats": 12672,
+    "reads": 792
+   }
+  ]
+ },
+ "real_case": {
+  "set": "real",
+  "source": "real Qwen3-0.6B head (Run-16 uniform-S planes), prompt 'en' position 37, FP-model hidden state",
+  "ddr": "work/run29/img_S2/ddr.hex",
+  "heads": [
+   {
+    "name": "real_en_p37_S2_K512",
+    "nbeats": 2517504,
+    "nreads": 157344,
+    "n_rows": 151936
+   },
+   {
+    "name": "real_en_p37_S2G_K128",
+    "nbeats": 2517504,
+    "nreads": 157344,
+    "n_rows": 151936
+   }
+  ],
+  "records": [
+   {
+    "record": 0,
+    "bad": 1
+   },
+   {
+    "record": 1,
+    "head": 0,
+    "K": 512,
+    "tok": 0,
+    "gscale": 0,
+    "gsh": 0,
+    "check": "013a5886",
+    "top_row": 311,
+    "beats": 2517504,
+    "reads": 157344
+   },
+   {
+    "record": 2,
+    "head": 1,
+    "K": 128,
+    "tok": 37,
+    "gscale": 249146,
+    "gsh": 11,
+    "check": "edb3742d",
+    "top_row": 311,
+    "beats": 2517504,
+    "reads": 157344
+   }
+  ]
+ },
+ "n_pos": 5,
+ "n_pos_pass": 5,
+ "n_neg": 7,
+ "n_neg_fail": 7,
+ "ctrl": {
+  "syn_s1": {
+   "cfg_run": [
+    21
+   ],
+   "csr_none": [
+    33
+   ],
+   "seed_csr": [
+    172
+   ],
+   "polls": [
+    1
+   ],
+   "run_wait": [
+    7743,
+    6349,
+    6284,
+    8770,
+    7782
+   ],
+   "tcyc": [
+    7727,
+    6333,
+    6268,
+    8754,
+    7766
+   ]
+  },
+  "syn_s2": {
+   "cfg_run": [
+    21
+   ],
+   "csr_none": [
+    33
+   ],
+   "seed_csr": [
+    172
+   ],
+   "polls": [
+    1
+   ],
+   "run_wait": [
+    7782,
+    6287,
+    6317,
+    8761,
+    7759
+   ],
+   "tcyc": [
+    7766,
+    6271,
+    6301,
+    8745,
+    7743
+   ]
+  },
+  "syn_s3": {
+   "cfg_run": [
+    21
+   ],
+   "csr_none": [
+    33
+   ],
+   "seed_csr": [
+    172
+   ],
+   "polls": [
+    1
+   ],
+   "run_wait": [
+    7801,
+    6306,
+    6258,
+    8799,
+    7765
+   ],
+   "tcyc": [
+    7785,
+    6290,
+    6242,
+    8783,
+    7749
+   ]
+  },
+  "syn_harsh": {
+   "cfg_run": [
+    21
+   ],
+   "csr_none": [
+    33
+   ],
+   "seed_csr": [
+    172
+   ],
+   "polls": [
+    1
+   ],
+   "run_wait": [
+    10937,
+    9313,
+    9101,
+    13132,
+    10960
+   ],
+   "tcyc": [
+    10921,
+    9297,
+    9085,
+    13116,
+    10944
+   ]
+  },
+  "real_s2": {
+   "cfg_run": [
+    14
+   ],
+   "csr_none": [
+    33
+   ],
+   "seed_csr": [
+    184
+   ],
+   "polls": [
+    1
+   ],
+   "run_wait": [
+    793482,
+    788812
+   ],
+   "tcyc": [
+    793466,
+    788796
+   ]
+  }
+ },
+ "real_ms": {
+  "record 1": 3.174,
+  "record 2": 3.155
+ },
+ "synth": {
+  "run29": {
+   "LUT": 968,
+   "FF": 39
+  },
+  "run30": {
+   "LUT": 1171,
+   "FF": 175
+  }
+ },
+ "synth_dlut": 203,
+ "synth_dff": 136
+}

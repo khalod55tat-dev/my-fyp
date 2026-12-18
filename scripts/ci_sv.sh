@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core, the Run-23 Astra-port checks, Run-24 SoC, Run-26 ORD 1, the Run-27 top-K tracker, the Run-28 noise unit and the Run-29 LM-head path in bs_core in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core, the Run-23 Astra-port checks, Run-24 SoC, Run-26 ORD 1, the Run-27 top-K tracker, the Run-28 noise unit, the Run-29 LM-head path in bs_core and the Run-30 firmware head runs (Gumbel CSRs in bs_soc) in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
@@ -100,6 +100,10 @@ pos vvp -n $B/tbh +CASE=../vectors/syn_n3_g32 +SEED=5
 pos vvp -n $B/tbh +CASE=../vectors/syn_s2_g16 +BAD=1; pos vvp -n $B/tbh +CASE=../vectors/syn_s2_g16 +BAD=4
 for fc in "4 syn_s2_g16" "5 syn_s2_k64" "6 syn_s2_k64" "8 syn_s2_k64"; do
   set -- $fc; bash build.sh $B/tbh_f$1 -Ptb_head.FAULT_CTL=$1 >/dev/null 2>&1; neg vvp -n $B/tbh_f$1 +CASE=../vectors/$2 +SEED=3; done
+R30=$ROOT/sim/2026-12-18_run30_soc_head                        # Run 30: Gumbel CSRs in bs_soc + firmware LM-head runs (greedy / Gumbel / rejected)
+cd $R30/sv && bash build.sh $B/tbsh || true
+pos sh -c "cd ../vectors/syn_soc && vvp -n $B/tbsh +CASE=. +SEED=3 $NOM"
+for f in 1 2; do bash build.sh $B/tbsh_c$f "-Ptb_soc_head.FAULT_CSR=$f" >/dev/null 2>&1; neg sh -c "cd ../vectors/syn_soc && vvp -n $B/tbsh_c$f +CASE=. +SEED=3 $NOM +STOPERR"; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
 [ "$(grep -c '^POS' $OUT)" -ge 60 ] || bad=$((bad + 1))          # every positive check must have printed its line

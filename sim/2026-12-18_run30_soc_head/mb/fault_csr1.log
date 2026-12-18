@@ -1,0 +1,29 @@
+record 0: job 1 status 00000007 beats 0 txn 0 jobs 0 check 00000000 top 0 | cand 0 ins 0 stall 0 tcyc 0 | csr 33 polls 0 cfg+run 21 run->wait 17
+record 1: job 2 status 00010005 beats 12672 txn 792 jobs 1 check bf232f75 top 1309 | cand 255 ins 223 stall 955 tcyc 7727 | csr 33 polls 0 cfg+run 21 run->wait 7743
+record 2 status 00000007 exp 00010005
+record 2 BEATS_TOTAL 0 exp 12672
+record 2 AXI_TXN 0 exp 792
+record 2 JOBS 0 exp 1
+record 2 check word 3f19bd76 exp 38471f8f
+record 2 top row 1309 exp 2449
+record 2: job 3 status 00000007 beats 0 txn 0 jobs 0 check 3f19bd76 top 1309 | cand 255 ins 223 stall 955 tcyc 7727 | csr 26152 polls 1000 cfg+run 21 run->wait 17
+record 3 status 00000007 exp 00010005
+record 3 BEATS_TOTAL 0 exp 12672
+record 3 AXI_TXN 0 exp 792
+record 3 JOBS 0 exp 1
+record 3 check word 3f19bd76 exp a81562a2
+record 3 top row 1309 exp 2474
+record 3: job 4 status 00000007 beats 0 txn 0 jobs 0 check 3f19bd76 top 1309 | cand 255 ins 223 stall 955 tcyc 7727 | csr 93 polls 0 cfg+run 21 run->wait 17
+record 4 status 00000007 exp 00010005
+record 4 BEATS_TOTAL 0 exp 22016
+record 4 AXI_TXN 0 exp 1376
+record 4 JOBS 0 exp 1
+record 4 check word 22415d28 exp 42da039d
+record 4 top row 1309 exp 947
+record 4: job 5 status 00000007 beats 0 txn 0 jobs 0 check 22415d28 top 1309 | cand 255 ins 223 stall 955 tcyc 7727 | csr 93 polls 0 cfg+run 21 run->wait 17
+record 5: job 6 status 00010005 beats 12672 txn 792 jobs 1 check bf232f75 top 1309 | cand 255 ins 223 stall 955 tcyc 7756 | csr 33 polls 0 cfg+run 21 run->wait 7772
+descriptors completed 2 exp 5
+desc 0: bs.run -> job_done 7741 cycles
+desc 1: bs.run -> job_done 7770 cycles
+tb_soc_head . FAULT_PCPI 0 FAULT_CSR 1 seed 1 LAT 40-160: 83889 cycles, 6 records, 2 descriptors, 195 mismatches -> FAIL
+tb_soc_head.sv:126: $finish called at 335568000 (1ps)

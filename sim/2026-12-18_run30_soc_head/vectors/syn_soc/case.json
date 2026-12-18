@@ -1,0 +1,101 @@
+{
+ "set": "syn",
+ "source": "synthetic heads (Run-29 RNG), golden A3.1 model",
+ "tok_change_top16_overlap": 1,
+ "ddr_bytes": 1597440,
+ "heads": [
+  {
+   "name": "syn_s2_k64",
+   "base": 0,
+   "nreads": 792,
+   "nbeats": 12672,
+   "K": 64,
+   "n_rows": 2772,
+   "n_pad": 300
+  },
+  {
+   "name": "syn_s2_g16",
+   "base": 401408,
+   "nreads": 792,
+   "nbeats": 12672,
+   "K": 16,
+   "n_rows": 2772,
+   "n_pad": 300
+  },
+  {
+   "name": "syn_n3_g32",
+   "base": 802816,
+   "nreads": 1376,
+   "nbeats": 22016,
+   "K": 32,
+   "n_rows": 1048,
+   "n_pad": 1000
+  }
+ ],
+ "records": [
+  {
+   "record": 0,
+   "bad": 1
+  },
+  {
+   "record": 1,
+   "head": 0,
+   "K": 64,
+   "tok": 0,
+   "gscale": 0,
+   "gsh": 0,
+   "check": "bf232f75",
+   "top_row": 1309,
+   "beats": 12672,
+   "reads": 792
+  },
+  {
+   "record": 2,
+   "head": 1,
+   "K": 16,
+   "tok": 1238,
+   "gscale": 168135,
+   "gsh": 7,
+   "check": "38471f8f",
+   "top_row": 2449,
+   "beats": 12672,
+   "reads": 792
+  },
+  {
+   "record": 3,
+   "head": 1,
+   "K": 16,
+   "tok": 1239,
+   "gscale": 168135,
+   "gsh": 7,
+   "check": "a81562a2",
+   "top_row": 2474,
+   "beats": 12672,
+   "reads": 792
+  },
+  {
+   "record": 4,
+   "head": 2,
+   "K": 32,
+   "tok": 1239,
+   "gscale": 203649,
+   "gsh": 7,
+   "check": "42da039d",
+   "top_row": 947,
+   "beats": 22016,
+   "reads": 1376
+  },
+  {
+   "record": 5,
+   "head": 0,
+   "K": 64,
+   "tok": 0,
+   "gscale": 0,
+   "gsh": 0,
+   "check": "bf232f75",
+   "top_row": 1309,
+   "beats": 12672,
+   "reads": 792
+  }
+ ]
+}

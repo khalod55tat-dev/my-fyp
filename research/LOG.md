@@ -1,5 +1,42 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 30 · 2026-12-18 · AM · Gumbel CSRs in the bs_soc CPU map + firmware LM-head runs (greedy / Gumbel / rejected)
+
+**Model** (simulated: Icarus Verilog 12, `tb_soc_head` = `rtl/bs_soc.sv` (PicoRV32 + bs_pcpi + new CSR block + bs_core with blocks 9–10) with only the 4 HP ports modelled (Run-12 randomised AXI BFM, nominal seeds 1–3, harsh seed 7; real seed 7 tb defaults); C firmware `fw/main_head.c` (riscv64-unknown-elf-gcc 13.2, rv32i); inputs synthetic (the Run-29 synthetic heads regenerated, asserted = Run-29 topk.hex; 3 heads in one DDR image) and real (Qwen3-0.6B tied head, Run-16 uniform-S planes, FP-model hidden state, prompt 'en' position 37, S2.0; Run-29 cases regenerated); estimated: Yosys 0.33 bs_soc glue with bs_core / picorv32 / bs_pcpi black boxes, not Vivado)
+- Decision (unattended): the Run-29 next item (Gumbel CSRs in the CPU map + firmware head run) as the main item; VU pass 2 next.
+
+**Key numbers**
+- Synthetic program [sim] (6 records: Gumbel descriptor before any GSEED → rejected; S2.0 K 64 greedy; new GSEED + TOK t, S2.0 Gumbel K 16; TOK t + 1 only; N3.0 Gumbel K 32 n_pad 1000; greedy again with the CSRs set): **PASS** at seeds 1 / 2 / 3 (79 249–79 272 cycles) and harsh BFM (95 786); every result word = golden (set, order, once); TOK-only change gives a different golden top-16 (1 row shared), bit-exact; greedy with CSRs set = record 1.
+- Real head from firmware [sim, real]: greedy S2.0 K 512 **793 482 cycles**, Gumbel T = 1 K 128 **788 812 cycles** from bs.run to the bs.wait return (**3.17 / 3.16 ms per token** at 250 MHz; Run-29 bs_core tb 793 437 / 789 029); 2 517 504 beats / 157 344 reads (= golden); inserts 1 595 / 527 (= Runs 27–29); top row 311 in both modes; pre-seed Gumbel descriptor rejected (err + irq, 0 beats, JOBS 0).
+- Control on the PicoRV32 [sim]: 33-cycle loop baseline, TOK / GSCALE / GSH +60, new seed + rk_ok poll +80 (rk_ok set at the first poll), bs.cfg + bs.run 14–21 cycles → 47–198 cycles per head record (≤ 0.03 % of a real head).
+- Faults [sim]: FAULT_CSR 1 (HI write without key-schedule start), 2 (TOK ignored), 3 (GSEED halves swapped), 4 (GSH → GSCALE) and FAULT_PCPI 1–3: **7 / 7 FAIL**. CI 65 positive / 56 negative, 0 unexpected.
+- Yosys [est]: bs_soc glue 968 → 1 171 LUT, 39 → 175 FF (**+203 LUT / +136 FF**), 32 RAMB36 unchanged.
+
+**Findings**
+1. The LM-head pass 1 is now firmware-controlled end to end: CSRs, PCPI start, tracker registers; nothing in the head path is tied off.
+2. TOK alone re-draws the noise; a re-seed is needed only per seed, and the 21-cycle key schedule finishes before the first poll.
+3. Firmware control is negligible next to a real head (≤ 198 cycles vs ≈ 790 k).
+
+**Design changes** (A3 edited: version line, §3 address map row 0x1100_0000, §7.1 Run-30 CSR paragraph, §7.4 step 7, §10 Run-30 kit, §11 item 4, §12; project and repo `docs/`)
+- 0x1100_0000 for the PicoRV32: 0x00 GSEED_LO, 0x04 GSEED_HI (key-schedule start one cycle after the write), 0x08 TOK, 0x0C GSCALE, 0x10 GSH, 0x14 GSTAT {busy, err, seeded, rk_ok} (RO); writes wait while busy. bs_core unchanged. PS AXI-Lite view not built yet.
+
+**New in this run:** PeakRDL-regblock (SystemRDL → SV CSR block with AXI4-Lite), SLED (2506.09397, edge speculative decoding), Verilator 5 timing support; BASIL still not found (not cited).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** VU pass 2 in RTL (K rows via STREAM / `bs_refine_agu`, INT8 MACs, final scale, greedy / Gumbel pick); Week-3 digest Sat 19 Dec PM.
+
+**Repo:** @@COMMIT@@
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_soc.sv` (CSR block, FAULT_CSR), `rtl/README.md`
+- sim: `sim/2026-12-18_run30_soc_head/` (README.md, gen_head_soc.py, analyse.py, charts.py, analysis.json, tables.md, sv_results.txt, `mb/` (mailbox logs), R30_2..R30_3 PNGs, `fw/` (main_head.c, build.sh), `sv/` (tb_soc_head.sv, build.sh, run_sv.sh), `vectors/` (syn_soc incl. ddr.hex + fw.hex, real_soc without the image), `synth/` (synth.sh, bs_soc_run29.sv, *_stat.txt))
+- CI: `scripts/ci_sv.sh` (+1 positive, +2 negative)
+- tools: `tools/runs/r30_fig1.py`, `tools/report/figs_run30.json`
+- diagrams: `diagrams/daily/R30_1_SoC_Gumbel_CSRs_Firmware_Head_F6.{drawio,png}`
+- reports: `research/reports/2026-12-18_Run30_AM_report.md`, `reports/BitSieve_Run30_2026-12-18_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-18_Run30_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 29 · 2026-12-17 · PM · LM-head pass 1 in bs_core (top-K tracker + Gumbel noise unit integrated)
 
 **Model** (simulated: Icarus Verilog 12, `tb_head` = new head testbench of `rtl/bs_core.sv` (blocks 1–7 + 9 + 10) with the Run-12 randomised AXI BFM (ARREADY 70 %, RVALID 80 %, latency 40–160; harsh 100–400 with port-B ready 40 %); inputs real (Qwen3-0.6B tied head, Run-16 uniform-S planes packed as full 149-tile DDR images, FP-model final hidden state of the Run-27 prompts 'en' p37 / 'code' p35, S2.0 screen; Gumbel T = 1, seed 1918111009080100, TOK = position) and synthetic (4 head descriptors with large garbage rows in the padding); estimated: Yosys 0.33, not Vivado)

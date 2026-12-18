@@ -1,0 +1,49 @@
+{
+ "set": "real",
+ "source": "real Qwen3-0.6B head (Run-16 uniform-S planes), prompt 'en' position 37, FP-model hidden state",
+ "ddr": "work/run29/img_S2/ddr.hex",
+ "heads": [
+  {
+   "name": "real_en_p37_S2_K512",
+   "nbeats": 2517504,
+   "nreads": 157344,
+   "n_rows": 151936
+  },
+  {
+   "name": "real_en_p37_S2G_K128",
+   "nbeats": 2517504,
+   "nreads": 157344,
+   "n_rows": 151936
+  }
+ ],
+ "records": [
+  {
+   "record": 0,
+   "bad": 1
+  },
+  {
+   "record": 1,
+   "head": 0,
+   "K": 512,
+   "tok": 0,
+   "gscale": 0,
+   "gsh": 0,
+   "check": "013a5886",
+   "top_row": 311,
+   "beats": 2517504,
+   "reads": 157344
+  },
+  {
+   "record": 2,
+   "head": 1,
+   "K": 128,
+   "tok": 37,
+   "gscale": 249146,
+   "gsh": 11,
+   "check": "edb3742d",
+   "top_row": 311,
+   "beats": 2517504,
+   "reads": 157344
+  }
+ ]
+}

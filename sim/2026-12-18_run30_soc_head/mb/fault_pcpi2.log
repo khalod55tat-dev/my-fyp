@@ -1,0 +1,15 @@
+record 0: job 1 status 00000007 beats 0 txn 0 jobs 0 check 00000000 top 0 | cand 0 ins 0 stall 0 tcyc 0 | csr 33 polls 0 cfg+run 21 run->wait 17
+record 1 status 00000007 exp 00010005
+record 1 BEATS_TOTAL 0 exp 12672
+record 1 AXI_TXN 0 exp 792
+record 1 JOBS 0 exp 1
+record 1: job 2 status 00000007 beats 0 txn 0 jobs 0 check xxxxxxxx top X | cand 0 ins 0 stall 0 tcyc 0 | csr 33 polls 0 cfg+run 21 run->wait 17
+records 2 exp 6
+descriptors completed 0 exp 5
+desc 0: word 0 written 0 times
+desc 0: word 1 written 0 times
+desc 0: word 2 written 0 times
+desc 0: word 3 written 0 times
+desc 0: word 4 written 0 times
+tb_soc_head . FAULT_PCPI 2 FAULT_CSR 0 seed 1 LAT 40-160: 13737 cycles, 2 records, 0 descriptors, 198 mismatches -> FAIL
+tb_soc_head.sv:126: $finish called at 54960000 (1ps)

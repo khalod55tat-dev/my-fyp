@@ -1,0 +1,16 @@
+record 0: job 1 status 00000007 beats 0 txn 0 jobs 0 check 00000000 top 0 | cand 0 ins 0 stall 0 tcyc 0 | csr 33 polls 0 cfg+run 21 run->wait 17
+record 1 job id 1
+record 1: job 1 status 00010005 beats 12672 txn 792 jobs 1 check bf232f75 top 1309 | cand 255 ins 223 stall 955 tcyc 7727 | csr 33 polls 0 cfg+run 21 run->wait 7743
+records 2 exp 6
+descriptors completed 1 exp 5
+desc 1: word 0 written 0 times
+desc 1: word 1 written 0 times
+desc 1: word 2 written 0 times
+desc 1: word 3 written 0 times
+desc 1: word 4 written 0 times
+desc 1: word 5 written 0 times
+desc 1: word 6 written 0 times
+desc 1: word 7 written 0 times
+desc 0: bs.run -> job_done 7741 cycles
+tb_soc_head . FAULT_PCPI 3 FAULT_CSR 0 seed 1 LAT 40-160: 21463 cycles, 2 records, 1 descriptors, 131 mismatches -> FAIL
+tb_soc_head.sv:126: $finish called at 85864000 (1ps)

@@ -1,0 +1,13 @@
+record 0: job 1 status 00000007 beats 0 txn 0 jobs 0 check 00000000 top 0 | cand 0 ins 0 stall 0 tcyc 0 | csr 33 polls 0 cfg+run 21 run->wait 17
+record 1: job 2 status 00010005 beats 12672 txn 792 jobs 1 check bf232f75 top 1309 | cand 255 ins 223 stall 955 tcyc 10921 | csr 33 polls 0 cfg+run 21 run->wait 10937
+record 2: job 3 status 00010005 beats 12672 txn 792 jobs 1 check 38471f8f top 2449 | cand 102 ins 78 stall 185 tcyc 9297 | csr 172 polls 1 cfg+run 21 run->wait 9313
+record 3: job 4 status 00010005 beats 12672 txn 792 jobs 1 check a81562a2 top 2474 | cand 94 ins 70 stall 136 tcyc 9085 | csr 93 polls 0 cfg+run 21 run->wait 9101
+record 4: job 5 status 00010005 beats 22016 txn 1376 jobs 1 check 42da039d top 947 | cand 127 ins 102 stall 384 tcyc 13116 | csr 93 polls 0 cfg+run 21 run->wait 13132
+record 5: job 6 status 00010005 beats 12672 txn 792 jobs 1 check bf232f75 top 1309 | cand 255 ins 223 stall 955 tcyc 10944 | csr 33 polls 0 cfg+run 21 run->wait 10960
+desc 0: bs.run -> job_done 10935 cycles
+desc 1: bs.run -> job_done 9311 cycles
+desc 2: bs.run -> job_done 9099 cycles
+desc 3: bs.run -> job_done 13130 cycles
+desc 4: bs.run -> job_done 10958 cycles
+tb_soc_head . FAULT_PCPI 0 FAULT_CSR 0 seed 7 LAT 20-300: 95786 cycles, 6 records, 5 descriptors, 0 mismatches -> PASS
+tb_soc_head.sv:126: $finish called at 383156000 (1ps)

@@ -1,0 +1,33 @@
+
+6. Printing statistics.
+
+=== bs_soc ===
+
+   Number of wires:               1150
+   Number of wire bits:          13847
+   Number of public wires:          95
+   Number of public wire bits:    2851
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               2871
+     BUFG                            1
+     CARRY4                          8
+     FDCE                          172
+     FDRE                            3
+     IBUF                          535
+     INV                           174
+     LUT1                            3
+     LUT2                          270
+     LUT3                           60
+     LUT4                           11
+     LUT5                           14
+     LUT6                          813
+     MUXF7                          21
+     MUXF8                           2
+     OBUF                          749
+     RAMB36E2                       32
+     bs_core                         1
+     bs_pcpi                         1
+     picorv32                        1
+

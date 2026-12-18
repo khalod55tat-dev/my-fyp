@@ -1,0 +1,12 @@
+syn_s2: tb_soc_head . FAULT_PCPI 0 FAULT_CSR 0 seed 2 LAT 40-160: 79249 cycles, 6 records, 5 descriptors, 0 mismatches -> PASS
+syn_s1: tb_soc_head . FAULT_PCPI 0 FAULT_CSR 0 seed 1 LAT 40-160: 79271 cycles, 6 records, 5 descriptors, 0 mismatches -> PASS
+syn_s3: tb_soc_head . FAULT_PCPI 0 FAULT_CSR 0 seed 3 LAT 40-160: 79272 cycles, 6 records, 5 descriptors, 0 mismatches -> PASS
+syn_harsh: tb_soc_head . FAULT_PCPI 0 FAULT_CSR 0 seed 7 LAT 20-300: 95786 cycles, 6 records, 5 descriptors, 0 mismatches -> PASS
+fault_csr1: tb_soc_head . FAULT_PCPI 0 FAULT_CSR 1 seed 1 LAT 40-160: 83889 cycles, 6 records, 2 descriptors, 195 mismatches -> FAIL
+fault_csr2: tb_soc_head . FAULT_PCPI 0 FAULT_CSR 2 seed 1 LAT 40-160: 79189 cycles, 6 records, 5 descriptors, 70 mismatches -> FAIL
+fault_csr3: tb_soc_head . FAULT_PCPI 0 FAULT_CSR 3 seed 1 LAT 40-160: 79345 cycles, 6 records, 5 descriptors, 70 mismatches -> FAIL
+fault_csr4: tb_soc_head . FAULT_PCPI 0 FAULT_CSR 4 seed 1 LAT 40-160: 79252 cycles, 6 records, 5 descriptors, 70 mismatches -> FAIL
+fault_pcpi2: tb_soc_head . FAULT_PCPI 2 FAULT_CSR 0 seed 1 LAT 40-160: 13737 cycles, 2 records, 0 descriptors, 198 mismatches -> FAIL
+fault_pcpi1: tb_soc_head . FAULT_PCPI 1 FAULT_CSR 0 seed 1 LAT 40-160: 21282 cycles, 2 records, 1 descriptors, 134 mismatches -> FAIL
+fault_pcpi3: tb_soc_head . FAULT_PCPI 3 FAULT_CSR 0 seed 1 LAT 40-160: 21463 cycles, 2 records, 1 descriptors, 131 mismatches -> FAIL
+real_s2: tb_soc_head . FAULT_PCPI 0 FAULT_CSR 0 seed 7 LAT 40-160: 1677552 cycles, 3 records, 2 descriptors, 0 mismatches -> PASS

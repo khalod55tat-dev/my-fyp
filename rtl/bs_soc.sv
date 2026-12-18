@@ -1,10 +1,20 @@
 // bs_soc.sv -- BitSieve A3.1 PL control subsystem: PicoRV32 + bs_pcpi + firmware BRAM + scratchpad + mailbox +
-// bs_core (Run 24, 2026-12-15). The PS, the VU and the DDR window are not part of this top: the 4 HP read ports and
+// bs_core (Run 24, 2026-12-15); Run 30 (2026-12-18): Gumbel CSRs CPU-mapped at 0x1100_0000. The PS, the VU and the DDR window are not part of this top: the 4 HP read ports and
 // the STREAM VU port are brought out, the mailbox is a write-only register (the PS side in A3 §3).
 //
 // PicoRV32 view (A3 §3 address map):
 //   0x0000_0000 - 0x0000_FFFF  firmware BRAM, 16 K x 32, byte enables, 1-cycle read (init from FW_HEX)
 //   0x1000_0000                mailbox (write: mb_we / mb_wdata to the PS; read 0)
+//   0x1100_0000 - 0x1100_00FF  Run 30: Gumbel CSRs (A3 §3, §7.1); word offsets
+//                                0x00 GSEED_LO  RW   GSEED[31:0]
+//                                0x04 GSEED_HI  RW   GSEED[63:32]; a write starts the round-key FSM one cycle later
+//                                                    (g_seed_load pulse with {GSEED_HI, GSEED_LO}; rk_ok <= 22 cycles)
+//                                0x08 TOK       RW   [13:0]
+//                                0x0C GSCALE    RW   [17:0]
+//                                0x10 GSH       RW   [4:0]
+//                                0x14 GSTAT     RO   {busy[3], err[2], seeded[1], rk_ok[0]}
+//                              CSR writes wait (mem_ready low) while the engine is busy: TOK / GSCALE / GSH / GSEED are
+//                              static while a head descriptor runs (A3 §6.6). Reads never wait.
 //   0x1200_0000 - 0x1200_FFFF  scratchpad 64 KB (shared with bs_core)
 // Scratchpad = 4 banks x 2 048 x 64 b. 64-b word q (byte address [15:3]) lives in bank q[5:4] at index {q[12:6], q[3:0]},
 // so the 4 y rows r + 16k that bs_core writes in one cycle land in 4 different banks (A3 §6.7). y row r is the 64-b
@@ -17,7 +27,9 @@ module bs_soc #(
   parameter int    S      = 4,
   parameter int    AW     = 40,
   parameter        FW_HEX = "fw.hex",
-  parameter int    FAULT_PCPI = 0      // verification only, passed to bs_pcpi (1 bs.wait does not wait, 2 bs.cfg address +1 word, 3 job id not counted)
+  parameter int    FAULT_PCPI = 0,     // verification only, passed to bs_pcpi (1 bs.wait does not wait, 2 bs.cfg address +1 word, 3 job id not counted)
+  parameter int    FAULT_CSR  = 0      // Run 30, verification only: 1 GSEED_HI write does not start the key schedule,
+                                       // 2 TOK writes ignored (TOK stays 0), 3 GSEED halves swapped, 4 GSH write lands in GSCALE
 ) (
   input  logic              clk,
   input  logic              rst_n,
@@ -67,29 +79,59 @@ module bs_soc #(
 
   logic sa_re, sb_we; logic [15:0] sa_addr, sb_addr; logic [31:0] sa_rdata; logic [4*36-1:0] sb_wdata;
   logic sk_we; logic [15:0] sk_addr; logic [63:0] sk_wdata;     // Run 29: LM-head result words (topk_en descriptors)
+  logic [31:0] gs_lo, gs_hi; logic [63:0] g_seed; logic g_seed_load, g_rk_ok, g_seeded; // Run 30: Gumbel CSRs
+  logic [13:0] g_tok; logic [17:0] g_scale; logic [4:0] g_sh;
   bs_core #(.S(S), .AW(AW)) u_core (
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done, .stat_sel, .stat_data,
     .sa_re, .sa_addr, .sa_rdata, .sb_we, .sb_addr, .sb_wdata, .sb_ready(1'b1),
     .sk_we, .sk_addr, .sk_wdata,
-    // Run 29: Gumbel CSRs not mapped to the CPU yet (gumbel_en descriptors are rejected: no GSEED write)
-    .g_seed(64'd0), .g_seed_load(1'b0), .g_rk_ok(), .g_tok(14'd0), .g_scale(18'd0), .g_sh(5'd0),
+    // Run 30: Gumbel CSRs mapped at 0x1100_0000 (Run 29 tied them off)
+    .g_seed(g_seed), .g_seed_load(g_seed_load), .g_rk_ok(g_rk_ok), .g_tok(g_tok), .g_scale(g_scale), .g_sh(g_sh),
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast, .rresp,
     .v_valid, .v_ready, .v_data, .err);
 
   // ---------------- address decode (CPU)
-  logic is_fw, is_sp, is_mb, acc, ack_q, sel_sp_q, sel_fw_q;
+  logic is_fw, is_sp, is_mb, is_cs, acc, ack_q, sel_sp_q, sel_fw_q, sel_cs_q, cs_we; logic [31:0] cs_q;
   assign is_fw = (mem_addr[31:16] == 16'h0000);
   assign is_sp = (mem_addr[31:16] == 16'h1200);
   assign is_mb = (mem_addr[31:16] == 16'h1000);
-  // a scratchpad access waits while the engine owns the scratchpad
-  assign acc   = mem_valid && !ack_q && !(is_sp && busy);
+  assign is_cs = (mem_addr[31:8]  == 24'h110000);
+  // a scratchpad access (Run 30: and a CSR write) waits while the engine owns the scratchpad / runs
+  assign acc   = mem_valid && !ack_q && !(is_sp && busy) && !(is_cs && (mem_wstrb != 4'd0) && busy);
+  assign cs_we = acc && is_cs && (mem_wstrb != 4'd0);
   always_ff @(posedge clk or negedge rst_n)
-    if (!rst_n) begin ack_q <= 1'b0; sel_sp_q <= 1'b0; sel_fw_q <= 1'b0; mb_we <= 1'b0; mb_wdata <= '0; end
+    if (!rst_n) begin ack_q <= 1'b0; sel_sp_q <= 1'b0; sel_fw_q <= 1'b0; sel_cs_q <= 1'b0; mb_we <= 1'b0; mb_wdata <= '0; end
     else begin
-      ack_q <= acc; sel_sp_q <= is_sp; sel_fw_q <= is_fw; mb_we <= acc && is_mb && (mem_wstrb != 4'd0);
+      ack_q <= acc; sel_sp_q <= is_sp; sel_fw_q <= is_fw; sel_cs_q <= is_cs; mb_we <= acc && is_mb && (mem_wstrb != 4'd0);
       if (acc && is_mb && (mem_wstrb != 4'd0)) mb_wdata <= mem_wdata;
     end
   assign mem_ready = ack_q;
+
+  // ---------------- Run 30: Gumbel CSRs (full-word writes; byte enables ignored)
+  always_ff @(posedge clk or negedge rst_n)
+    if (!rst_n) begin
+      gs_lo <= '0; gs_hi <= '0; g_tok <= '0; g_scale <= '0; g_sh <= '0; g_seed_load <= 1'b0; g_seeded <= 1'b0; cs_q <= '0;
+    end else begin
+      g_seed_load <= 1'b0;
+      if (cs_we) case (mem_addr[7:2])
+        6'd0: gs_lo <= mem_wdata;
+        6'd1: begin gs_hi <= mem_wdata; if (FAULT_CSR != 1) begin g_seed_load <= 1'b1; g_seeded <= 1'b1; end end
+        6'd2: if (FAULT_CSR != 2) g_tok <= mem_wdata[13:0];
+        6'd3: g_scale <= mem_wdata[17:0];
+        6'd4: if (FAULT_CSR == 4) g_scale <= {13'd0, mem_wdata[4:0]}; else g_sh <= mem_wdata[4:0];
+        default: ;
+      endcase
+      if (acc && is_cs) case (mem_addr[7:2])
+        6'd0: cs_q <= gs_lo;
+        6'd1: cs_q <= gs_hi;
+        6'd2: cs_q <= {18'd0, g_tok};
+        6'd3: cs_q <= {14'd0, g_scale};
+        6'd4: cs_q <= {27'd0, g_sh};
+        6'd5: cs_q <= {28'd0, busy, err, g_seeded, g_rk_ok};
+        default: cs_q <= '0;
+      endcase
+    end
+  assign g_seed = (FAULT_CSR == 3) ? {gs_lo, gs_hi} : {gs_hi, gs_lo};
 
   // ---------------- firmware BRAM
   logic [31:0] fw [0:16383]; logic [31:0] fw_q;
@@ -145,5 +187,5 @@ module bs_soc #(
   logic [63:0] a_word;
   assign a_word   = rd_q[a_bank_q];
   assign sa_rdata = a_half_q ? a_word[63:32] : a_word[31:0];
-  assign mem_rdata = sel_sp_q ? sa_rdata : (sel_fw_q ? fw_q : 32'd0);
+  assign mem_rdata = sel_sp_q ? sa_rdata : (sel_fw_q ? fw_q : (sel_cs_q ? cs_q : 32'd0));
 endmodule
