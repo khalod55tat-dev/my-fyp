@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** bs_refine in bs_core (pass-2 descriptor / CSR fields, HP-port mux, row list straight from bs_topk, firmware pass 1 + pass 2 → token on the real head); pipelined fp32 operators; Week 3–4 digest Sat 26 Dec PM.
 
-**Repo:** COMMIT_PLACEHOLDER No catch-up needed (Run 30 was complete at 8cee65d).
+**Repo:** pushed, commit 730d2e9 (https://github.com/khalod55tat-dev/my-fyp/commit/730d2e96ff2145d75d9111251075d0c81c00ef2e) and a LOG-mirror follow-up. No catch-up needed (Run 30 was complete at 8cee65d).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_refine.sv` (new), `rtl/README.md`; model: `model/golden/bitsieve_a3.py` (refine_records / refine_reads / refine_ref)
