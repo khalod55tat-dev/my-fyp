@@ -1,0 +1,441 @@
+{
+ "real_en_p37_greedy_K512": {
+  "K": 512,
+  "gumbel_en": 0,
+  "T": 1.0,
+  "tok": 0,
+  "seed": "0000000000000000",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   640,
+   640,
+   640,
+   640
+  ],
+  "beats": [
+   8320,
+   8320,
+   8320,
+   8320
+  ],
+  "bytes": 532480,
+  "y2_absmax": 24393001,
+  "y2_bits": 26,
+  "P_absmax": 54538,
+  "pick_row": 311,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, en position 37, S2.0 screen, greedy K 512",
+  "full_int8_greedy": 311,
+  "screen_rank_of_full": 0,
+  "two_pass_eq_full": true
+ },
+ "real_en_p37_gumbel_T1.0_K128": {
+  "K": 128,
+  "gumbel_en": 1,
+  "T": 1.0,
+  "tok": 37,
+  "seed": "1918111009080100",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   160,
+   160,
+   160,
+   160
+  ],
+  "beats": [
+   2080,
+   2080,
+   2080,
+   2080
+  ],
+  "bytes": 133120,
+  "y2_absmax": 24393001,
+  "y2_bits": 26,
+  "P_absmax": 54538,
+  "pick_row": 311,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, en position 37, S2.0 screen + Gumbel keys (GSCALE 249146, GSH 11), K 128",
+  "full_int8_gumbel_pick": 311,
+  "two_pass_eq_full": true
+ },
+ "real_en_p37_gumbel_T0.7_K128": {
+  "K": 128,
+  "gumbel_en": 1,
+  "T": 0.7,
+  "tok": 37,
+  "seed": "1918111009080100",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   160,
+   160,
+   160,
+   160
+  ],
+  "beats": [
+   2080,
+   2080,
+   2080,
+   2080
+  ],
+  "bytes": 133120,
+  "y2_absmax": 24393001,
+  "y2_bits": 26,
+  "P_absmax": 54538,
+  "pick_row": 311,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, en position 37, S2.0 screen + Gumbel keys (GSCALE 174402, GSH 11), K 128",
+  "full_int8_gumbel_pick": 311,
+  "two_pass_eq_full": true
+ },
+ "real_en_p37_gumbel_T1.5_K128": {
+  "K": 128,
+  "gumbel_en": 1,
+  "T": 1.5,
+  "tok": 37,
+  "seed": "1918111009080100",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   160,
+   160,
+   160,
+   160
+  ],
+  "beats": [
+   2080,
+   2080,
+   2080,
+   2080
+  ],
+  "bytes": 133120,
+  "y2_absmax": 24393001,
+  "y2_bits": 26,
+  "P_absmax": 54538,
+  "pick_row": 311,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, en position 37, S2.0 screen + Gumbel keys (GSCALE 186859, GSH 10), K 128",
+  "full_int8_gumbel_pick": 311,
+  "two_pass_eq_full": true
+ },
+ "real_en_p19_greedy_K512": {
+  "K": 512,
+  "gumbel_en": 0,
+  "T": 1.0,
+  "tok": 0,
+  "seed": "0000000000000000",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   640,
+   640,
+   640,
+   640
+  ],
+  "beats": [
+   8320,
+   8320,
+   8320,
+   8320
+  ],
+  "bytes": 532480,
+  "y2_absmax": 17977409,
+  "y2_bits": 26,
+  "P_absmax": 34063,
+  "pick_row": 323,
+  "pick_index": 1,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, en position 19, S2.0 screen, greedy K 512",
+  "full_int8_greedy": 323,
+  "screen_rank_of_full": 1,
+  "two_pass_eq_full": true
+ },
+ "real_en_p19_gumbel_T1.0_K128": {
+  "K": 128,
+  "gumbel_en": 1,
+  "T": 1.0,
+  "tok": 19,
+  "seed": "1918111009080100",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   160,
+   160,
+   160,
+   160
+  ],
+  "beats": [
+   2080,
+   2080,
+   2080,
+   2080
+  ],
+  "bytes": 133120,
+  "y2_absmax": 17977409,
+  "y2_bits": 26,
+  "P_absmax": 33610,
+  "pick_row": 9396,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, en position 19, S2.0 screen + Gumbel keys (GSCALE 202932, GSH 11), K 128",
+  "full_int8_gumbel_pick": 9396,
+  "two_pass_eq_full": true
+ },
+ "real_en_p4_greedy_K512": {
+  "K": 512,
+  "gumbel_en": 0,
+  "T": 1.0,
+  "tok": 0,
+  "seed": "0000000000000000",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   640,
+   640,
+   640,
+   640
+  ],
+  "beats": [
+   8320,
+   8320,
+   8320,
+   8320
+  ],
+  "bytes": 532480,
+  "y2_absmax": 19645378,
+  "y2_bits": 26,
+  "P_absmax": 28929,
+  "pick_row": 269,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, en position 4, S2.0 screen, greedy K 512",
+  "full_int8_greedy": 269,
+  "screen_rank_of_full": 0,
+  "two_pass_eq_full": true
+ },
+ "real_en_p4_gumbel_T1.0_K128": {
+  "K": 128,
+  "gumbel_en": 1,
+  "T": 1.0,
+  "tok": 4,
+  "seed": "1918111009080100",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   160,
+   160,
+   160,
+   160
+  ],
+  "beats": [
+   2080,
+   2080,
+   2080,
+   2080
+  ],
+  "bytes": 133120,
+  "y2_absmax": 19645378,
+  "y2_bits": 26,
+  "P_absmax": 28929,
+  "pick_row": 269,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, en position 4, S2.0 screen + Gumbel keys (GSCALE 144899, GSH 10), K 128",
+  "full_int8_gumbel_pick": 269,
+  "two_pass_eq_full": true
+ },
+ "real_code_p35_greedy_K512": {
+  "K": 512,
+  "gumbel_en": 0,
+  "T": 1.0,
+  "tok": 0,
+  "seed": "0000000000000000",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   640,
+   640,
+   640,
+   640
+  ],
+  "beats": [
+   8320,
+   8320,
+   8320,
+   8320
+  ],
+  "bytes": 532480,
+  "y2_absmax": 12557081,
+  "y2_bits": 25,
+  "P_absmax": 30447,
+  "pick_row": 2750,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, code position 35, S2.0 screen, greedy K 512",
+  "full_int8_greedy": 2750,
+  "screen_rank_of_full": 0,
+  "two_pass_eq_full": true
+ },
+ "real_code_p35_gumbel_T1.0_K128": {
+  "K": 128,
+  "gumbel_en": 1,
+  "T": 1.0,
+  "tok": 35,
+  "seed": "1918111009080100",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   160,
+   160,
+   160,
+   160
+  ],
+  "beats": [
+   2080,
+   2080,
+   2080,
+   2080
+  ],
+  "bytes": 133120,
+  "y2_absmax": 12557081,
+  "y2_bits": 25,
+  "P_absmax": 30447,
+  "pick_row": 2750,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, code position 35, S2.0 screen + Gumbel keys (GSCALE 164365, GSH 11), K 128",
+  "full_int8_gumbel_pick": 2750,
+  "two_pass_eq_full": true
+ },
+ "real_code_p35_gumbel_T0.7_K128": {
+  "K": 128,
+  "gumbel_en": 1,
+  "T": 0.7,
+  "tok": 35,
+  "seed": "1918111009080100",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   160,
+   160,
+   160,
+   160
+  ],
+  "beats": [
+   2080,
+   2080,
+   2080,
+   2080
+  ],
+  "bytes": 133120,
+  "y2_absmax": 12557081,
+  "y2_bits": 25,
+  "P_absmax": 30447,
+  "pick_row": 2750,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, code position 35, S2.0 screen + Gumbel keys (GSCALE 230111, GSH 12), K 128",
+  "full_int8_gumbel_pick": 2750,
+  "two_pass_eq_full": true
+ },
+ "real_code_p35_gumbel_T1.5_K128": {
+  "K": 128,
+  "gumbel_en": 1,
+  "T": 1.5,
+  "tok": 35,
+  "seed": "1918111009080100",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   160,
+   160,
+   160,
+   160
+  ],
+  "beats": [
+   2080,
+   2080,
+   2080,
+   2080
+  ],
+  "bytes": 133120,
+  "y2_absmax": 12557081,
+  "y2_bits": 25,
+  "P_absmax": 30447,
+  "pick_row": 2750,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, code position 35, S2.0 screen + Gumbel keys (GSCALE 246548, GSH 11), K 128",
+  "full_int8_gumbel_pick": 2750,
+  "two_pass_eq_full": true
+ },
+ "real_code_p18_greedy_K512": {
+  "K": 512,
+  "gumbel_en": 0,
+  "T": 1.0,
+  "tok": 0,
+  "seed": "0000000000000000",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   640,
+   640,
+   640,
+   640
+  ],
+  "beats": [
+   8320,
+   8320,
+   8320,
+   8320
+  ],
+  "bytes": 532480,
+  "y2_absmax": 27561686,
+  "y2_bits": 26,
+  "P_absmax": 52826,
+  "pick_row": 5035,
+  "pick_index": 0,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, code position 18, S2.0 screen, greedy K 512",
+  "full_int8_greedy": 5035,
+  "screen_rank_of_full": 0,
+  "two_pass_eq_full": true
+ },
+ "real_code_p18_gumbel_T1.0_K128": {
+  "K": 128,
+  "gumbel_en": 1,
+  "T": 1.0,
+  "tok": 18,
+  "seed": "1918111009080100",
+  "q_base": 1048576,
+  "sc_base": 167772160,
+  "reads": [
+   160,
+   160,
+   160,
+   160
+  ],
+  "beats": [
+   2080,
+   2080,
+   2080,
+   2080
+  ],
+  "bytes": 133120,
+  "y2_absmax": 27561686,
+  "y2_bits": 26,
+  "P_absmax": 52826,
+  "pick_row": 5035,
+  "pick_index": 1,
+  "ties": 0,
+  "source": "real Qwen3-0.6B head, code position 18, S2.0 screen + Gumbel keys (GSCALE 141852, GSH 10), K 128",
+  "full_int8_gumbel_pick": 5035,
+  "two_pass_eq_full": true
+ }
+}

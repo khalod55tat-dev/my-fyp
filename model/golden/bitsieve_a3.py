@@ -698,3 +698,44 @@ def gumbel_unit_seg(y_int, rows, rk, tok, rom, gs, gsh, b=GN_SEG_B):
     v = gn_v32(rk, tok, rows); idx = gn_seg_index(v, b); g = rom[idx].astype(np.int64)
     n = gn_noise(g, gs, gsh)
     return dict(v32=v, idx=idx, g_q=g, n=n, key=gn_key(y_int, n))
+
+
+# ---- LM-head pass 2 refine unit (A3 §5 / §6.6, Run 31; RTL rtl/bs_refine.sv, block 11) ----
+REF_QB, REF_SCB = 1024, 16                     # bytes per row: Q region (1 KB aligned rows), scale region (16 B)
+
+
+def refine_records(q8, s8, S):
+    """Row-major copy split into two regions (Run 31): Q record = 1 024 INT8 q (q = 16 t + r, column order);
+    scale record = 16 B: bytes 0..7 s8 of groups 0..7, bytes 8..9 S_i (fp16, little endian), bytes 10..15 zero.
+    Returns (qrec uint8 [n, 1024], screc uint8 [n, 16])."""
+    q8 = np.atleast_2d(np.asarray(q8, np.int8)); n = q8.shape[0]
+    sc = np.zeros((n, REF_SCB), np.uint8); sc[:, :8] = np.atleast_2d(s8).astype(np.uint8)
+    sc[:, 8:10] = np.asarray(S, np.float16).reshape(n, 1).view(np.uint8).reshape(n, 2)
+    return q8.view(np.uint8), sc
+
+
+def refine_reads(rows, q_base, sc_base, S=4):
+    """Per-port read list of pass 2 (Run 31 read schedule): list entry k (row r): port c reads Q chunk c
+    (q_base + 1024 r + 256 c, 16 beats); port k mod 4 first reads the scale beat (sc_base + 16 r, 1 beat).
+    Returns [[(addr, beats, kind)] per port], kind 's' or 'q'."""
+    out = [[] for _ in range(S)]
+    for k, r in enumerate(np.asarray(rows, np.int64)):
+        for c in range(S):
+            if k % S == c: out[c].append((int(sc_base + REF_SCB * r), 1, "s"))
+            out[c].append((int(q_base + REF_QB * r + 256 * c), 16, "q"))
+    return out
+
+
+def refine_ref(xq, s_x, rows, q8, s8, S, invT=None, g_q=None):
+    """Golden pass 2 for the K tracker rows (list order): y2 (exact int), z = final scale (A3 §7.5), score
+    (= z, or fp32(z * 1/T) + g * 2^-11 in Gumbel mode) and the picked row (max score, ties -> lower row).
+    q8 / s8 / S are the rows' records (already indexed by rows)."""
+    import vu_a3 as V
+    q = np.asarray(q8, np.int64).reshape(len(rows), 8, 128); x = np.asarray(xq, np.int64).reshape(8, 128)
+    P = (q * x).sum(2); y2 = (P * np.asarray(s8, np.int64)).sum(1)
+    z = V.final_scale(y2, s_x, S)
+    if g_q is None:
+        o = np.lexsort((np.asarray(rows, np.int64), -np.asarray(z, np.float64)))[0]
+        return dict(P=P, y2=y2, z=z, score=z, row=int(rows[o]), idx=int(o))
+    row, sc = vu_gumbel_pick(z, rows, g_q, invT)
+    return dict(P=P, y2=y2, z=z, score=sc, row=row, idx=int(np.where(np.asarray(rows) == row)[0][0]))

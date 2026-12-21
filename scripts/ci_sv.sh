@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core, the Run-23 Astra-port checks, Run-24 SoC, Run-26 ORD 1, the Run-27 top-K tracker, the Run-28 noise unit, the Run-29 LM-head path in bs_core and the Run-30 firmware head runs (Gumbel CSRs in bs_soc) in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core, the Run-23 Astra-port checks, Run-24 SoC, Run-26 ORD 1, the Run-27 top-K tracker, the Run-28 noise unit, the Run-29 LM-head path in bs_core the Run-30 firmware head runs (Gumbel CSRs in bs_soc) and the Run-31 LM-head pass 2 (bs_refine) in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); OUT=$ROOT/ci_sv_results.txt; : > $OUT
@@ -104,6 +104,13 @@ R30=$ROOT/sim/2026-12-18_run30_soc_head                        # Run 30: Gumbel 
 cd $R30/sv && bash build.sh $B/tbsh || true
 pos sh -c "cd ../vectors/syn_soc && vvp -n $B/tbsh +CASE=. +SEED=3 $NOM"
 for f in 1 2; do bash build.sh $B/tbsh_c$f "-Ptb_soc_head.FAULT_CSR=$f" >/dev/null 2>&1; neg sh -c "cd ../vectors/syn_soc && vvp -n $B/tbsh_c$f +CASE=. +SEED=3 $NOM +STOPERR"; done
+R31=$ROOT/sim/2026-12-21_run31_vu_pass2                        # Run 31: block 11 (rtl/bs_refine.sv), LM-head pass 2 (INT8 refine, fp32 scale, pick)
+cd $R31/sv && bash build.sh $B/tbr || true
+pos sh -c "cd .. && vvp -n $B/tbr +CASE=vectors/syn_ties +SEED=2 +ZR=60"
+pos sh -c "cd .. && vvp -n $B/tbr +CASE=vectors/syn_g128 +SEED=3 +RLP=10"
+pos sh -c "cd .. && vvp -n $B/tbr +CASE=vectors/syn_subS +SEED=7 +PAR=40 +PRV=50 +LMIN=100 +LMAX=400"
+for fc in "5 syn_ties" "6 syn_g128" "9 syn_subS"; do
+  set -- $fc; bash build.sh $B/tbr_f$1 -Ptb_refine.FAULT=$1 >/dev/null 2>&1; neg sh -c "cd .. && vvp -n $B/tbr_f$1 +CASE=vectors/$2 +SEED=1"; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
 [ "$(grep -c '^POS' $OUT)" -ge 60 ] || bad=$((bad + 1))          # every positive check must have printed its line

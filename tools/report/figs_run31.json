@@ -1,0 +1,14 @@
+[
+ [
+  "diagrams/daily/R31_1_LMHead_Pass2_Refine_F6.png",
+  "Figure R31.1 (format F6, CPU-microarchitecture, pastel regions). RTL block 11 bs_refine, the LM-head pass 2: inputs and the new split row-major copy layout in DDR4 (pink; Q chunk c \u2192 HP port c, one 16-B scale beat per row), the block's list intake + Gumbel lane, 4 port slices with 16 INT8 MACs each, stage A integer combine and stage B fp32 final scale / Gumbel score / pick (yellow; Run-31 parts orange), and the result words with the real Qwen3-0.6B 'en' position-37 worked example (blue). Embedded: R31.2 and R31.3 [sim, meas, est]."
+ ],
+ [
+  "sim/2026-12-21_run31_vu_pass2/R31_2_refine_time.png",
+  "Figure R31.2 (chart, line + hatched log bars). (a) Cycles per refined row against the period at which the row list is offered (nominal BFM), with the ideal-port level (dotted), the \u2264 4 outstanding point (\u00d7) and the port bound 16.25; the tracker's extract rate at K 512 (10 cycles) is inside the flat region. (b) Head time per token at 250 MHz: pass 1 (Run 29/30 RTL), pass 2 K 512 greedy and K 128 Gumbel (whiskers = harsh BFM), and the tracker's sorted output that a streamed pass 2 would hide [sim]."
+ ],
+ [
+  "sim/2026-12-21_run31_vu_pass2/R31_3_refine_verif.png",
+  "Figure R31.3 (chart, hatched bars + fault matrix). (a) Positive runs per set, all bit-exact. (b) Planted faults F1\u2013F9 against four synthetic cases: 9 / 9 caught; F5 / F6 / F9 only by the targeted case. (c) Share of fp16-subnormal per-row super-scales S_i on real Qwen3-0.6B matrices; storing S\u00b72^10 changes weight error by \u2264 0.03 % [sim, meas]."
+ ]
+]

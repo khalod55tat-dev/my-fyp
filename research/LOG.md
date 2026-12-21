@@ -1,5 +1,42 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 31 · 2026-12-21 · AM · LM-head pass 2 in RTL (block 11, `rtl/bs_refine.sv`)
+
+**Model** (simulated: Icarus Verilog 12, `tb_refine` = new `rtl/bs_refine.sv` (+ `bs_gnu_ks` for the round keys) on the 4 HP ports of the Run-12 randomised AXI BFM (nominal seeds 1–3, harsh seed 7 = ARREADY 40 % / RVALID 50 % / latency 100–400, ideal = 100 % / fixed 40), row list paced like the tracker (+RLP / +RLG), random result ready; inputs synthetic (4 096 random rows, ties, x = 0, max |y2|, fp16-subnormal S_i, Gumbel) and real (Qwen3-0.6B tied head, Run-16 per-row-S INT8 copy, FP-model final hidden states, prompts 'en' p37/19/4 and 'code' p35/18, S2.0 screen + golden tracker order, greedy K 512, Gumbel K 128 at T 0.7 / 1.0 / 1.5, seed 1918111009080100, TOK = position); measured: fp16 S_i statistics on real weights; estimated: Yosys 0.33 (share pass skipped), not Vivado)
+- Decision (unattended): the Run-29/30 next item (VU pass 2 in RTL) as the main item, built as block 11 beside the engine (the VU has no RTL; pass 2 needs only the idle HP ports); row-copy layout split so every row is one aligned 256-B read per port + one 16-B scale beat. bs_core integration is next. The 18 Dec PM – 20 Dec PM runs did not happen (no log entries), so this is Run 31 and the Week-3 digest moves to Sat 26 Dec PM (combined Week 3–4).
+
+**Key numbers**
+- Regression [sim]: **100 / 100 positive runs PASS** (33 synthetic = 11 cases × 3 seeds, 22 stress, 16 perf incl. OUT 4, 28 real = 14 cases × nominal / harsh), every {row, z} word and the pick bit-exact; planted faults F1–F9 **9 / 9 caught** (F5 only with ties, F6 only in Gumbel, F9 only with subnormal S); RRESP error flagged 2 / 2. CI +3 positive / +3 negative.
+- Time [sim]: **16.36 cycles per row** with ideal ports (port bound 16.25), 20.7 nominal; **K 512 10 588 cycles = 42.4 µs per token** (harsh 17 615 = 70.5 µs), **K 128 2 745 = 11.0 µs** (A3 estimate ≈ 13 µs); 1.3 % of the head (pass 1 3.17 ms), 0.26 % of a 62 tok/s token; ≤ 4 outstanding reads → 2.2× slower. Row-list periods 1–20 cycles: 10 588–10 675 cycles (flat), 25: 12 964 → pass 2 can consume the tracker's extracts (10 cycles per row at K 512) and hide the 5.3 k-cycle sorted output (≈ 21 µs per token [est]).
+- Real head [sim + golden]: picks ' to' (311) at 'en' p37 in greedy and Gumbel T 0.7 / 1.0 / 1.5 (z 20.124514, then ' from' 19.42, ' by' 18.25); pick = full INT8 head pick (same noise) in 14 / 14 cases [meas, golden]; |y2| ≤ 2^26 on real data (synthetic max 33 b).
+- fp16 S_i [meas, real weights]: **70.9 % of the head's per-row S_i are fp16 subnormals**, layers 0 / 13 / 27: 37.5–86.8 %; S·2¹⁰ storage would change weight-error energy by −0.020 … +0.033 %. The first RTL mis-converted subnormal fp16 (every real z exactly 2× off); fixed, F9 added.
+- Yosys [est]: ≈ 7.8 k LUT, 7.7 k FF, 71 DSP48E2 (64 for the INT8 MACs), 1 RAMB36, 40 RAM32M16; **41 LUT levels** (single-cycle behavioural fp32 in stage B).
+
+**Findings**
+1. The whole two-pass LM head now exists in RTL (pass 1 Runs 27–30, pass 2 Run 31) and is bit-exact on real Qwen3-0.6B data; pass 2 is port-bound at 1 040 B per row and costs 1.3 % of the head at K 512.
+2. Most per-row FP16 super-scales of Qwen3-0.6B are fp16 subnormals: harmless for quality, but every fp16 → fp32 conversion in the VU / pass 2 must keep subnormals (an FTZ input mode would zero ≈ 70 % of rows).
+3. Pass 2 tolerates any row-list period ≤ 20 cycles, so streaming the tracker's extracts into it removes the only exposed tracker cost.
+
+**Design changes** (A3 edited: version line, §5 Run-31 layout bullet, §6.6 pass-2 RTL bullet, §7.5 final-scale conversion rule, §10 Run-31 kit, §11 item 4, §12; project and repo `docs/`)
+- §5: row-major copy = Q region (row r at q_base + 1 024 r) + scale region (row r at sc_base + 16 r: s8 × 8, S_i fp16), 1 040 B per row (A3.1 1 034-B record not fetchable with aligned reads). §6.6: pass 2 = block 11 beside the engine; read schedule Q chunk c → port c, scale beat → port k mod 4. §7.5: fp16 → fp32 of S_i exact including subnormals. No change to blocks 1–10 / bs_core.
+
+**New in this run:** OCP MX spec v1.1.0 (E8M0 scales), Fasoli et al. (2601.19026, scale dynamic range in MX formats), FIGFLEX (2610.30480), NanoSpec (2605.26444).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** bs_refine in bs_core (pass-2 descriptor / CSR fields, HP-port mux, row list straight from bs_topk, firmware pass 1 + pass 2 → token on the real head); pipelined fp32 operators; Week 3–4 digest Sat 26 Dec PM.
+
+**Repo:** COMMIT_PLACEHOLDER No catch-up needed (Run 30 was complete at 8cee65d).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_refine.sv` (new), `rtl/README.md`; model: `model/golden/bitsieve_a3.py` (refine_records / refine_reads / refine_ref)
+- sim: `sim/2026-12-21_run31_vu_pass2/` (README.md, gen_vectors.py, s_subnormal.py, analyse.py, charts.py, analysis.json, tables.md, s_subnormal.json, sv_results.txt, cycles.csv, gen_real.log, R31_2..R31_3 PNGs, `vectors/` (11 syn cases, syn_summary.json, real_summary.json), `sv/` (tb_refine.sv, build.sh, run_sv.sh), `synth/` (synth.sh, *_stat.txt, *_depth.txt, synth_summary.txt))
+- CI: `scripts/ci_sv.sh` (+3 positive, +3 negative)
+- tools: `tools/runs/r31_fig1.py`, `tools/report/figs_run31.json`
+- diagrams: `diagrams/daily/R31_1_LMHead_Pass2_Refine_F6.{drawio,png}`
+- reports: `research/reports/2026-12-21_Run31_AM_report.md`, `reports/BitSieve_Run31_2026-12-21_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-21_Run31_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 30 · 2026-12-18 · AM · Gumbel CSRs in the bs_soc CPU map + firmware LM-head runs (greedy / Gumbel / rejected)
 
 **Model** (simulated: Icarus Verilog 12, `tb_soc_head` = `rtl/bs_soc.sv` (PicoRV32 + bs_pcpi + new CSR block + bs_core with blocks 9–10) with only the 4 HP ports modelled (Run-12 randomised AXI BFM, nominal seeds 1–3, harsh seed 7; real seed 7 tb defaults); C firmware `fw/main_head.c` (riscv64-unknown-elf-gcc 13.2, rv32i); inputs synthetic (the Run-29 synthetic heads regenerated, asserted = Run-29 topk.hex; 3 heads in one DDR image) and real (Qwen3-0.6B tied head, Run-16 uniform-S planes, FP-model hidden state, prompt 'en' position 37, S2.0; Run-29 cases regenerated); estimated: Yosys 0.33 bs_soc glue with bs_core / picorv32 / bs_pcpi black boxes, not Vivado)
