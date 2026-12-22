@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** firmware run of the one-descriptor head on bs_soc (CSR writes, refine_en descriptor, token in the mailbox, one real head from firmware, CSR faults); then the pipelined fp32 stage / DSP packing; Week 3–4 digest Sat 26 Dec PM.
 
-**Repo:** COMMIT_PLACEHOLDER
+**Repo:** pushed, commit 328cb23 (https://github.com/khalod55tat-dev/my-fyp/commit/328cb238bfd7f3d0fb9dc318d72e46f74bf52c28) and a LOG-mirror follow-up. No catch-up needed (Run 31 was complete at f8e2b3e). Run-30 tb_soc_head (synthetic) re-run with the new bs_soc: PASS.
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_core.sv` (REFINE, rf_* ports, faults 9–13), `rtl/bs_ctrl.sv` (refine_en + checks), `rtl/bs_gumbel.sv` (rk_o), `rtl/bs_soc.sv` (CSRs 0x18–0x24); build scripts of Runs 22 / 23 / 24 / 29 / 30 (+ bs_refine.sv)
