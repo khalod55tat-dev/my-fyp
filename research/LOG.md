@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 33 · 2026-12-22 · PM · Review follow-ups: CI in 4 parallel parts, one-adder pipelined lane, scratchpad bounds check
+
+**Model** (simulated: Icarus Verilog 12, Run-21 `tb_engine` and Run-23 `tb_core23` (Run-12 randomised AXI BFM), Run-32 RTL (commit 328cb23) vs Run-33 RTL; inputs synthetic (Run-8 / Run-20 relocated, STREAM, review fuzz generator) and the committed real Qwen3-0.6B Run-8 cases (L0 qkv N3.0, L13 o N3.5, L27 down S2.5); model: exhaustive Python check of the lane update; measured: local CI wall time and the GitHub Actions run list; estimated: Yosys 0.33, not Vivado)
+- Decision (unattended): the 22-Dec independent review (`claude/fyp2/daily/2026-12-22_Review_Opus56.md`) found CI cancelled at 20 min since Run 30, a lane ≈ 31 % larger than needed, and silent scratchpad wrap; Run 33 acts on these three findings (cheap, in-repo; Vivado is Khalid's). The Run-32 next item (firmware run of the one-descriptor head) moves to Run 34. No new real-head runs (no weights downloaded this run). The fuzz was stopped after 17 of 40 planned cases for time.
+
+**Key numbers**
+- CI [meas, local, 2 CPUs]: part 1 (Runs 8–22) 285 s, 34 / 32 checks; part 2 (Runs 23 + 26 + bounds) 229 s, 19 / 2; part 3 (Run-24 SoC firmware layer) 1 784 s (shared CPU), 1 / 3; part 4 (Runs 27–32) 425 s, 20 / 26; **74 positive + 63 negative, 0 unexpected**. GitHub before: 10–11 min to Run 28, 19.9 min Run 29, cancelled at 20.3 min for 48a9020 / 730d2e9 / 328cb23 / d17ea66.
+- Lane [model]: **33 562 624 updates, 0 mismatches** (plane × code × x × sign × fresh × 4 096 words). [sim]: **26 / 26** Run-33 runs bit-exact (14 tb_engine base, 9 real Run-8 runs nominal / harsh / ideal, 3 tb_core23 chains with scratchpad ready 80 %), lane faults 7–9 caught, **17 / 17** bs_core fuzz cases (seeds 100–116); cycles +2 in 18 runs, +0 in 3 STREAM runs, −25 … +25 in 5 runs where random draws shift (≤ 0.14 %). Icarus ≈ 30 % slower on the new lane (simulator only).
+- Yosys [est]: lane block **11 286 → 7 769 LUT**, 599 → 2 014 FF, levels 14 → 14 (pipelining not visible in the estimate); bs_ctrl 1 159 → 1 250 LUT (bounds check), levels 20.
+- Bounds [sim, tb_core23 syn_m1_d256]: BAD 9 (y_dst 0xFE00) and BAD 10 (x_src 0xFFF0) **FAIL on Run 32** (descriptor ran, 392 reads, y wrapped / descriptors read as x), **PASS on Run 33** (rejected in 11 cycles, nothing read or written), FAIL again with FAULT_CTL 14 (check off); BAD 11 (y_dst 0x1E00, SPY 8 192) PASS; 4-tile qkv at SPY 8 192 and the 2-descriptor chain PASS.
+
+**Findings**
+1. The review's one-adder lane is a pure win in the estimate (−3.5 k LUT per slice, ≈ −14 k over 4 slices) at +2 cycles per matrix and +1.4 k FF per slice; whether it helps 250 MHz needs Vivado (LUT levels unchanged in Yosys).
+2. Before Run 33 a descriptor with a y or x region past the scratchpad ran to completion and silently corrupted x / descriptors / results; now it is a rejected descriptor like the Run-23 checks.
+3. CI had been red (cancelled) for four runs whose reports listed new CI checks; the split restores a passing signal; the Run-24 SoC firmware layer is the long pole (part 3).
+
+**Design changes** (A3 edited: version line, §6.5 one-adder lane bullet, §7.1 "Scratchpad bounds" paragraph, §10 Run-33 kit + CI parts, §11 item 4 note, §12; project and repo `docs/`)
+- §6.5: S1 → SA → SB → SC, one 25-b add per lane, a = ((o ≪ 1 | 1) + (dr ≪ 1 | nr)) ≫ 1. §7.1: y_end / x_end ≤ SPY / SPX (bs_soc 8 192 / 16 384), FAULT_CTL 14. bs_lanes ports unchanged; bs_ctrl / bs_core gain parameters only.
+
+**New in this run:** Geens et al. (KU Leuven, arXiv 2604.25183, LUT-based MatMul gains little with INT8 activations), SA4 (FPL 2024, 6 × 4-b products per DSP48E2, naive integration LUT-bound), cocotb CI on GitHub Actions (2023), HDLRegression (FDF CERN 2025).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Run 34 = firmware run of the one-descriptor LM head on bs_soc (also checks the 8 Ki bounds with K 512 refine results); then bs_refine fp32 pipelining (review finding 2) and the topk → gumbel → reduce ready chain; Week 3–4 digest Sat 26 Dec PM.
+
+**Repo:** pushed, commit 64a975d (https://github.com/khalod55tat-dev/my-fyp/commit/64a975d042c73afaace0ad79a6379dea21ae30a7) and a LOG-mirror follow-up. No catch-up needed (Run 32 complete at ec8d335; review commit d17ea66 present).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_lanes.sv` (one-adder pipeline), `rtl/bs_ctrl.sv` (SPY / SPX bounds, FAULT 14), `rtl/bs_core.sv` (SPY / SPX), `rtl/bs_soc.sv` (8 192 / 16 384), `rtl/README.md`
+- sim: `sim/2026-12-22_run33_review_fixes/` (README.md, run_bounds.sh, run_lane.sh, lane_equiv.py, fuzz_core.py, analyse.py, charts.py, analysis.json, tables.md, bounds_results.txt, lane_results.txt, fuzz_results.txt, lane_equiv.json, ci_local.txt, gh_runs_before.tsv, R33_2..R33_3 PNGs, `synth/` (synth.sh, *_stat.txt, *_depth.txt)); `sim/2026-12-14_run23_astra_port/sv/tb_core23.sv` (+BAD 9–11, SPY, -DA33), `build23.sh`
+- CI: `scripts/ci_sv.sh` (PART=1..4, +3 positive / +1 negative), `.github/workflows/sv-regression.yml` (4-part matrix, 45 min)
+- tools: `tools/runs/r33_fig1.py`, `tools/report/figs_run33.json`
+- diagrams: `diagrams/daily/R33_1_Review_Fixes_Lane_Pipeline_F6.{drawio,png}`
+- reports: `research/reports/2026-12-22_Run33_PM_report.md`, `reports/BitSieve_Run33_2026-12-22_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-22_Run33_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 32 · 2026-12-22 · AM · Two-pass LM head in one bs_core descriptor (bs_refine wired in, refine_en)
 
 **Model** (simulated: Icarus Verilog 12, `tb_head2` = `rtl/bs_core.sv` with REFINE = 1 (blocks 1–7 + 9 + 10 + 11) on the Run-12 randomised AXI BFM (nominal seeds 3 / 5 / 7 / 11, ideal 100 % / fixed 40, harsh 30 % / 40 % / 100–400 + port-B ready 40 %); inputs synthetic (d_in 1 024, 2–3 tiles with garbage padding rows, random pass-2 records incl. 50 % fp16-subnormal S_i; K 16 / 64 / 128 / 256, greedy + Gumbel) and real (Qwen3-0.6B tied head, Run-16 uniform-S planes for the S2.0 screen, Run-16 per-row-S INT8 copy for pass 2, FP-model final hidden state, 'en' p37 and 'code' p35, greedy K 512, Gumbel K 128 at T 1.0 / 0.7, seed 1918111009080100); measured: golden full-INT8-head picks; estimated: Yosys 0.33 glue with sub-blocks as black boxes, not Vivado)
