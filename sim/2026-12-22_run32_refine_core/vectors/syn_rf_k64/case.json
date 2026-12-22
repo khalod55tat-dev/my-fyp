@@ -1,0 +1,38 @@
+{
+ "source": "synthetic random weights, S2.0, d_in 1024, 2 tiles, gumbel 0 T 1.0",
+ "n_rows": 1748,
+ "n_tiles": 2,
+ "d_in": 1024,
+ "log2K": 6,
+ "K": 64,
+ "golden_reads": 2112,
+ "golden_beats": 33792,
+ "plan_entries": 272,
+ "top_row": 727,
+ "golden_tracker_fifo8_cins8": {
+  "candidates": 236,
+  "inserts": 216,
+  "max_fifo": 8,
+  "stall_cycles": 1604,
+  "done": 2095,
+  "exposed": 54
+ },
+ "gumbel_en": 0,
+ "T": 1.0,
+ "q_base": 4195328,
+ "sc_base": 7344112,
+ "sx": 0.04309999942779541,
+ "p2_reads": 320,
+ "p2_beats": 4160,
+ "p2_reads_port": [
+  80,
+  80,
+  80,
+  80
+ ],
+ "pick_row": 584,
+ "pick_index": 12,
+ "pick_z": 382.4650573730469,
+ "pick_score": 382.4650573730469,
+ "y2_bits": 27
+}

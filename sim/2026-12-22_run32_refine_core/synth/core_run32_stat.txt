@@ -1,0 +1,88 @@
+
+10. Printing statistics.
+
+=== $paramod$3e2f433a14227143abd4dbf20ee586ef4a922851\bs_ctrl ===
+
+   Number of wires:               1441
+   Number of wire bits:           6610
+   Number of public wires:          83
+   Number of public wire bits:    1662
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3283
+     CARRY4                        193
+     FDCE                          907
+     INV                           944
+     LUT2                          297
+     LUT3                          166
+     LUT4                          296
+     LUT5                          198
+     LUT6                          255
+     MUXF7                          21
+     MUXF8                           4
+     MUXF9                           2
+
+=== bs_core ===
+
+   Number of wires:                534
+   Number of wire bits:           5656
+   Number of public wires:         158
+   Number of public wire bits:    4464
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1161
+     $paramod$3e2f433a14227143abd4dbf20ee586ef4a922851\bs_ctrl      1
+     BUFG                            1
+     CARRY4                         42
+     FDCE                           86
+     FDRE                           96
+     INV                            95
+     LUT2                          158
+     LUT3                          285
+     LUT4                           33
+     LUT5                           14
+     LUT6                          285
+     MUXF7                          50
+     MUXF8                           9
+     bs_engine                       1
+     bs_frontend                     1
+     bs_gumbel                       1
+     bs_planner                      1
+     bs_refine                       1
+     bs_topk                         1
+
+=== design hierarchy ===
+
+   bs_core                           1
+     $paramod$3e2f433a14227143abd4dbf20ee586ef4a922851\bs_ctrl      1
+
+   Number of wires:               1975
+   Number of wire bits:          12266
+   Number of public wires:         241
+   Number of public wire bits:    6126
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               4443
+     BUFG                            1
+     CARRY4                        235
+     FDCE                          993
+     FDRE                           96
+     INV                          1039
+     LUT2                          455
+     LUT3                          451
+     LUT4                          329
+     LUT5                          212
+     LUT6                          540
+     MUXF7                          71
+     MUXF8                          13
+     MUXF9                           2
+     bs_engine                       1
+     bs_frontend                     1
+     bs_gumbel                       1
+     bs_planner                      1
+     bs_refine                       1
+     bs_topk                         1
+

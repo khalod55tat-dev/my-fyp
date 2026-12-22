@@ -1,5 +1,42 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 32 · 2026-12-22 · AM · Two-pass LM head in one bs_core descriptor (bs_refine wired in, refine_en)
+
+**Model** (simulated: Icarus Verilog 12, `tb_head2` = `rtl/bs_core.sv` with REFINE = 1 (blocks 1–7 + 9 + 10 + 11) on the Run-12 randomised AXI BFM (nominal seeds 3 / 5 / 7 / 11, ideal 100 % / fixed 40, harsh 30 % / 40 % / 100–400 + port-B ready 40 %); inputs synthetic (d_in 1 024, 2–3 tiles with garbage padding rows, random pass-2 records incl. 50 % fp16-subnormal S_i; K 16 / 64 / 128 / 256, greedy + Gumbel) and real (Qwen3-0.6B tied head, Run-16 uniform-S planes for the S2.0 screen, Run-16 per-row-S INT8 copy for pass 2, FP-model final hidden state, 'en' p37 and 'code' p35, greedy K 512, Gumbel K 128 at T 1.0 / 0.7, seed 1918111009080100); measured: golden full-INT8-head picks; estimated: Yosys 0.33 glue with sub-blocks as black boxes, not Vivado)
+- Decision (unattended): the Run-31 next item (bs_refine in bs_core) as the main item; descriptor bit w0.refine_en[6]; pass-2 parameters as CSRs (RQ_BASE, RSC_BASE, RSX, RINVT at 0x1100_0018–0x24) because all 8 descriptor words are used by head descriptors; firmware run on bs_soc left for Run 33.
+
+**Key numbers**
+- Regression [sim]: **24 / 24 positive runs bit-exact** (20 synthetic = 4 cases × 5 BFM settings; 4 real), every tracker word, refine word {row, z} and both token words, each address once; BEATS_TOTAL = pass 1 + 65 K, AXI_TXN = pass 1 + 5 K, BEATS_PLANNED = pass 1; 4 / 4 bad refine descriptors / CSRs rejected; 2 / 2 pass-2 SLVERR runs clean (err, irq, JOBS 1, no token word); planted faults FAULT_CTL 9–13 **6 / 6 caught**. CI +3 positive / +3 negative.
+- Real head, one descriptor [sim]: greedy K 512 'en' **798 699 cycles = 3.19 ms per token** (Run 29 pass 1 alone 793 437; pass 1 + Run-31 pass 2 in series 804 025), 'code' 798 825 (793 551 / 804 139); Gumbel K 128 T 1.0 790 690 (789 029 / 791 774), T 0.7 790 712; pass 2 10 595 cycles at K 512 (20.7 per row), 2 747 at K 128; refine words start 221 cycles after the engine finishes; **343 cycles after the last tracker word**; the tracker's output is now paced by pass 2 (≈ 20 cycles per row; sorted output 10.3 k cycles instead of 5.3 k, all inside pass 2).
+- Tokens [meas, golden; RTL bit-exact]: row 311 ' to' ('en' greedy, Gumbel T 1.0 and 0.7), row 2750 ' values' ('code'); = full INT8 head's pick (same noise) 4 / 4.
+- Synthetic pass-2 cycles per row [sim]: ideal 16.5–17.2 (K ≥ 64), nominal 21–23, harsh 42–45.
+- Yosys [est]: bs_core glue + bs_ctrl 1 486 → 1 987 LUT, 933 → 1 089 FF (+501 / +156); bs_refine itself ≈ 7.8 k LUT, 71 DSP (Run 31).
+
+**Findings**
+1. The whole two-pass LM head runs from one descriptor in RTL; pass 2 adds only 0.66 % to pass 1 because it overlaps the tracker's sorted output, which no longer costs anything on its own.
+2. The tracker emits extract-min (smallest key first, address y_dst + K − 1 first); Run 31 assumed descending list order. bs_core writes the k-th refine word at y_dst + 2K − 1 − k, so refine word i belongs to tracker word i.
+3. A busy flag that drops with the done pulse let RUN end before the token words under port-B back-pressure (found at SBR 40); fixed by holding busy through done. The first two real runs used the pre-fix RTL at port-B ready 100 % (outputs unaffected); the 'code' and T 0.7 runs used the final RTL.
+
+**Design changes** (A3 edited: version line, §3 CSR row, §6.6 new "Both passes in one descriptor" bullet, §7.1 w0 refine_en[6], §10 Run-32 kit, §11 item 4, §12; project and repo `docs/`)
+- §7.1 w0.refine_en[6] (topk_en only); §6.6 x snoop on port A, tracker → refine row hand-off, HP-port mux after the engine is done, sk arbitration tracker > refine > token, result words y_dst + K + i / 2K / 2K + 1, RUN waits for pass 2; §3 pass-2 CSRs in bs_soc; new checks (refine_en without topk_en / unit, d_in ≠ 1024, misaligned bases). `bs_gumbel` exports its round keys (rk_o). No other block change.
+
+**New in this run:** AMD WP486 (two INT8 products per DSP48E2), DSP-Packing (2203.11028), Arithmetic packing on DSP48E2 (2606.11065), Cruella (2611.27323).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** firmware run of the one-descriptor head on bs_soc (CSR writes, refine_en descriptor, token in the mailbox, one real head from firmware, CSR faults); then the pipelined fp32 stage / DSP packing; Week 3–4 digest Sat 26 Dec PM.
+
+**Repo:** COMMIT_PLACEHOLDER
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_core.sv` (REFINE, rf_* ports, faults 9–13), `rtl/bs_ctrl.sv` (refine_en + checks), `rtl/bs_gumbel.sv` (rk_o), `rtl/bs_soc.sv` (CSRs 0x18–0x24); build scripts of Runs 22 / 23 / 24 / 29 / 30 (+ bs_refine.sv)
+- sim: `sim/2026-12-22_run32_refine_core/` (README.md, gen_vectors.py, analyse.py, charts.py, analysis.json, tables.md, sv_results.txt, cycles.csv, gen_real.log, R32_2..R32_3 PNGs, `vectors/` (syn_rf_k64, syn_rf_g16, syn_rf_k256, syn_rf_g128, syn_summary.json, real_summary.json), `sv/` (tb_head2.sv, build.sh, run_sv.sh), `synth/` (synth.sh, bs_core_run31.sv, bs_ctrl_run31.sv, *_stat.txt, synth_summary.txt))
+- CI: `scripts/ci_sv.sh` (+3 positive, +3 negative)
+- tools: `tools/runs/r32_fig1.py`, `tools/report/figs_run32.json`
+- diagrams: `diagrams/daily/R32_1_TwoPass_Head_One_Descriptor_F6.{drawio,png}`
+- reports: `research/reports/2026-12-22_Run32_AM_report.md`, `reports/BitSieve_Run32_2026-12-22_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-22_Run32_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 31 · 2026-12-21 · AM · LM-head pass 2 in RTL (block 11, `rtl/bs_refine.sv`)
 
 **Model** (simulated: Icarus Verilog 12, `tb_refine` = new `rtl/bs_refine.sv` (+ `bs_gnu_ks` for the round keys) on the 4 HP ports of the Run-12 randomised AXI BFM (nominal seeds 1–3, harsh seed 7 = ARREADY 40 % / RVALID 50 % / latency 100–400, ideal = 100 % / fixed 40), row list paced like the tracker (+RLP / +RLG), random result ready; inputs synthetic (4 096 random rows, ties, x = 0, max |y2|, fp16-subnormal S_i, Gumbel) and real (Qwen3-0.6B tied head, Run-16 per-row-S INT8 copy, FP-model final hidden states, prompts 'en' p37/19/4 and 'code' p35/18, S2.0 screen + golden tracker order, greedy K 512, Gumbel K 128 at T 0.7 / 1.0 / 1.5, seed 1918111009080100, TOK = position); measured: fp16 S_i statistics on real weights; estimated: Yosys 0.33 (share pass skipped), not Vivado)

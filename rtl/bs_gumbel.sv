@@ -175,10 +175,12 @@ module bs_gumbel #(
   input  logic             k_ready,
   output logic [15:0]      k_tau,
   output logic [9:0]       k_row,
-  output logic [4*36-1:0]  k_data
+  output logic [4*36-1:0]  k_data,
+  output logic [22*16-1:0] rk_o             // Run 32: round keys for the pass-2 Gumbel lane in bs_refine
 );
   localparam int LAT = 30;
   logic [22*16-1:0] rk;
+  assign rk_o = rk;
   bs_gnu_ks #(.FAULT(FAULT)) u_ks (.clk, .rst_n, .gseed, .seed_load, .rk, .rk_ok);
 
   logic [LAT-1:0] vld;

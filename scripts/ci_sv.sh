@@ -111,6 +111,13 @@ pos sh -c "cd .. && vvp -n $B/tbr +CASE=vectors/syn_g128 +SEED=3 +RLP=10"
 pos sh -c "cd .. && vvp -n $B/tbr +CASE=vectors/syn_subS +SEED=7 +PAR=40 +PRV=50 +LMIN=100 +LMAX=400"
 for fc in "5 syn_ties" "6 syn_g128" "9 syn_subS"; do
   set -- $fc; bash build.sh $B/tbr_f$1 -Ptb_refine.FAULT=$1 >/dev/null 2>&1; neg sh -c "cd .. && vvp -n $B/tbr_f$1 +CASE=vectors/$2 +SEED=1"; done
+R32=$ROOT/sim/2026-12-22_run32_refine_core                     # Run 32: two-pass LM head in one descriptor (bs_refine in bs_core, refine_en)
+cd $R32/sv && bash build.sh $B/tbh2 || true
+pos sh -c "cd .. && vvp -n $B/tbh2 +CASE=vectors/syn_rf_g16 +SEED=3 +SBR=70"
+pos sh -c "cd .. && vvp -n $B/tbh2 +CASE=vectors/syn_rf_k64 +SEED=7 +PAR=30 +PRV=40 +LMIN=100 +LMAX=400 +SBR=40"
+pos sh -c "cd .. && vvp -n $B/tbh2 +CASE=vectors/syn_rf_g16 +BAD=12"
+for fc in "9 syn_rf_k64" "10 syn_rf_k64" "12 syn_rf_g16"; do
+  set -- $fc; bash build.sh $B/tbh2_f$1 -Ptb_head2.FAULT_CTL=$1 >/dev/null 2>&1; neg sh -c "cd .. && vvp -n $B/tbh2_f$1 +CASE=vectors/$2 +SEED=3"; done
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
 [ "$(grep -c '^POS' $OUT)" -ge 60 ] || bad=$((bad + 1))          # every positive check must have printed its line

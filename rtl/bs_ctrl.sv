@@ -40,11 +40,16 @@
 //   log2K = 0 or > LK, n_pad > 1023, n_tiles > 256 (row ids are 18 b), K > n_rows, topk_en without the tracker built
 //   (TOPK = 0); gumbel_en without topk_en or before any GSEED write. A Gumbel descriptor waits in START until the
 //   round keys are ready (rk_ok, <= 21 cycles after a GSEED write). RUN also waits for the tracker (tk_busy).
+// Run 32: LM-head pass 2 in bs_core. w0.refine_en[6] (topk_en descriptors only) also runs bs_refine (block 11) on the
+//   tracker's output rows; bs_core reports the tracker and the refine unit together on tk_busy. Extra checks: refine_en
+//   without topk_en, without the refine unit built (REFINE = 0), with d_in != 1024 (the row copy has 1 024 columns), or
+//   with the pass-2 CSRs misaligned (rf_cfg_ok low: RQ_BASE not 1 KB, RSC_BASE not 16-B aligned); K <= 1 024 holds.
 `timescale 1ns/1ps
 module bs_ctrl #(
   parameter int S     = 4,
   parameter int TOPK  = 1,         // Run 29: tracker + noise unit built in bs_core
   parameter int LK    = 9,         // Run 29: K <= 2^LK
+  parameter int REFINE = 1,        // Run 32: refine unit (LM-head pass 2) built in bs_core
   parameter int FAULT = 0          // verification only: 3 = descriptor chain (w6) ignored; Run 29: 6 = RUN ends without
                                    // waiting for the tracker, 7 = START does not wait for rk_ok, 5 = n_pad ignored
 ) (
@@ -76,6 +81,8 @@ module bs_ctrl #(
   output logic [3:0]        log2k,
   output logic              gumbel_en,
   output logic [17:0]       n_rows,
+  output logic              refine_en,       // Run 32
+  input  logic              rf_cfg_ok,       // Run 32: pass-2 CSRs aligned
   input  logic              tk_busy,         // tracker (incl. its sorted output) not finished
   input  logic              g_seeded,        // a GSEED write happened since reset
   input  logic              g_rk_ok,         // round keys ready
@@ -126,6 +133,7 @@ module bs_ctrl #(
   assign topk_en  = w[0][25];
   assign log2k    = w[0][29:26];
   assign gumbel_en = w[0][30];
+  assign refine_en = w[0][6];
   logic [25:0] nrows26;
   assign nrows26  = {n_tiles[15:0], 10'd0} - ((FAULT == 5) ? 26'd0 : {16'd0, w[6][25:16]});
   assign n_rows   = nrows26[17:0];
@@ -143,6 +151,8 @@ module bs_ctrl #(
     if (topk_en && (TOPK == 0 || mode == 2'd2 || log2k == 4'd0 || {28'd0, log2k} > LK || w[6][31:26] != 6'd0 ||
                     n_tiles > 16'd256 || (26'd1 << log2k) > nrows26)) desc_bad = 1'b1;
     if (gumbel_en && (!topk_en || !g_seeded)) desc_bad = 1'b1;
+    // Run 32: LM-head pass 2
+    if (refine_en && (!topk_en || REFINE == 0 || d_in != 16'd1024 || !rf_cfg_ok)) desc_bad = 1'b1;
   end
 
   function automatic logic [2:0] pc(input logic [S-1:0] v);

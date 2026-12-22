@@ -1,0 +1,8 @@
+[
+ ["diagrams/daily/R32_1_TwoPass_Head_One_Descriptor_F6.png",
+  "Figure R32.1 (format F6, CPU-microarchitecture, pastel regions). The two-pass LM head in one bs_core descriptor: descriptor bit refine_en, pass-2 CSRs and the x snoop on scratchpad port A (pink); pass 1 (front-end, planner, 4 slices) → bs_gumbel → bs_topk → row hand-off → bs_refine, with the HP-port mux and the sk-port arbitration (yellow; Run-32 parts orange); scratchpad result words with the real Qwen3-0.6B worked examples (blue). Embedded: R32.2 and R32.3 [sim, est]."],
+ ["sim/2026-12-22_run32_refine_core/R32_2_head_timeline.png",
+  "Figure R32.2 (chart, hatched timeline bars + bars). (a) End of one real Qwen3-0.6B LM-head token in one descriptor: end of pass 1 (engine), tracker words (extract-min), pass-2 refine words, the token words (RUN ends, solid line) and the serial Run 29 + Run 31 sum (dashed). (b) Pass-2 cycles per row (first row accepted .. done, / K) by BFM setting, port bound 16.25 dotted [sim]."],
+ ["sim/2026-12-22_run32_refine_core/R32_3_verif.png",
+  "Figure R32.3 (chart, hatched bars). Run-32 verification of the one-descriptor head: positive runs (synthetic + real), rejected refine descriptors / CSRs, pass-2 SLVERR runs, planted faults FAULT_CTL 9–13 [sim]."]
+]

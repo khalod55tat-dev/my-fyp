@@ -13,6 +13,11 @@
 //                                0x0C GSCALE    RW   [17:0]
 //                                0x10 GSH       RW   [4:0]
 //                                0x14 GSTAT     RO   {busy[3], err[2], seeded[1], rk_ok[0]}
+//                                Run 32 (LM-head pass 2 in bs_core, refine_en descriptors):
+//                                0x18 RQ_BASE   RW   byte offset of the row-major Q region (1 KB aligned)
+//                                0x1C RSC_BASE  RW   byte offset of the scale region (16-B aligned)
+//                                0x20 RSX       RW   fp32 s_x of the token (x = q8(h_final))
+//                                0x24 RINVT     RW   fp32 1/T (Gumbel mode)
 //                              CSR writes wait (mem_ready low) while the engine is busy: TOK / GSCALE / GSH / GSEED are
 //                              static while a head descriptor runs (A3 §6.6). Reads never wait.
 //   0x1200_0000 - 0x1200_FFFF  scratchpad 64 KB (shared with bs_core)
@@ -81,12 +86,14 @@ module bs_soc #(
   logic sk_we; logic [15:0] sk_addr; logic [63:0] sk_wdata;     // Run 29: LM-head result words (topk_en descriptors)
   logic [31:0] gs_lo, gs_hi; logic [63:0] g_seed; logic g_seed_load, g_rk_ok, g_seeded; // Run 30: Gumbel CSRs
   logic [13:0] g_tok; logic [17:0] g_scale; logic [4:0] g_sh;
+  logic [31:0] rf_qbase, rf_scbase, rf_sx, rf_invt;              // Run 32: pass-2 CSRs
   bs_core #(.S(S), .AW(AW)) u_core (
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done, .stat_sel, .stat_data,
     .sa_re, .sa_addr, .sa_rdata, .sb_we, .sb_addr, .sb_wdata, .sb_ready(1'b1),
     .sk_we, .sk_addr, .sk_wdata,
     // Run 30: Gumbel CSRs mapped at 0x1100_0000 (Run 29 tied them off)
     .g_seed(g_seed), .g_seed_load(g_seed_load), .g_rk_ok(g_rk_ok), .g_tok(g_tok), .g_scale(g_scale), .g_sh(g_sh),
+    .rf_qbase, .rf_scbase, .rf_sx, .rf_invt,
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast, .rresp,
     .v_valid, .v_ready, .v_data, .err);
 
@@ -111,6 +118,7 @@ module bs_soc #(
   always_ff @(posedge clk or negedge rst_n)
     if (!rst_n) begin
       gs_lo <= '0; gs_hi <= '0; g_tok <= '0; g_scale <= '0; g_sh <= '0; g_seed_load <= 1'b0; g_seeded <= 1'b0; cs_q <= '0;
+      rf_qbase <= '0; rf_scbase <= '0; rf_sx <= '0; rf_invt <= '0;
     end else begin
       g_seed_load <= 1'b0;
       if (cs_we) case (mem_addr[7:2])
@@ -119,6 +127,10 @@ module bs_soc #(
         6'd2: if (FAULT_CSR != 2) g_tok <= mem_wdata[13:0];
         6'd3: g_scale <= mem_wdata[17:0];
         6'd4: if (FAULT_CSR == 4) g_scale <= {13'd0, mem_wdata[4:0]}; else g_sh <= mem_wdata[4:0];
+        6'd6: rf_qbase  <= mem_wdata;
+        6'd7: rf_scbase <= mem_wdata;
+        6'd8: rf_sx     <= mem_wdata;
+        6'd9: rf_invt   <= mem_wdata;
         default: ;
       endcase
       if (acc && is_cs) case (mem_addr[7:2])
@@ -128,6 +140,10 @@ module bs_soc #(
         6'd3: cs_q <= {14'd0, g_scale};
         6'd4: cs_q <= {27'd0, g_sh};
         6'd5: cs_q <= {28'd0, busy, err, g_seeded, g_rk_ok};
+        6'd6: cs_q <= rf_qbase;
+        6'd7: cs_q <= rf_scbase;
+        6'd8: cs_q <= rf_sx;
+        6'd9: cs_q <= rf_invt;
         default: cs_q <= '0;
       endcase
     end

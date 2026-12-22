@@ -1,0 +1,37 @@
+Warning: Replacing memory \fifox with list of registers. See ../../../rtl/bs_frontend.sv:206
+Warning: Replacing memory \fifo with list of registers. See ../../../rtl/bs_frontend.sv:206
+Warning: Replacing memory \H with list of registers. See ../../../rtl/bs_frontend.sv:153
+Warning: Replacing memory \part with list of registers. See ../../../rtl/bs_frontend.sv:152
+Warning: Replacing memory \ghd with list of registers. See ../../../rtl/bs_gumbel.sv:87
+Warning: Replacing memory \gsd with list of registers. See ../../../rtl/bs_gumbel.sv:86
+Warning: Replacing memory \yd with list of registers. See ../../../rtl/bs_gumbel.sv:85
+Warning: Replacing memory \td with list of registers. See ../../../rtl/bs_gumbel.sv:197
+Warning: Replacing memory \fq with list of registers. See ../../../rtl/bs_topk.sv:176
+Warning: Replacing memory \bk with list of registers. See ../../../rtl/bs_topk.sv:158
+Warning: Replacing memory \ik with list of registers. See ../../../rtl/bs_topk.sv:107, ../../../rtl/bs_topk.sv:105
+Warning: Replacing memory \g_sl[3].scf with list of registers. See ../../../rtl/bs_refine.sv:301
+Warning: Replacing memory \g_sl[3].pf with list of registers. See ../../../rtl/bs_refine.sv:298
+Warning: Replacing memory \g_sl[3].pr with list of registers. See ../../../rtl/bs_refine.sv:280
+Warning: Replacing memory \g_sl[3].kq with list of registers. See ../../../rtl/bs_refine.sv:249
+Warning: Replacing memory \g_sl[2].scf with list of registers. See ../../../rtl/bs_refine.sv:301
+Warning: Replacing memory \g_sl[2].pf with list of registers. See ../../../rtl/bs_refine.sv:298
+Warning: Replacing memory \g_sl[2].pr with list of registers. See ../../../rtl/bs_refine.sv:280
+Warning: Replacing memory \g_sl[2].kq with list of registers. See ../../../rtl/bs_refine.sv:249
+Warning: Replacing memory \g_sl[1].scf with list of registers. See ../../../rtl/bs_refine.sv:301
+Warning: Replacing memory \g_sl[1].pf with list of registers. See ../../../rtl/bs_refine.sv:298
+Warning: Replacing memory \g_sl[1].pr with list of registers. See ../../../rtl/bs_refine.sv:280
+Warning: Replacing memory \g_sl[1].kq with list of registers. See ../../../rtl/bs_refine.sv:249
+Warning: Replacing memory \g_sl[0].scf with list of registers. See ../../../rtl/bs_refine.sv:301
+Warning: Replacing memory \g_sl[0].pf with list of registers. See ../../../rtl/bs_refine.sv:298
+Warning: Replacing memory \g_sl[0].pr with list of registers. See ../../../rtl/bs_refine.sv:280
+Warning: Replacing memory \g_sl[0].kq with list of registers. See ../../../rtl/bs_refine.sv:249
+Warning: Replacing memory \as8 with list of registers. See ../../../rtl/bs_refine.sv:339
+Warning: Replacing memory \ap with list of registers. See ../../../rtl/bs_refine.sv:336
+Warning: Replacing memory \gf with list of registers. See ../../../rtl/bs_refine.sv:211
+Warning: Replacing memory \rq with list of registers. See ../../../rtl/bs_refine.sv:205
+Warning: Replacing memory \rowf with list of registers. See ../../../rtl/bs_refine.sv:203
+Warning: Replacing memory \rq_t with list of registers. See ../../../rtl/bs_refine.sv:205, ../../../rtl/bs_refine.sv:189
+Warning: Replacing memory \rq_h with list of registers. See ../../../rtl/bs_refine.sv:189
+Warning: Replacing memory \rq_n with list of registers. See ../../../rtl/bs_refine.sv:189
+Warning: Replacing memory \cnt with list of registers. See ../../../rtl/bs_ctrl.sv:176
+Warning: Replacing memory \w with list of registers. See ../../../rtl/bs_ctrl.sv:175

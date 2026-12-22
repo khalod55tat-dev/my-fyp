@@ -1,0 +1,46 @@
+== bs_core glue + bs_ctrl run31
+   Number of cells:               3271
+     FDCE                          906
+     LUT2                          293
+     LUT3                          165
+     LUT4                          293
+     LUT5                          199
+     LUT6                          257
+   Number of cells:                403
+     FDCE                           27
+     LUT2                           73
+     LUT3                           50
+     LUT4                           18
+     LUT5                            3
+     LUT6                          135
+   Number of cells:               3673
+     FDCE                          933
+     LUT2                          366
+     LUT3                          215
+     LUT4                          311
+     LUT5                          202
+     LUT6                          392
+== bs_core glue + bs_ctrl run32
+   Number of cells:               3283
+     FDCE                          907
+     LUT2                          297
+     LUT3                          166
+     LUT4                          296
+     LUT5                          198
+     LUT6                          255
+   Number of cells:               1161
+     FDCE                           86
+     FDRE                           96
+     LUT2                          158
+     LUT3                          285
+     LUT4                           33
+     LUT5                           14
+     LUT6                          285
+   Number of cells:               4443
+     FDCE                          993
+     FDRE                           96
+     LUT2                          455
+     LUT3                          451
+     LUT4                          329
+     LUT5                          212
+     LUT6                          540

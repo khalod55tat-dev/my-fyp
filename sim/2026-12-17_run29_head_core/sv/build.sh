@@ -6,4 +6,4 @@ R12=$R/sim/2026-12-08_run12_verif_kit/sv
 iverilog -g2012 -s tb_head -I $R12 -Ptb_head.ROMF="\"$R/rtl/bs_gumbel_rom.hex\"" -o "$out" "$@" \
   $R/rtl/bs_frontend.sv $R/rtl/bs_planner.sv $R/rtl/bs_dispatch.sv $R/rtl/bs_agu.sv $R/rtl/bs_router.sv \
   $R/rtl/bs_stream_merge.sv $R/rtl/bs_replay.sv $R/rtl/bs_lanes.sv $R/rtl/bs_reduce.sv $R/rtl/bs_engine.sv \
-  $R/rtl/bs_ctrl.sv $R/rtl/bs_gumbel.sv $R/rtl/bs_topk.sv $R/rtl/bs_core.sv "$H/tb_head.sv" 2>&1 | grep -v "sorry: constant selects" || true
+  $R/rtl/bs_ctrl.sv $R/rtl/bs_gumbel.sv $R/rtl/bs_topk.sv $R/rtl/bs_refine.sv $R/rtl/bs_core.sv "$H/tb_head.sv" 2>&1 | grep -v "sorry: constant selects" || true
