@@ -1,0 +1,80 @@
+core_repo f0 d_in 768 tiles 2 mode 1 N_hi 526 N_any 741 theta 0 x laplace entries 207 +SEED=1 +PAR=44 +PRV=89 +LMIN=10 +LMAX=183 +YBP=38 -> PASS
+core_revlane f0 d_in 768 tiles 2 mode 1 N_hi 526 N_any 741 theta 0 x laplace entries 207 +SEED=1 +PAR=44 +PRV=89 +LMIN=10 +LMAX=183 +YBP=38 -> PASS
+core_repo f1 d_in 256 tiles 1 mode 3 N_hi 0 N_any 256 theta 3 x zero entries 4 +SEED=2 +PAR=81 +PRV=85 +LMIN=10 +LMAX=35 +YBP=49 -> PASS
+core_revlane f1 d_in 256 tiles 1 mode 3 N_hi 0 N_any 256 theta 3 x zero entries 4 +SEED=2 +PAR=81 +PRV=85 +LMIN=10 +LMAX=35 +YBP=49 -> PASS
+core_repo f2 d_in 640 tiles 2 mode 1 N_hi 640 N_any 640 theta 3 x uniform entries 15 +SEED=3 +PAR=72 +PRV=87 +LMIN=10 +LMAX=88 +YBP=3 +CHAIN -> PASS
+core_revlane f2 d_in 640 tiles 2 mode 1 N_hi 640 N_any 640 theta 3 x uniform entries 15 +SEED=3 +PAR=72 +PRV=87 +LMIN=10 +LMAX=88 +YBP=3 +CHAIN -> PASS
+core_repo f3 d_in 128 tiles 3 mode 1 N_hi 83 N_any 116 theta 0 x const entries 3 +SEED=4 +PAR=67 +PRV=60 +LMIN=10 +LMAX=271 +YBP=54 +CHAIN -> PASS
+core_repo f4 d_in 128 tiles 2 mode 1 N_hi 4 N_any 4 theta 3 x sparse entries 9 +SEED=5 +PAR=63 +PRV=78 +LMIN=10 +LMAX=287 +YBP=25 +CHAIN -> PASS
+core_repo f5 d_in 128 tiles 2 mode 1 N_hi 47 N_any 61 theta 0 x zero entries 3 +SEED=6 +PAR=87 +PRV=66 +LMIN=10 +LMAX=270 +YBP=59 +CHAIN -> PASS
+core_revlane f3 d_in 128 tiles 3 mode 1 N_hi 83 N_any 116 theta 0 x const entries 3 +SEED=4 +PAR=67 +PRV=60 +LMIN=10 +LMAX=271 +YBP=54 +CHAIN -> PASS
+core_revlane f4 d_in 128 tiles 2 mode 1 N_hi 4 N_any 4 theta 3 x sparse entries 9 +SEED=5 +PAR=63 +PRV=78 +LMIN=10 +LMAX=287 +YBP=25 +CHAIN -> PASS
+core_revlane f5 d_in 128 tiles 2 mode 1 N_hi 47 N_any 61 theta 0 x zero entries 3 +SEED=6 +PAR=87 +PRV=66 +LMIN=10 +LMAX=270 +YBP=59 +CHAIN -> PASS
+core_repo f6 d_in 384 tiles 2 mode 1 N_hi 100 N_any 162 theta 2 x zero entries 5 +SEED=7 +PAR=60 +PRV=46 +LMIN=10 +LMAX=339 +YBP=14 +CHAIN -> PASS
+core_revlane f6 d_in 384 tiles 2 mode 1 N_hi 100 N_any 162 theta 2 x zero entries 5 +SEED=7 +PAR=60 +PRV=46 +LMIN=10 +LMAX=339 +YBP=14 +CHAIN -> PASS
+core_repo f7 d_in 896 tiles 2 mode 3 N_hi 0 N_any 896 theta 0 x const entries 14 +SEED=8 +PAR=45 +PRV=74 +LMIN=10 +LMAX=66 +YBP=35 -> PASS
+core_repo f8 d_in 896 tiles 1 mode 1 N_hi 168 N_any 212 theta 1 x sparse entries 199 +SEED=9 +PAR=28 +PRV=39 +LMIN=10 +LMAX=286 +YBP=59 -> PASS
+core_revlane f7 d_in 896 tiles 2 mode 3 N_hi 0 N_any 896 theta 0 x const entries 14 +SEED=8 +PAR=45 +PRV=74 +LMIN=10 +LMAX=66 +YBP=35 -> PASS
+core_revlane f8 d_in 896 tiles 1 mode 1 N_hi 168 N_any 212 theta 1 x sparse entries 199 +SEED=9 +PAR=28 +PRV=39 +LMIN=10 +LMAX=286 +YBP=59 -> PASS
+core_repo f9 d_in 1024 tiles 3 mode 3 N_hi 0 N_any 1024 theta 0 x zero entries 16 +SEED=10 +PAR=46 +PRV=71 +LMIN=10 +LMAX=87 +YBP=5 +CHAIN -> PASS
+core_repo f10 d_in 768 tiles 3 mode 1 N_hi 42 N_any 514 theta 0 x laplace entries 218 +SEED=11 +PAR=90 +PRV=71 +LMIN=10 +LMAX=299 +YBP=13 -> PASS
+core_revlane f9 d_in 1024 tiles 3 mode 3 N_hi 0 N_any 1024 theta 0 x zero entries 16 +SEED=10 +PAR=46 +PRV=71 +LMIN=10 +LMAX=87 +YBP=5 +CHAIN -> PASS
+core_revlane f10 d_in 768 tiles 3 mode 1 N_hi 42 N_any 514 theta 0 x laplace entries 218 +SEED=11 +PAR=90 +PRV=71 +LMIN=10 +LMAX=299 +YBP=13 -> PASS
+core_repo f11 d_in 896 tiles 3 mode 3 N_hi 0 N_any 896 theta 1 x const entries 14 +SEED=12 +PAR=82 +PRV=71 +LMIN=10 +LMAX=204 +YBP=12 -> PASS
+core_revlane f11 d_in 896 tiles 3 mode 3 N_hi 0 N_any 896 theta 1 x const entries 14 +SEED=12 +PAR=82 +PRV=71 +LMIN=10 +LMAX=204 +YBP=12 -> PASS
+core_repo f12 d_in 768 tiles 3 mode 3 N_hi 0 N_any 768 theta 0 x zero entries 12 +SEED=13 +PAR=74 +PRV=94 +LMIN=10 +LMAX=144 +YBP=1 +CHAIN -> PASS
+core_repo f13 d_in 768 tiles 1 mode 1 N_hi 196 N_any 405 theta 0 x const entries 10 +SEED=14 +PAR=45 +PRV=79 +LMIN=10 +LMAX=366 +YBP=1 -> PASS
+core_repo f14 d_in 128 tiles 3 mode 0 N_hi 0 N_any 89 theta 0 x outlier entries 27 +SEED=15 +PAR=25 +PRV=93 +LMIN=10 +LMAX=147 +YBP=58 -> PASS
+core_revlane f12 d_in 768 tiles 3 mode 3 N_hi 0 N_any 768 theta 0 x zero entries 12 +SEED=13 +PAR=74 +PRV=94 +LMIN=10 +LMAX=144 +YBP=1 +CHAIN -> PASS
+core_repo f15 d_in 384 tiles 3 mode 3 N_hi 0 N_any 384 theta 0 x const entries 6 +SEED=16 +PAR=97 +PRV=36 +LMIN=10 +LMAX=23 +YBP=5 -> PASS
+core_revlane f13 d_in 768 tiles 1 mode 1 N_hi 196 N_any 405 theta 0 x const entries 10 +SEED=14 +PAR=45 +PRV=79 +LMIN=10 +LMAX=366 +YBP=1 -> PASS
+core_revlane f14 d_in 128 tiles 3 mode 0 N_hi 0 N_any 89 theta 0 x outlier entries 27 +SEED=15 +PAR=25 +PRV=93 +LMIN=10 +LMAX=147 +YBP=58 -> PASS
+core_repo f16 d_in 896 tiles 3 mode 1 N_hi 117 N_any 388 theta 0 x const entries 9 +SEED=17 +PAR=81 +PRV=33 +LMIN=10 +LMAX=187 +YBP=16 -> PASS
+core_revlane f15 d_in 384 tiles 3 mode 3 N_hi 0 N_any 384 theta 0 x const entries 6 +SEED=16 +PAR=97 +PRV=36 +LMIN=10 +LMAX=23 +YBP=5 -> PASS
+core_repo f17 d_in 768 tiles 1 mode 1 N_hi 592 N_any 655 theta 0 x zero entries 17 +SEED=18 +PAR=61 +PRV=93 +LMIN=10 +LMAX=61 +YBP=34 +CHAIN -> PASS
+core_revlane f16 d_in 896 tiles 3 mode 1 N_hi 117 N_any 388 theta 0 x const entries 9 +SEED=17 +PAR=81 +PRV=33 +LMIN=10 +LMAX=187 +YBP=16 -> PASS
+core_repo f18 d_in 640 tiles 1 mode 3 N_hi 0 N_any 640 theta 0 x outlier entries 10 +SEED=19 +PAR=42 +PRV=82 +LMIN=10 +LMAX=168 +YBP=41 +CHAIN -> PASS
+core_revlane f17 d_in 768 tiles 1 mode 1 N_hi 592 N_any 655 theta 0 x zero entries 17 +SEED=18 +PAR=61 +PRV=93 +LMIN=10 +LMAX=61 +YBP=34 +CHAIN -> PASS
+core_revlane f18 d_in 640 tiles 1 mode 3 N_hi 0 N_any 640 theta 0 x outlier entries 10 +SEED=19 +PAR=42 +PRV=82 +LMIN=10 +LMAX=168 +YBP=41 +CHAIN -> PASS
+core_repo f19 d_in 512 tiles 3 mode 0 N_hi 0 N_any 426 theta 0 x sparse entries 23 +SEED=20 +PAR=47 +PRV=39 +LMIN=10 +LMAX=166 +YBP=57 +CHAIN -> PASS
+core_repo f20 d_in 128 tiles 3 mode 0 N_hi 0 N_any 10 theta 0 x uniform entries 9 +SEED=21 +PAR=47 +PRV=35 +LMIN=10 +LMAX=94 +YBP=10 +CHAIN -> PASS
+core_repo f21 d_in 256 tiles 2 mode 0 N_hi 0 N_any 105 theta 3 x const entries 2 +SEED=22 +PAR=45 +PRV=53 +LMIN=10 +LMAX=173 +YBP=23 +CHAIN -> PASS
+core_repo f22 d_in 896 tiles 1 mode 0 N_hi 0 N_any 686 theta 0 x const entries 12 +SEED=23 +PAR=43 +PRV=79 +LMIN=10 +LMAX=70 +YBP=38 +CHAIN -> PASS
+core_repo f23 d_in 512 tiles 1 mode 1 N_hi 74 N_any 473 theta 0 x outlier entries 105 +SEED=24 +PAR=74 +PRV=36 +LMIN=10 +LMAX=176 +YBP=17 -> PASS
+core_revlane f19 d_in 512 tiles 3 mode 0 N_hi 0 N_any 426 theta 0 x sparse entries 23 +SEED=20 +PAR=47 +PRV=39 +LMIN=10 +LMAX=166 +YBP=57 +CHAIN -> PASS
+core_revlane f20 d_in 128 tiles 3 mode 0 N_hi 0 N_any 10 theta 0 x uniform entries 9 +SEED=21 +PAR=47 +PRV=35 +LMIN=10 +LMAX=94 +YBP=10 +CHAIN -> PASS
+core_repo f24 d_in 768 tiles 3 mode 3 N_hi 0 N_any 768 theta 1 x outlier entries 12 +SEED=25 +PAR=67 +PRV=95 +LMIN=10 +LMAX=310 +YBP=45 -> PASS
+core_revlane f21 d_in 256 tiles 2 mode 0 N_hi 0 N_any 105 theta 3 x const entries 2 +SEED=22 +PAR=45 +PRV=53 +LMIN=10 +LMAX=173 +YBP=23 +CHAIN -> PASS
+core_repo f25 d_in 640 tiles 2 mode 1 N_hi 27 N_any 30 theta 0 x uniform entries 40 +SEED=26 +PAR=43 +PRV=76 +LMIN=10 +LMAX=330 +YBP=29 +CHAIN -> PASS
+core_repo f26 d_in 384 tiles 1 mode 1 N_hi 161 N_any 234 theta 0 x outlier entries 194 +SEED=27 +PAR=96 +PRV=60 +LMIN=10 +LMAX=89 +YBP=15 +CHAIN -> PASS
+core_revlane f22 d_in 896 tiles 1 mode 0 N_hi 0 N_any 686 theta 0 x const entries 12 +SEED=23 +PAR=43 +PRV=79 +LMIN=10 +LMAX=70 +YBP=38 +CHAIN -> PASS
+core_revlane f23 d_in 512 tiles 1 mode 1 N_hi 74 N_any 473 theta 0 x outlier entries 105 +SEED=24 +PAR=74 +PRV=36 +LMIN=10 +LMAX=176 +YBP=17 -> PASS
+core_revlane f24 d_in 768 tiles 3 mode 3 N_hi 0 N_any 768 theta 1 x outlier entries 12 +SEED=25 +PAR=67 +PRV=95 +LMIN=10 +LMAX=310 +YBP=45 -> PASS
+core_revlane f25 d_in 640 tiles 2 mode 1 N_hi 27 N_any 30 theta 0 x uniform entries 40 +SEED=26 +PAR=43 +PRV=76 +LMIN=10 +LMAX=330 +YBP=29 +CHAIN -> PASS
+core_revlane f26 d_in 384 tiles 1 mode 1 N_hi 161 N_any 234 theta 0 x outlier entries 194 +SEED=27 +PAR=96 +PRV=60 +LMIN=10 +LMAX=89 +YBP=15 +CHAIN -> PASS
+core_repo f27 d_in 1024 tiles 1 mode 1 N_hi 1024 N_any 1024 theta 2 x uniform entries 24 +SEED=28 +PAR=48 +PRV=39 +LMIN=10 +LMAX=104 +YBP=21 +CHAIN -> PASS
+core_repo f28 d_in 256 tiles 1 mode 3 N_hi 0 N_any 256 theta 0 x laplace entries 4 +SEED=29 +PAR=72 +PRV=85 +LMIN=10 +LMAX=279 +YBP=15 -> PASS
+core_repo f29 d_in 512 tiles 1 mode 0 N_hi 0 N_any 288 theta 0 x laplace entries 129 +SEED=30 +PAR=75 +PRV=93 +LMIN=10 +LMAX=175 +YBP=18 +CHAIN -> PASS
+core_repo f30 d_in 512 tiles 1 mode 1 N_hi 156 N_any 404 theta 2 x uniform entries 115 +SEED=31 +PAR=47 +PRV=53 +LMIN=10 +LMAX=238 +YBP=18 +CHAIN -> PASS
+core_repo f31 d_in 512 tiles 2 mode 1 N_hi 100 N_any 127 theta 1 x outlier entries 151 +SEED=32 +PAR=74 +PRV=80 +LMIN=10 +LMAX=55 +YBP=14 -> PASS
+core_repo f32 d_in 256 tiles 3 mode 3 N_hi 0 N_any 256 theta 2 x const entries 4 +SEED=33 +PAR=54 +PRV=55 +LMIN=10 +LMAX=148 +YBP=5 +CHAIN -> PASS
+core_repo f33 d_in 256 tiles 1 mode 3 N_hi 0 N_any 256 theta 0 x sparse entries 4 +SEED=34 +PAR=48 +PRV=100 +LMIN=10 +LMAX=29 +YBP=45 -> PASS
+core_repo f34 d_in 256 tiles 2 mode 1 N_hi 3 N_any 14 theta 0 x uniform entries 11 +SEED=35 +PAR=82 +PRV=48 +LMIN=10 +LMAX=203 +YBP=55 -> PASS
+core_repo f35 d_in 896 tiles 1 mode 0 N_hi 0 N_any 176 theta 1 x laplace entries 113 +SEED=36 +PAR=65 +PRV=96 +LMIN=10 +LMAX=63 +YBP=31 +CHAIN -> PASS
+core_revlane f27 d_in 1024 tiles 1 mode 1 N_hi 1024 N_any 1024 theta 2 x uniform entries 24 +SEED=28 +PAR=48 +PRV=39 +LMIN=10 +LMAX=104 +YBP=21 +CHAIN -> PASS
+core_revlane f28 d_in 256 tiles 1 mode 3 N_hi 0 N_any 256 theta 0 x laplace entries 4 +SEED=29 +PAR=72 +PRV=85 +LMIN=10 +LMAX=279 +YBP=15 -> PASS
+core_revlane f29 d_in 512 tiles 1 mode 0 N_hi 0 N_any 288 theta 0 x laplace entries 129 +SEED=30 +PAR=75 +PRV=93 +LMIN=10 +LMAX=175 +YBP=18 +CHAIN -> PASS
+core_repo f36 d_in 768 tiles 3 mode 1 N_hi 139 N_any 176 theta 1 x uniform entries 218 +SEED=37 +PAR=62 +PRV=57 +LMIN=10 +LMAX=128 +YBP=56 +CHAIN -> PASS
+core_revlane f30 d_in 512 tiles 1 mode 1 N_hi 156 N_any 404 theta 2 x uniform entries 115 +SEED=31 +PAR=47 +PRV=53 +LMIN=10 +LMAX=238 +YBP=18 +CHAIN -> PASS
+core_revlane f31 d_in 512 tiles 2 mode 1 N_hi 100 N_any 127 theta 1 x outlier entries 151 +SEED=32 +PAR=74 +PRV=80 +LMIN=10 +LMAX=55 +YBP=14 -> PASS
+core_repo f37 d_in 896 tiles 1 mode 3 N_hi 0 N_any 896 theta 2 x sparse entries 14 +SEED=38 +PAR=100 +PRV=55 +LMIN=10 +LMAX=236 +YBP=51 +CHAIN -> PASS
+core_repo f38 d_in 1024 tiles 2 mode 1 N_hi 86 N_any 145 theta 1 x outlier entries 179 +SEED=39 +PAR=45 +PRV=94 +LMIN=10 +LMAX=161 +YBP=13 +CHAIN -> PASS
+core_revlane f32 d_in 256 tiles 3 mode 3 N_hi 0 N_any 256 theta 2 x const entries 4 +SEED=33 +PAR=54 +PRV=55 +LMIN=10 +LMAX=148 +YBP=5 +CHAIN -> PASS
+core_repo f39 d_in 128 tiles 2 mode 0 N_hi 0 N_any 29 theta 0 x zero entries 2 +SEED=40 +PAR=33 +PRV=67 +LMIN=10 +LMAX=148 +YBP=33 +CHAIN -> PASS
+core_revlane f33 d_in 256 tiles 1 mode 3 N_hi 0 N_any 256 theta 0 x sparse entries 4 +SEED=34 +PAR=48 +PRV=100 +LMIN=10 +LMAX=29 +YBP=45 -> PASS
+core_revlane f34 d_in 256 tiles 2 mode 1 N_hi 3 N_any 14 theta 0 x uniform entries 11 +SEED=35 +PAR=82 +PRV=48 +LMIN=10 +LMAX=203 +YBP=55 -> PASS
+core_revlane f35 d_in 896 tiles 1 mode 0 N_hi 0 N_any 176 theta 1 x laplace entries 113 +SEED=36 +PAR=65 +PRV=96 +LMIN=10 +LMAX=63 +YBP=31 +CHAIN -> PASS
+core_revlane f36 d_in 768 tiles 3 mode 1 N_hi 139 N_any 176 theta 1 x uniform entries 218 +SEED=37 +PAR=62 +PRV=57 +LMIN=10 +LMAX=128 +YBP=56 +CHAIN -> PASS
+core_revlane f37 d_in 896 tiles 1 mode 3 N_hi 0 N_any 896 theta 2 x sparse entries 14 +SEED=38 +PAR=100 +PRV=55 +LMIN=10 +LMAX=236 +YBP=51 +CHAIN -> PASS
+core_revlane f38 d_in 1024 tiles 2 mode 1 N_hi 86 N_any 145 theta 1 x outlier entries 179 +SEED=39 +PAR=45 +PRV=94 +LMIN=10 +LMAX=161 +YBP=13 +CHAIN -> PASS
+core_revlane f39 d_in 128 tiles 2 mode 0 N_hi 0 N_any 29 theta 0 x zero entries 2 +SEED=40 +PAR=33 +PRV=67 +LMIN=10 +LMAX=148 +YBP=33 +CHAIN -> PASS
