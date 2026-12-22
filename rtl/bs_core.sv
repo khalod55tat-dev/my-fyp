@@ -45,6 +45,8 @@ module bs_core #(
   parameter int TOPK  = 1,          // Run 29: 1 = top-K tracker + Gumbel noise unit on the y stream (LM-head descriptors)
   parameter int LK    = 9,          // Run 29: K <= 2^LK
   parameter     ROM_FILE = "bs_gumbel_rom.hex",
+  parameter int SPY   = 65536,      // Run 33: scratchpad size in 64-b words (y / result bounds check); bs_soc 8 192
+  parameter int SPX   = 65536,      // Run 33: scratchpad size in 32-b words (x bounds check); bs_soc 16 384
   parameter int REFINE = 1,         // Run 32: 1 = refine unit (LM-head pass 2) on the tracker's output (needs TOPK = 1)
   parameter int FAULT = 0,
   parameter int FAULT_CTL = 0      // 1 = x RAM word address not advanced (lanes read stale x), 2 = y written at y_dst + row only,
@@ -53,7 +55,7 @@ module bs_core #(
                                    // wait for rk_ok, 8 = tracker writes at y_dst + i + 1; Run 32: 9 = refine words at
                                    // y_dst + i (over the tracker words), 10 = x snoop one 128-b word off, 11 = tracker
                                    // advances without the refine unit's ready (rows lost), 12 = pass 2 greedy in Gumbel
-                                   // mode, 13 = RUN ends without waiting for pass 2
+                                   // mode, 13 = RUN ends without waiting for pass 2; Run 33: 14 = scratchpad bounds check off
 ) (
   input  logic              clk,
   input  logic              rst_n,
@@ -119,7 +121,7 @@ module bs_core #(
   assign tile_ev = (tiles_done != td_q) && (tiles_done != 16'd0);
   assign pw_fire = p_valid && p_ready;
 
-  bs_ctrl #(.S(S), .TOPK(TOPK), .LK(LK), .REFINE(REFINE), .FAULT(FAULT_CTL)) u_ctl (
+  bs_ctrl #(.S(S), .TOPK(TOPK), .LK(LK), .REFINE(REFINE), .SPY(SPY), .SPX(SPX), .FAULT(FAULT_CTL)) u_ctl (
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done,
     .d_re, .d_addr, .d_rdata(sa_rdata),
     .start, .mode, .promo_en(promo), .theta, .d_in, .n_tiles, .n0_base(n0b), .n1_base(n1b), .sc_base(scb),

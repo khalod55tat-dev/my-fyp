@@ -33,3 +33,8 @@ SystemVerilog, parameterised, vendor primitives wrapped (FPGA ↔ ASIC). Build o
 
 ## Status (Run 29)
 - `bs_core.sv` (TOPK = 1) now contains blocks 9 (`bs_topk.sv`) and 10 (`bs_gumbel.sv`) on the y stream for topk_en descriptors; new ports `sk_we/sk_addr/sk_wdata` (result words) and `g_seed/g_seed_load/g_rk_ok/g_tok/g_scale/g_sh` (Gumbel CSRs); `bs_ctrl.sv` takes the chain pointer from w6[15:0] and n_pad from w6[31:16]. Builds that compile `bs_core.sv` must also compile `bs_gumbel.sv` and `bs_topk.sv` (ROM file `bs_gumbel_rom.hex`, parameter ROM_FILE). Testbench: `sim/2026-12-17_run29_head_core/sv/tb_head.sv`.
+
+## Status (Run 33, review follow-ups)
+- `bs_lanes.sv`: one adder per lane behind two extra pipeline registers (S1 → SA → SB → SC), adopted from the 22-Dec review prototype (`sim/2026-12-22_review_opus56/bs_lanes_review.sv`); bit-exact, +2 cycles per matrix; Yosys 11 286 → 7 769 LUT per lane block [est]. Ports unchanged.
+- `bs_ctrl.sv` / `bs_core.sv`: new parameters SPY / SPX (scratchpad size in 64-b / 32-b words, default 65 536); a descriptor whose y / result region (y_dst + 1024 n_tiles, + K, or + 2K + 2) or x region (x_src + d_in/4) ends past them is rejected in START (err + irq). `bs_soc.sv` passes SPY 8 192 / SPX 16 384. FAULT_CTL 14 = check off (verification only).
+- CI: `PART=1..4 bash scripts/ci_sv.sh`; the GitHub workflow runs the 4 parts in parallel.

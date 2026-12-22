@@ -1,0 +1,24 @@
+pre BAD 9: BAD 9: 392 reads / 6272 beats issued
+pre BAD 9: BAD 9: JOBS 1
+pre BAD 9: tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 9 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1: 4159 cycles, first_tier 97, first_plan 133, CYC_BUSY 4159 CYC_FRONT 124 BEATS 6272 PLANNED 6272 TXN 392 STALL_DRAM 542 STALL_SCALE 0 SLICE_IDLE 9774, util 37 %, 2051 mismatches -> FAIL
+pre BAD 9: tb_core23.sv:196: $finish called at 16669200 (1ps)
+pre BAD 10: BAD 10: 392 reads / 6272 beats issued
+pre BAD 10: BAD 10: 12 plan writes
+pre BAD 10: BAD 10: JOBS 1
+pre BAD 10: tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 10 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1: 5482 cycles, first_tier 97, first_plan 133, CYC_BUSY 5482 CYC_FRONT 124 BEATS 6272 PLANNED 6272 TXN 392 STALL_DRAM 581 STALL_SCALE 0 SLICE_IDLE 15027, util 28 %, 2186 mismatches -> FAIL
+post BAD 9: tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 9 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1: 11 cycles, first_tier -1, first_plan -1, CYC_BUSY 11 CYC_FRONT 0 BEATS 0 PLANNED 0 TXN 0 STALL_DRAM 0 STALL_SCALE 0 SLICE_IDLE 0, util 0 %, 0 mismatches -> PASS
+post BAD 9: tb_core23.sv:196: $finish called at 77200 (1ps)
+F14 BAD 9: tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 9 RERR -1 PF 0 FAULT 0/14 seed 3 LAT 40-160 jobs 1: 4161 cycles, first_tier 97, first_plan 133, CYC_BUSY 4161 CYC_FRONT 124 BEATS 6272 PLANNED 6272 TXN 392 STALL_DRAM 542 STALL_SCALE 0 SLICE_IDLE 9782, util 37 %, 2051 mismatches -> FAIL
+F14 BAD 9: tb_core23.sv:196: $finish called at 16677200 (1ps)
+post BAD 10: tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 10 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1: 11 cycles, first_tier -1, first_plan -1, CYC_BUSY 11 CYC_FRONT 0 BEATS 0 PLANNED 0 TXN 0 STALL_DRAM 0 STALL_SCALE 0 SLICE_IDLE 0, util 0 %, 0 mismatches -> PASS
+post BAD 10: tb_core23.sv:196: $finish called at 77200 (1ps)
+F14 BAD 10: tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 10 RERR -1 PF 0 FAULT 0/14 seed 3 LAT 40-160 jobs 1: 5484 cycles, first_tier 97, first_plan 133, CYC_BUSY 5484 CYC_FRONT 124 BEATS 6272 PLANNED 6272 TXN 392 STALL_DRAM 581 STALL_SCALE 0 SLICE_IDLE 15035, util 28 %, 2186 mismatches -> FAIL
+F14 BAD 10: tb_core23.sv:196: $finish called at 21969200 (1ps)
+post8k BAD 11: tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 11 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1: 11 cycles, first_tier -1, first_plan -1, CYC_BUSY 11 CYC_FRONT 0 BEATS 0 PLANNED 0 TXN 0 STALL_DRAM 0 STALL_SCALE 0 SLICE_IDLE 0, util 0 %, 0 mismatches -> PASS
+post8k BAD 11: tb_core23.sv:196: $finish called at 77200 (1ps)
+post(64k) BAD 11 (must run, y at 0x1E00 is legal in 64 Ki): tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 11 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1: 4161 cycles, first_tier 97, first_plan 133, CYC_BUSY 4161 CYC_FRONT 124 BEATS 6272 PLANNED 6272 TXN 392 STALL_DRAM 542 STALL_SCALE 0 SLICE_IDLE 9782, util 37 %, 2051 mismatches -> FAIL
+post(64k) BAD 11 (must run, y at 0x1E00 is legal in 64 Ki): tb_core23.sv:196: $finish called at 16677200 (1ps)
+post8k qkv 4 tiles: tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/real_L0_qkv_N30 YBP 0 BAD 0 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1: 14585 cycles, first_tier 289, first_plan 325, CYC_BUSY 14585 CYC_FRONT 316 BEATS 50176 PLANNED 50176 TXN 3136 STALL_DRAM 3130 STALL_SCALE 0 SLICE_IDLE 4986, util 86 %, 0 mismatches -> PASS
+post8k qkv 4 tiles: tb_core23.sv:196: $finish called at 58373200 (1ps)
+post qkv chain: tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/real_L0_qkv_N30 YBP 0 BAD 0 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 2: 29217 cycles, first_tier 289, first_plan 325, CYC_BUSY 29217 CYC_FRONT 632 BEATS 100352 PLANNED 100352 TXN 6272 STALL_DRAM 6426 STALL_SCALE 0 SLICE_IDLE 9998, util 85 %, 0 mismatches -> PASS
+post qkv chain: tb_core23.sv:196: $finish called at 116901200 (1ps)

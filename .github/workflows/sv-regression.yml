@@ -1,4 +1,6 @@
 # Run 14 (2026-12-09): short SystemVerilog regression of the golden-vector testbenches on every push (Icarus Verilog).
+# Run 33 (2026-12-22): split into 4 parallel parts (matrix). The single job hit its 20-minute limit from Run 30 on and
+# was cancelled on every push since (review finding 1); each part now takes a quarter of the checks.
 name: sv-regression
 on:
   push:
@@ -8,17 +10,22 @@ on:
 jobs:
   icarus:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    name: icarus part ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: numpy for the Run-23 max-plan vectors (golden model)
         run: python3 -m pip install --user numpy || sudo apt-get install -y python3-numpy
-      - name: Short regression (Run 8 / 12 / 14 testbenches)
-        run: bash scripts/ci_sv.sh
+      - name: Short regression, part ${{ matrix.part }} of 4
+        run: PART=${{ matrix.part }} bash scripts/ci_sv.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ci_sv_results
-          path: ci_sv_results.txt
+          name: ci_sv_results_part${{ matrix.part }}
+          path: ci_sv_results_part${{ matrix.part }}.txt

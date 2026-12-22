@@ -1,0 +1,5 @@
+CI part 1 (285 s): 34 positive, 32 negative checks, 1 unexpected
+CI part 2 (229 s): 19 positive, 2 negative checks, 0 unexpected
+CI part 3 (1784 s): 1 positive, 3 negative checks, 0 unexpected
+CI part 4 (425 s): 20 positive, 26 negative checks, 0 unexpected
+# part 1's '1 unexpected' = the minimum-line threshold (first set to 35; 34 positive lines exist, all PASS); fixed to 34 before the commit. Parts run two at a time on 2 CPUs (wall times include contention).

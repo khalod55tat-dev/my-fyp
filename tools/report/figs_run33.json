@@ -1,0 +1,8 @@
+[
+ ["diagrams/daily/R33_1_Review_Fixes_Lane_Pipeline_F6.png",
+  "Figure R33.1 (format F6, CPU-microarchitecture, pastel regions). Run-33 review follow-ups: the three review findings and the actions (pink); one lane of a replay slice, Run-32 single-cycle update vs the adopted S1 → SA → SB → SC pipeline with one adder, with the exhaustive-check worked example (yellow; Run-33 parts orange); the bs_ctrl scratchpad bounds check on the bs_soc scratchpad map with the failing-first results (blue). Embedded: R33.2 and R33.3 [sim, est, meas, model]."],
+ ["sim/2026-12-22_run33_review_fixes/R33_2_cost.png",
+  "Figure R33.2 (chart, hatched bars). (a) Yosys 0.33 cells of one lane block (LUT, FF) and of bs_ctrl, Run 32 vs Run 33 [est, not Vivado]. (b) sv-regression CI wall time: the single GitHub job for Runs 26–32 (cancelled at the 20-min limit from Run 30) vs the four Run-33 parts run locally on 2 CPUs, two at a time (part 3 = Run-24 SoC firmware layer) [meas]."],
+ ["sim/2026-12-22_run33_review_fixes/R33_3_verif.png",
+  "Figure R33.3 (chart, hatched bars + scatter). (a) Verification of the Run-33 changes: bounds tests failing first on the Run-32 RTL, rejected on Run 33, failing again with the check off (FAULT_CTL 14); lane regression, lane faults 7–9, bs_core fuzz [sim]. (b) Cycle difference Run 33 − Run 32 per run: +2 where the random draws are unchanged, ±25 where back-pressure draws shift, 0 for STREAM [sim]."]
+]

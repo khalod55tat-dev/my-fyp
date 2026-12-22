@@ -44,14 +44,22 @@
 //   tracker's output rows; bs_core reports the tracker and the refine unit together on tk_busy. Extra checks: refine_en
 //   without topk_en, without the refine unit built (REFINE = 0), with d_in != 1024 (the row copy has 1 024 columns), or
 //   with the pass-2 CSRs misaligned (rf_cfg_ok low: RQ_BASE not 1 KB, RSC_BASE not 16-B aligned); K <= 1 024 holds.
+// Run 33 (review finding 6): scratchpad bounds. A normal descriptor writes y at y_dst .. y_dst + 1024 n_tiles - 1
+//   (64-b words), a topk_en one K result words (2K + 2 with refine_en); x is read at x_src .. x_src + d_in/4 - 1
+//   (32-b words). The descriptor is rejected if the y / result region ends beyond SPY or the x region beyond SPX
+//   (STREAM writes nothing to the scratchpad and is not checked). Before Run 33 such a descriptor ran and its
+//   addresses wrapped (16-b sum in bs_core, 13-b bank address in bs_soc), overwriting x, descriptors or results.
 `timescale 1ns/1ps
 module bs_ctrl #(
   parameter int S     = 4,
   parameter int TOPK  = 1,         // Run 29: tracker + noise unit built in bs_core
   parameter int LK    = 9,         // Run 29: K <= 2^LK
   parameter int REFINE = 1,        // Run 32: refine unit (LM-head pass 2) built in bs_core
+  parameter int SPY   = 65536,     // Run 33: scratchpad size in 64-b words (y / result words); bs_soc: 8 192
+  parameter int SPX   = 65536,     // Run 33: scratchpad size in 32-b words (x words); bs_soc: 16 384
   parameter int FAULT = 0          // verification only: 3 = descriptor chain (w6) ignored; Run 29: 6 = RUN ends without
-                                   // waiting for the tracker, 7 = START does not wait for rk_ok, 5 = n_pad ignored
+                                   // waiting for the tracker, 7 = START does not wait for rk_ok, 5 = n_pad ignored;
+                                   // Run 33: 14 = scratchpad bounds check off
 ) (
   input  logic              clk,
   input  logic              rst_n,
@@ -139,6 +147,14 @@ module bs_ctrl #(
   assign n_rows   = nrows26[17:0];
   assign stat_data = (stat_sel <= 4'd11) ? cnt[stat_sel] : 64'd0;
 
+  // Run 33: ends of the scratchpad regions a descriptor uses (y / result words in 64-b words, x in 32-b words)
+  localparam logic [26:0] SPY27 = SPY, SPX27 = SPX;
+  logic [26:0] y_end, x_end;
+  always_comb begin
+    if (topk_en) y_end = {11'd0, y_dst} + (refine_en ? ((27'd2 << log2k) + 27'd2) : (27'd1 << log2k));
+    else         y_end = {11'd0, y_dst} + {1'b0, n_tiles, 10'd0};
+    x_end = {11'd0, x_src} + {13'd0, d_in[15:2]};
+  end
   // Run 23: descriptor check (fields are stable in START)
   logic desc_bad;
   always_comb begin
@@ -153,6 +169,8 @@ module bs_ctrl #(
     if (gumbel_en && (!topk_en || !g_seeded)) desc_bad = 1'b1;
     // Run 32: LM-head pass 2
     if (refine_en && (!topk_en || REFINE == 0 || d_in != 16'd1024 || !rf_cfg_ok)) desc_bad = 1'b1;
+    // Run 33: scratchpad bounds (y / result words and x words must not wrap)
+    if (mode != 2'd2 && FAULT != 14 && ((y_end > SPY27) || (x_end > SPX27))) desc_bad = 1'b1;
   end
 
   function automatic logic [2:0] pc(input logic [S-1:0] v);

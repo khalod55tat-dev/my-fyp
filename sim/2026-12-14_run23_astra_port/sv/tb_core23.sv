@@ -5,6 +5,9 @@
 //   +BAD=<n>      corrupt descriptor field n before the run (1 d_in = 0, 2 d_in = 4224, 3 d_in not a multiple of 128,
 //                 4 n_tiles = 0, 5 N_hi > N_any, 6 N_any > d_in, 7 N0_base not 16-B aligned, 8 M0 with N_hi != 0);
 //                 expects err, no read, no plan write, no y write, irq once, JOBS = 0
+//                 Run 33 (scratchpad bounds, review finding 6): 9 y region past the scratchpad (y_dst = 0xFE00),
+//                 10 x region past it (x_src = 0xFFF0), 11 y region past an 8 192-word scratchpad (y_dst = 0x1E00, any
+//                 n_tiles; build with -Ptb_core23.SPY=8192, as in bs_soc). Compile with -DA33 for the Run-33 parameters.
 //   +EMPTY        the case has no plan entry (every column skipped): no reads, y = 0 rows for every tile
 // Compile with -DA23 (port sb_ready, Astra fix 4) and -DA23R (port rresp, fix 6) for the RTL after the Astra port; without it the same tests run against
 // the Run-22 RTL (the 'failing test first' step). MAXW 2^20 words (16 MB DRAM image, max-plan case).
@@ -22,6 +25,7 @@ module tb_core23;
   parameter int FAULT = 0;
   parameter int FAULT_CTL = 0;
   parameter int PFP = 0;
+  parameter int SPY = 65536;    // Run 33 (-DA33): scratchpad bounds passed to bs_core
   localparam int MAXW = 1 << 20, MAXD = 4096, MAXE = 8192, MAXR = 8192, MAXRD = 65536;
   logic [127:0] mem [0:MAXW-1];
   `include "axi_rd_bfm.svh"
@@ -32,7 +36,11 @@ module tb_core23;
   logic [3:0] d_arvalid, d_arready = 0, d_rvalid = 0, d_rready, d_rlast = 0;
   logic [159:0] d_araddr; logic [31:0] d_arlen; logic [511:0] d_rdata = 0;
   logic v_valid, v_ready = 0; logic [511:0] v_data;
+`ifdef A33
+  bs_core #(.PF(PFP), .FAULT(FAULT), .FAULT_CTL(FAULT_CTL), .SPY(SPY)) dut (
+`else
   bs_core #(.PF(PFP), .FAULT(FAULT), .FAULT_CTL(FAULT_CTL)) dut (
+`endif
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done, .stat_sel, .stat_data,
     .sa_re, .sa_addr, .sa_rdata, .sb_we, .sb_addr, .sb_wdata,
 `ifdef A23
@@ -93,6 +101,9 @@ module tb_core23;
         6: begin spa[7][28:16] = spa[1][15:0] + 16'd1; spa[7][12:0] = 13'd0; end
         7: spa[2] = spa[2] + 32'd8;
         8: begin spa[0][1:0] = 2'd0; spa[7][12:0] = 13'd1; end
+        9: spa[5][31:16] = 16'hFE00;                     // Run 33: y region wraps past 64 Ki words
+        10: spa[5][15:0] = 16'hFFF0;                     // Run 33: x region wraps past 64 Ki words
+        11: spa[5][31:16] = 16'h1E00;                    // Run 33: y region past an 8 192-word scratchpad
         default: ;
       endcase
     end

@@ -1,0 +1,2 @@
+bs_lanes_run33: Longest topological path in bs_lanes (length=14): |  CARRY4 570; DSP48E2 4; FDCE 339; FDRE 1675; LUT2 743; LUT3 1817; LUT4 2103; LUT5 920; LUT6 2186; RAM32M16 237; RAMB18E2 12;
+bs_lanes_run32: Longest topological path in bs_lanes (length=14): |  CARRY4 890; DSP48E2 4; FDCE 337; FDRE 262; LUT2 677; LUT3 3673; LUT4 1973; LUT5 2008; LUT6 2955; RAM32M16 236; RAMB18E2 12;

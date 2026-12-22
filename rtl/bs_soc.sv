@@ -87,7 +87,7 @@ module bs_soc #(
   logic [31:0] gs_lo, gs_hi; logic [63:0] g_seed; logic g_seed_load, g_rk_ok, g_seeded; // Run 30: Gumbel CSRs
   logic [13:0] g_tok; logic [17:0] g_scale; logic [4:0] g_sh;
   logic [31:0] rf_qbase, rf_scbase, rf_sx, rf_invt;              // Run 32: pass-2 CSRs
-  bs_core #(.S(S), .AW(AW)) u_core (
+  bs_core #(.S(S), .AW(AW), .SPY(8192), .SPX(16384)) u_core (   // Run 33: SPY / SPX = scratchpad bounds (4 x 2048 x 64 b)
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done, .stat_sel, .stat_data,
     .sa_re, .sa_addr, .sa_rdata, .sb_we, .sb_addr, .sb_wdata, .sb_ready(1'b1),
     .sk_we, .sk_addr, .sk_wdata,

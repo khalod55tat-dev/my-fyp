@@ -1,9 +1,14 @@
 // bs_lanes.sv -- BitSieve A3.1 operand table + 64 lanes + scale stage (drain) + partial-y buffers, one replay slice
-// (A3 §6.5, §6.6), RTL block 5-6 (Run 21, 2026-12-13).
+// (A3 §6.5, §6.6), RTL block 5-6 (Run 21, 2026-12-13; lane pipeline Run 33).
 //
-//   router beats (SC / operand, labelled) --> [accept: x RAM read] --> S1: operand bus {0,x,2x,3x}, 64 x (decode LUT,
-//   4:1 select, <<2, +/- with carry-in), read-modify-write of acc[bank][beat]   --> at group end: bank swap + drain
+//   router beats (SC / operand, labelled) --> [accept: x RAM read] --> S1: x bank select --> SA: operand bus {0,x,2x,3x}
+//   registered, keep decision --> SB: 64 x (decode LUT, 4:1 select, <<2, XOR for -) into a 17-b operand register
+//   --> SC: ONE 25-b add per lane (old word + operand, the carry-in for - and the P-plane 4-bit offset are folded
+//   into the operand), write acc[bank][beat] --> at group end: bank swap + drain.
 //   One accumulator per row holds a = 16*acc0 + acc1 directly (v4, Run 21): P-plane contributions enter 4 bits up.
+//   Run 33 (2026-12-22): one adder per lane + 2 pipeline stages, adopted from the Opus 5.6 review prototype
+//   (sim/2026-12-22_review_opus56/bs_lanes_review.sv). The Run-21..32 lane described 2 adds + a carry add per lane
+//   (Yosys 11 286 -> 7 769 LUT per slice [est]); +2 cycles of latency per group end, every result bit-exact.
 //   drain (256 cycles, 4 rows/cycle, 4 multipliers = 4 DSP48): y_par[row] += s8[row] * a
 //   partial y: 2 parities (tile parity, ping-pong) x 4 banks (one per multiplier) x 256 x 36 b; one read port for the reduce.
 //
@@ -93,61 +98,65 @@ module bs_lanes #(
     end
   end
 
-  // ---------------- S1: operand bus, 64 lanes, acc RMW
-  logic abank;                            // bank the lanes accumulate into
+  // ---------------- review variant: S1 (x bank mux) -> SA (operand bus, code) -> SB (decode, select) -> SC (one adder RMW)
+  logic a_v,a_sc,a_ge,a_keep; logic [127:0] a_d; logic [1:0] a_pt; logic [3:0] a_b; logic [9:0] a_row; logic [11:0] a_tau;
+  logic signed [9:0] ax1, ax2, ax3;
+  logic b_v,b_sc,b_ge,b_keep; logic [127:0] b_d; logic [3:0] b_b; logic [9:0] b_row; logic [11:0] b_tau;
+  wire signed [7:0] x8 = xr[7:0]; wire [1:0] tier = xr[9:8];
+  wire signed [9:0] x1 = x8; wire signed [9:0] x2 = {x8[7], x8, 1'b0};
+  always_ff @(posedge clk or negedge rst_n)
+    if (!rst_n) begin a_v <= 1'b0; b_v <= 1'b0; end else begin a_v <= s1_v && !start; b_v <= a_v && !start; end
+  always_ff @(posedge clk) begin
+    a_sc <= s1_sc; a_ge <= s1_ge; a_d <= s1_d; a_pt <= s1_pt; a_b <= s1_b; a_row <= s1_row; a_tau <= s1_tau;
+    a_keep <= (s1_pt[1] == 1'b0) ? ((tier != 2'd0) || promo_en) : (tier == 2'd2);
+    ax1 <= x1; ax2 <= x2; ax3 <= x1 + x2;
+    b_sc <= a_sc; b_ge <= a_ge; b_d <= a_d; b_b <= a_b; b_row <= a_row; b_tau <= a_tau; b_keep <= a_keep;
+  end
+  logic abank;
   logic [L*AW-1:0] accm [0:31];
-  logic [15:0] fr0 [0:1];                 // fresh flags per bank, bit = beat; 1 = word written this group
+  logic [15:0] fr0 [0:1];
   logic [L-1:0] sgn [0:15];
-
-  wire  signed [7:0]  x8   = xr[7:0];
-  wire         [1:0]  tier = xr[9:8];
-  wire  signed [9:0]  x1   = x8;
-  wire  signed [9:0]  x2   = {x8[7], x8, 1'b0};
-  wire  signed [9:0]  x3   = x1 + x2;     // the only adder of the operand bus
-  wire  keep = (s1_pt[1] == 1'b0) ? ((tier != 2'd0) || promo_en) : (tier == 2'd2);
-  wire  aid  = s1_pt[1];                  // P0/P1 -> acc0, R0/R1 -> acc1
-  wire [4:0] wadr = {abank, s1_b};
+  wire [4:0] wadr = {abank, b_b};
   wire [L*AW-1:0] aold = accm[wadr];
-  wire  wfresh = fr0[abank][s1_b];
+  wire  wfresh = fr0[abank][b_b];
   logic [L*AW-1:0] anew;
   logic [L-1:0]    snew;
+  wire  [L-1:0]    sold = sgn[a_b];
   genvar gl;
   generate for (gl = 0; gl < L; gl++) begin : g_lane
-    logic [1:0] code, sel; logic neg, shl2; logic signed [9:0] v; logic signed [11:0] c, cs; logic signed [AW-1:0] o;
+    logic [1:0] code, sel; logic neg, shl2; logic signed [9:0] v; logic signed [11:0] cs;
+    logic [16:0] dr; logic nr; logic [AW:0] sm;                       // registered operand (17 b incl. 4 fill bits) and carry-in
     always_comb begin
-      code = s1_d[2*gl +: 2];
-      snew[gl] = sgn[s1_b][gl];
-      case (s1_pt)
-        2'd0: begin sel = {1'b0, code[0]}; neg = code[1]; shl2 = 1'b1; snew[gl] = code[1]; end          // P0 {sign, m2}
-        2'd1: begin sel = code; neg = (FAULT == 7) ? 1'b0 : sgn[s1_b][gl]; shl2 = 1'b0; end              // P1 {m1, m0}
-        2'd2: begin sel = (code == 2'd2) ? 2'd2 : {1'b0, code != 2'd0}; neg = code[1]; shl2 = 1'b1; end  // R0 {0,x,-2x,-x}<<2
-        default: begin sel = code; neg = 1'b0; shl2 = 1'b0; end                                          // R1 {0,x,2x,3x}
+      code = a_d[2*gl +: 2]; snew[gl] = code[1];
+      case (a_pt)
+        2'd0: begin sel = {1'b0, code[0]}; neg = code[1]; shl2 = 1'b1; end
+        2'd1: begin sel = code; neg = (FAULT == 7) ? 1'b0 : sold[gl]; shl2 = 1'b0; end
+        2'd2: begin sel = (code == 2'd2) ? 2'd2 : {1'b0, code != 2'd0}; neg = code[1]; shl2 = 1'b1; end
+        default: begin sel = code; neg = 1'b0; shl2 = 1'b0; end
       endcase
-      case (sel) 2'd0: v = '0; 2'd1: v = x1; 2'd2: v = x2; default: v = x3; endcase
-      c  = shl2 ? {v, 2'b00} : {{2{v[9]}}, v};
-      cs = c ^ {12{neg}};                                   // -c = ~c + 1: the +1 enters as the adder's carry-in
-      o  = wfresh ? $signed(aold[AW*gl +: AW]) : '0;
-      // P planes weigh 16 (a = 16*acc0 + acc1): their contribution enters 4 bits up, the carry-in at bit 4
-      anew[AW*gl +: AW] = aid ? o + {{(AW-12){cs[11]}}, cs} + {{(AW-1){1'b0}}, neg}
-                              : o + {{(AW-16){cs[11]}}, cs, 4'b0000} + {{(AW-5){1'b0}}, neg, 4'b0000};
+      case (sel) 2'd0: v = '0; 2'd1: v = ax1; 2'd2: v = ax2; default: v = ax3; endcase
+      cs = (shl2 ? {v, 2'b00} : {{2{v[9]}}, v}) ^ {12{neg}};
+    end
+    always_ff @(posedge clk) begin dr <= a_pt[1] ? {{5{cs[11]}}, cs} : {cs[11], cs, {4{neg}}}; nr <= neg; end
+    always_comb begin
+      sm = {(wfresh ? aold[AW*gl +: AW] : {AW{1'b0}}), 1'b1} + {{(AW-17){dr[16]}}, dr, nr};
+      anew[AW*gl +: AW] = sm[AW:1];
     end
   end endgenerate
   always_ff @(posedge clk) begin
-    if (s1_v && !s1_sc && keep) begin
-      accm[wadr] <= anew;
-    end
-    if (s1_v && !s1_sc && s1_pt == 2'd0) sgn[s1_b] <= snew;
+    if (b_v && !b_sc && b_keep) accm[wadr] <= anew;
+    if (a_v && !a_sc && a_pt == 2'd0) sgn[a_b] <= snew;
   end
 
   // ---------------- s8 buffer (written by SC beats into the accumulating bank)
   logic [127:0] s8m0 [0:31], s8m1 [0:31], s8m2 [0:31], s8m3 [0:31];
-  wire [5:0] s8w = s1_row[9:4];           // 16-row word index 0..63
-  always_ff @(posedge clk) if (s1_v && s1_sc) begin
+  wire [5:0] s8w = b_row[9:4];           // 16-row word index 0..63
+  always_ff @(posedge clk) if (b_v && b_sc) begin
     case (s8w[1:0])
-      2'd0: s8m0[{abank, s8w[5:2]}] <= s1_d;
-      2'd1: s8m1[{abank, s8w[5:2]}] <= s1_d;
-      2'd2: s8m2[{abank, s8w[5:2]}] <= s1_d;
-      default: s8m3[{abank, s8w[5:2]}] <= s1_d;
+      2'd0: s8m0[{abank, s8w[5:2]}] <= b_d;
+      2'd1: s8m1[{abank, s8w[5:2]}] <= b_d;
+      2'd2: s8m2[{abank, s8w[5:2]}] <= b_d;
+      default: s8m3[{abank, s8w[5:2]}] <= b_d;
     endcase
   end
 
@@ -164,11 +173,11 @@ module bs_lanes #(
       draining <= 1'b0; dpend <= 1'b0; dc <= '0; yval <= '0;
     end else begin
       if (fire && i_gend) dpend <= 1'b1;
-      if (s1_v && !s1_sc && keep) fr0[abank][s1_b] <= 1'b1;
-      if (s1_v && s1_ge) begin                               // the group-end beat is written this cycle: swap, start the drain
-        abank <= ~abank; dbank <= abank; dtau <= s1_tau; dpend <= 1'b0; draining <= 1'b1; dc <= '0;
-        dfresh <= (FAULT == 9) ? 1'b0 : !yval[s1_tau[0]];
-        yval[s1_tau[0]] <= 1'b1;
+      if (b_v && !b_sc && b_keep) fr0[abank][b_b] <= 1'b1;
+      if (b_v && b_ge) begin                               // the group-end beat is written this cycle: swap, start the drain
+        abank <= ~abank; dbank <= abank; dtau <= b_tau; dpend <= 1'b0; draining <= 1'b1; dc <= '0;
+        dfresh <= (FAULT == 9) ? 1'b0 : !yval[b_tau[0]];
+        yval[b_tau[0]] <= 1'b1;
       end else if (draining) begin
         dc <= dc + 8'd1;
         if (dc == 8'd255) begin
@@ -245,5 +254,5 @@ module bs_lanes #(
       end
     end
   end
-  assign busy = s1_v || draining || dpend || e1_v || e2_v || e3_v;
+  assign busy = s1_v || a_v || b_v || draining || dpend || e1_v || e2_v || e3_v;
 endmodule

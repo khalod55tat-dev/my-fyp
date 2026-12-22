@@ -1,0 +1,50 @@
+{
+ "cases": 33562624,
+ "mismatches": 0,
+ "examples": [
+  {
+   "plane": "P0",
+   "code": 3,
+   "x": -37,
+   "sign": 0,
+   "old_word": 0,
+   "operand": 147,
+   "neg": 1,
+   "result_old": 2368,
+   "result_new": 2368
+  },
+  {
+   "plane": "P1",
+   "code": 2,
+   "x": -37,
+   "sign": 1,
+   "old_word": 19744,
+   "operand": 73,
+   "neg": 1,
+   "result_old": 20928,
+   "result_new": 20928
+  },
+  {
+   "plane": "R0",
+   "code": 2,
+   "x": 91,
+   "sign": 0,
+   "old_word": 5000,
+   "operand": -729,
+   "neg": 1,
+   "result_old": 4272,
+   "result_new": 4272
+  },
+  {
+   "plane": "R1",
+   "code": 3,
+   "x": 91,
+   "sign": 0,
+   "old_word": 4272,
+   "operand": 273,
+   "neg": 0,
+   "result_old": 4545,
+   "result_new": 4545
+  }
+ ]
+}

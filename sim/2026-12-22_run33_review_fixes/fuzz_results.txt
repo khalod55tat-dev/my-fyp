@@ -1,0 +1,17 @@
+core_run33 f100 d_in 1024 tiles 1 mode 0 N_hi 0 N_any 917 theta 0 x outlier entries 109 +SEED=101 +PAR=91 +PRV=59 +LMIN=10 +LMAX=165 +YBP=11 +CHAIN -> PASS
+core_run33 f101 d_in 512 tiles 2 mode 3 N_hi 0 N_any 512 theta 0 x sparse entries 8 +SEED=102 +PAR=44 +PRV=59 +LMIN=10 +LMAX=164 +YBP=28 +CHAIN -> PASS
+core_run33 f102 d_in 768 tiles 3 mode 1 N_hi 538 N_any 681 theta 2 x outlier entries 151 +SEED=103 +PAR=77 +PRV=48 +LMIN=10 +LMAX=265 +YBP=24 +CHAIN -> PASS
+core_run33 f103 d_in 1024 tiles 1 mode 1 N_hi 96 N_any 599 theta 0 x sparse entries 165 +SEED=104 +PAR=68 +PRV=69 +LMIN=10 +LMAX=388 +YBP=1 +CHAIN -> PASS
+core_run33 f104 d_in 1024 tiles 1 mode 1 N_hi 148 N_any 186 theta 0 x uniform entries 245 +SEED=105 +PAR=49 +PRV=68 +LMIN=10 +LMAX=104 +YBP=18 -> PASS
+core_run33 f105 d_in 1024 tiles 1 mode 1 N_hi 1024 N_any 1024 theta 1 x zero entries 24 +SEED=106 +PAR=29 +PRV=44 +LMIN=10 +LMAX=305 +YBP=49 +CHAIN -> PASS
+core_run33 f106 d_in 384 tiles 3 mode 1 N_hi 79 N_any 141 theta 0 x const entries 5 +SEED=107 +PAR=59 +PRV=99 +LMIN=10 +LMAX=234 +YBP=20 -> PASS
+core_run33 f107 d_in 128 tiles 3 mode 0 N_hi 0 N_any 128 theta 0 x const entries 2 +SEED=108 +PAR=50 +PRV=45 +LMIN=10 +LMAX=48 +YBP=57 -> PASS
+core_run33 f108 d_in 128 tiles 2 mode 1 N_hi 128 N_any 128 theta 0 x const entries 3 +SEED=109 +PAR=54 +PRV=33 +LMIN=10 +LMAX=157 +YBP=10 +CHAIN -> PASS
+core_run33 f109 d_in 896 tiles 2 mode 1 N_hi 251 N_any 579 theta 0 x zero entries 12 +SEED=110 +PAR=29 +PRV=92 +LMIN=10 +LMAX=333 +YBP=59 -> PASS
+core_run33 f110 d_in 512 tiles 2 mode 1 N_hi 68 N_any 105 theta 0 x laplace entries 148 +SEED=111 +PAR=30 +PRV=62 +LMIN=10 +LMAX=115 +YBP=4 -> PASS
+core_run33 f111 d_in 768 tiles 1 mode 3 N_hi 0 N_any 768 theta 0 x const entries 12 +SEED=112 +PAR=26 +PRV=76 +LMIN=10 +LMAX=298 +YBP=51 -> PASS
+core_run33 f112 d_in 128 tiles 2 mode 1 N_hi 127 N_any 128 theta 3 x outlier entries 3 +SEED=113 +PAR=74 +PRV=79 +LMIN=10 +LMAX=109 +YBP=28 -> PASS
+core_run33 f113 d_in 256 tiles 2 mode 1 N_hi 18 N_any 26 theta 0 x const entries 3 +SEED=114 +PAR=61 +PRV=43 +LMIN=10 +LMAX=126 +YBP=29 +CHAIN -> PASS
+core_run33 f114 d_in 896 tiles 3 mode 1 N_hi 60 N_any 194 theta 2 x uniform entries 135 +SEED=115 +PAR=27 +PRV=30 +LMIN=10 +LMAX=218 +YBP=7 -> PASS
+core_run33 f115 d_in 256 tiles 3 mode 1 N_hi 51 N_any 135 theta 0 x outlier entries 97 +SEED=116 +PAR=61 +PRV=92 +LMIN=10 +LMAX=51 +YBP=25 -> PASS
+core_run33 f116 d_in 384 tiles 1 mode 1 N_hi 336 N_any 337 theta 2 x const entries 9 +SEED=117 +PAR=55 +PRV=49 +LMIN=10 +LMAX=309 +YBP=6 +CHAIN -> PASS
