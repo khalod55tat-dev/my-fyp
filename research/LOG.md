@@ -25,7 +25,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** Run 36 = bs_refine timing (pipeline the single-cycle fp32 stage B, 41 LUT levels [est]) with the head regressions; elastic-pipeline audit of the other blocks (new BACKLOG item); Week 3–4 digest Sat 26 Dec PM.
 
-**Repo:** pushed, commit COMMITHASH (https://github.com/khalod55tat-dev/my-fyp/commit/COMMITFULL) and a LOG-mirror follow-up. No catch-up needed (Run 34 complete at 3629fed).
+**Repo:** pushed, commit 7790471 (https://github.com/khalod55tat-dev/my-fyp/commit/779047166ecac047e79ea029463cdc50a6d419bc) and a LOG-mirror follow-up. No catch-up needed (Run 34 complete at 3629fed).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_reduce.sv`, `rtl/bs_gumbel.sv`, `rtl/README.md`
