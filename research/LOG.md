@@ -1,5 +1,40 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 34 · 2026-12-23 · AM · Firmware runs of the one-descriptor LM head on bs_soc (pass-2 CSRs, bounds, real head)
+
+**Model** (simulated: Icarus Verilog 12, new `tb_soc_refine` = `rtl/bs_soc.sv` (PicoRV32 + bs_pcpi + CSRs at 0x1100_0000 incl. RQ_BASE / RSC_BASE / RSX / RINVT + bs_core REFINE = 1) with only the 4 HP ports modelled (Run-12 randomised AXI BFM: nominal seeds 1 / 2, harsh seed 7, real seed 7 tb defaults); C firmware `fw/main_refine.c` (riscv64-unknown-elf-gcc 13.2, rv32i); inputs synthetic (the four Run-32 synthetic heads packed at 8 MB offsets in one DDR image, random pass-2 records) and real (Qwen3-0.6B tied head, Run-16 uniform-S planes for the S2.0 screen, per-row-S INT8 copy for pass 2, FP-model hidden state, prompt 'en' position 37; work/run32 regenerated this run, identical picks); golden = Run-32 vectors)
+- Decision (unattended): the Run-32/33 next item (firmware run of the one-descriptor head) as the main item. The container restarted once during the run (the first real Gumbel run was killed and rerun; results unaffected).
+
+**Key numbers**
+- Synthetic 7-record program [sim]: **PASS** at seeds 1 / 2 and harsh BFM: misaligned RQ_BASE → rejected (status 0x7, 0 reads, 0 words, JOBS 0); k64 greedy row 584; g16 Gumbel T 0.7 (new seed, rk_ok after 1 poll) row 666; **k256 with y_dst 7 678 (results end at the last scratchpad word) accepted, y_dst 7 679 rejected** (Run-33 bounds); g128 Gumbel T 1.5 row 720; k64 again with RINVT / Gumbel CSRs left set = record 1 (same check word). BEATS = pass 1 + 65 K, AXI reads = pass 1 + 5 K in every record; bs.run → wait 10 522–16 874 cycles nominal, 16 133–26 247 harsh.
+- Real head from firmware [sim, real weights]: greedy K 512 **798 321 cycles bs.run → bs.wait (3.19 ms)**, pass 2 10 590, row 311 ' to', z 20.1245 (Run-32 bs_core tb 798 699 / 10 595); Gumbel K 128 T 0.7 **790 504 cycles (3.16 ms)**, pass 2 2 770, row 311 (Run 32: 790 712 / 2 766); RSC_BASE + 8 → rejected. Every tracker / refine / token word = golden, each once.
+- Faults [sim]: FAULT_CSR 5 (RQ_BASE ignored), 6 (RSC_BASE → RQ_BASE), 7 (RSX ignored), 8 (RINVT ignored; caught only at the first Gumbel record) **4 / 4 FAIL**.
+- Control [sim]: 156 CPU cycles per record with the four pass-2 CSRs, 295 with new seed + TOK / GSCALE / GSH, bs.cfg + bs.run 14; ≤ 309 per record (< 0.04 % of a real head).
+
+**Findings**
+1. The complete LM head (screen, top-K, INT8 refine, token) runs from C firmware as one hardware command, bit-exact on synthetic programs and the real Qwen3-0.6B head; firmware adds nothing measurable to the Run-32 head time.
+2. The Run-33 bounds check works with refine results: a K 256 result region that ends exactly at word 8 191 runs, one word further is rejected.
+3. Monitor registers 12–15 keep the last *accepted* head descriptor's values after a rejected descriptor (counters 0–11 read 0): firmware must detect rejection from the bs.wait status (A3 §7.4 rule; no RTL change).
+
+**Design changes** (A3 edited: version line, §7.4 step 7, §10 Run-34 kit, §11 item 4, §12; project and repo `docs/`): none to the datapath / interfaces; `rtl/bs_soc.sv` FAULT_CSR 5–8 (verification only). CI part 3 +1 positive / +2 negative.
+
+**New in this run:** SECDA-LLM (Univ. Glasgow, KV260 llama.cpp offload accelerator, up to 2.4× vs the board CPU), CHESSY (arXiv 2604.10093, SystemC + FPGA hybrid emulation of a RISC-V SoC, up to 2500× vs RTL sim), SpeedLLM (HPDC 2025, U280), He et al. (arXiv 2603.29002, top-k retrieval on an Alveo next to a GPU).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Run 35 = review left-overs (a)/(b): register the bs_topk → bs_gumbel → bs_reduce ready chain and the reduce's 4-way sum, re-run the head regressions; then bs_refine fp32 pipelining; Week 3–4 digest Sat 26 Dec PM.
+
+**Repo:** pushed, commit b1f009f (https://github.com/khalod55tat-dev/my-fyp/commit/b1f009fa1c77c550fc9951fab27f3c0cb6f8330c) and a LOG-mirror follow-up. No catch-up needed (Run 33 complete at edc6c69).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_soc.sv` (FAULT_CSR 5–8)
+- sim: `sim/2026-12-23_run34_soc_refine/` (README.md, gen_soc_refine.py, analyse.py, charts.py, analysis.json, tables.md, sv_results.txt, `mb/` (mailbox logs), R34_2..R34_3 PNGs, `fw/` (main_refine.c, build.sh), `sv/` (tb_soc_refine.sv, build.sh, run_sv.sh), `vectors/syn_soc/` (fw.hex, fw_data.h, expected files; ddr.hex / rfd.hex regenerated))
+- CI: `scripts/ci_sv.sh` (part 3: +1 positive, +2 negative)
+- tools: `tools/runs/r34_fig1.py`, `tools/report/figs_run34.json`
+- diagrams: `diagrams/daily/R34_1_Firmware_OneDescriptor_Head_F6.{drawio,png}`
+- reports: `research/reports/2026-12-23_Run34_AM_report.md`, `reports/BitSieve_Run34_2026-12-23_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-23_Run34_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 33 · 2026-12-22 · PM · Review follow-ups: CI in 4 parallel parts, one-adder pipelined lane, scratchpad bounds check
 
 **Model** (simulated: Icarus Verilog 12, Run-21 `tb_engine` and Run-23 `tb_core23` (Run-12 randomised AXI BFM), Run-32 RTL (commit 328cb23) vs Run-33 RTL; inputs synthetic (Run-8 / Run-20 relocated, STREAM, review fuzz generator) and the committed real Qwen3-0.6B Run-8 cases (L0 qkv N3.0, L13 o N3.5, L27 down S2.5); model: exhaustive Python check of the lane update; measured: local CI wall time and the GitHub Actions run list; estimated: Yosys 0.33, not Vivado)
