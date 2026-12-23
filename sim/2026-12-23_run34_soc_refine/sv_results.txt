@@ -1,0 +1,9 @@
+syn_s1: tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 0 seed 1 LAT 40-160: 245773 cycles, 7 records, 5 descriptors, 0 mismatches -> PASS
+real_a: tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 0 seed 7 LAT 40-160: 916579 cycles, 2 records, 1 descriptors, 0 mismatches -> PASS
+syn_s2: tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 0 seed 2 LAT 40-160: 245786 cycles, 7 records, 5 descriptors, 0 mismatches -> PASS
+syn_harsh: tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 0 seed 7 LAT 20-300: 281390 cycles, 7 records, 5 descriptors, 0 mismatches -> PASS
+fault_csr5: tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 5 seed 1 LAT 40-160: 22471 cycles, 1 records, 1 descriptors, 1008 mismatches -> FAIL
+fault_csr6: tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 6 seed 1 LAT 40-160: 34650 cycles, 2 records, 0 descriptors, 1072 mismatches -> FAIL
+fault_csr7: tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 7 seed 1 LAT 40-160: 45993 cycles, 2 records, 1 descriptors, 1008 mismatches -> FAIL
+fault_csr8: tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 8 seed 1 LAT 40-160: 70791 cycles, 3 records, 2 descriptors, 910 mismatches -> FAIL
+real_b: tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 0 seed 7 LAT 40-160: 824292 cycles, 1 records, 1 descriptors, 0 mismatches -> PASS

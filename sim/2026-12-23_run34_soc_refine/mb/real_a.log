@@ -1,0 +1,7 @@
+[0] desc 0 rec 0 busy 0 pc 00000000
+record 0: job 1 status 00000007 beats 0 txn 0 jobs 0 check 00000000 row 0 score 00000000 z 00000000 | p2cyc 0 ins 0 | csr 156 polls 0 cfg+run 14 run->wait 13
+[500000] desc 0 rec 1 busy 1 pc 00000220
+record 1: job 2 status 00010005 beats 2550784 txn 159904 jobs 1 check 6a821287 row 311 score 41a0ff01 z 41a0ff01 | p2cyc 10590 ins 1595 | csr 156 polls 0 cfg+run 14 run->wait 798321
+desc 0: K 512 y_dst 0 bs.run -> token word 798315 cycles, -> job_done 798319 cycles, pass-2 cycles 10590
+tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 0 seed 7 LAT 40-160: 916579 cycles, 2 records, 1 descriptors, 0 mismatches -> PASS
+tb_soc_refine.sv:140: $finish called at 3666328000 (1ps)

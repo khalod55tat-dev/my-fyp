@@ -1,5 +1,5 @@
 // bs_soc.sv -- BitSieve A3.1 PL control subsystem: PicoRV32 + bs_pcpi + firmware BRAM + scratchpad + mailbox +
-// bs_core (Run 24, 2026-12-15); Run 30 (2026-12-18): Gumbel CSRs CPU-mapped at 0x1100_0000. The PS, the VU and the DDR window are not part of this top: the 4 HP read ports and
+// bs_core (Run 24, 2026-12-15); Run 30 (2026-12-18): Gumbel CSRs CPU-mapped at 0x1100_0000; Run 34 (2026-12-23): FAULT_CSR 5..8 for the pass-2 CSRs. The PS, the VU and the DDR window are not part of this top: the 4 HP read ports and
 // the STREAM VU port are brought out, the mailbox is a write-only register (the PS side in A3 §3).
 //
 // PicoRV32 view (A3 §3 address map):
@@ -34,7 +34,9 @@ module bs_soc #(
   parameter        FW_HEX = "fw.hex",
   parameter int    FAULT_PCPI = 0,     // verification only, passed to bs_pcpi (1 bs.wait does not wait, 2 bs.cfg address +1 word, 3 job id not counted)
   parameter int    FAULT_CSR  = 0      // Run 30, verification only: 1 GSEED_HI write does not start the key schedule,
-                                       // 2 TOK writes ignored (TOK stays 0), 3 GSEED halves swapped, 4 GSH write lands in GSCALE
+                                       // 2 TOK writes ignored (TOK stays 0), 3 GSEED halves swapped, 4 GSH write lands in GSCALE;
+                                       // Run 34 (pass-2 CSRs): 5 RQ_BASE writes ignored, 6 RSC_BASE write lands in RQ_BASE,
+                                       // 7 RSX writes ignored, 8 RINVT writes ignored
 ) (
   input  logic              clk,
   input  logic              rst_n,
@@ -127,10 +129,10 @@ module bs_soc #(
         6'd2: if (FAULT_CSR != 2) g_tok <= mem_wdata[13:0];
         6'd3: g_scale <= mem_wdata[17:0];
         6'd4: if (FAULT_CSR == 4) g_scale <= {13'd0, mem_wdata[4:0]}; else g_sh <= mem_wdata[4:0];
-        6'd6: rf_qbase  <= mem_wdata;
-        6'd7: rf_scbase <= mem_wdata;
-        6'd8: rf_sx     <= mem_wdata;
-        6'd9: rf_invt   <= mem_wdata;
+        6'd6: if (FAULT_CSR != 5) rf_qbase <= mem_wdata;
+        6'd7: if (FAULT_CSR == 6) rf_qbase <= mem_wdata; else rf_scbase <= mem_wdata;
+        6'd8: if (FAULT_CSR != 7) rf_sx    <= mem_wdata;
+        6'd9: if (FAULT_CSR != 8) rf_invt  <= mem_wdata;
         default: ;
       endcase
       if (acc && is_cs) case (mem_addr[7:2])

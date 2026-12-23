@@ -1,0 +1,15 @@
+record 0: job 1 status 00000007 beats 0 txn 0 jobs 0 check 00000000 row 0 score 00000000 z 00000000 | p2cyc 0 ins 0 | csr 156 polls 0 cfg+run 14 run->wait 13
+record 1 field 0 = 00000007 exp 00010005
+record 1 field 1 = 00000000 exp 00009440
+record 1 field 2 = 00000000 exp 00000980
+record 1 field 3 = 00000000 exp 00000001
+record 1: job 2 status 00000007 beats 0 txn 0 jobs 0 check xxxxxxxx row X score xxxxxxxx z xxxxxxxx | p2cyc x ins 0 | csr 156 polls 0 cfg+run 14 run->wait 13
+records 2 exp 7
+descriptors completed 0 exp 5
+desc 0: result word 0 written 0 times
+desc 0: result word 1 written 0 times
+desc 0: result word 2 written 0 times
+desc 0: result word 3 written 0 times
+desc 0: result word 4 written 0 times
+tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 6 seed 1 LAT 40-160: 34650 cycles, 2 records, 0 descriptors, 1072 mismatches -> FAIL
+tb_soc_refine.sv:140: $finish called at 138612000 (1ps)

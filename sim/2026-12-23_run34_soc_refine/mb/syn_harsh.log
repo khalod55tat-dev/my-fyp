@@ -1,0 +1,14 @@
+record 0: job 1 status 00000007 beats 0 txn 0 jobs 0 check 00000000 row 0 score 00000000 z 00000000 | p2cyc 0 ins 0 | csr 156 polls 0 cfg+run 14 run->wait 13
+record 1: job 2 status 00010005 beats 37952 txn 2432 jobs 1 check ddde53b0 row 584 score 43bf3b87 z 43bf3b87 | p2cyc 2069 ins 214 | csr 156 polls 0 cfg+run 14 run->wait 17446
+record 2: job 3 status 00010005 beats 34832 txn 2192 jobs 1 check 6f6a12a4 row 666 score 417fb9c5 z 41286e70 | p2cyc 701 ins 78 | csr 295 polls 1 cfg+run 14 run->wait 16133
+record 3: job 4 status 00010005 beats 50432 txn 3392 jobs 1 check 24d10048 row 566 score 442c4c0d z 442c4c0d | p2cyc 7416 ins 405 | csr 156 polls 0 cfg+run 14 run->wait 23308
+record 4: job 5 status 00000007 beats 0 txn 0 jobs 0 check 00000000 row 0 score 00000000 z 00000000 | p2cyc 0 ins 405 | csr 156 polls 0 cfg+run 14 run->wait 13
+record 5: job 6 status 00010005 beats 59008 txn 3808 jobs 1 check bbcb219b row 720 score 43ce349f z 44194a57 | p2cyc 3776 ins 383 | csr 216 polls 0 cfg+run 14 run->wait 26247
+record 6: job 7 status 00010005 beats 37952 txn 2432 jobs 1 check ddde53b0 row 584 score 43bf3b87 z 43bf3b87 | p2cyc 1984 ins 214 | csr 138 polls 0 cfg+run 14 run->wait 17587
+desc 0: K 64 y_dst 0 bs.run -> token word 17440 cycles, -> job_done 17444 cycles, pass-2 cycles 2069
+desc 1: K 16 y_dst 0 bs.run -> token word 16127 cycles, -> job_done 16131 cycles, pass-2 cycles 701
+desc 2: K 256 y_dst 7678 bs.run -> token word 23302 cycles, -> job_done 23306 cycles, pass-2 cycles 7416
+desc 3: K 128 y_dst 0 bs.run -> token word 26241 cycles, -> job_done 26245 cycles, pass-2 cycles 3776
+desc 4: K 64 y_dst 0 bs.run -> token word 17581 cycles, -> job_done 17585 cycles, pass-2 cycles 1984
+tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 0 seed 7 LAT 20-300: 281390 cycles, 7 records, 5 descriptors, 0 mismatches -> PASS
+tb_soc_refine.sv:140: $finish called at 1125572000 (1ps)

@@ -1,0 +1,19 @@
+desc 0: refine word 63 = 0000057bX4Xxxxxx exp 0000057b3dd5f17c
+desc 0: refine word 62 = 000006a9X7Xxxxxx exp 000006a942759e25
+desc 0: refine word 61 = 000002be3fda5d77 exp 000002bebfb3029e
+desc 0: refine word 60 = 0000031f3f9066de exp 0000031f3f95ee46
+desc 0: refine word 59 = 00000341c31cd131 exp 0000034140c9ba1c
+desc 0: refine word 58 = 000005ddX7Xxxxxx exp 000005dd42bcfe54
+desc 0: refine word 57 = 00000183431cf654 exp 000001834356b9fa
+desc 0: token word 0000057bX4Xxxxxx exp row 584 score 43bf3b87
+desc 0: token z X4Xxxxxx exp 43bf3b87
+record 0 field 0 = 00010005 exp 00000007
+record 0 field 1 = 00009440 exp 00000000
+record 0 field 2 = 00000980 exp 00000000
+record 0 field 3 = 00000001 exp 00000000
+record 0: job 1 status 00010005 beats 37952 txn 2432 jobs 1 check 00000000 row 0 score 00000000 z 00000000 | p2cyc 0 ins 214 | csr 156 polls 0 cfg+run 14 run->wait 11396
+records 1 exp 7
+descriptors completed 1 exp 5
+desc 0: K 64 y_dst 0 bs.run -> token word 11390 cycles, -> job_done 11394 cycles, pass-2 cycles 1267
+tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 5 seed 1 LAT 40-160: 22471 cycles, 1 records, 1 descriptors, 1008 mismatches -> FAIL
+tb_soc_refine.sv:140: $finish called at 89896000 (1ps)

@@ -1,0 +1,18 @@
+record 0: job 1 status 00000007 beats 0 txn 0 jobs 0 check 00000000 row 0 score 00000000 z 00000000 | p2cyc 0 ins 0 | csr 156 polls 0 cfg+run 14 run->wait 13
+record 1: job 2 status 00010005 beats 37952 txn 2432 jobs 1 check ddde53b0 row 584 score 43bf3b87 z 43bf3b87 | p2cyc 1256 ins 214 | csr 156 polls 0 cfg+run 14 run->wait 11356
+desc 1: token word 0000057c40c6dc00 exp row 666 score 417fb9c5
+desc 1: token z c360c938 exp 41286e70
+record 2 field 4 = a2969027 exp 6f6a12a4
+record 2 field 5 = 0000057c exp 0000029a
+record 2 field 6 = 40c6dc00 exp 417fb9c5
+record 2 field 7 = c360c938 exp 41286e70
+record 2: job 3 status 00010005 beats 34832 txn 2192 jobs 1 check a2969027 row 1404 score 40c6dc00 z c360c938 | p2cyc 445 ins 78 | csr 295 polls 1 cfg+run 14 run->wait 10522
+records 3 exp 7
+descriptors completed 2 exp 5
+desc 2: result word 0 written 0 times
+desc 2: result word 1 written 0 times
+desc 2: result word 2 written 0 times
+desc 0: K 64 y_dst 0 bs.run -> token word 11350 cycles, -> job_done 11354 cycles, pass-2 cycles 1256
+desc 1: K 16 y_dst 0 bs.run -> token word 10516 cycles, -> job_done 10520 cycles, pass-2 cycles 445
+tb_soc_refine . FAULT_PCPI 0 FAULT_CSR 8 seed 1 LAT 40-160: 70791 cycles, 3 records, 2 descriptors, 910 mismatches -> FAIL
+tb_soc_refine.sv:140: $finish called at 283176000 (1ps)

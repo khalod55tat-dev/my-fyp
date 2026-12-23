@@ -1,0 +1,8 @@
+[
+ ["diagrams/daily/R34_1_Firmware_OneDescriptor_Head_F6.png",
+  "Figure R34.1 (format F6, CPU-microarchitecture, pastel regions). Run 34: C firmware on the PicoRV32 drives the one-descriptor LM head on bs_soc. Pink = firmware record steps (new in this flow, orange: the four pass-2 CSRs and reading the 2K + 2 result words); yellow = CSR window, bs_pcpi, bs_ctrl checks and bs_core pass 1 → bs_gumbel → bs_topk → bs_refine on the same 4 HP ports; blue = scratchpad result layout with the bounds worked example (record 3 accepted at y_dst 7 678, record 4 rejected at 7 679) and the real tokens. Embedded: R34.2 and R34.3 [sim]."],
+ ["sim/2026-12-23_run34_soc_refine/R34_2_soc_refine_timeline.png",
+  "Figure R34.2 (chart, hatched bars). (a) Synthetic program, seed 1: cycles from bs.run to the token word per record, split into pass 1 (+ overlap) and the pass-2 cycles; rejected records end in 13 cycles. (b) Firmware control per record in CPU cycles (CSR writes incl. the rk_ok poll; bs.cfg + bs.run). (c) Real Qwen3-0.6B head ('en' position 37): firmware on bs_soc (Run 34) vs the Run-32 bs_core testbench, greedy K 512 and Gumbel K 128 T 0.7 [sim]."],
+ ["sim/2026-12-23_run34_soc_refine/R34_3_soc_refine_verif.png",
+  "Figure R34.3 (chart, matrix). (a) Every record of every positive run × every check (status, BEATS, AXI reads, JOBS, firmware check word, token row, score, z, each result word exactly once) = golden [sim]. (b) Planted faults in the four new pass-2 CSR decodes (FAULT_CSR 5–8): all caught [sim]."]
+]
