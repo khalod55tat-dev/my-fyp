@@ -1,0 +1,35 @@
+
+3. Printing statistics.
+
+=== bs_gumbel ===
+
+   Number of wires:               4950
+   Number of wire bits:          23943
+   Number of public wires:         161
+   Number of public wire bits:    8540
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              11735
+     BUFG                            1
+     CARRY4                        466
+     DSP48E2                         4
+     FDCE                          119
+     FDRE                         3994
+     FDSE                           20
+     IBUF                          277
+     INV                           141
+     LUT1                           20
+     LUT2                         4400
+     LUT3                          543
+     LUT4                           37
+     LUT5                          418
+     LUT6                          291
+     MUXF7                         188
+     MUXF8                          76
+     MUXF9                          28
+     OBUF                          525
+     RAM32M16                       13
+     RAMB36E2                        4
+     SRLC32E                       170
+

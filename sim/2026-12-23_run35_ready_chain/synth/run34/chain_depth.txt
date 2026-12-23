@@ -1,0 +1,22 @@
+
+8. Executing LTP pass (find longest path).
+
+Longest topological path in chain_top (length=16):
+    0: \u_t.root [13]
+    1: $abc$267191$new_n54280_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$281036)
+    2: $abc$267191$new_n54279_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$281035)
+    3: $abc$267191$new_n54278_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$281034)
+    4: $abc$267191$new_n54277_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$281033)
+    5: $abc$267191$new_n54436_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$281160)
+    6: $abc$267191$new_n63549_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$289885)
+    7: $abc$267191$new_n63550_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$289886)
+    8: $abc$267191$new_n63291_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$289721)
+    9: $abc$267191$new_n63292_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$289722)
+   10: $abc$267191$new_n63287_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$289719)
+   11: $abc$267191$new_n63288_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$289720)
+   12: $abc$267191$new_n63547_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$289883)
+   13: $abc$267191$new_n63548_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$289884)
+   14: $abc$267191$new_n54432_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$281159)
+   15: $abc$267191$new_n54431_ (via $abc$267191$auto$blifparse.cc:525:parse_blif$281158)
+   16: $abc$191182$flatten\u_t.$0$lookahead\bv$860[3:0]$895[3] (via $abc$267191$auto$blifparse.cc:525:parse_blif$281157)
+   ff: \u_t.bv [3] (via $auto$ff.cc:266:slice$81216)

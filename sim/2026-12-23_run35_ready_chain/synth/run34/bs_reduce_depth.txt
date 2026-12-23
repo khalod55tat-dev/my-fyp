@@ -1,0 +1,21 @@
+
+5. Executing LTP pass (find longest path).
+
+Longest topological path in bs_reduce (length=15):
+    0: \rr_data [540]
+    1: $abc$9904$new_n2507_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10651)
+    2: $abc$9904$new_n2513_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10657)
+    3: $abc$9904$new_n2526_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10670)
+    4: $abc$9904$new_n2547_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10690)
+    5: $abc$9904$new_n2561_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10704)
+    6: $abc$9904$new_n2580_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10723)
+    7: $abc$9904$new_n2602_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10744)
+    8: $abc$9904$new_n2615_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10757)
+    9: $abc$9904$new_n2629_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10771)
+   10: $abc$9904$new_n2648_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10790)
+   11: $abc$9904$new_n2667_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10808)
+   12: $abc$9904$new_n2678_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10819)
+   13: $abc$9904$new_n2690_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10831)
+   14: $abc$9904$new_n2709_ (via $abc$9904$auto$blifparse.cc:525:parse_blif$10850)
+   15: \sum [143] (via $abc$9904$auto$blifparse.cc:525:parse_blif$10860)
+   ff: \qd[1] [143] (via $auto$ff.cc:266:slice$912)

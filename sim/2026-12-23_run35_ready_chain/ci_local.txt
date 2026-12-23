@@ -1,0 +1,5 @@
+CI part 1 (347 s): 34 positive, 32 negative checks, 0 unexpected
+CI part 2 (325 s): 19 positive, 2 negative checks, 0 unexpected
+CI part 3 (2995 s): 2 positive, 5 negative checks, 0 unexpected
+CI part 4 (624 s): 20 positive, 26 negative checks, 0 unexpected
+Run-35 additions checked locally: part 2 reduce FAULT 15 +YBP 70 -> FAIL (row 69 lost); part 4 tb_gumbel_rtl syn_g_rand GAP 30 ORDY 20 -> PASS

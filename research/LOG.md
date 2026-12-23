@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 35 · 2026-12-23 · PM · Review left-overs (a) + (b): LM-head ready chain (credit FIFO in bs_gumbel) and the reduce sum pipeline
+
+**Model** (simulated: Icarus Verilog 12, Run-12 randomised AXI BFM; the same 46 runs on the Run-35 RTL and on a `git worktree` of 3629fed (Run-34 RTL): tb_head2 (Run 32) 4 synthetic heads × 5 BFM settings, tb_core23 (Run 23) 2 matrices × scratchpad ready 100 / 70 / 30 %, tb_head (Run 29) 4 heads × port-B 100 / 40 %, tb_gumbel_rtl (Run 28 chain) 2 cases × tracker ready 100 / 60 / 20 % × input gaps 0 / 30 %; real = Qwen3-0.6B tied head ('en' p37, Run-16 uniform-S planes for the S2.0 screen, per-row-S INT8 copy, FP-model hidden state; `work/run32` regenerated, identical picks) through tb_head2 on the new RTL; estimated: Yosys 0.33 (synth_xilinx xcup, ltp depth, clock-enable fanout from a JSON netlist), not Vivado; measured: local CI wall time)
+- Decision (unattended): the Run-34 next item (review left-overs (a) / (b)) as the main item; not a Saturday, so no digest (Week 3–4 digest Sat 26 Dec PM).
+
+**Key numbers**
+- Before/after [sim]: **46 / 46 PASS on both RTL versions** (tb_head2 20, tb_core23 6, tb_head 8, chain 12); Δ = **+2 cycles** with the deterministic BFM, −1.27 … +0.59 % with random BFMs (draws shift); chain tb without input gaps 0 / +1 cycle, with 30 % gaps **29–144 cycles shorter** (the FIFO absorbs bursts).
+- Real head, Run-35 RTL [sim, real weights]: greedy K 512 **798 706 cycles** (Run 32 798 699), Gumbel K 128 T 0.7 **790 699** (790 712); row 311 ' to', every tracker / refine / token word = golden.
+- Faults [sim]: bs_reduce FAULT 15 (R2 read not reserved) FAIL 4 / 4 with scratchpad back-pressure (PASS 2 / 2 without, as expected); bs_gumbel FAULT 7 (credit check off) FAIL 6 / 6.
+- Yosys [est]: bs_gumbel largest clock-enable net **8 607 FF bits (adv, the tracker-driven stall) → 336** (key schedule, static during a head); 5 799 → 5 709 LUT + 13 RAM32M16; bs_reduce 586 → 595 LUT, 89 → 402 FF, 15 → 14 LUT levels; reduce → gumbel → topk longest path 16 levels both (fanout not modelled).
+- CI [meas, local]: parts 1–4 34/32, 19/2, 2/5, 20/26, 0 unexpected; +1 positive (part 4) / +1 negative (part 2).
+
+**Findings**
+1. The tracker's ready no longer reaches the reduce or enables the noise unit's ≈ 8.6 k flip-flop bits in the same cycle, at +2 cycles per head and no output change on real Qwen3-0.6B data.
+2. A free-running pipeline with a credit FIFO is not only a timing fix: under bursty input it is slightly faster than the global stall (−29 … −144 cycles in the chain tb).
+3. LUT-level estimates cannot show the gain (fanout / routing); only Vivado can confirm 250 MHz (literature: 1.5–2× Fmax for the same change in HLS pipelines, Guo et al. DAC 2020).
+
+**Design changes** (A3 edited: version line, §6.6 new "Ready chain and sum pipeline (Run 35)" bullet, §10 Run-35 kit, §12; project and repo `docs/`): `rtl/bs_reduce.sv` R2 pair sums + R3 add, reservation used + a1 + a2 < 4, FAULT 15; `rtl/bs_gumbel.sv` en = 1 lanes + 32 × 170-b output FIFO + credit counter, y_ready = !cnt[5], latency 30 → 31, FAULT 7 redefined. Ports unchanged.
+
+**New in this run:** Guo et al. (DAC 2020, implicit broadcasts in FPGA HLS, skid-buffer pipelines +53 % Fmax), Murray & Betz (FPGA 2014, cost of latency-insensitive communication), Carloni (ENTCS 2006, back-pressure in latency-insensitive systems), Intel Hyperflex handbook (skid buffers / high-fanout clock enables).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Run 36 = bs_refine timing (pipeline the single-cycle fp32 stage B, 41 LUT levels [est]) with the head regressions; elastic-pipeline audit of the other blocks (new BACKLOG item); Week 3–4 digest Sat 26 Dec PM.
+
+**Repo:** pushed, commit COMMITHASH (https://github.com/khalod55tat-dev/my-fyp/commit/COMMITFULL) and a LOG-mirror follow-up. No catch-up needed (Run 34 complete at 3629fed).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_reduce.sv`, `rtl/bs_gumbel.sv`, `rtl/README.md`
+- sim: `sim/2026-12-23_run35_ready_chain/` (README.md, analyse.py, charts.py, analysis.json, tables.md, cmp_results.txt, tgc_results.txt, real_results.txt, fault_results.txt, ci_local.txt, R35_2..R35_3 PNGs, `sv/` (run_cmp.sh, run_tgc.sh, run_real.sh, run_faults.sh), `synth/` (synth.sh, fanout.sh, fanout.py, chain_top.sv, run34/, run35/))
+- CI: `scripts/ci_sv.sh` (part 2 +1 negative, part 4 +1 positive)
+- tools: `tools/runs/r35_fig1.py`, `tools/report/figs_run35.json`
+- diagrams: `diagrams/daily/R35_1_LMHead_Ready_Chain_F6.{drawio,png}`
+- reports: `research/reports/2026-12-23_Run35_PM_report.md`, `reports/BitSieve_Run35_2026-12-23_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-23_Run35_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 34 · 2026-12-23 · AM · Firmware runs of the one-descriptor LM head on bs_soc (pass-2 CSRs, bounds, real head)
 
 **Model** (simulated: Icarus Verilog 12, new `tb_soc_refine` = `rtl/bs_soc.sv` (PicoRV32 + bs_pcpi + CSRs at 0x1100_0000 incl. RQ_BASE / RSC_BASE / RSX / RINVT + bs_core REFINE = 1) with only the 4 HP ports modelled (Run-12 randomised AXI BFM: nominal seeds 1 / 2, harsh seed 7, real seed 7 tb defaults); C firmware `fw/main_refine.c` (riscv64-unknown-elf-gcc 13.2, rv32i); inputs synthetic (the four Run-32 synthetic heads packed at 8 MB offsets in one DDR image, random pass-2 records) and real (Qwen3-0.6B tied head, Run-16 uniform-S planes for the S2.0 screen, per-row-S INT8 copy for pass 2, FP-model hidden state, prompt 'en' position 37; work/run32 regenerated this run, identical picks); golden = Run-32 vectors)

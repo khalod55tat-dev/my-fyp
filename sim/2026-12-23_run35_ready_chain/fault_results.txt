@@ -1,0 +1,12 @@
+reduce F15 YBP 0 | tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 2: 8304 cycles, first_tier 97, first_plan 133, CYC_BUSY 8304 CYC_FRONT 248 BEATS 12544 PLANNED 12544 TXN 784 STALL_DRAM 1119 STALL_SCALE 0 SLICE_IDLE 19461, util 37 %, 0 mismatches -> PASS
+reduce F15 YBP 0 | tb_core23 /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 YBP 0 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 1: 9685 cycles, first_tier 161, first_plan 197, CYC_BUSY 9685 CYC_FRONT 188 BEATS 33024 PLANNED 33024 TXN 2073 STALL_DRAM 2214 STALL_SCALE 0 SLICE_IDLE 3454, util 85 %, 0 mismatches -> PASS
+reduce F15 YBP 30 | tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 30 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 2: 8561 cycles, first_tier 97, first_plan 133, CYC_BUSY 8561 CYC_FRONT 248 BEATS 12544 PLANNED 12544 TXN 784 STALL_DRAM 1133 STALL_SCALE 0 SLICE_IDLE 20475, util 36 %, 64 mismatches -> FAIL
+reduce F15 YBP 30 | tb_core23 /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 YBP 30 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 1: 9801 cycles, first_tier 161, first_plan 197, CYC_BUSY 9801 CYC_FRONT 188 BEATS 33024 PLANNED 33024 TXN 2073 STALL_DRAM 2214 STALL_SCALE 0 SLICE_IDLE 3918, util 84 %, 56 mismatches -> FAIL
+reduce F15 YBP 70 | tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 70 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 2: 9488 cycles, first_tier 97, first_plan 133, CYC_BUSY 9488 CYC_FRONT 248 BEATS 12544 PLANNED 12544 TXN 784 STALL_DRAM 1135 STALL_SCALE 0 SLICE_IDLE 24181, util 33 %, 536 mismatches -> FAIL
+reduce F15 YBP 70 | tb_core23 /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 YBP 70 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 1: 10296 cycles, first_tier 161, first_plan 197, CYC_BUSY 10296 CYC_FRONT 188 BEATS 33024 PLANNED 33024 TXN 2073 STALL_DRAM 2214 STALL_SCALE 0 SLICE_IDLE 5898, util 80 %, 256 mismatches -> FAIL
+gumbel F7 ORDY 100 | tb_gumbel_rtl: F7_sat_o100 FAIL
+gumbel F7 ORDY 100 | tb_gumbel_rtl: F7_rand_o100 FAIL
+gumbel F7 ORDY 60 | tb_gumbel_rtl: F7_sat_o60 FAIL
+gumbel F7 ORDY 60 | tb_gumbel_rtl: F7_rand_o60 FAIL
+gumbel F7 ORDY 20 | tb_gumbel_rtl: F7_sat_o20 FAIL
+gumbel F7 ORDY 20 | tb_gumbel_rtl: F7_rand_o20 FAIL

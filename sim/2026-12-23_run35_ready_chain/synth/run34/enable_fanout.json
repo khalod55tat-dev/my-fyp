@@ -1,0 +1,24 @@
+{
+ "ff_bits": 9030,
+ "ff_bits_with_enable": 9029,
+ "max_enable_fanout": 8607,
+ "top_enable_nets": [
+  {
+   "net": "adv",
+   "loads": 8607
+  },
+  {
+   "net": "$auto$opt_dff.cc:219:make_patterns_logic$2792",
+   "loads": 336
+  },
+  {
+   "net": "$auto$opt_dff.cc:194:make_patterns_logic$2768",
+   "loads": 85
+  },
+  {
+   "net": "$auto$opt_dff.cc:219:make_patterns_logic$2787",
+   "loads": 1
+  }
+ ],
+ "mem_write_enable_bits": 0
+}

@@ -1,0 +1,1008 @@
+{
+ "det_deltas": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "pct_min": -1.271,
+ "pct_max": 0.593,
+ "pairs": [
+  {
+   "run": "tb_head2 syn_rf_k64 FAULT_CTL 0 seed 3 LAT 40-160 SBR 100 K 64 gumbel 0",
+   "tb": "tb_head2",
+   "new": 13230,
+   "old": 13216,
+   "delta": 14,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.106,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_k64 FAULT_CTL 0 seed 5 LAT 40-160 SBR 100 K 64 gumbel 0",
+   "tb": "tb_head2",
+   "new": 13214,
+   "old": 13221,
+   "delta": -7,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -0.053,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_k64 FAULT_CTL 0 seed 7 LAT 100-400 SBR 40 K 64 gumbel 0",
+   "tb": "tb_head2",
+   "new": 25642,
+   "old": 25642,
+   "delta": 0,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.0,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_k64 FAULT_CTL 0 seed 9 LAT 40-40 SBR 100 K 64 gumbel 0",
+   "tb": "tb_head2",
+   "new": 10660,
+   "old": 10658,
+   "delta": 2,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.019,
+   "deterministic_bfm": true
+  },
+  {
+   "run": "tb_head2 syn_rf_k64 FAULT_CTL 0 seed 11 LAT 40-160 SBR 70 K 64 gumbel 0",
+   "tb": "tb_head2",
+   "new": 13170,
+   "old": 13162,
+   "delta": 8,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.061,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_g16 FAULT_CTL 0 seed 3 LAT 40-160 SBR 100 K 16 gumbel 1",
+   "tb": "tb_head2",
+   "new": 12212,
+   "old": 12223,
+   "delta": -11,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -0.09,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_g16 FAULT_CTL 0 seed 5 LAT 40-160 SBR 100 K 16 gumbel 1",
+   "tb": "tb_head2",
+   "new": 12251,
+   "old": 12243,
+   "delta": 8,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.065,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_g16 FAULT_CTL 0 seed 7 LAT 100-400 SBR 40 K 16 gumbel 1",
+   "tb": "tb_head2",
+   "new": 23726,
+   "old": 23726,
+   "delta": 0,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.0,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_g16 FAULT_CTL 0 seed 9 LAT 40-40 SBR 100 K 16 gumbel 1",
+   "tb": "tb_head2",
+   "new": 9875,
+   "old": 9873,
+   "delta": 2,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.02,
+   "deterministic_bfm": true
+  },
+  {
+   "run": "tb_head2 syn_rf_g16 FAULT_CTL 0 seed 11 LAT 40-160 SBR 70 K 16 gumbel 1",
+   "tb": "tb_head2",
+   "new": 12214,
+   "old": 12214,
+   "delta": 0,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.0,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_k256 FAULT_CTL 0 seed 3 LAT 40-160 SBR 100 K 256 gumbel 0",
+   "tb": "tb_head2",
+   "new": 17510,
+   "old": 17534,
+   "delta": -24,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -0.137,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_k256 FAULT_CTL 0 seed 5 LAT 40-160 SBR 100 K 256 gumbel 0",
+   "tb": "tb_head2",
+   "new": 17562,
+   "old": 17593,
+   "delta": -31,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -0.176,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_k256 FAULT_CTL 0 seed 7 LAT 100-400 SBR 40 K 256 gumbel 0",
+   "tb": "tb_head2",
+   "new": 34276,
+   "old": 34074,
+   "delta": 202,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.593,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_k256 FAULT_CTL 0 seed 9 LAT 40-40 SBR 100 K 256 gumbel 0",
+   "tb": "tb_head2",
+   "new": 14167,
+   "old": 14165,
+   "delta": 2,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.014,
+   "deterministic_bfm": true
+  },
+  {
+   "run": "tb_head2 syn_rf_k256 FAULT_CTL 0 seed 11 LAT 40-160 SBR 70 K 256 gumbel 0",
+   "tb": "tb_head2",
+   "new": 17634,
+   "old": 17605,
+   "delta": 29,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.165,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_g128 FAULT_CTL 0 seed 3 LAT 40-160 SBR 100 K 128 gumbel 1",
+   "tb": "tb_head2",
+   "new": 19868,
+   "old": 19896,
+   "delta": -28,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -0.141,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_g128 FAULT_CTL 0 seed 5 LAT 40-160 SBR 100 K 128 gumbel 1",
+   "tb": "tb_head2",
+   "new": 19833,
+   "old": 19827,
+   "delta": 6,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.03,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_g128 FAULT_CTL 0 seed 7 LAT 100-400 SBR 40 K 128 gumbel 1",
+   "tb": "tb_head2",
+   "new": 39029,
+   "old": 39029,
+   "delta": 0,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.0,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head2 syn_rf_g128 FAULT_CTL 0 seed 9 LAT 40-40 SBR 100 K 128 gumbel 1",
+   "tb": "tb_head2",
+   "new": 15917,
+   "old": 15915,
+   "delta": 2,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.013,
+   "deterministic_bfm": true
+  },
+  {
+   "run": "tb_head2 syn_rf_g128 FAULT_CTL 0 seed 11 LAT 40-160 SBR 70 K 128 gumbel 1",
+   "tb": "tb_head2",
+   "new": 19942,
+   "old": 19968,
+   "delta": -26,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -0.13,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_core23 syn_m1_d256 YBP 0 BAD 0 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 2",
+   "tb": "tb_core23",
+   "new": 8304,
+   "old": 8314,
+   "delta": -10,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -0.12,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_core23 shift/syn_worst_d512 YBP 0 BAD 0 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1",
+   "tb": "tb_core23",
+   "new": 9685,
+   "old": 9684,
+   "delta": 1,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.01,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_core23 syn_m1_d256 YBP 30 BAD 0 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 2",
+   "tb": "tb_core23",
+   "new": 8561,
+   "old": 8522,
+   "delta": 39,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.458,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_core23 shift/syn_worst_d512 YBP 30 BAD 0 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1",
+   "tb": "tb_core23",
+   "new": 9801,
+   "old": 9800,
+   "delta": 1,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.01,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_core23 syn_m1_d256 YBP 70 BAD 0 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 2",
+   "tb": "tb_core23",
+   "new": 9488,
+   "old": 9501,
+   "delta": -13,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -0.137,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_core23 shift/syn_worst_d512 YBP 70 BAD 0 RERR -1 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1",
+   "tb": "tb_core23",
+   "new": 10296,
+   "old": 10295,
+   "delta": 1,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.01,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head syn_s2_k64 FAULT_CTL 0 seed 3 LAT 40-160 SBR 100 K 64 gumbel 0",
+   "tb": "tb_head",
+   "new": 8731,
+   "old": 8711,
+   "delta": 20,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.23,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head syn_s2_k64 FAULT_CTL 0 seed 3 LAT 40-160 SBR 40 K 64 gumbel 0",
+   "tb": "tb_head",
+   "new": 8891,
+   "old": 8940,
+   "delta": -49,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -0.548,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head syn_s2_g16 FAULT_CTL 0 seed 3 LAT 40-160 SBR 100 K 16 gumbel 1",
+   "tb": "tb_head",
+   "new": 7248,
+   "old": 7246,
+   "delta": 2,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.028,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head syn_s2_g16 FAULT_CTL 0 seed 3 LAT 40-160 SBR 40 K 16 gumbel 1",
+   "tb": "tb_head",
+   "new": 7145,
+   "old": 7237,
+   "delta": -92,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": -1.271,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head syn_n3_k128 FAULT_CTL 0 seed 3 LAT 40-160 SBR 100 K 128 gumbel 0",
+   "tb": "tb_head",
+   "new": 9975,
+   "old": 9973,
+   "delta": 2,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.02,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head syn_n3_k128 FAULT_CTL 0 seed 3 LAT 40-160 SBR 40 K 128 gumbel 0",
+   "tb": "tb_head",
+   "new": 10035,
+   "old": 10035,
+   "delta": 0,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.0,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head syn_n3_g32 FAULT_CTL 0 seed 3 LAT 40-160 SBR 100 K 32 gumbel 1",
+   "tb": "tb_head",
+   "new": 10184,
+   "old": 10182,
+   "delta": 2,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.02,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "tb_head syn_n3_g32 FAULT_CTL 0 seed 3 LAT 40-160 SBR 40 K 32 gumbel 1",
+   "tb": "tb_head",
+   "new": 10136,
+   "old": 10136,
+   "delta": 0,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": 0.0,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "g_sat_o100",
+   "tb": "tb_gumbel_rtl",
+   "new": null,
+   "old": null,
+   "delta": null,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": null,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "g_rand_o100",
+   "tb": "tb_gumbel_rtl",
+   "new": null,
+   "old": null,
+   "delta": null,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": null,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "g_sat_o60",
+   "tb": "tb_gumbel_rtl",
+   "new": null,
+   "old": null,
+   "delta": null,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": null,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "g_rand_o60",
+   "tb": "tb_gumbel_rtl",
+   "new": null,
+   "old": null,
+   "delta": null,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": null,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "g_sat_o20",
+   "tb": "tb_gumbel_rtl",
+   "new": null,
+   "old": null,
+   "delta": null,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": null,
+   "deterministic_bfm": false
+  },
+  {
+   "run": "g_rand_o20",
+   "tb": "tb_gumbel_rtl",
+   "new": null,
+   "old": null,
+   "delta": null,
+   "new_v": "PASS",
+   "old_v": "PASS",
+   "pct": null,
+   "deterministic_bfm": false
+  }
+ ],
+ "by_tb": {
+  "tb_head2": {
+   "n": 20,
+   "pass_new": 20,
+   "pass_old": 20,
+   "deltas": [
+    14,
+    -7,
+    0,
+    2,
+    8,
+    -11,
+    8,
+    0,
+    2,
+    0,
+    -24,
+    -31,
+    202,
+    2,
+    29,
+    -28,
+    6,
+    0,
+    2,
+    -26
+   ],
+   "min": -31,
+   "max": 202,
+   "mean": 7.4
+  },
+  "tb_core23": {
+   "n": 6,
+   "pass_new": 6,
+   "pass_old": 6,
+   "deltas": [
+    -10,
+    1,
+    39,
+    1,
+    -13,
+    1
+   ],
+   "min": -13,
+   "max": 39,
+   "mean": 3.2
+  },
+  "tb_head": {
+   "n": 8,
+   "pass_new": 8,
+   "pass_old": 8,
+   "deltas": [
+    20,
+    -49,
+    2,
+    -92,
+    2,
+    0,
+    2,
+    0
+   ],
+   "min": -92,
+   "max": 20,
+   "mean": -14.4
+  },
+  "tb_gumbel_rtl": {
+   "n": 6,
+   "pass_new": 6,
+   "pass_old": 6,
+   "deltas": [],
+   "min": null,
+   "max": null,
+   "mean": null
+  }
+ },
+ "tgc": [
+  {
+   "tag": "new",
+   "case": "g_sat_o100_g0",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 356,
+   "ystall": 356,
+   "cyc": 1882,
+   "exposed": 502,
+   "done": 1910,
+   "ins": 42
+  },
+  {
+   "tag": "new",
+   "case": "g_rand_o100_g0",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 13012,
+   "ystall": 13012,
+   "cyc": 23465,
+   "exposed": 5333,
+   "done": 23493,
+   "ins": 1817
+  },
+  {
+   "tag": "new",
+   "case": "g_sat_o100_g30",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 356,
+   "ystall": 322,
+   "cyc": 2243,
+   "exposed": 502,
+   "done": 2271,
+   "ins": 42
+  },
+  {
+   "tag": "new",
+   "case": "g_rand_o100_g30",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 12323,
+   "ystall": 11123,
+   "cyc": 23743,
+   "exposed": 5333,
+   "done": 23771,
+   "ins": 1817
+  },
+  {
+   "tag": "new",
+   "case": "g_sat_o60_g0",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 356,
+   "ystall": 356,
+   "cyc": 1927,
+   "exposed": 547,
+   "done": 1955,
+   "ins": 42
+  },
+  {
+   "tag": "new",
+   "case": "g_rand_o60_g0",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 13012,
+   "ystall": 13012,
+   "cyc": 23799,
+   "exposed": 5667,
+   "done": 23827,
+   "ins": 1817
+  },
+  {
+   "tag": "new",
+   "case": "g_sat_o60_g30",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 356,
+   "ystall": 322,
+   "cyc": 2291,
+   "exposed": 550,
+   "done": 2319,
+   "ins": 42
+  },
+  {
+   "tag": "new",
+   "case": "g_rand_o60_g30",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 12323,
+   "ystall": 11123,
+   "cyc": 24062,
+   "exposed": 5652,
+   "done": 24090,
+   "ins": 1817
+  },
+  {
+   "tag": "new",
+   "case": "g_sat_o20_g0",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 356,
+   "ystall": 356,
+   "cyc": 2132,
+   "exposed": 752,
+   "done": 2160,
+   "ins": 42
+  },
+  {
+   "tag": "new",
+   "case": "g_rand_o20_g0",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 13012,
+   "ystall": 13012,
+   "cyc": 25413,
+   "exposed": 7281,
+   "done": 25441,
+   "ins": 1817
+  },
+  {
+   "tag": "new",
+   "case": "g_sat_o20_g30",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 356,
+   "ystall": 322,
+   "cyc": 2491,
+   "exposed": 750,
+   "done": 2519,
+   "ins": 42
+  },
+  {
+   "tag": "new",
+   "case": "g_rand_o20_g30",
+   "verdict": "PASS",
+   "lat": 31,
+   "tstall": 12323,
+   "ystall": 11123,
+   "cyc": 25669,
+   "exposed": 7259,
+   "done": 25697,
+   "ins": 1817
+  },
+  {
+   "tag": "old",
+   "case": "g_sat_o100_g0",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 356,
+   "ystall": 356,
+   "cyc": 1881,
+   "exposed": 501,
+   "done": 1909,
+   "ins": 42
+  },
+  {
+   "tag": "old",
+   "case": "g_rand_o100_g0",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 13012,
+   "ystall": 13012,
+   "cyc": 23464,
+   "exposed": 5332,
+   "done": 23492,
+   "ins": 1817
+  },
+  {
+   "tag": "old",
+   "case": "g_sat_o100_g30",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 344,
+   "ystall": 328,
+   "cyc": 2281,
+   "exposed": 501,
+   "done": 2309,
+   "ins": 42
+  },
+  {
+   "tag": "old",
+   "case": "g_rand_o100_g30",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 11587,
+   "ystall": 11169,
+   "cyc": 23806,
+   "exposed": 5332,
+   "done": 23834,
+   "ins": 1817
+  },
+  {
+   "tag": "old",
+   "case": "g_sat_o60_g0",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 356,
+   "ystall": 356,
+   "cyc": 1927,
+   "exposed": 547,
+   "done": 1955,
+   "ins": 42
+  },
+  {
+   "tag": "old",
+   "case": "g_rand_o60_g0",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 13012,
+   "ystall": 13012,
+   "cyc": 23799,
+   "exposed": 5667,
+   "done": 23827,
+   "ins": 1817
+  },
+  {
+   "tag": "old",
+   "case": "g_sat_o60_g30",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 344,
+   "ystall": 328,
+   "cyc": 2320,
+   "exposed": 540,
+   "done": 2348,
+   "ins": 42
+  },
+  {
+   "tag": "old",
+   "case": "g_rand_o60_g30",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 11587,
+   "ystall": 11169,
+   "cyc": 24151,
+   "exposed": 5677,
+   "done": 24179,
+   "ins": 1817
+  },
+  {
+   "tag": "old",
+   "case": "g_sat_o20_g0",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 356,
+   "ystall": 356,
+   "cyc": 2132,
+   "exposed": 752,
+   "done": 2160,
+   "ins": 42
+  },
+  {
+   "tag": "old",
+   "case": "g_rand_o20_g0",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 13012,
+   "ystall": 13012,
+   "cyc": 25413,
+   "exposed": 7281,
+   "done": 25441,
+   "ins": 1817
+  },
+  {
+   "tag": "old",
+   "case": "g_sat_o20_g30",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 344,
+   "ystall": 328,
+   "cyc": 2560,
+   "exposed": 780,
+   "done": 2588,
+   "ins": 42
+  },
+  {
+   "tag": "old",
+   "case": "g_rand_o20_g30",
+   "verdict": "PASS",
+   "lat": 30,
+   "tstall": 11587,
+   "ystall": 11169,
+   "cyc": 25813,
+   "exposed": 7339,
+   "done": 25841,
+   "ins": 1817
+  }
+ ],
+ "real": [
+  {
+   "case": "real_en_p37_S2G_K128_T0.7",
+   "cycles": 790699,
+   "pass2": 2749,
+   "pick": 311,
+   "verdict": "PASS",
+   "line": "tb_head2 /home/claude/my-fyp/work/run32/real_en_p37_S2G_K128_T0.7 FAULT_CTL 0 seed 7 LAT 40-160 SBR 100 K 128 gumbel 1: done 790699 cycles, last y 787910, engine fin 787912, first tracker word 787944, last tracker word 790335, first refine word 788135, last refine word 790692, token 790694 (pass-2 c",
+   "run32_cycles": 790712,
+   "run32_pass2": 2766,
+   "delta_vs_run32": -13
+  },
+  {
+   "case": "real_en_p37_S2_K512",
+   "cycles": 798706,
+   "pass2": 10595,
+   "pick": 311,
+   "verdict": "PASS",
+   "line": "tb_head2 /home/claude/my-fyp/work/run32/real_en_p37_S2_K512 FAULT_CTL 0 seed 7 LAT 40-160 SBR 100 K 512 gumbel 0: done 798706 cycles, last y 788071, engine fin 788073, first tracker word 788105, last tracker word 798355, first refine word 788291, last refine word 798699, token 798701 (pass-2 cycles ",
+   "run32_cycles": 798699,
+   "run32_pass2": 10595,
+   "delta_vs_run32": 7
+  }
+ ],
+ "faults": [
+  {
+   "case": "reduce F15 YBP 0",
+   "verdict": "PASS",
+   "line": "reduce F15 YBP 0 | tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 0 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 2: 8304 cycles, first_tier 97, first_"
+  },
+  {
+   "case": "reduce F15 YBP 0",
+   "verdict": "PASS",
+   "line": "reduce F15 YBP 0 | tb_core23 /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 YBP 0 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 1: 9685 cycles, first_tier 161,"
+  },
+  {
+   "case": "reduce F15 YBP 30",
+   "verdict": "FAIL",
+   "line": "reduce F15 YBP 30 | tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 30 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 2: 8561 cycles, first_tier 97, firs"
+  },
+  {
+   "case": "reduce F15 YBP 30",
+   "verdict": "FAIL",
+   "line": "reduce F15 YBP 30 | tb_core23 /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 YBP 30 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 1: 9801 cycles, first_tier 16"
+  },
+  {
+   "case": "reduce F15 YBP 70",
+   "verdict": "FAIL",
+   "line": "reduce F15 YBP 70 | tb_core23 /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 YBP 70 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 2: 9488 cycles, first_tier 97, firs"
+  },
+  {
+   "case": "reduce F15 YBP 70",
+   "verdict": "FAIL",
+   "line": "reduce F15 YBP 70 | tb_core23 /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 YBP 70 BAD 0 RERR -1 PF 0 FAULT 15/0 seed 3 LAT 40-160 jobs 1: 10296 cycles, first_tier 1"
+  },
+  {
+   "case": "gumbel F7 ORDY 100",
+   "verdict": "FAIL",
+   "line": "gumbel F7 ORDY 100 | tb_gumbel_rtl: F7_sat_o100 FAIL"
+  },
+  {
+   "case": "gumbel F7 ORDY 100",
+   "verdict": "FAIL",
+   "line": "gumbel F7 ORDY 100 | tb_gumbel_rtl: F7_rand_o100 FAIL"
+  },
+  {
+   "case": "gumbel F7 ORDY 60",
+   "verdict": "FAIL",
+   "line": "gumbel F7 ORDY 60 | tb_gumbel_rtl: F7_sat_o60 FAIL"
+  },
+  {
+   "case": "gumbel F7 ORDY 60",
+   "verdict": "FAIL",
+   "line": "gumbel F7 ORDY 60 | tb_gumbel_rtl: F7_rand_o60 FAIL"
+  },
+  {
+   "case": "gumbel F7 ORDY 20",
+   "verdict": "FAIL",
+   "line": "gumbel F7 ORDY 20 | tb_gumbel_rtl: F7_sat_o20 FAIL"
+  },
+  {
+   "case": "gumbel F7 ORDY 20",
+   "verdict": "FAIL",
+   "line": "gumbel F7 ORDY 20 | tb_gumbel_rtl: F7_rand_o20 FAIL"
+  }
+ ],
+ "synth": {
+  "run34": {
+   "bs_reduce": {
+    "LUT": 586,
+    "FF": 89,
+    "SRL": 0,
+    "RAM32M16": 14,
+    "RAMB36": 0,
+    "DSP": 0,
+    "levels": 15
+   },
+   "bs_gumbel": {
+    "LUT": 5799,
+    "FF": 4115,
+    "SRL": 170,
+    "RAM32M16": 0,
+    "RAMB36": 4,
+    "DSP": 4,
+    "levels": 16
+   },
+   "chain_levels": 16,
+   "fanout": {
+    "ff_bits": 9030,
+    "ff_bits_with_enable": 9029,
+    "max_enable_fanout": 8607,
+    "top_enable_nets": [
+     {
+      "net": "adv",
+      "loads": 8607
+     },
+     {
+      "net": "$auto$opt_dff.cc:219:make_patterns_logic$2792",
+      "loads": 336
+     },
+     {
+      "net": "$auto$opt_dff.cc:194:make_patterns_logic$2768",
+      "loads": 85
+     },
+     {
+      "net": "$auto$opt_dff.cc:219:make_patterns_logic$2787",
+      "loads": 1
+     }
+    ],
+    "mem_write_enable_bits": 0
+   }
+  },
+  "run35": {
+   "bs_reduce": {
+    "LUT": 595,
+    "FF": 402,
+    "SRL": 0,
+    "RAM32M16": 14,
+    "RAMB36": 0,
+    "DSP": 0,
+    "levels": 14
+   },
+   "bs_gumbel": {
+    "LUT": 5709,
+    "FF": 4133,
+    "SRL": 170,
+    "RAM32M16": 13,
+    "RAMB36": 4,
+    "DSP": 4,
+    "levels": 16
+   },
+   "chain_levels": 16,
+   "fanout": {
+    "ff_bits": 9048,
+    "ff_bits_with_enable": 434,
+    "max_enable_fanout": 336,
+    "top_enable_nets": [
+     {
+      "net": "$auto$opt_dff.cc:219:make_patterns_logic$2702",
+      "loads": 336
+     },
+     {
+      "net": "$auto$opt_dff.cc:194:make_patterns_logic$2678",
+      "loads": 85
+     },
+     {
+      "net": "vld",
+      "loads": 6
+     },
+     {
+      "net": "pop",
+      "loads": 6
+     },
+     {
+      "net": "$auto$opt_dff.cc:219:make_patterns_logic$2697",
+      "loads": 1
+     }
+    ],
+    "mem_write_enable_bits": 170
+   }
+  }
+ },
+ "ci": [
+  "CI part 1 (347 s): 34 positive, 32 negative checks, 0 unexpected",
+  "CI part 2 (325 s): 19 positive, 2 negative checks, 0 unexpected",
+  "CI part 3 (2995 s): 2 positive, 5 negative checks, 0 unexpected",
+  "CI part 4 (624 s): 20 positive, 26 negative checks, 0 unexpected"
+ ],
+ "n_pairs": 40,
+ "n_new_pass": 40,
+ "n_old_pass": 40
+}

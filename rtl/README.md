@@ -38,3 +38,7 @@ SystemVerilog, parameterised, vendor primitives wrapped (FPGA ↔ ASIC). Build o
 - `bs_lanes.sv`: one adder per lane behind two extra pipeline registers (S1 → SA → SB → SC), adopted from the 22-Dec review prototype (`sim/2026-12-22_review_opus56/bs_lanes_review.sv`); bit-exact, +2 cycles per matrix; Yosys 11 286 → 7 769 LUT per lane block [est]. Ports unchanged.
 - `bs_ctrl.sv` / `bs_core.sv`: new parameters SPY / SPX (scratchpad size in 64-b / 32-b words, default 65 536); a descriptor whose y / result region (y_dst + 1024 n_tiles, + K, or + 2K + 2) or x region (x_src + d_in/4) ends past them is rejected in START (err + irq). `bs_soc.sv` passes SPY 8 192 / SPX 16 384. FAULT_CTL 14 = check off (verification only).
 - CI: `PART=1..4 bash scripts/ci_sv.sh`; the GitHub workflow runs the 4 parts in parallel.
+
+## Status (Run 35, review left-overs (a) + (b))
+- `bs_reduce.sv`: pair sums registered after the partial-y read (R2), final add in R3; queue reservation counts both reads in flight (used + a1 + a2 < 4); +1 cycle per tile, one beat per cycle kept; FAULT 15 = R2 read not reserved. Ports unchanged.
+- `bs_gumbel.sv`: lanes run every cycle (en = 1), 32-entry output FIFO + credit counter, y_ready = !cnt[5] (register bit); latency 30 → 31; FAULT 7 = credit check off (FIFO overflow). Ports unchanged. The tracker's ready no longer reaches the reduce or the lane flip-flops in one cycle (8 607 → 0 FF bits on a ready-derived enable [est]).

@@ -107,6 +107,9 @@ if on 2; then sec R23   # Run 23: Astra port (Plan RAM 4128, empty plan, planner
   pos vvp -n $B/tbc23_8k +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 $NOM +BAD=11
   bash build23.sh $B/tbc23_f14 "-DA23 -DA23R -DA33 -Ptb_core23.FAULT_CTL=14" >/dev/null 2>&1
   neg vvp -n $B/tbc23_f14 +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 $NOM +BAD=9
+  # Run 35: reduce R2 pair-sum stage; FAULT 15 = the read in R2 not reserved in the output queue (needs scratchpad back-pressure)
+  bash build23.sh $B/tbc23_f15 "-DA23 -DA23R -DA33 -Ptb_core23.FAULT=15" >/dev/null 2>&1
+  neg vvp -n $B/tbc23_f15 +CASE=$R8/vectors/syn_m1_d256 +EXP=$R20/vectors/run8/syn_m1_d256 +SEED=3 $NOM +YBP=70 +CHAIN
 fi
 if on 3; then sec R24   # Run 24: block 8 (rtl/bs_pcpi.sv) + PicoRV32 SoC top (rtl/bs_soc.sv), firmware test
   cd $R24/sv && bash build.sh $B/tbs || true
@@ -133,6 +136,7 @@ if on 4; then sec R28   # Run 28: block 10 (rtl/bs_gumbel.sv), Gumbel noise unit
   pos vvp -n $B/tgl +SPECK=$V14/gnu_speck/speck.hex +CASE=$V14/gnu_edge +STALL=30 +GAP=20
   pos vvp -n $B/tgc +CASE=../vectors/syn_g_sat +LK=6 +NROWS=4096 +GAP=20 +ORDY=60 +TAG=g_sat
   pos vvp -n $B/tgc +CASE=../vectors/syn_g_gsh0 +LK=4 +NROWS=3000 +GAP=20 +ORDY=60 +TAG=g_gsh0
+  pos vvp -n $B/tgc +CASE=../vectors/syn_g_rand +LK=9 +NROWS=20000 +GAP=30 +ORDY=20 +TAG=g_rand_r35   # Run 35: credit FIFO under bursty input + slow tracker
   for f in 1 2 3 4 5; do bash build.sh lane $B/tgl_f$f -Ptb_gnu_lane.FAULT=$f >/dev/null 2>&1; neg vvp -n $B/tgl_f$f +CASE=$V14/gnu_edge; done
   for f in 6 7; do bash build.sh chain $B/tgc_f$f -Ptb_gumbel_rtl.FAULT=$f >/dev/null 2>&1; neg vvp -n $B/tgc_f$f +CASE=../vectors/syn_g_gsh0 +LK=4 +NROWS=3000 +ORDY=60 +TAG=F$f; done
 fi
@@ -176,7 +180,7 @@ if on 3; then sec R34   # Run 34: firmware runs of the one-descriptor LM head on
 fi
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-case $PART in 1) MINP=34;; 2) MINP=19;; 3) MINP=2;; 4) MINP=20;; *) MINP=75;; esac
+case $PART in 1) MINP=34;; 2) MINP=19;; 3) MINP=2;; 4) MINP=21;; *) MINP=76;; esac
 [ "$(grep -c '^POS' $OUT)" -ge $MINP ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI part $PART ($(( $(date +%s) - T00 )) s): $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

@@ -1,0 +1,30 @@
+
+3. Printing statistics.
+
+=== bs_gumbel ===
+
+   Number of wires:              39507
+   Number of wire bits:          58976
+   Number of public wires:         324
+   Number of public wire bits:   18544
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              54136
+     $_ANDNOT_                    5456
+     $_AND_                       1917
+     $_DFFE_PN0P_                   82
+     $_DFFE_PP_                   5792
+     $_DFF_PN0_                     37
+     $_DFF_P_                     8597
+     $_MUX_                      14699
+     $_NAND_                      1599
+     $_NOR_                       2166
+     $_NOT_                       2234
+     $_ORNOT_                      882
+     $_OR_                        2015
+     $_SDFF_PP0_                    28
+     $_SDFF_PP1_                    20
+     $_XNOR_                      3435
+     $_XOR_                       5177
+

@@ -1,0 +1,8 @@
+[
+ ["diagrams/daily/R35_1_LMHead_Ready_Chain_F6.png",
+  "Figure R35.1 (format F6, CPU-microarchitecture, pastel regions). Run 35: the LM-head pass-1 stream bs_reduce → bs_gumbel → bs_topk before (pink: 4-way sum in the read cycle; global stall adv = !vld[29] || k_ready enabling every lane flip-flop and acting as the reduce's y_ready, orange dashed = the one-cycle ready chain) and after (yellow: R2 pair-sum register + R3 add, queue reservation used + a1 + a2 < 4; free-running 30-stage lanes, 32-entry output FIFO, credit counter, y_ready = !cnt[5]); blue = results. Embedded: R35.2 and R35.3."],
+ ["sim/2026-12-23_run35_ready_chain/R35_2_ready_chain_results.png",
+  "Figure R35.2 (chart, hatched bars). (a) Same runs on the Run-34 and Run-35 RTL: cycle change per testbench (min / mean / max), all runs bit-exact on both [sim]. (b) Chain testbench (reduce stream → bs_gumbel → bs_topk): cycle change per case, tracker result ready r % and input gap %; with gaps the FIFO absorbs bursts [sim]. (c) Real Qwen3-0.6B head ('en' p37): Run-35 RTL vs Run 32, greedy K 512 and Gumbel K 128 T 0.7 [sim, real weights]."],
+ ["sim/2026-12-23_run35_ready_chain/R35_3_ready_chain_synth.png",
+  "Figure R35.3 (chart). (a) Load of the largest clock-enable net in bs_gumbel, log scale (Run 34: the tracker-driven stall adv; Run 35: the key-schedule shift enable, static during a head). (b) LUT / FF of bs_reduce and bs_gumbel, Yosys synth_xilinx. (c) Longest path in LUT6 levels per block and over the three-block chain; fanout is not modelled [est, Yosys 0.33, not Vivado]."]
+]

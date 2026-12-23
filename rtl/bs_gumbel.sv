@@ -18,13 +18,18 @@
 //                 s25 ROM read (block RAM), s26 g * GSCALE (DSP), s27 shift by GSH-1, s28 +1 and >>> 1 (round
 //                 half up), s29 sat36 add (overflow from the top 4 bits of the sum).
 //                 No reset: y / row / CSR copies are pure delay lines (shift-register LUTs in Xilinx parts).
-//   bs_gumbel   : 4 lanes (one per reduce row of a beat), valid shift register with reset, global stall
-//                 adv = !out_valid || k_ready (y_ready = adv), row = 1024 tau + y_row + 16 k per lane.
+//   bs_gumbel   : 4 lanes (one per reduce row of a beat), row = 1024 tau + y_row + 16 k per lane.
+//                 Run 28-34: valid shift register with a global stall adv = !out_valid || k_ready (y_ready = adv):
+//                 the tracker's ready reached the reduce combinationally and enabled every lane flip-flop.
+//                 Run 35 (review left-over (a)): free-running pipeline (lanes en = 1, no enable net) + a 32-entry
+//                 output FIFO + a credit counter cnt = rows admitted and not yet popped by the tracker;
+//                 y_ready = (cnt < 32) is a register bit (cnt[5] = 0), so the tracker's ready ends at the FIFO pop.
+//                 Item lifetime with an always-ready tracker = 31 cycles <= 32: one beat per cycle, latency +1.
 //                 gumbel_en = 0 passes y unchanged (same latency); TOK / GSCALE / GSH / gumbel_en are CSRs that the
 //                 firmware keeps constant while the head runs.
 // FAULT (verification only): 1 Speck rotation by 8 instead of 7, 2 no rounding term, 3 no saturation,
 //   4 v words swapped, 5 key schedule without the round counter, 6 lane row offset 4k instead of 16k,
-//   7 the pipeline ignores the tracker's back-pressure (y_ready = 1: a held key is overwritten).
+//   7 the unit ignores the tracker's back-pressure (y_ready = 1: Run 35 credit check off, the output FIFO overflows).
 `timescale 1ns/1ps
 
 module bs_gnu_ks #(parameter int FAULT = 0) (
@@ -183,27 +188,41 @@ module bs_gumbel #(
   assign rk_o = rk;
   bs_gnu_ks #(.FAULT(FAULT)) u_ks (.clk, .rst_n, .gseed, .seed_load, .rk, .rk_ok);
 
+  // Run 35: credit-based flow control (see header). D = output FIFO depth >= item lifetime (31 cycles).
+  localparam int D = 32;
   logic [LAT-1:0] vld;
-  wire adv = (FAULT == 7) ? 1'b1 : (!vld[LAT-1] || k_ready);
-  assign y_ready = adv;
-  assign k_valid = vld[LAT-1];
+  logic [5:0]     cnt;                       // admitted, not yet popped (0 .. D)
+  logic [5:0]     wp, rp;                    // FIFO pointers (wrap bit + 5-b address)
+  assign y_ready = (FAULT == 7) ? 1'b1 : !cnt[5];
+  wire acc = y_valid && y_ready;
+  wire pop = k_valid && k_ready;
   always_ff @(posedge clk or negedge rst_n)
-    if (!rst_n) vld <= '0;
-    else if (adv) vld <= {vld[LAT-2:0], y_valid};
+    if (!rst_n) begin vld <= '0; cnt <= '0; wp <= '0; rp <= '0; end
+    else begin
+      vld <= {vld[LAT-2:0], acc};
+      cnt <= cnt + {5'd0, acc} - {5'd0, pop};
+      if (vld[LAT-1]) wp <= wp + 6'd1;
+      if (pop) rp <= rp + 6'd1;
+    end
+  assign k_valid = (wp != rp);
 
-  // tau / y_row delay line (no reset)
+  // tau / y_row delay line (no reset, no enable)
   logic [25:0] td [0:LAT-1];
-  always_ff @(posedge clk) if (adv) begin
+  always_ff @(posedge clk) begin
     td[0] <= {y_tau, y_row}; for (int j = 1; j < LAT; j++) td[j] <= td[j-1];
   end
-  assign {k_tau, k_row} = td[LAT-1];
+  wire [4*36-1:0] key4;
+  // output FIFO, 32 x 170 b (LUTRAM in Xilinx parts: one write port, asynchronous read at rp)
+  logic [169:0] fm [0:D-1];
+  always_ff @(posedge clk) if (vld[LAT-1]) fm[wp[4:0]] <= {td[LAT-1], key4};
+  assign {k_tau, k_row, k_data} = fm[rp[4:0]];
 
   wire [17:0] rbase = {y_tau[7:0], 10'd0} + {8'd0, y_row};
   genvar k;
   generate for (k = 0; k < 4; k++) begin : g_lane
     wire [17:0] row = rbase + 18'((FAULT == 6) ? 4 * k : 16 * k);
     bs_gnu_lane #(.FAULT(FAULT == 6 ? 0 : FAULT), .CARRY(0), .DBG(0), .ROM_FILE(ROM_FILE)) u_l (
-      .clk, .en(adv), .rk, .blk({tok, row}), .y_in(y_data[36*k +: 36]), .gs_in(gscale), .gsh_in(gsh),
-      .gon(gumbel_en), .key(k_data[36*k +: 36]), .d_v(), .d_idx(), .d_g(), .d_n());
+      .clk, .en(1'b1), .rk, .blk({tok, row}), .y_in(y_data[36*k +: 36]), .gs_in(gscale), .gsh_in(gsh),
+      .gon(gumbel_en), .key(key4[36*k +: 36]), .d_v(), .d_idx(), .d_g(), .d_n());
   end endgenerate
 endmodule

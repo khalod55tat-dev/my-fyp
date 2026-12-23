@@ -5,11 +5,16 @@
 // parity tau mod 2 at 4 rows per cycle (256 cycles), adds them (S-way, 36 b) and streams y_tile out
 // (4 rows per beat: rows 64*b + 16*k + m, k = 0..3, for address {b, m}). After the last address it clears the parity
 // in every slice (rr_clr) and increments tiles_done, which opens the dispatcher's ping-pong window for tile tau + 2.
-// Pipeline: R0 address -> R1 slice data (registered BRAM read) -> R2 sum registered -> y out.
+// Pipeline (Run 21-34): R0 address -> R1 slice data (registered BRAM read) -> R2 sum registered -> y out.
 // Run 23 (Astra port 4): y_ready back-pressure. The sums go into a 4-entry output queue {tau, row, 4 x 36 b}; a
 // partial-y read is issued only when a queue slot is reserved for it (used + reads in flight < 4), so a stalled
 // consumer (scratchpad port B, top-K tracker) pauses the reduce without losing a row. y_valid = queue not empty.
-// FAULT (verification only): 10 = the reduce starts one unit early (before the last drain of the tile is done).
+// Run 35 (2026-12-23, review left-over (b)): the 4-way 36-b sum no longer follows the partial-y BRAM read in the same
+// cycle. Pipeline now R0 address -> R1 slice data -> R2 pair sums (v0 + v1, v2 + v3) registered -> R3 final add ->
+// queue. A queue slot is reserved for every read in flight (used + a1 + a2 < 4); with an always-ready consumer a slot
+// lives 3 cycles, so the 4-entry queue still sustains one beat per cycle (+1 cycle per tile).
+// FAULT (verification only): 10 = the reduce starts one unit early (before the last drain of the tile is done),
+//   15 = (Run 35) the queue reservation ignores the read in R2 (used + a1 < 4): a stalled consumer loses a beat.
 `timescale 1ns/1ps
 module bs_reduce #(
   parameter int S     = 4,     // the adder tree below is written for S = 4
@@ -51,7 +56,8 @@ module bs_reduce #(
   wire [6:0] need = (FAULT == 10) ? {1'b0, n_units} - 7'd1 : {1'b0, n_units};
   wire       go   = !act && units_ok && (rt < n_tiles) && (cnt[rt[0]] == need);
   logic [2:0] used;                         // Run 23: output queue occupancy
-  wire       iss  = act && ((used + {2'd0, a1}) < 3'd4);   // issue a read only with a reserved queue slot
+  wire [2:0] infl = {2'd0, a1} + ((FAULT == 15) ? 3'd0 : {2'd0, a2});   // reads in flight (R1, R2)
+  wire       iss  = act && ((used + infl) < 3'd4);   // issue a read only with a reserved queue slot
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       cnt[0] <= '0; cnt[1] <= '0; rt <= '0; act <= 1'b0; rr_addr <= '0; rr_par <= 1'b0; rr_clr <= 1'b0; tiles_done <= '0;
@@ -75,32 +81,33 @@ module bs_reduce #(
     if (!rst_n) begin a1 <= 0; a2 <= 0; ra1 <= 0; ra2 <= 0; rt1 <= 0; rt2 <= 0; end
     else begin a1 <= iss && !start; ra1 <= rr_addr; rt1 <= rt; a2 <= a1; ra2 <= ra1; rt2 <= rt1; end
   end
-  // R2: S-way sum of 4 rows
+  // R2: pair sums registered (Run 35); R3: final add into the queue. S = 4: (s0 + s1) + (s2 + s3).
+  logic [4*36-1:0] p01, p23;                // 36 b: the reduce wraps at 36 b, as before (A3 §6.6 width)
   logic [4*36-1:0] sum;
-  // balanced adder tree (S = 4: (s0 + s1) + (s2 + s3), two adder levels; CARRY8 chains in Vivado)
   genvar gk;
   generate for (gk = 0; gk < 4; gk++) begin : g_k
     wire [35:0] v0 = rr_data[144*0 + 36*gk +: 36], v1 = rr_data[144*1 + 36*gk +: 36];
     wire [35:0] v2 = rr_data[144*2 + 36*gk +: 36], v3 = rr_data[144*3 + 36*gk +: 36];
-    assign sum[36*gk +: 36] = (v0 + v1) + (v2 + v3);
+    always_ff @(posedge clk) if (a1) begin p01[36*gk +: 36] <= v0 + v1; p23[36*gk +: 36] <= v2 + v3; end
+    assign sum[36*gk +: 36] = p01[36*gk +: 36] + p23[36*gk +: 36];
   end endgenerate
   // Run 23: 4-entry output queue (pushed with the registered sum, popped by y_ready)
   logic [15:0] qt [0:3]; logic [9:0] qr [0:3]; logic [4*36-1:0] qd [0:3];
   logic [1:0]  qh, qtl;
   wire         pop = y_valid && y_ready;
-  always_ff @(posedge clk) if (a1) begin qt[qtl] <= rt1; qr[qtl] <= {ra1[7:4], 2'b00, ra1[3:0]}; qd[qtl] <= sum; end
+  always_ff @(posedge clk) if (a2) begin qt[qtl] <= rt2; qr[qtl] <= {ra2[7:4], 2'b00, ra2[3:0]}; qd[qtl] <= sum; end
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin used <= '0; qh <= '0; qtl <= '0; end
     else if (start) begin used <= '0; qh <= '0; qtl <= '0; end
     else begin
-      if (a1) qtl <= qtl + 2'd1;
+      if (a2) qtl <= qtl + 2'd1;
       if (pop) qh <= qh + 2'd1;
-      used <= used + {2'd0, a1} - {2'd0, pop};
+      used <= used + {2'd0, a2} - {2'd0, pop};
     end
   end
   assign y_valid = (used != 3'd0);
   assign y_tau   = qt[qh];
   assign y_row   = qr[qh];
   assign y_data  = qd[qh];
-  assign done = (tiles_done == n_tiles) && !act && !a1 && !y_valid;
+  assign done = (tiles_done == n_tiles) && !act && !a1 && !a2 && !y_valid;
 endmodule
