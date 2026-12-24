@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Short SystemVerilog regression for CI (Run 14; BACKLOG "testbench left-overs", CGRA4ML-style CI).
-# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core, the Run-23 Astra-port checks, Run-24 SoC, Run-26 ORD 1, the Run-27 top-K tracker, the Run-28 noise unit, the Run-29 LM-head path in bs_core the Run-30 firmware head runs (Gumbel CSRs in bs_soc) the Run-31 LM-head pass 2 (bs_refine) and the Run-34 firmware one-descriptor head (part 3) in Icarus Verilog 12 and exits non-zero if any positive
+# Runs a quick profile of the Run-8, Run-12, Run-14, Run-15, Run-16 testbenches the Run-19 RTL front-end + planner the Run-20 RTL replay side the Run-21 RTL lanes / drain / reduce, the Run-22 bs_core, the Run-23 Astra-port checks, Run-24 SoC, Run-26 ORD 1, the Run-27 top-K tracker, the Run-28 noise unit, the Run-29 LM-head path in bs_core the Run-30 firmware head runs (Gumbel CSRs in bs_soc) the Run-31 LM-head pass 2 (bs_refine), the Run-36 pipelined stage B and the Run-34 firmware one-descriptor head (part 3) in Icarus Verilog 12 and exits non-zero if any positive
 # case does not PASS or any planted fault does not FAIL.  usage (repo root): bash scripts/ci_sv.sh   (~2 min)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); B=$(mktemp -d); PART=${PART:-all}
@@ -22,6 +22,7 @@ R30=$ROOT/sim/2026-12-18_run30_soc_head
 R31=$ROOT/sim/2026-12-21_run31_vu_pass2
 R32=$ROOT/sim/2026-12-22_run32_refine_core
 R34=$ROOT/sim/2026-12-23_run34_soc_refine
+R36=$ROOT/sim/2026-12-24_run36_refine_pipe
 # Run 33: the job is split into 4 parts (GitHub Actions matrix; the single 20-min job was cancelled from Run 30 on):
 #   1 = Runs 8-22, 2 = Runs 23 + 26 + Run-33 bounds checks, 3 = Run 24 SoC firmware (slowest), 4 = Runs 27-32.
 # PART=1..4 runs one part, PART=all (default) runs everything. Each part has its own minimum number of positive lines.
@@ -169,6 +170,13 @@ if on 4; then sec R32   # Run 32: two-pass LM head in one descriptor (bs_refine 
   for fc in "9 syn_rf_k64" "10 syn_rf_k64" "12 syn_rf_g16"; do
     set -- $fc; bash build.sh $B/tbh2_f$1 -Ptb_head2.FAULT_CTL=$1 >/dev/null 2>&1; neg sh -c "cd .. && vvp -n $B/tbh2_f$1 +CASE=vectors/$2 +SEED=3"; done
 fi
+if on 4; then sec R36   # Run 36: pipelined bs_refine stage B (fp32 operators vs the Run-31 functions, result FIFO credits)
+  bash $R36/sv/build_equiv.sh $B/tbeq >/dev/null 2>&1 || true
+  pos vvp -n $B/tbeq +N=20000 +SEED=36
+  cd $R31/sv && bash build.sh $B/tbr36 >/dev/null 2>&1; bash build.sh $B/tbr_f10 -Ptb_refine.FAULT=10 >/dev/null 2>&1
+  pos sh -c "cd .. && vvp -n $B/tbr36 +CASE=vectors/syn_g128 +SEED=1 +ZR=3"
+  neg sh -c "cd .. && vvp -n $B/tbr_f10 +CASE=vectors/syn_g128 +SEED=1 +ZR=3"
+fi
 if on 3; then sec R34   # Run 34: firmware runs of the one-descriptor LM head on bs_soc (pass-2 CSRs, bounds, rejected records)
   C34=$R34/vectors/syn_soc
   [ -f $C34/ddr.hex ] || python3 $R34/gen_soc_refine.py syn $C34 >/dev/null
@@ -180,7 +188,7 @@ if on 3; then sec R34   # Run 34: firmware runs of the one-descriptor LM head on
 fi
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-case $PART in 1) MINP=34;; 2) MINP=19;; 3) MINP=2;; 4) MINP=21;; *) MINP=76;; esac
+case $PART in 1) MINP=34;; 2) MINP=19;; 3) MINP=2;; 4) MINP=23;; *) MINP=78;; esac
 [ "$(grep -c '^POS' $OUT)" -ge $MINP ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI part $PART ($(( $(date +%s) - T00 )) s): $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

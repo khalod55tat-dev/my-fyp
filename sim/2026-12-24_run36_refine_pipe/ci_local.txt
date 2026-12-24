@@ -1,0 +1,52 @@
+POS tb_topk_rtl: equal64 PASS
+POS tb_topk_rtl: ext16 PASS
+POS tb_topk_rtl: rand512 PASS
+NEG tb_topk_rtl: F1 FAIL
+NEG tb_topk_rtl: F2 FAIL
+NEG tb_topk_rtl: F3 FAIL
+NEG tb_topk_rtl: F4 FAIL
+NEG tb_topk_rtl: F5 FAIL
+NEG tb_topk_rtl: F6 FAIL
+NEG tb_topk_rtl: F7 FAIL
+POS tb_gnu_lane speck FAULT 0: 1024 vectors (first = Beaulieu et al. 2013 test vector), 0 mismatches -> PASS
+POS tb_gnu_lane: speck PASS
+POS tb_gnu_lane /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAULT 0 stall 30 gap 20: 4096 rows, 4096 checked, 99 saturated, 7282 cycles, 0 mismatches -> PASS
+POS tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge PASS
+POS tb_gumbel_rtl: g_sat PASS
+POS tb_gumbel_rtl: g_gsh0 PASS
+POS tb_gumbel_rtl: g_rand_r35 PASS
+NEG tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL
+NEG tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL
+NEG tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL
+NEG tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL
+NEG tb_gnu_lane: /home/claude/my-fyp/sim/2026-12-09_run14_gumbel_blkagu/vectors/gnu_edge FAIL
+NEG tb_gumbel_rtl: F6 FAIL
+NEG tb_gumbel_rtl: F7 FAIL
+POS tb_head ../vectors/syn_s2_k64 FAULT_CTL 0 seed 3 LAT 40-160 SBR 70 K 64 gumbel 0: done 8797 cycles (start 10, rk_ok -1), first_plan 133, last y 8261, last key 8292, first result 8295, CYC_BUSY 8797 CYC_FRONT 124 BEATS 12672 TXN 792 STALL_DRAM 3881 SLICE_IDLE 18587, TOPK cand 255 ins 223 stall 955 cyc 8783, util 36 %, 0 mismatches -> PASS
+POS tb_head ../vectors/syn_n3_g32 FAULT_CTL 0 seed 5 LAT 40-160 SBR 100 K 32 gumbel 1: done 10215 cycles (start 20, rk_ok 19), first_plan 175, last y 9973, last key 10004, first result 10007, CYC_BUSY 10215 CYC_FRONT 156 BEATS 22016 TXN 1376 STALL_DRAM 6155 SLICE_IDLE 12601, TOPK cand 127 ins 102 stall 384 cyc 10191, util 53 %, 0 mismatches -> PASS
+POS tb_head BAD 1 ../vectors/syn_s2_g16: 11 cycles, err 1, irq 1, writes 0, reads 0, jobs 0, 0 mismatches -> PASS
+POS tb_head BAD 4 ../vectors/syn_s2_g16: 11 cycles, err 1, irq 1, writes 0, reads 0, jobs 0, 0 mismatches -> PASS
+NEG tb_head ../vectors/syn_s2_g16 FAULT_CTL 4 seed 3 LAT 40-160 SBR 100 K 16 gumbel 1: done 7183 cycles (start 20, rk_ok 19), first_plan 143, last y 7055, last key 7086, first result 7089, CYC_BUSY 7183 CYC_FRONT 124 BEATS 12672 TXN 792 STALL_DRAM 3866 SLICE_IDLE 12106, TOPK cand 104 ins 84 stall 162 cyc 7159, util 44 %, 16 mismatches -> FAIL
+NEG tb_head ../vectors/syn_s2_k64 FAULT_CTL 5 seed 3 LAT 40-160 SBR 100 K 64 gumbel 0: done 9678 cycles (start 10, rk_ok -1), first_plan 133, last y 8915, last key 9146, first result 9203, CYC_BUSY 9678 CYC_FRONT 124 BEATS 12672 TXN 792 STALL_DRAM 3814 SLICE_IDLE 22178, TOPK cand 423 ins 381 stall 1854 cyc 9664, util 32 %, 64 mismatches -> FAIL
+NEG tb_head ../vectors/syn_s2_k64 FAULT_CTL 6 seed 3 LAT 40-160 SBR 100 K 64 gumbel 0: done 8220 cycles (start 10, rk_ok -1), first_plan 133, last y 8216, last key 8221, first result -1, CYC_BUSY 8220 CYC_FRONT 124 BEATS 12672 TXN 792 STALL_DRAM 3814 SLICE_IDLE 16346, TOPK cand 255 ins 223 stall 955 cyc 8211, util 38 %, 65 mismatches -> FAIL
+NEG tb_head ../vectors/syn_s2_k64 FAULT_CTL 8 seed 3 LAT 40-160 SBR 100 K 64 gumbel 0: done 8731 cycles (start 10, rk_ok -1), first_plan 133, last y 8216, last key 8247, first result 8250, CYC_BUSY 8731 CYC_FRONT 124 BEATS 12672 TXN 792 STALL_DRAM 3814 SLICE_IDLE 18390, TOPK cand 255 ins 223 stall 955 cyc 8717, util 36 %, 65 mismatches -> FAIL
+POS tb_soc_head . FAULT_PCPI 0 FAULT_CSR 0 seed 3 LAT 40-160: 79344 cycles, 6 records, 5 descriptors, 0 mismatches -> PASS
+NEG tb_soc_head . FAULT_PCPI 0 FAULT_CSR 1 seed 3 LAT 40-160: 52846 cycles, 3 records, 1 descriptors, 136 mismatches -> FAIL
+NEG tb_soc_head . FAULT_PCPI 0 FAULT_CSR 2 seed 3 LAT 40-160: 33155 cycles, 3 records, 2 descriptors, 132 mismatches -> FAIL
+POS tb_refine vectors/syn_ties FAULT 0 seed 2 PAR 70 PRV 80 LAT 40-160 RLP 1 RLG 0 ZR 60 K 64 gumbel 0: done 1498 cycles (cyc_run 1498), first word 204, last row in 1130, reads 80/80/80/80, pick 100, 0 mismatches -> PASS
+POS tb_refine vectors/syn_g128 FAULT 0 seed 3 PAR 70 PRV 80 LAT 40-160 RLP 10 RLG 0 ZR 100 K 128 gumbel 1: done 2806 cycles (cyc_run 2806), first word 204, last row in 2436, reads 160/160/160/160, pick 3466, 0 mismatches -> PASS
+POS tb_refine vectors/syn_subS FAULT 0 seed 7 PAR 40 PRV 50 LAT 100-400 RLP 1 RLG 0 ZR 100 K 96 gumbel 0: done 3540 cycles (cyc_run 3540), first word 441, last row in 2945, reads 120/120/120/120, pick 29, 0 mismatches -> PASS
+NEG tb_refine vectors/syn_ties FAULT 5 seed 1 PAR 70 PRV 80 LAT 40-160 RLP 1 RLG 0 ZR 100 K 64 gumbel 0: done 1460 cycles (cyc_run 1460), first word 189, last row in 1081, reads 80/80/80/80, pick 3000, 1 mismatches -> FAIL
+NEG tb_refine vectors/syn_g128 FAULT 6 seed 1 PAR 70 PRV 80 LAT 40-160 RLP 1 RLG 0 ZR 100 K 128 gumbel 1: done 2759 cycles (cyc_run 2759), first word 189, last row in 2388, reads 160/160/160/160, pick 3466, 1 mismatches -> FAIL
+NEG tb_refine vectors/syn_subS FAULT 9 seed 1 PAR 70 PRV 80 LAT 40-160 RLP 1 RLG 0 ZR 100 K 96 gumbel 0: done 2102 cycles (cyc_run 2102), first word 189, last row in 1732, reads 120/120/120/120, pick 16, 97 mismatches -> FAIL
+POS tb_head2 vectors/syn_rf_g16 FAULT_CTL 0 seed 3 LAT 40-160 SBR 70 K 16 gumbel 1: done 12316 cycles, last y 11777, engine fin 11779, first tracker word 11812, last tracker word 11910, first refine word 11968, last refine word 12308, token 12311 (pass-2 cycles 497), pick 666, BEATS 34832 TXN 2192, TOPK ins 78, 0 mismatches -> PASS
+POS tb_head2 vectors/syn_rf_k64 FAULT_CTL 0 seed 7 LAT 100-400 SBR 40 K 64 gumbel 0: done 25653 cycles, last y 22628, engine fin 22630, first tracker word 22664, last tracker word 24892, first refine word 23073, last refine word 25645, token 25647 (pass-2 cycles 2982), pick 584, BEATS 37952 TXN 2432, TOPK ins 214, 0 mismatches -> PASS
+POS tb_head2 BAD 12 vectors/syn_rf_g16: 11 cycles, err 1, irq 1, writes 0, reads 0, jobs 0, 0 mismatches -> PASS
+NEG tb_head2 vectors/syn_rf_k64 FAULT_CTL 9 seed 3 LAT 40-160 SBR 100 K 64 gumbel 0: done 13245 cycles, last y 11694, engine fin 11696, first tracker word 11728, last tracker word 13238, first refine word -1, last refine word -1, token 13240 (pass-2 cycles 1511), pick 584, BEATS 37952 TXN 2432, TOPK ins 214, 192 mismatches -> FAIL
+NEG tb_head2 vectors/syn_rf_k64 FAULT_CTL 10 seed 3 LAT 40-160 SBR 100 K 64 gumbel 0: done 13245 cycles, last y 11694, engine fin 11696, first tracker word 11728, last tracker word 12861, first refine word 11912, last refine word 13238, token 13240 (pass-2 cycles 1511), pick 584, BEATS 37952 TXN 2432, TOPK ins 214, 66 mismatches -> FAIL
+NEG tb_head2 vectors/syn_rf_g16 FAULT_CTL 12 seed 3 LAT 40-160 SBR 100 K 16 gumbel 1: done 12226 cycles, last y 11681, engine fin 11683, first tracker word 11715, last tracker word 11803, first refine word 11873, last refine word 12219, token 12221 (pass-2 cycles 505), pick 666, BEATS 34832 TXN 2192, TOPK ins 78, 1 mismatches -> FAIL
+POS tb_fp_equiv seed=36 N=20000 mul_bad=0 add_bad=0 i2f_bad=0 i2g_bad=0 q4_bad=0 | mul_ftz_or_zero=2670 add_cancel_to_zero=993 i2f_zero=2044 PASS
+POS tb_refine vectors/syn_g128 FAULT 0 seed 1 PAR 70 PRV 80 LAT 40-160 RLP 1 RLG 0 ZR 3 K 128 gumbel 1: done 4054 cycles (cyc_run 4054), first word 294, last row in 3298, reads 160/160/160/160, pick 3466, 0 mismatches -> PASS
+NEG tb_refine vectors/syn_g128 FAULT 10 seed 1 PAR 70 PRV 80 LAT 40-160 RLP 1 RLG 0 ZR 3 K 128 gumbel 1: done -1 cycles (cyc_run 0), first word 294, last row in 4197, reads 160/160/160/160, pick 3466, 101 mismatches -> FAIL
+CI part 4 (708 s): 23 positive, 27 negative checks, 0 unexpected
+CI part 2 (317 s): 19 positive, 3 negative checks, 0 unexpected

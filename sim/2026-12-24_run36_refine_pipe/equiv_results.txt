@@ -1,0 +1,2 @@
+tb_fp_equiv seed=1 N=300000 mul_bad=0 add_bad=0 i2f_bad=0 i2g_bad=0 q4_bad=0 | mul_ftz_or_zero=39436 add_cancel_to_zero=14238 i2f_zero=31112 PASS
+tb_fp_equiv seed=2 N=300000 mul_bad=0 add_bad=0 i2f_bad=0 i2g_bad=0 q4_bad=0 | mul_ftz_or_zero=39506 add_cancel_to_zero=14354 i2f_zero=31201 PASS

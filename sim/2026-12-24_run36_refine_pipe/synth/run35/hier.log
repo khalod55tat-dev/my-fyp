@@ -1,0 +1,36 @@
+Warning: Replacing memory \ghd with list of registers. See /home/claude/old35/rtl/bs_gumbel.sv:92
+Warning: Replacing memory \gsd with list of registers. See /home/claude/old35/rtl/bs_gumbel.sv:91
+Warning: Replacing memory \yd with list of registers. See /home/claude/old35/rtl/bs_gumbel.sv:90
+Warning: Replacing memory \td with list of registers. See /home/claude/old35/rtl/bs_gumbel.sv:212
+Warning: Replacing memory \g_sl[3].scf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:301
+Warning: Replacing memory \g_sl[3].pf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:298
+Warning: Replacing memory \g_sl[3].pr with list of registers. See /home/claude/old35/rtl/bs_refine.sv:280
+Warning: Replacing memory \g_sl[3].kq with list of registers. See /home/claude/old35/rtl/bs_refine.sv:249
+Warning: Replacing memory \g_sl[2].scf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:301
+Warning: Replacing memory \g_sl[2].pf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:298
+Warning: Replacing memory \g_sl[2].pr with list of registers. See /home/claude/old35/rtl/bs_refine.sv:280
+Warning: Replacing memory \g_sl[2].kq with list of registers. See /home/claude/old35/rtl/bs_refine.sv:249
+Warning: Replacing memory \g_sl[1].scf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:301
+Warning: Replacing memory \g_sl[1].pf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:298
+Warning: Replacing memory \g_sl[1].pr with list of registers. See /home/claude/old35/rtl/bs_refine.sv:280
+Warning: Replacing memory \g_sl[1].kq with list of registers. See /home/claude/old35/rtl/bs_refine.sv:249
+Warning: Replacing memory \g_sl[0].scf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:301
+Warning: Replacing memory \g_sl[0].pf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:298
+Warning: Replacing memory \g_sl[0].pr with list of registers. See /home/claude/old35/rtl/bs_refine.sv:280
+Warning: Replacing memory \g_sl[0].kq with list of registers. See /home/claude/old35/rtl/bs_refine.sv:249
+Warning: Replacing memory \as8 with list of registers. See /home/claude/old35/rtl/bs_refine.sv:339
+Warning: Replacing memory \ap with list of registers. See /home/claude/old35/rtl/bs_refine.sv:336
+Warning: Replacing memory \gf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:211
+Warning: Replacing memory \rq with list of registers. See /home/claude/old35/rtl/bs_refine.sv:205
+Warning: Replacing memory \rowf with list of registers. See /home/claude/old35/rtl/bs_refine.sv:203
+Warning: Replacing memory \rq_t with list of registers. See /home/claude/old35/rtl/bs_refine.sv:205, /home/claude/old35/rtl/bs_refine.sv:189
+Warning: Replacing memory \rq_h with list of registers. See /home/claude/old35/rtl/bs_refine.sv:189
+Warning: Replacing memory \rq_n with list of registers. See /home/claude/old35/rtl/bs_refine.sv:189
+Warning: Replacing memory \g_dbg.dg with list of registers. See /home/claude/old35/rtl/bs_gumbel.sv:149
+Warning: Replacing memory \g_dbg.di with list of registers. See /home/claude/old35/rtl/bs_gumbel.sv:148
+Warning: Replacing memory \g_dbg.dv with list of registers. See /home/claude/old35/rtl/bs_gumbel.sv:147
+Warning: Resizing cell port $paramod$621ae46a401c457efda83a3f5e146198c8cf082f\bs_gnu_lane.rom.0.0.ADDRARDADDR from 16 bits to 15 bits.
+Warning: Resizing cell port $paramod$621ae46a401c457efda83a3f5e146198c8cf082f\bs_gnu_lane.rom.0.0.DOUTADOUT from 64 bits to 32 bits.
+Warning: Resizing cell port $paramod$621ae46a401c457efda83a3f5e146198c8cf082f\bs_gnu_lane.rom.0.0.DOUTBDOUT from 64 bits to 32 bits.
+Warning: Resizing cell port $paramod$621ae46a401c457efda83a3f5e146198c8cf082f\bs_gnu_lane.rom.0.0.DOUTPADOUTP from 8 bits to 4 bits.
+Warning: Resizing cell port $paramod$621ae46a401c457efda83a3f5e146198c8cf082f\bs_gnu_lane.rom.0.0.DOUTPBDOUTP from 8 bits to 4 bits.

@@ -13,11 +13,14 @@
 // 16 INT8 MACs per beat -> 2 group sums per row) -> stage A (row order: y2 = sum_g s8_g * P_g, one 9 x 22 multiply
 // per cycle) -> stage B (fp32: c = (s_x 2^-4) S_i, z = fp32(y2) c, [t = z 1/T, sc = t + g 2^-11], compare) ->
 // result words {row, z} in list order + token.
-// fp32 operators: RNE, flush-to-zero results (A3 §7.5); behavioural single-cycle functions here (Vivado: replace by
-// pipelined Floating-Point operators in the same mode; stage B has 5 cycles per row, ports deliver a row per >= 16).
+// fp32 operators: RNE, flush-to-zero results (A3 §7.5). Run 36: stage B is a free-running 18-cycle pipeline of
+// registered operators (bs_fp_mul 3, bs_fp_i2f 4, bs_fp_add 7 cycles; module definitions at the end of this file) with an
+// 8-entry result FIFO and credits (no stall enable); the Run-31 single-cycle functions (41 LUT levels) are gone.
 // FAULT (planted, negative controls): 1 slice-2 x word index + 1   2 group 0 closed one beat late   3 i2f truncates
 // 4 fmul truncates   5 ties -> higher row   6 g scaled by 2^-10   7 slice c reads Q chunk 3 - c   8 s8 groups reversed
 // 9 fp16 subnormal S_i flushed to zero (71 % of the real head's S_i are fp16 subnormals: the conversion must be exact)
+// Run 36: 10 stage-B credit check off (result FIFO overruns under result back-pressure)   11 g delay line one cycle short
+// (11 is not observable: stage A holds by2 / bS / bg for >= 9 cycles per row, so a skew < 9 cycles reads the same row)
 module bs_refine #(
   parameter int S     = 4,
   parameter int OUT   = 16,                 // outstanding reads per port (BFM / HP limit)
@@ -67,72 +70,11 @@ module bs_refine #(
   output logic [31:0]      cyc_run          // cycles from start to done (monitor)
 );
   // ======================= fp32 helpers (RNE, FTZ) =======================
-  function automatic logic [31:0] f_mul(input logic [31:0] a, input logic [31:0] b);
-    logic        sg; logic [9:0] e; logic [47:0] p; logic [23:0] m; logic g, st, up; logic [24:0] mr;
-    sg = a[31] ^ b[31];
-    if (a[30:23] == 8'd0 || b[30:23] == 8'd0) f_mul = {sg, 31'd0};
-    else begin
-      p = {1'b1, a[22:0]} * {1'b1, b[22:0]};
-      e = {2'b0, a[30:23]} + {2'b0, b[30:23]} - 10'd127;
-      if (p[47]) begin m = p[47:24]; g = p[23]; st = |p[22:0]; e = e + 10'd1; end
-      else       begin m = p[46:23]; g = p[22]; st = |p[21:0]; end
-      up = (FAULT == 4) ? 1'b0 : (g && (st || m[0]));
-      mr = {1'b0, m} + {24'd0, up};
-      if (mr[24]) begin mr = mr >> 1; e = e + 10'd1; end
-      if (e[9] || e == 10'd0) f_mul = {sg, 31'd0};                     // FTZ (also exponent underflow)
-      else if (e >= 10'd255)  f_mul = {sg, 8'hFF, 23'd0};              // overflow (not expected)
-      else                    f_mul = {sg, e[7:0], mr[22:0]};
-    end
-  endfunction
-  function automatic logic [31:0] f_add(input logic [31:0] a, input logic [31:0] b);
-    logic [31:0] x, y; logic [7:0] d; logic [26:0] mx, my, sh; logic [27:0] s; logic [9:0] e; logic sg; logic up;
-    logic [4:0] lz; logic [26:0] n; integer i; logic f;
-    if (a[30:23] == 8'd0) x = 32'd0; else x = a;
-    if (b[30:23] == 8'd0) y = 32'd0; else y = b;
-    if (y[30:0] > x[30:0]) begin logic [31:0] t; t = x; x = y; y = t; end     // |x| >= |y|
-    if (y[30:0] == 31'd0) f_add = (x[30:0] == 31'd0) ? {x[31] & y[31], 31'd0} : x;
-    else begin
-      d  = x[30:23] - y[30:23];
-      mx = {1'b1, x[22:0], 3'b000}; my = {1'b1, y[22:0], 3'b000};
-      if (d >= 8'd27) sh = 27'd1;                                     // all sticky
-      else begin sh = my >> d; if ((my & ((27'd1 << d) - 27'd1)) != 27'd0) sh[0] = 1'b1; end
-      sg = x[31]; e = {2'b0, x[30:23]};
-      if (x[31] == y[31]) s = {1'b0, mx} + {1'b0, sh};
-      else                s = {1'b0, mx} - {1'b0, sh};
-      if (s == 28'd0) f_add = 32'd0;                                  // exact cancellation -> +0 (RNE)
-      else begin
-        if (s[27]) begin n = s[27:1]; n[0] = s[1] | s[0]; e = e + 10'd1; end
-        else begin
-          lz = 5'd0; f = 1'b0;
-          for (i = 26; i >= 0; i = i - 1) if (!f && s[i]) begin lz = 5'(26 - i); f = 1'b1; end
-          n = s[26:0] << lz; e = e - {5'd0, lz};
-        end
-        up = n[2] && (n[1] || n[0] || n[3]);
-        begin logic [24:0] mr; mr = {1'b0, n[26:3]} + {24'd0, up};
-          if (mr[24]) begin mr = mr >> 1; e = e + 10'd1; end
-          if (e[9] || e == 10'd0) f_add = {sg, 31'd0};
-          else if (e >= 10'd255) f_add = {sg, 8'hFF, 23'd0};
-          else f_add = {sg, e[7:0], mr[22:0]};
-        end
-      end
-    end
-  endfunction
-  // signed 40-b integer -> fp32 RNE; ex = extra exponent offset (added, may be negative: exact 2^ex scaling)
-  function automatic logic [31:0] f_i2f(input logic signed [39:0] v, input integer ex);
-    logic sg; logic [39:0] m; integer p, i; logic f; logic [63:0] w; logic [23:0] mt; logic g, st, up; logic [24:0] mr; integer e;
-    sg = v[39]; m = sg ? (~v + 40'd1) : v;
-    if (m == 40'd0) f_i2f = 32'd0;
-    else begin
-      p = 0; f = 1'b0;
-      for (i = 39; i >= 0; i = i - 1) if (!f && m[i]) begin p = i; f = 1'b1; end
-      w = {24'd0, m} << (63 - p);                                    // leading one at bit 63
-      mt = w[63:40]; g = w[39]; st = |w[38:0];
-      up = (FAULT == 3) ? 1'b0 : (g && (st || mt[0]));
-      mr = {1'b0, mt} + {24'd0, up}; e = p + 127 + ex;
-      if (mr[24]) begin mr = mr >> 1; e = e + 1; end
-      if (e <= 0) f_i2f = {sg, 31'd0};
-      else        f_i2f = {sg, 8'(e), mr[22:0]};
-    end
+  // Run 36: f_mul / f_add / f_i2f (single-cycle, 41 LUT levels in stage B) replaced by the pipelined operators
+  // bs_fp_mul / bs_fp_add / bs_fp_i2f below (bit-exact; the old functions are kept as the reference in
+  // sim/2026-12-24_run36_refine_pipe/sv/fp_ref_funcs.svh). s_x * 2^-4 is an exact exponent subtraction (f_q4).
+  function automatic logic [31:0] f_q4(input logic [31:0] a);    // = f_mul(a, 2^-4) for every a (FTZ, RNE)
+    f_q4 = (a[30:23] <= 8'd4) ? {a[31], 31'd0} : {a[31], a[30:23] - 8'd4, a[22:0]};
   endfunction
   function automatic logic [31:0] f_h2f(input logic [15:0] h);    // fp16 -> fp32 (exact)
     logic [19:0] w; integer p, i; logic f;
@@ -191,7 +133,7 @@ module bs_refine #(
       done <= 1'b0;
       if (start && !busy) begin
         run <= 1'b1; busy <= 1'b1; n_in <= '0; n_out <= '0; inflight <= '0; cyc <= 32'd1;
-        sxq <= f_mul(sx, 32'h3D80_0000);                               // s_x * 2^-4 (one rounding, as the golden)
+        sxq <= f_q4(sx);                                               // s_x * 2^-4 (= the golden's one rounding: exact)
         rowf_h <= '0; rowf_t <= '0; rowf_n <= '0; gf_h <= '0; gf_t <= '0; gf_n <= '0;
       end else if (run) begin
         cyc <= cyc + 32'd1;
@@ -347,39 +289,223 @@ module bs_refine #(
     end
   end
 
-  // ======================= stage B: fp32 final scale, Gumbel score, pick =======================
-  logic [2:0]  bst;                          // 0 idle, 1 c / a, 2 z, 3 t, 4 sc, 5 emit
-  logic [31:0] fa, fc, fz, ft, fsc, fg;
-  logic [17:0] row_b;
+  // ======================= stage B: fp32 final scale, Gumbel score, pick (Run 36: pipelined) =======================
+  // Free-running pipeline (no stall enable): a row enters at b_take (t0) only if the output FIFO has a credit for it.
+  //   t0+1  hS = fp16 -> fp32 (S_i)                          t0+4  fa = fp32(y2), fc = sxq * hS, fg = fp32(g) 2^-11
+  //   t0+7  fz = fa * fc                                     t0+10 ft = fz * 1/T
+  //   t0+17 fs = ft + fg (Gumbel) or fz (greedy)             t0+18 key / compare / pick, result word -> FIFO
+  localparam int BQ = 8;                     // output FIFO entries = credits (rows in stage B + words not yet taken)
+  logic [3:0]  bcred;                        // rows in stage B + FIFO entries
+  assign b_take = ab_full && ((FAULT == 10) || (bcred < 4'(BQ)));   // FAULT 10: credit check off
+  logic [31:0] hS, fa, fc, fz, ft, fg, fs_add;
+  logic [31:0] fg_d [0:5];                   // fg t0+4 -> t0+10
+  logic [31:0] fz_d [0:9];                   // fz t0+7 -> t0+17
+  logic [17:0] row_d [0:16];                 // brow t0 -> t0+17
+  logic [16:0] vb;                           // valid t0 -> t0+17
+  always_ff @(posedge clk) begin
+    hS <= f_h2f(bS);
+    fg_d[0] <= fg; for (int i = 1; i < 6; i++) fg_d[i] <= fg_d[i-1];
+    fz_d[0] <= fz; for (int i = 1; i < 10; i++) fz_d[i] <= fz_d[i-1];
+    row_d[0] <= brow; for (int i = 1; i < 17; i++) row_d[i] <= row_d[i-1];
+  end
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) vb <= '0; else vb <= {vb[15:0], b_take};
+  end
+  bs_fp_i2f #(.EX(0), .FAULT(FAULT))                         u_ia (.clk, .v(40'(by2)),          .y(fa));
+  bs_fp_i2f #(.EX((FAULT == 6) ? -10 : -11), .FAULT(FAULT)) u_ig (.clk, .v(40'($signed(bg))),  .y(fg));
+  bs_fp_mul #(.FAULT(FAULT)) u_mc (.clk, .a(sxq), .b(hS),   .y(fc));
+  bs_fp_mul #(.FAULT(FAULT)) u_mz (.clk, .a(fa),  .b(fc),   .y(fz));
+  bs_fp_mul #(.FAULT(FAULT)) u_mt (.clk, .a(fz),  .b(invt), .y(ft));
+  bs_fp_add                  u_ad (.clk, .a(ft),  .b((FAULT == 11) ? fg_d[4] : fg_d[5]), .y(fs_add));  // FAULT 11: g one cycle early
+  // key stage (t0+17 -> t0+18)
+  logic        k_v; logic [32:0] k_key; logic [31:0] k_sc, k_z; logic [17:0] k_row;
+  wire  [31:0] fs = gumbel_en ? fs_add : fz_d[9];
+  always_ff @(posedge clk) begin k_key <= f_key(fs); k_sc <= fs; k_z <= fz_d[9]; k_row <= row_d[16]; end
+  always_ff @(posedge clk or negedge rst_n) begin if (!rst_n) k_v <= 1'b0; else k_v <= vb[16]; end
+  // compare / pick (t0+18) and the output FIFO
   logic        have;                         // a best row exists
   logic [32:0] bkey;
-  assign b_take = (bst == 3'd0) && ab_full;
-  assign z_valid = (bst == 3'd5);
-  assign z_word  = {14'd0, row_b, fz};
+  logic [49:0] zf [0:BQ-1]; logic [2:0] zf_h, zf_t; logic [3:0] zf_n;
+  assign z_valid = (zf_n != 4'd0);
+  assign z_word  = {14'd0, zf[zf_h]};
   assign b_fin   = z_valid && z_ready;
-  wire  [32:0] nkey = f_key(fsc);
-  wire         better = !have || (nkey > bkey) || (nkey == bkey && ((FAULT == 5) ? (row_b > tok_row) : (row_b < tok_row)));
+  wire         better = !have || (k_key > bkey) || (k_key == bkey && ((FAULT == 5) ? (k_row > tok_row) : (k_row < tok_row)));
+  always_ff @(posedge clk) if (k_v) zf[zf_t] <= {k_row, k_z};
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin bst <= '0; have <= 1'b0; tok_row <= '0; best_sc <= '0; best_z <= '0; bkey <= '0; err <= 1'b0; end
+    if (!rst_n) begin have <= 1'b0; tok_row <= '0; best_sc <= '0; best_z <= '0; bkey <= '0; err <= 1'b0;
+                      bcred <= '0; zf_h <= '0; zf_t <= '0; zf_n <= '0; end
     else begin
       if (start && !busy) begin have <= 1'b0; err <= 1'b0; end
       if (|err_v) err <= 1'b1;
-      case (bst)
-        3'd0: if (b_take) begin
-                fa <= f_i2f(40'(by2), 0); fc <= f_mul(sxq, f_h2f(bS)); row_b <= brow;
-                fg <= f_i2f(40'($signed(bg)), (FAULT == 6) ? -10 : -11);
-                bst <= 3'd1;
-              end
-        3'd1: begin fz <= f_mul(fa, fc); bst <= 3'd2; end
-        3'd2: begin ft <= f_mul(fz, invt); bst <= gumbel_en ? 3'd3 : 3'd4; if (!gumbel_en) fsc <= fz; end
-        3'd3: begin fsc <= f_add(ft, fg); bst <= 3'd4; end
-        3'd4: begin
-                if (better) begin have <= 1'b1; bkey <= nkey; tok_row <= row_b; best_sc <= fsc; best_z <= fz; end
-                bst <= 3'd5;
-              end
-        3'd5: if (z_ready) bst <= 3'd0;
-        default: bst <= 3'd0;
-      endcase
+      if (k_v && better) begin have <= 1'b1; bkey <= k_key; tok_row <= k_row; best_sc <= k_sc; best_z <= k_z; end
+      if (k_v) zf_t <= zf_t + 3'd1;
+      if (b_fin) zf_h <= zf_h + 3'd1;
+      zf_n  <= zf_n  + {3'd0, k_v}    - {3'd0, b_fin};
+      bcred <= bcred + {3'd0, b_take} - {3'd0, b_fin};
     end
+  end
+endmodule
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Run 36: pipelined fp32 operators of the A3 §7.5 mode (RNE, flush-to-zero inputs and results, no FMA) for the
+// bs_refine stage B. Free-running (no clock enable, no reset): the caller tracks validity with its own shift register.
+// Bit-exact with the Run-31 single-cycle functions f_mul / f_i2f / f_add (sim/2026-12-24_run36_refine_pipe/sv/tb_fp_equiv.sv).
+//   bs_fp_mul  latency 3: M1 product (DSP) + exponent sum | M2 normalise select, guard / sticky | M3 round, FTZ, pack
+//   bs_fp_i2f  latency 4: I1 |v| | I2 leading-zero count | I3 normalise shift, guard / sticky | I4 round, pack
+//   bs_fp_add  latency 7: A1 FTZ + magnitude swap | A2 exponent difference | A3 align + sticky | A4 add / sub |
+//                         A5 leading-zero count | A6 normalise shift | A7 round, pack
+// ---------------------------------------------------------------------------------------------------------------------
+module bs_fp_mul #(parameter int FAULT = 0) (     // FAULT 4: no rounding increment (truncate)
+  input  logic        clk,
+  input  logic [31:0] a, b,
+  output logic [31:0] y
+);
+  logic        s1, z1; logic [9:0] e1; logic [47:0] p1;
+  logic        s2, z2, u2; logic [9:0] e2; logic [23:0] m2;
+  always_ff @(posedge clk) begin
+    // M1
+    s1 <= a[31] ^ b[31];
+    z1 <= (a[30:23] == 8'd0) || (b[30:23] == 8'd0);
+    e1 <= {2'b0, a[30:23]} + {2'b0, b[30:23]} - 10'd127;
+    p1 <= {1'b1, a[22:0]} * {1'b1, b[22:0]};
+    // M2
+    s2 <= s1; z2 <= z1;
+    if (p1[47]) begin m2 <= p1[47:24]; e2 <= e1 + 10'd1; u2 <= (FAULT == 4) ? 1'b0 : (p1[23] && ((|p1[22:0]) || p1[24])); end
+    else        begin m2 <= p1[46:23]; e2 <= e1;         u2 <= (FAULT == 4) ? 1'b0 : (p1[22] && ((|p1[21:0]) || p1[23])); end
+  end
+  // M3
+  logic [24:0] mr; logic [9:0] e3; logic [22:0] f3;
+  always_comb begin
+    mr = {1'b0, m2} + {24'd0, u2};
+    e3 = e2 + {9'd0, mr[24]};
+    f3 = mr[24] ? mr[23:1] : mr[22:0];
+  end
+  always_ff @(posedge clk) begin
+    if (z2 || e3[9] || e3 == 10'd0) y <= {s2, 31'd0};
+    else if (e3 >= 10'd255)        y <= {s2, 8'hFF, 23'd0};
+    else                           y <= {s2, e3[7:0], f3};
+  end
+endmodule
+
+module bs_fp_i2f #(parameter int EX = 0, parameter int FAULT = 0) (   // y = fp32(v * 2^EX); FAULT 3: truncate
+  input  logic               clk,
+  input  logic signed [39:0] v,
+  output logic [31:0]        y
+);
+  logic        s1; logic [39:0] m1;
+  logic        s2, n2; logic [39:0] m2; logic [5:0] lz2;
+  logic        s3, n3, g3, t3; logic [23:0] t3m; logic signed [10:0] e3;
+  // leading-zero count as a flat one-hot encoder (a priority loop maps to a 40-deep mux chain, cf. Run 19)
+  logic [5:0]  lz; logic [39:0] oh;
+  always_comb begin
+    for (int i = 0; i < 40; i++) oh[i] = m1[i] && !(|(m1 & ({40{1'b1}} << (i + 1))));
+    for (int k = 0; k < 6; k++) begin
+      lz[k] = 1'b0;
+      for (int i = 0; i < 40; i++) if (((39 - i) >> k) & 1) lz[k] = lz[k] | oh[i];
+    end
+  end
+  always_ff @(posedge clk) begin
+    // I1
+    s1 <= v[39]; m1 <= v[39] ? (~v + 40'd1) : v;
+    // I2
+    s2 <= s1; n2 <= |m1; m2 <= m1; lz2 <= lz;
+  end
+  logic [39:0] sh;
+  always_comb sh = m2 << lz2;                                          // leading one at bit 39
+  always_ff @(posedge clk) begin
+    // I3
+    s3 <= s2; n3 <= n2;
+    t3m <= sh[39:16]; g3 <= sh[15]; t3 <= |sh[14:0];
+    e3 <= 11'sd166 + 11'(EX) - $signed({5'd0, lz2});                   // p + 127 + EX, p = 39 - lz
+  end
+  // I4
+  logic up; logic [24:0] mr; logic signed [11:0] e4;
+  always_comb begin
+    up = (FAULT == 3) ? 1'b0 : (g3 && (t3 || t3m[0]));
+    mr = {1'b0, t3m} + {24'd0, up};
+    e4 = 12'(e3) + {11'd0, mr[24]};
+  end
+  always_ff @(posedge clk) begin
+    if (!n3)            y <= 32'd0;
+    else if (e4 <= 0)   y <= {s3, 31'd0};
+    else                y <= {s3, e4[7:0], mr[24] ? mr[23:1] : mr[22:0]};
+  end
+endmodule
+
+module bs_fp_add (
+  input  logic        clk,
+  input  logic [31:0] a, b,
+  output logic [31:0] y
+);
+  // A1: flush denormal inputs, |x| >= |y|
+  logic [31:0] x1, y1, ax, by;
+  always_comb begin
+    ax = (a[30:23] == 8'd0) ? 32'd0 : a;
+    by = (b[30:23] == 8'd0) ? 32'd0 : b;
+  end
+  always_ff @(posedge clk) begin
+    if (by[30:0] > ax[30:0]) begin x1 <= by; y1 <= ax; end else begin x1 <= ax; y1 <= by; end
+  end
+  // A2: special case (y = 0), exponent difference
+  logic        sp2, sg2, sb2; logic [31:0] spv2; logic [7:0] d2; logic [22:0] fx2, fy2; logic [7:0] ex2;
+  always_ff @(posedge clk) begin
+    sp2  <= (y1[30:0] == 31'd0);
+    spv2 <= (x1[30:0] == 31'd0) ? {x1[31] & y1[31], 31'd0} : x1;
+    d2   <= x1[30:23] - y1[30:23];
+    sg2  <= x1[31]; sb2 <= (x1[31] != y1[31]);
+    fx2  <= x1[22:0]; fy2 <= y1[22:0]; ex2 <= x1[30:23];
+  end
+  // A3: align the smaller operand (sticky in bit 0)
+  logic [26:0] my, sh;
+  always_comb begin
+    my = {1'b1, fy2, 3'b000};
+    if (d2 >= 8'd27) sh = 27'd1;
+    else begin sh = my >> d2; if ((my & ((27'd1 << d2) - 27'd1)) != 27'd0) sh[0] = 1'b1; end
+  end
+  logic        sp3, sg3, sb3; logic [31:0] spv3; logic [26:0] mx3, sh3; logic [7:0] ex3;
+  always_ff @(posedge clk) begin
+    sp3 <= sp2; spv3 <= spv2; sg3 <= sg2; sb3 <= sb2; ex3 <= ex2;
+    mx3 <= {1'b1, fx2, 3'b000}; sh3 <= sh;
+  end
+  // A4: add / subtract
+  logic        sp4, sg4; logic [31:0] spv4; logic [27:0] s4; logic [7:0] ex4;
+  always_ff @(posedge clk) begin
+    sp4 <= sp3; spv4 <= spv3; sg4 <= sg3; ex4 <= ex3;
+    s4 <= sb3 ? ({1'b0, mx3} - {1'b0, sh3}) : ({1'b0, mx3} + {1'b0, sh3});
+  end
+  // A5: leading-zero count (or the carry-out case)
+  logic [4:0] lz; logic [26:0] oh;
+  always_comb begin
+    for (int i = 0; i < 27; i++) oh[i] = s4[i] && !(|(s4[26:0] & ({27{1'b1}} << (i + 1))));
+    for (int k = 0; k < 5; k++) begin
+      lz[k] = 1'b0;
+      for (int i = 0; i < 27; i++) if (((26 - i) >> k) & 1) lz[k] = lz[k] | oh[i];
+    end
+  end
+  logic        sp5, sg5, c5, z5; logic [31:0] spv5; logic [27:0] s5; logic [4:0] lz5; logic [7:0] ex5;
+  always_ff @(posedge clk) begin
+    sp5 <= sp4; spv5 <= spv4; sg5 <= sg4; ex5 <= ex4; s5 <= s4;
+    c5 <= s4[27]; z5 <= (s4 == 28'd0); lz5 <= lz;
+  end
+  // A6: normalise
+  logic        sp6, sg6, z6; logic [31:0] spv6; logic [26:0] n6; logic [9:0] e6;
+  always_ff @(posedge clk) begin
+    sp6 <= sp5; spv6 <= spv5; sg6 <= sg5; z6 <= z5;
+    if (c5) begin n6 <= {s5[27:2], s5[1] | s5[0]}; e6 <= {2'b0, ex5} + 10'd1; end
+    else    begin n6 <= s5[26:0] << lz5;           e6 <= {2'b0, ex5} - {5'd0, lz5}; end
+  end
+  // A7: round to nearest even, FTZ, pack
+  logic up; logic [24:0] mr; logic [9:0] e7;
+  always_comb begin
+    up = n6[2] && (n6[1] || n6[0] || n6[3]);
+    mr = {1'b0, n6[26:3]} + {24'd0, up};
+    e7 = e6 + {9'd0, mr[24]};
+  end
+  always_ff @(posedge clk) begin
+    if (sp6)                         y <= spv6;
+    else if (z6)                     y <= 32'd0;
+    else if (e7[9] || e7 == 10'd0)   y <= {sg6, 31'd0};
+    else if (e7 >= 10'd255)          y <= {sg6, 8'hFF, 23'd0};
+    else                             y <= {sg6, e7[7:0], mr[24] ? mr[23:1] : mr[22:0]};
   end
 endmodule

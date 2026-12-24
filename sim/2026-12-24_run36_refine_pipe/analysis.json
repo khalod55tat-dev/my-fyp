@@ -1,0 +1,343 @@
+{
+ "by_group": {
+  "refine_syn_perf": {
+   "n": 49,
+   "pass_new": 49,
+   "pass_old": 49,
+   "fail_new": 0,
+   "fail_old": 0,
+   "min": 14,
+   "max": 15,
+   "mean": 14.65,
+   "same_sign": [
+    49,
+    0,
+    0
+   ]
+  },
+  "refine_stress": {
+   "n": 22,
+   "pass_new": 22,
+   "pass_old": 22,
+   "fail_new": 0,
+   "fail_old": 0,
+   "min": 10,
+   "max": 21,
+   "mean": 14.91,
+   "same_sign": [
+    22,
+    0,
+    0
+   ]
+  },
+  "refine_rerr": {
+   "n": 2,
+   "pass_new": 2,
+   "pass_old": 2,
+   "fail_new": 0,
+   "fail_old": 0,
+   "min": null,
+   "max": null,
+   "mean": null,
+   "same_sign": null
+  },
+  "refine_faults": {
+   "n": 36,
+   "pass_new": 9,
+   "pass_old": 9,
+   "fail_new": 27,
+   "fail_old": 27,
+   "min": null,
+   "max": null,
+   "mean": null,
+   "same_sign": null
+  },
+  "tb_head2": {
+   "n": 20,
+   "pass_new": 20,
+   "pass_old": 20,
+   "fail_new": 0,
+   "fail_old": 0,
+   "min": 11,
+   "max": 15,
+   "mean": 13.8,
+   "same_sign": [
+    20,
+    0,
+    0
+   ]
+  }
+ },
+ "n_new": 129,
+ "n_old": 129,
+ "real": [
+  {
+   "case": "real_en_p37_S2_K512",
+   "verdict": "PASS",
+   "cycles": 798721,
+   "pick": 311,
+   "pass2": 10610,
+   "run35_cycles": 798706,
+   "delta_vs_run35": 15
+  },
+  {
+   "case": "real_en_p37_S2G_K128_T0.7",
+   "verdict": "PASS",
+   "cycles": 790713,
+   "pick": 311,
+   "pass2": 2763,
+   "run35_cycles": 790699,
+   "delta_vs_run35": 14
+  }
+ ],
+ "faults": [
+  {
+   "line": "tb_refine vectors/syn_k512 FAULT 0 seed 1 PAR 70 PRV 80 LAT ",
+   "fault": 0,
+   "case": "vectors/syn_k512",
+   "verdict": "PASS",
+   "zr3": true
+  },
+  {
+   "line": "tb_refine vectors/syn_g128 FAULT 0 seed 1 PAR 70 PRV 80 LAT ",
+   "fault": 0,
+   "case": "vectors/syn_g128",
+   "verdict": "PASS",
+   "zr3": true
+  },
+  {
+   "line": "tb_refine vectors/syn_k64 FAULT 0 seed 1 PAR 70 PRV 80 LAT 4",
+   "fault": 0,
+   "case": "vectors/syn_k64",
+   "verdict": "PASS",
+   "zr3": true
+  },
+  {
+   "line": "tb_refine vectors/syn_k512 FAULT 10 seed 1 PAR 70 PRV 80 LAT",
+   "fault": 10,
+   "case": "vectors/syn_k512",
+   "verdict": "FAIL",
+   "zr3": true
+  },
+  {
+   "line": "tb_refine vectors/syn_g128 FAULT 10 seed 1 PAR 70 PRV 80 LAT",
+   "fault": 10,
+   "case": "vectors/syn_g128",
+   "verdict": "FAIL",
+   "zr3": true
+  },
+  {
+   "line": "tb_refine vectors/syn_k64 FAULT 10 seed 1 PAR 70 PRV 80 LAT ",
+   "fault": 10,
+   "case": "vectors/syn_k64",
+   "verdict": "FAIL",
+   "zr3": true
+  },
+  {
+   "line": "tb_refine vectors/syn_g128 FAULT 0 seed 1 PAR 70 PRV 80 LAT ",
+   "fault": 0,
+   "case": "vectors/syn_g128",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g128 FAULT 0 seed 7 PAR 40 PRV 50 LAT ",
+   "fault": 0,
+   "case": "vectors/syn_g128",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g512 FAULT 0 seed 1 PAR 70 PRV 80 LAT ",
+   "fault": 0,
+   "case": "vectors/syn_g512",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g512 FAULT 0 seed 7 PAR 40 PRV 50 LAT ",
+   "fault": 0,
+   "case": "vectors/syn_g512",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g7 FAULT 0 seed 1 PAR 70 PRV 80 LAT 40",
+   "fault": 0,
+   "case": "vectors/syn_g7",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g7 FAULT 0 seed 7 PAR 40 PRV 50 LAT 10",
+   "fault": 0,
+   "case": "vectors/syn_g7",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g128 FAULT 11 seed 1 PAR 70 PRV 80 LAT",
+   "fault": 11,
+   "case": "vectors/syn_g128",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g128 FAULT 11 seed 7 PAR 40 PRV 50 LAT",
+   "fault": 11,
+   "case": "vectors/syn_g128",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g512 FAULT 11 seed 1 PAR 70 PRV 80 LAT",
+   "fault": 11,
+   "case": "vectors/syn_g512",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g512 FAULT 11 seed 7 PAR 40 PRV 50 LAT",
+   "fault": 11,
+   "case": "vectors/syn_g512",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g7 FAULT 11 seed 1 PAR 70 PRV 80 LAT 4",
+   "fault": 11,
+   "case": "vectors/syn_g7",
+   "verdict": "PASS",
+   "zr3": false
+  },
+  {
+   "line": "tb_refine vectors/syn_g7 FAULT 11 seed 7 PAR 40 PRV 50 LAT 1",
+   "fault": 11,
+   "case": "vectors/syn_g7",
+   "verdict": "PASS",
+   "zr3": false
+  }
+ ],
+ "equiv": [
+  "tb_fp_equiv seed=1 N=300000 mul_bad=0 add_bad=0 i2f_bad=0 i2g_bad=0 q4_bad=0 | mul_ftz_or_zero=39436 add_cancel_to_zero=14238 i2f_zero=31112 PASS",
+  "tb_fp_equiv seed=2 N=300000 mul_bad=0 add_bad=0 i2f_bad=0 i2g_bad=0 q4_bad=0 | mul_ftz_or_zero=39506 add_cancel_to_zero=14354 i2f_zero=31201 PASS"
+ ],
+ "equiv_vectors": 600000,
+ "synth": {
+  "run35": {
+   "bs_refine": {
+    "levels": 41,
+    "LUT": 7776,
+    "FF": 7689,
+    "DSP48E2": 71,
+    "RAMB36E2": 1,
+    "RAM32M16": 40,
+    "SRL16E": 17,
+    "CARRY4": 466
+   }
+  },
+  "run36": {
+   "bs_fp_mul": {
+    "levels": 19,
+    "LUT": 134,
+    "FF": 126,
+    "DSP48E2": 2,
+    "RAMB36E2": 0,
+    "RAM32M16": 0,
+    "SRL16E": 1,
+    "CARRY4": 24
+   },
+   "bs_fp_i2f": {
+    "levels": 8,
+    "LUT": 314,
+    "FF": 154,
+    "DSP48E2": 0,
+    "RAMB36E2": 0,
+    "RAM32M16": 0,
+    "SRL16E": 1,
+    "CARRY4": 22
+   },
+   "bs_fp_add": {
+    "levels": 11,
+    "LUT": 636,
+    "FF": 333,
+    "DSP48E2": 0,
+    "RAMB36E2": 0,
+    "RAM32M16": 0,
+    "SRL16E": 42,
+    "CARRY4": 42
+   },
+   "bs_fp_mul(no-product)": {
+    "levels": 8,
+    "LUT": 103,
+    "FF": 126,
+    "DSP48E2": 0,
+    "RAMB36E2": 0,
+    "RAM32M16": 0,
+    "SRL16E": 1,
+    "CARRY4": 16
+   },
+   "bs_refine": {
+    "levels": 20,
+    "LUT": 10140,
+    "FF": 8643,
+    "DSP48E2": 71,
+    "RAMB36E2": 1,
+    "RAM32M16": 44,
+    "SRL16E": 128,
+    "CARRY4": 463
+   }
+  }
+ },
+ "deltas_syn_perf": [
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14
+ ]
+}

@@ -1,0 +1,8 @@
+[
+ ["diagrams/daily/R36_1_Refine_StageB_Pipeline_F6.png",
+  "Figure R36.1 (format F6, CPU-microarchitecture, pastel regions). Run 36: stage B of bs_refine (LM-head pass 2: fp32 final scale, Gumbel score, pick) before (pink: FSM with one single-cycle behavioural fp32 function per state, 41 LUT levels [est]) and after (yellow: free-running 18-cycle pipeline of registered operators with the t0 + k schedule, delay lines, 8-entry result FIFO with credits); blue = results. Embedded: R36.2 and R36.3."],
+ ["sim/2026-12-24_run36_refine_pipe/R36_2_refine_pipe_results.png",
+  "Figure R36.2 (chart). (a) The same 91 positive runs on the Run-35 and Run-36 RTL: cycle change vs run length, all bit-exact on both; dashed = the 13-cycle extra stage-B latency [sim]. (b) Real Qwen3-0.6B head ('en' p37), greedy K 512 and Gumbel K 128 T 0.7, Run-35 vs Run-36 RTL [sim, real weights]. (c) Planted faults F1–F11 on the Run-36 RTL per case (ZR3 = result ready 3 %); F11 is not observable by design [sim]."],
+ ["sim/2026-12-24_run36_refine_pipe/R36_3_refine_pipe_synth.png",
+  "Figure R36.3 (chart). (a) Stage-B schedule of one row after b_take (t0) on the Run-36 RTL, with the Run-35 FSM for comparison. (b) Longest path in LUT6 levels: bs_refine Run 35 / Run 36 and the three operators alone (multiply without its DSP product). (c) bs_refine resources, Run 36 / Run 35 ratio with absolute values [est, Yosys 0.33, not Vivado]."]
+]

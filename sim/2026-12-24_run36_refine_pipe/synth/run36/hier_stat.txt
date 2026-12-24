@@ -1,0 +1,204 @@
+
+11. Printing statistics.
+
+=== $paramod$82271a9eb1ded0045a92d46b0bcf448919bcdbd3\bs_gnu_lane ===
+
+   Number of wires:               1109
+   Number of wire bits:           5202
+   Number of public wires:          32
+   Number of public wire bits:    1732
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               2655
+     CARRY4                        112
+     DSP48E2                         1
+     FDRE                          962
+     FDSE                            5
+     INV                             6
+     LUT1                            1
+     LUT2                         1096
+     LUT3                          181
+     LUT4                            8
+     LUT5                           96
+     LUT6                           48
+     MUXF7                          26
+     MUXF8                          12
+     MUXF9                           4
+     RAMB36E2                        1
+     SRL16E                         60
+     SRLC32E                        36
+
+=== $paramod$e13c8455596156da1818e197f633f5bad5be5757\bs_fp_i2f ===
+
+   Number of wires:                264
+   Number of wire bits:           1244
+   Number of public wires:          19
+   Number of public wire bits:     323
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                616
+     CARRY4                         22
+     FDRE                          154
+     INV                            45
+     LUT1                            1
+     LUT2                           42
+     LUT3                          144
+     LUT4                           25
+     LUT5                           28
+     LUT6                           74
+     MUXF7                          53
+     MUXF8                          19
+     MUXF9                           8
+     SRL16E                          1
+
+=== $paramod$fcf21d375f62839846e875f0c49e2aab29fd27e5\bs_fp_i2f ===
+
+   Number of wires:                263
+   Number of wire bits:           1227
+   Number of public wires:          19
+   Number of public wire bits:     323
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                615
+     CARRY4                         22
+     FDRE                          154
+     INV                            44
+     LUT1                            1
+     LUT2                           42
+     LUT3                          144
+     LUT4                           25
+     LUT5                           28
+     LUT6                           74
+     MUXF7                          53
+     MUXF8                          19
+     MUXF9                           8
+     SRL16E                          1
+
+=== $paramod\bs_fp_mul\FAULT=s32'00000000000000000000000000000000 ===
+
+   Number of wires:                 71
+   Number of wire bits:            985
+   Number of public wires:          14
+   Number of public wire bits:     250
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                298
+     CARRY4                         24
+     DSP48E2                         2
+     FDRE                          125
+     FDSE                            1
+     INV                             1
+     LUT2                           51
+     LUT3                           64
+     LUT4                            4
+     LUT5                            9
+     LUT6                            6
+     MUXF7                           7
+     MUXF8                           3
+     SRL16E                          1
+
+=== bs_fp_add ===
+
+   Number of wires:                507
+   Number of wire bits:           2442
+   Number of public wires:          32
+   Number of public wire bits:     539
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1264
+     CARRY4                         42
+     FDRE                          332
+     FDSE                            1
+     INV                            45
+     LUT1                            6
+     LUT2                          143
+     LUT3                          137
+     LUT4                           53
+     LUT5                          121
+     LUT6                          175
+     MUXF7                         112
+     MUXF8                          47
+     MUXF9                           8
+     SRL16E                         42
+
+=== bs_refine ===
+
+   Number of wires:              10270
+   Number of wire bits:          31421
+   Number of public wires:         528
+   Number of public wire bits:    9038
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              20449
+     $paramod$82271a9eb1ded0045a92d46b0bcf448919bcdbd3\bs_gnu_lane      1
+     $paramod$e13c8455596156da1818e197f633f5bad5be5757\bs_fp_i2f      1
+     $paramod$fcf21d375f62839846e875f0c49e2aab29fd27e5\bs_fp_i2f      1
+     $paramod\bs_fp_mul\FAULT=s32'00000000000000000000000000000000      3
+     BUFG                            1
+     CARRY4                        206
+     DSP48E2                        65
+     FDCE                          606
+     FDRE                         6234
+     IBUF                         1196
+     INV                           712
+     LUT1                            4
+     LUT2                          764
+     LUT3                          558
+     LUT4                          142
+     LUT5                          326
+     LUT6                         5663
+     MUXF7                        2041
+     MUXF8                         986
+     MUXF9                         477
+     OBUF                          335
+     RAM32M16                       44
+     SRL16E                         64
+     SRLC32E                        18
+     bs_fp_add                       1
+
+=== design hierarchy ===
+
+   bs_refine                         1
+     $paramod$82271a9eb1ded0045a92d46b0bcf448919bcdbd3\bs_gnu_lane      1
+     $paramod$e13c8455596156da1818e197f633f5bad5be5757\bs_fp_i2f      1
+     $paramod$fcf21d375f62839846e875f0c49e2aab29fd27e5\bs_fp_i2f      1
+     $paramod\bs_fp_mul\FAULT=s32'00000000000000000000000000000000      3
+     bs_fp_add                       1
+
+   Number of wires:              12626
+   Number of wire bits:          44491
+   Number of public wires:         672
+   Number of public wire bits:   12705
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              26486
+     BUFG                            1
+     CARRY4                        476
+     DSP48E2                        72
+     FDCE                          606
+     FDRE                         8211
+     FDSE                            9
+     IBUF                         1196
+     INV                           855
+     LUT1                           13
+     LUT2                         2240
+     LUT3                         1356
+     LUT4                          265
+     LUT5                          626
+     LUT6                         6052
+     MUXF7                        2306
+     MUXF8                        1092
+     MUXF9                         505
+     OBUF                          335
+     RAM32M16                       44
+     RAMB36E2                        1
+     SRL16E                        171
+     SRLC32E                        54
+

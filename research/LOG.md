@@ -1,5 +1,42 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 36 · 2026-12-24 · AM · bs_refine timing: LM-head pass-2 stage B as a pipeline of fp32 operators
+
+**Model** (simulated: Icarus Verilog 12, Run-12 randomised AXI BFM; the same 129 runs on the Run-36 RTL and on a `git worktree` of 253b1d9 (Run-35 RTL): tb_refine (Run 31) syn 33, stress 22, perf 16, SLVERR 2, faults F1–F9 × 4 cases, tb_head2 (Run 32) 4 synthetic heads × 5 BFM settings; equivalence tb of the new operators vs the Run-31 functions (600 000 random operand sets); real = Qwen3-0.6B tied head ('en' p37, Run-16 uniform-S planes for the S2.0 screen, per-row-S INT8 copy, FP-model hidden state; `work/run32` regenerated, same picks) through tb_head2 on the new RTL; estimated: Yosys 0.33 (synth_xilinx xcup, ltp depth), not Vivado; measured: local CI wall time)
+- Decision (unattended): the Run-35 next item (bs_refine timing, review finding 2) as the main item; DSP packing left for later; not a Saturday, so no digest (Week 3–4 digest Sat 26 Dec PM).
+
+**Key numbers**
+- Equivalence [sim]: bs_fp_mul / bs_fp_add / bs_fp_i2f (EX 0, −11) and s_x·2⁻⁴ = Run-31 functions on **600 000** operand sets, 0 mismatches.
+- Before/after [sim]: **129 / 129 identical verdicts** (100 positive PASS on both; F1–F9 FAIL in the same 27 / 36 runs); Δ = **+14 / +15 cycles** with deterministic timing (49 runs), +10 … +21 under result back-pressure, tb_head2 +11 … +15.
+- Real head, Run-36 RTL [sim, real weights]: greedy K 512 **798 721 cycles** (Run 35 798 706, +15), Gumbel K 128 T 0.7 **790 713** (790 699, +14); row 311 ' to', every tracker / refine / token word = golden.
+- Faults [sim]: FAULT 10 (credit check off) FAIL 3 / 3 at result ready 3 %; FAULT 11 (g delay one cycle short) not observable (6 / 6 PASS; stage A holds a row's operands ≥ 9 cycles).
+- Yosys [est]: bs_refine LUT levels **41 → 20**; operators 8 (fmul without its DSP product) / 8 (i2f) / 11 (fadd); LUT 7 776 → 10 140 (top-level LUT6 1 916 → 5 663, MUXF7 301 → 2 041; cause not found), FF 7 689 → 8 643, DSP 71 → 71.
+- CI [meas, local]: part 4 23 / 27, part 2 19 / 3, 0 unexpected; part 4 +2 positive / +1 negative.
+
+**Findings**
+1. Stage B no longer has a single-cycle fp32 operation; the deepest remaining bs_refine path (20 levels [est]) is outside stage B.
+2. Pipelining costs only latency (+13 cycles per row, ≈ +15 per head) because stage A delivers at most one row per 9 cycles.
+3. Yosys reports +2.4 k LUT for the new version, all in the top level's multiplexers, not in the operators; Vivado must settle the area.
+
+**Design changes** (A3 edited: version line, §6.6 new "Stage B pipeline (Run 36)" bullet, §10 Run-36 kit, §12; project and repo `docs/`): `rtl/bs_refine.sv` stage B = free-running 18-cycle pipeline of `bs_fp_mul` (3) / `bs_fp_i2f` (4) / `bs_fp_add` (7) + 8-entry result FIFO + credits, `f_q4` exact s_x·2⁻⁴, FAULT 10 / 11. Ports unchanged.
+
+**New in this run:** de Dinechin & Pasca (FloPoCo, IEEE D&T 2011), Istoan & de Dinechin (DATE 2017, automated datapath pipelining), Harmonia (arXiv 2602.04595, BFP activations + 4-b KV), Hsieh et al. (arXiv 2512.24713, N:M sparse INT4 on FPGA).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Run 37 = depth audit (bs_topk 13 → ≤ 10 levels, locate the 20-level bs_refine path, explain the Yosys LUT growth); Week 3–4 digest Sat 26 Dec PM.
+
+**Repo:** COMMIT_PLACEHOLDER. No catch-up needed (Run 35 complete at 253b1d9).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_refine.sv`, `rtl/README.md`
+- sim: `sim/2026-12-24_run36_refine_pipe/` (README.md, analyse.py, charts.py, analysis.json, tables.md, cmp_results.txt, real_results.txt, fault_results.txt, equiv_results.txt, ci_local.txt, R36_2..R36_3 PNGs, `sv/` (run_cmp.sh, run_real.sh, run_faults.sh, tb_fp_equiv.sv, build_equiv.sh, fp_ref_funcs.svh, fp_pipe_modules.svh), `synth/` (synth.sh, run35/, run36/, run35_summary.txt, synth_summary.txt))
+- CI: `scripts/ci_sv.sh` (part 4 +2 positive / +1 negative)
+- tools: `tools/runs/r36_fig1.py`, `tools/report/figs_run36.json`
+- diagrams: `diagrams/daily/R36_1_Refine_StageB_Pipeline_F6.{drawio,png}`
+- reports: `research/reports/2026-12-24_Run36_AM_report.md`, `reports/BitSieve_Run36_2026-12-24_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-24_Run36_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 35 · 2026-12-23 · PM · Review left-overs (a) + (b): LM-head ready chain (credit FIFO in bs_gumbel) and the reduce sum pipeline
 
 **Model** (simulated: Icarus Verilog 12, Run-12 randomised AXI BFM; the same 46 runs on the Run-35 RTL and on a `git worktree` of 3629fed (Run-34 RTL): tb_head2 (Run 32) 4 synthetic heads × 5 BFM settings, tb_core23 (Run 23) 2 matrices × scratchpad ready 100 / 70 / 30 %, tb_head (Run 29) 4 heads × port-B 100 / 40 %, tb_gumbel_rtl (Run 28 chain) 2 cases × tracker ready 100 / 60 / 20 % × input gaps 0 / 30 %; real = Qwen3-0.6B tied head ('en' p37, Run-16 uniform-S planes for the S2.0 screen, per-row-S INT8 copy, FP-model hidden state; `work/run32` regenerated, identical picks) through tb_head2 on the new RTL; estimated: Yosys 0.33 (synth_xilinx xcup, ltp depth, clock-enable fanout from a JSON netlist), not Vivado; measured: local CI wall time)

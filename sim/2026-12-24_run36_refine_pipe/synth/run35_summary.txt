@@ -1,0 +1,1 @@
+run35 bs_refine: Longest topological path in bs_refine (length=41): |  Number of cells: 18727; CARRY4 466; DSP48E2 71; FDCE 577; FDRE 7107; FDSE 5; LUT1 29; LUT2 2508; LUT3 2601; LUT4 382; LUT5 304; LUT6 1952; RAM32M16 40; RAMB36E2 1; SRL16E 17;  (from sim/2026-12-21_run31_vu_pass2/synth: bs_refine.sv unchanged Runs 31-35, same Yosys recipe)
