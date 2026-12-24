@@ -20,6 +20,7 @@ Everything below was checked in the code or by running it. Both projects are sim
 | LM head: top-K, Gumbel, refine | **yes, RTL + firmware** | no |
 | RISC-V control (PicoRV32, PCPI) | **yes, runs real layers** | dropped |
 | Accuracy on real Qwen3-0.6B, budgets, token-time model | **yes** | no new results |
+| **Near-memory study: same engine at the host or at the memory** | **none** | **yes, 14 sessions, software only** |
 | Vector unit, attention, KV cache in RTL | no | no |
 | KV260 top with AXI-Lite, C driver, Vivado scripts | no | **yes** |
 | Bus error handling | RRESP errors, no watchdog and no range check | **watchdog, DDR range, RID / RLAST checks, quarantine** |
@@ -63,6 +64,10 @@ All core changes give the same results and the same cycle counts as before.
 ## One result in B that matters for the thesis
 
 `research/nmp` models where to put the engine. In that model, near-memory placement helps only when the link to the host is slower than about 7 GB/s; at 9.6 GB/s it is slightly slower. BitSieve on the KV260 sits beside the PS memory controller, so an examiner may ask what "near-memory" means here. Agree the wording with Dr Arnidza before the thesis chapter is written.
+
+## Correction, 24 Dec 2026, evening
+
+The first version of this page treated that study as a side note. It is more than that: near-memory processing is the goal of the project, and B is the only repo that tested it. The engine RTL is the same in both, so the difference is the research question, not the circuit. The order of work in `research/BACKLOG.md` now starts with near-memory placement.
 
 ## Suggestion
 

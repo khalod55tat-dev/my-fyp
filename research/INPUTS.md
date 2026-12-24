@@ -2,7 +2,13 @@
 
 The daily runs read this file first. Khalid, or a chat session with him, adds entries here. Older per-run notes and requests are in the repo in `research/archive/INPUTS_to_2026-12-24.md`; open that file when you work on a block described there (it holds the gotchas of Runs 6 to 36).
 
+## Do this first in the next run (24 Dec 2026, evening)
+
+`research/BACKLOG.md` in the repo is newer than the project copy (new order of work). Copy it to the project, then delete this section.
+
 ## Decisions from Khalid
+
+- **24 Dec 2026, evening: focus on near-memory processing.** In his words, the recent work was "making a general purpose accelerator". **Pause the vector unit, sampling and other general-decoder blocks** (Run 38's planned VU element pass included). The near-memory items at the top of BACKLOG come first. The order and content of those items are Claude's proposal; Khalid has only set the direction.
 
 - **24 Dec 2026: take ideas from his ChatGPT-built repo.** `khalod55tat-dev/BitSieve-FPGA-LLM-Decoding` (the former Astra) may be **read only**. Never push to it, never change it. Improvements go into `my-fyp`. What was compared and taken over: `docs/COMPARISON_CHATGPT_REPO.md`.
 - **6 Dec 2026: the runs push to `khalod55tat-dev/my-fyp`.** It is the working copy for everything.
@@ -37,5 +43,5 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 1. **Vivado, the most useful input of all.** Follow `fpga/README.md` step 1 (`bs_lanes`, `bs_planner`, `bs_refine`, then `bs_kv260`; if possible also `bs_vu_norm`, whose fp32 adders are the VU's area question) and push `work/vivado/ooc.csv` with the reports, or paste the error.
 2. The exact Vivado version, and whether the KV260 came with an SD card.
 3. **Speed table for the thesis:** use the split 1.23x / 1.33x instead of the single 1.63x? Decide with Dr Arnidza.
-4. **Wording of "near-memory"** on a board where the engine sits beside the PS memory controller. Decide with Dr Arnidza.
+4. **What "near-memory" means in this thesis.** Proposal: one BitSieve unit per memory rank or DIMM, with the KV260 as a prototype of one unit. Decide with Dr Arnidza.
 5. The full WikiText-2 raw test split as a release asset.
