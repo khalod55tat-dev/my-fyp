@@ -12,3 +12,6 @@ __pycache__/
 *.pyc
 .DS_Store
 ci_sv_results.txt
+ci_sv_results_part*.txt
+sim/*/obj_*/
+sim/2026-12-24_board_shell/build_*.log

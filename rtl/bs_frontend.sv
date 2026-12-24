@@ -141,6 +141,9 @@ module bs_frontend #(
     aa_n = (CW'(pa) < aa) ? aa - CW'(pa) : '0;
   end
 
+  // FIFO memory: own block without the asynchronous reset (24 Dec 2026), so it maps to LUTRAM
+  always_ff @(posedge clk) if (st == S_P2 && bv) begin fifo[wp] <= {bl, tw}; fifox[wp] <= xq; end
+
   // ---------------- main sequencer ----------------
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -170,7 +173,7 @@ module bs_frontend #(
 
       case (st)
         S_IDLE: if (start) begin
-          md <= mode; nh <= n_hi; na <= n_any; nw <= AW'((d_in >> $clog2(CPC)) - 1);
+          md <= mode; nh <= n_hi; na <= n_any; nw <= AW'((32'(d_in) >> $clog2(CPC)) - 1);
           ra_ptr <= 0; rd_all <= 1'b0; scan_valid <= 1'b0;
           for (int k = 0; k < 4; k++) for (int b = 0; b < NB; b++) part[k][b] <= 0;
           st <= S_P1;
@@ -203,7 +206,7 @@ module bs_frontend #(
         end
         S_P2: begin
           if (bv) begin
-            fifo[wp] <= {bl, tw}; fifox[wp] <= xq; wp <= wp + 1'b1; ah <= ah_n; aa <= aa_n;
+            wp <= wp + 1'b1; ah <= ah_n; aa <= aa_n;       // the FIFO words are written in the block below
           end
           if (!bv && rd_all && cnt == 0 && inflight == 0) begin st <= S_DONE; end
         end

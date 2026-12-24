@@ -145,7 +145,7 @@ module bs_topk #(
       st_cand <= 0; st_ins <= 0; st_stall <= 0; st_cyc <= 0;
     end else if (start) begin
       ph <= PH_FILL; es <= E_IDLE; busy <= 1; done <= 0; bv <= 0; fh <= 0; fc <= 0; f <= 0; hs <= K; xmode <= 0;
-      in_done <= 0; beats <= 0; nbeats <= {n_tiles, 8'd0}; re <= 0; we <= 0; o_valid <= 0;
+      in_done <= 0; beats <= 0; nbeats <= {8'd0, n_tiles, 8'd0}; re <= 0; we <= 0; o_valid <= 0;
       st_cand <= 0; st_ins <= 0; st_stall <= 0; st_cyc <= 0;
     end else begin
       re <= 0; we <= 0;
@@ -161,7 +161,7 @@ module bs_topk #(
       if (fcons) begin                                       // fill: node f+1 <- lane fl
         if (!yacc && !bclr) bv[fl] <= 1'b0;
         if (f == 0) root <= bk[fl];
-        else begin we <= 1; wa <= (LK-1)'(((f + 1) >> 1) - 1); whi <= f[0] ? 1'b0 : 1'b1; wd <= bk[fl]; end
+        else begin we <= 1; wa <= (LK-1)'(((32'(f) + 1) >> 1) - 1); whi <= f[0] ? 1'b0 : 1'b1; wd <= bk[fl]; end
         // node f+1: even -> lo (f odd), odd -> hi (f even)
         f <= f + 1;
         if (f + 1 == K) begin ph <= PH_HEAP; ih <= heap0; es <= E_HRD; end
@@ -192,7 +192,7 @@ module bs_topk #(
         end
         E_HRD: begin                                         // read node ih (its pair), or take the root
           if (ih == 1) begin v <= root; ni <= 1; re <= 1; ra <= '0; es <= E_SIFT; end
-          else begin re <= 1; ra <= (LK-1)'((ih >> 1) - 1); es <= E_HLD; end
+          else begin re <= 1; ra <= (LK-1)'((32'(ih) >> 1) - 1); es <= E_HLD; end
         end
         E_HLD: begin
           v <= ih[0] ? rd_hi : rd_lo; ni <= ih;
@@ -201,17 +201,17 @@ module bs_topk #(
         end
         E_SIFT: begin
           if (mlt) begin                                     // a child is smaller: move it up
-            if (ni == 1) root <= m; else begin we <= 1; wa <= (LK-1)'((ni >> 1) - 1); whi <= ni[0]; wd <= m; end
+            if (ni == 1) root <= m; else begin we <= 1; wa <= (LK-1)'((32'(ni) >> 1) - 1); whi <= ni[0]; wd <= m; end
             ni <= ci;
             if (haskids(ci, hs)) begin re <= 1; ra <= (LK-1)'(ci - 1); end
             else es <= E_FIN;
           end else begin
-            if (ni == 1) root <= v; else begin we <= 1; wa <= (LK-1)'((ni >> 1) - 1); whi <= ni[0]; wd <= v; end
+            if (ni == 1) root <= v; else begin we <= 1; wa <= (LK-1)'((32'(ni) >> 1) - 1); whi <= ni[0]; wd <= v; end
             es <= E_IDLE;
           end
         end
         E_FIN: begin
-          if (ni == 1) root <= v; else begin we <= 1; wa <= (LK-1)'((ni >> 1) - 1); whi <= ni[0]; wd <= v; end
+          if (ni == 1) root <= v; else begin we <= 1; wa <= (LK-1)'((32'(ni) >> 1) - 1); whi <= ni[0]; wd <= v; end
           es <= E_IDLE;
         end
         E_XOUT: begin                                        // emit the root, fetch the last node
@@ -221,7 +221,7 @@ module bs_topk #(
           end else if (o_ready) begin
             o_valid <= 0;
             if (hs == 1) es <= E_DONE;
-            else begin re <= 1; ra <= (LK-1)'((hs >> 1) - 1); hs <= hs - 1; es <= E_XLD; end
+            else begin re <= 1; ra <= (LK-1)'((32'(hs) >> 1) - 1); hs <= hs - 1; es <= E_XLD; end
           end
         end
         E_XLD: begin                                         // v <- old last node (index hs + 1 now)

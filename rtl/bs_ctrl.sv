@@ -148,7 +148,7 @@ module bs_ctrl #(
   assign stat_data = (stat_sel <= 4'd11) ? cnt[stat_sel] : 64'd0;
 
   // Run 33: ends of the scratchpad regions a descriptor uses (y / result words in 64-b words, x in 32-b words)
-  localparam logic [26:0] SPY27 = SPY, SPX27 = SPX;
+  localparam logic [26:0] SPY27 = 27'(SPY), SPX27 = 27'(SPX);
   logic [26:0] y_end, x_end;
   always_comb begin
     if (topk_en) y_end = {11'd0, y_dst} + (refine_en ? ((27'd2 << log2k) + 27'd2) : (27'd1 << log2k));
@@ -216,7 +216,7 @@ module bs_ctrl #(
           if (cmd_run) begin di <= '0; st <= C_DESC; end
         end
         C_DESC: begin
-          if (di != 4'd0) w[di - 4'd1] <= d_rdata;
+          if (di != 4'd0) w[di[2:0] - 3'd1] <= d_rdata;
           if (di == 4'd8) st <= C_START; else di <= di + 4'd1;
         end
         C_START: if (desc_bad) begin err <= 1'b1; st <= C_DONE; end   // Run 23: rejected, nothing started

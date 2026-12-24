@@ -103,7 +103,7 @@ module bs_lanes #(
   logic signed [9:0] ax1, ax2, ax3;
   logic b_v,b_sc,b_ge,b_keep; logic [127:0] b_d; logic [3:0] b_b; logic [9:0] b_row; logic [11:0] b_tau;
   wire signed [7:0] x8 = xr[7:0]; wire [1:0] tier = xr[9:8];
-  wire signed [9:0] x1 = x8; wire signed [9:0] x2 = {x8[7], x8, 1'b0};
+  wire signed [9:0] x1 = {{2{x8[7]}}, x8}; wire signed [9:0] x2 = {x8[7], x8, 1'b0};
   always_ff @(posedge clk or negedge rst_n)
     if (!rst_n) begin a_v <= 1'b0; b_v <= 1'b0; end else begin a_v <= s1_v && !start; b_v <= a_v && !start; end
   always_ff @(posedge clk) begin
@@ -203,7 +203,11 @@ module bs_lanes #(
   genvar gk;
   generate for (gk = 0; gk < 4; gk++) begin : g_mul
     wire [3:0] m = dc[3:0];
-    wire signed [AW-1:0] a0 = fr0[dbank][dc[7:4]] ? $signed(d0w[AW*(16*gk) + AW*m +: AW]) : '0;
+    // 24 Dec 2026: the 16 candidate words are cut out at fixed offsets and selected by a plain 16:1 mux (idea from the
+    // BitSieve-FPGA-LLM-Decoding drain study); a variable part-select with stride 24 infers a multiply-and-shift network.
+    logic signed [AW-1:0] dwd [0:15];
+    always_comb for (int j = 0; j < 16; j++) dwd[j] = $signed(d0w[AW*(16*gk + j) +: AW]);
+    wire signed [AW-1:0] a0 = fr0[dbank][dc[7:4]] ? dwd[m] : '0;
     wire [3:0] mb = (FAULT == 8) ? m + 4'd1 : m;
     always_ff @(posedge clk) begin
       e1_av[gk] <= {a0[AW-1], a0};

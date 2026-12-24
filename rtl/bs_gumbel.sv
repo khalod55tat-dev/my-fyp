@@ -91,8 +91,8 @@ module bs_gnu_lane #(
     gsd[0] <= gs_in; for (int j = 1; j < 27; j++) gsd[j] <= gsd[j-1];
     ghd[0] <= gsh_in; for (int j = 1; j < 28; j++) ghd[j] <= ghd[j-1];
   end
-  wire [17:0] gs26  = CARRY ? gsd[25] : gs_in;     // used by stage 26 (value of stage 25 regs)
-  wire [4:0]  gsh27 = CARRY ? ghd[26] : gsh_in;    // used by stage 27 (value of stage 26 regs)
+  wire [17:0] gs26  = (CARRY != 0) ? gsd[25] : gs_in;     // used by stage 26 (value of stage 25 regs)
+  wire [4:0]  gsh27 = (CARRY != 0) ? ghd[26] : gsh_in;    // used by stage 27 (value of stage 26 regs)
   // ---------------- Speck32/64: s0 block, s1..s22 rounds ----------------
   logic [23*32-1:0] st;                    // stage r = {x, y} at [32r +: 32]
   function automatic logic [31:0] sround(input logic [15:0] x, input logic [15:0] y, input logic [15:0] kk);
@@ -141,7 +141,7 @@ module bs_gnu_lane #(
   wire signed [35:0] sat = (FAULT == 3 || !ovf) ? sum[35:0] : sum[38] ? -36'sh8_0000_0000 : 36'sh7_ffff_ffff;
   always_ff @(posedge clk) if (en) key <= gon ? sat : yd[28];
   // ---------------- debug copies aligned with key ----------------
-  generate if (DBG) begin : g_dbg
+  generate if (DBG != 0) begin : g_dbg
     logic [31:0] dv [24:29]; logic [10:0] di [25:29]; logic [16:0] dg [26:29]; logic [39:0] dn29;
     always_ff @(posedge clk) if (en) begin
       dv[24] <= v23;   for (int j = 25; j <= 29; j++) dv[j] <= dv[j-1];

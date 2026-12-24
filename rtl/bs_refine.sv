@@ -16,6 +16,9 @@
 // fp32 operators: RNE, flush-to-zero results (A3 §7.5). Run 36: stage B is a free-running 18-cycle pipeline of
 // registered operators (bs_fp_mul 3, bs_fp_i2f 4, bs_fp_add 7 cycles; module definitions at the end of this file) with an
 // 8-entry result FIFO and credits (no stall enable); the Run-31 single-cycle functions (41 LUT levels) are gone.
+// 24 Dec 2026: every small FIFO memory (rowf, gf, rq, kq, scf, pf) is written in its own clocked block without the
+// asynchronous reset, so synthesis maps it to LUTRAM; before, those writes sat in reset blocks and became flip-flops
+// with 32:1 read muxes (found with the BitSieve-FPGA-LLM-Decoding S05 router change).
 // FAULT (planted, negative controls): 1 slice-2 x word index + 1   2 group 0 closed one beat late   3 i2f truncates
 // 4 fmul truncates   5 ties -> higher row   6 g scaled by 2^-10   7 slice c reads Q chunk 3 - c   8 s8 groups reversed
 // 9 fp16 subnormal S_i flushed to zero (71 % of the real head's S_i are fp16 subnormals: the conversion must be exact)
@@ -108,7 +111,7 @@ module bs_refine #(
   logic [S-1:0] rq_pop;
   logic        rq_full;
   always_comb begin rq_full = 1'b0; for (int c = 0; c < S; c++) if (rq_n[c] == 3'd4) rq_full = 1'b1; end
-  assign rl_ready = run && !all_in && (inflight < RF) && !rq_full;
+  assign rl_ready = run && !all_in && (inflight < 6'(RF)) && !rq_full;
   wire   take = rl_valid && rl_ready;
   // row FIFO (row ids in list order, for stage A) and g FIFO (Gumbel lane output)
   logic [17:0] rowf [0:31]; logic [4:0] rowf_h, rowf_t; logic [5:0] rowf_n;
@@ -123,6 +126,14 @@ module bs_refine #(
     if (!rst_n) lv <= '0; else lv <= {lv[28:0], take};
   end
   wire lane_out = lv[29];
+
+  always_ff @(posedge clk) begin                                       // FIFO memories (no reset)
+    if (take) begin
+      rowf[rowf_t] <= rl_row;
+      for (int c = 0; c < S; c++) rq[c][rq_t[c]] <= {(n_in[1:0] == 2'(c)), rl_row};
+    end
+    if (lane_out) gf[gf_t] <= lane_g;
+  end
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -142,15 +153,13 @@ module bs_refine #(
       end
       if (take) begin
         n_in <= n_in + 11'd1;
-        rowf[rowf_t] <= rl_row; rowf_t <= rowf_t + 5'd1;
-        for (int c = 0; c < S; c++) begin
-          rq[c][rq_t[c]] <= {(n_in[1:0] == 2'(c)), rl_row}; rq_t[c] <= rq_t[c] + 2'd1;
-        end
+        rowf_t <= rowf_t + 5'd1;
+        for (int c = 0; c < S; c++) rq_t[c] <= rq_t[c] + 2'd1;
       end
       inflight <= inflight + {5'd0, take} - {5'd0, b_fin};
       rowf_n   <= rowf_n + {5'd0, take} - {5'd0, a_pop};
       if (a_pop) rowf_h <= rowf_h + 5'd1;
-      if (lane_out) begin gf[gf_t] <= lane_g; gf_t <= gf_t + 5'd1; end
+      if (lane_out) gf_t <= gf_t + 5'd1;
       gf_n <= gf_n + {5'd0, lane_out} - {5'd0, a_pop};
       if (a_pop) gf_h <= gf_h + 5'd1;
       for (int c = 0; c < S; c++) begin
@@ -178,17 +187,18 @@ module bs_refine #(
     wire         has = (rq_n[gc] != 3'd0);
     wire         do_sc = has && ent[18] && !ph;
     wire  [1:0]  chunk = (FAULT == 7) ? 2'(3 - gc) : 2'(gc);
-    assign arvalid[gc] = has && (outst < OUT);
+    assign arvalid[gc] = has && (outst < 5'(OUT));
     assign araddr[32*gc +: 32] = do_sc ? (sc_base + {10'd0, ent[17:0], 4'd0}) : (q_base + {4'd0, ent[17:0], chunk, 8'd0});
     assign arlen[4*gc +: 4] = do_sc ? 4'd0 : 4'd15;
     wire   ar_hs = arvalid[gc] && arready[gc];
     assign rq_pop[gc] = ar_hs && !do_sc;
     wire   r_hs = rvalid[gc] && rready[gc];
     wire   r_kind = kq[kq_h];
+    always_ff @(posedge clk) if (ar_hs) kq[kq_t] <= !do_sc;
     always_ff @(posedge clk or negedge rst_n) begin
       if (!rst_n) begin ph <= 1'b0; outst <= '0; kq_h <= '0; kq_t <= '0; end
       else begin
-        if (ar_hs) begin ph <= do_sc; kq[kq_t] <= !do_sc; kq_t <= kq_t + 5'd1; end
+        if (ar_hs) begin ph <= do_sc; kq_t <= kq_t + 5'd1; end
         outst <= outst + {4'd0, ar_hs} - {4'd0, r_hs && rlast[gc]};
         if (r_hs && rlast[gc]) kq_h <= kq_h + 5'd1;
       end
@@ -230,6 +240,10 @@ module bs_refine #(
     wire  open1  = (FAULT == 2) ? (b2 == 4'd9) : (b2 == 4'd8);
     wire  pf_push = v2 && (b2 == 4'd15);
     wire  sc_push = r_hs && !r_kind;
+    always_ff @(posedge clk) begin
+      if (pf_push) pf[pf_t] <= {acc + 22'(bs), g0};
+      if (sc_push) scf[sc_t] <= rdata[128*gc +: 80];
+    end
     always_ff @(posedge clk or negedge rst_n) begin
       if (!rst_n) begin acc <= '0; pf_n <= '0; pf_h <= '0; pf_t <= '0; sc_n <= '0; sc_h <= '0; sc_t <= '0; end
       else begin
@@ -237,10 +251,10 @@ module bs_refine #(
           if (b2 == 4'd0 || open1) acc <= 22'(bs); else acc <= acc + 22'(bs);
           if (close0) g0 <= acc + 22'(bs);
         end
-        if (pf_push) begin pf[pf_t] <= {acc + 22'(bs), g0}; pf_t <= pf_t + 2'd1; end
+        if (pf_push) pf_t <= pf_t + 2'd1;
         pf_n <= pf_n + {2'd0, pf_push} - {2'd0, pf_pop_v[gc]};
         if (pf_pop_v[gc]) pf_h <= pf_h + 2'd1;
-        if (sc_push) begin scf[sc_t] <= rdata[128*gc +: 80]; sc_t <= sc_t + 2'd1; end
+        if (sc_push) sc_t <= sc_t + 2'd1;
         sc_n <= sc_n + {2'd0, sc_push} - {2'd0, sc_pop_v[gc]};
         if (sc_pop_v[gc]) sc_h <= sc_h + 2'd1;
       end
@@ -401,7 +415,7 @@ module bs_fp_i2f #(parameter int EX = 0, parameter int FAULT = 0) (   // y = fp3
     for (int i = 0; i < 40; i++) oh[i] = m1[i] && !(|(m1 & ({40{1'b1}} << (i + 1))));
     for (int k = 0; k < 6; k++) begin
       lz[k] = 1'b0;
-      for (int i = 0; i < 40; i++) if (((39 - i) >> k) & 1) lz[k] = lz[k] | oh[i];
+      for (int i = 0; i < 40; i++) if ((((39 - i) >> k) & 1) != 0) lz[k] = lz[k] | oh[i];
     end
   end
   always_ff @(posedge clk) begin
@@ -479,7 +493,7 @@ module bs_fp_add (
     for (int i = 0; i < 27; i++) oh[i] = s4[i] && !(|(s4[26:0] & ({27{1'b1}} << (i + 1))));
     for (int k = 0; k < 5; k++) begin
       lz[k] = 1'b0;
-      for (int i = 0; i < 27; i++) if (((26 - i) >> k) & 1) lz[k] = lz[k] | oh[i];
+      for (int i = 0; i < 27; i++) if ((((26 - i) >> k) & 1) != 0) lz[k] = lz[k] | oh[i];
     end
   end
   logic        sp5, sg5, c5, z5; logic [31:0] spv5; logic [27:0] s5; logic [4:0] lz5; logic [7:0] ex5;

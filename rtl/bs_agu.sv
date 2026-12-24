@@ -115,7 +115,7 @@ module bs_agu #(
   assign pr_req  = (st == FETCH) || pf_want;
   assign pr_addr = (st == FETCH) ? cur : cur + 13'd1;
   logic can_issue;
-  assign can_issue = (outst < OUT) && !tq_full;
+  assign can_issue = (outst < $bits(outst)'(OUT)) && !tq_full;
   assign arvalid = ((st == ISSUE) || (st == SISSUE)) && can_issue;
   assign araddr  = {{(AW-32){1'b0}}, a};
   assign arlen   = {3'd0, len_r} - 8'd1;
@@ -139,7 +139,7 @@ module bs_agu #(
         pl_reg <= pf_d[31:30]; pl_gend <= pf_d[7]; pl_have <= 1'b1;
       end
       // outstanding reads
-      outst <= outst + (tq_push ? 1'b1 : 1'b0) - (r_done ? 1'b1 : 1'b0);
+      outst <= outst + $bits(outst)'(tq_push) - $bits(outst)'(r_done);
       if (start) begin
         if (mode == 2'd2) begin
           sk <= SID + S; a <= st_start + (SID << 8); ro <= '0; rem <= 13'd16; len_r <= 5'd16;

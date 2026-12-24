@@ -81,7 +81,7 @@ module bs_planner #(
   function automatic logic [PW-2:0] enc(input logic [G-1:0] oh);     // one-hot -> index (OR trees)
     logic [G-1:0] mk;
     for (int b = 0; b < PW - 1; b++) begin
-      for (int i = 0; i < G; i++) mk[i] = (i >> b) & 1;
+      for (int i = 0; i < G; i++) mk[i] = i[b];
       enc[b] = |(oh & mk);
     end
   endfunction
@@ -141,7 +141,7 @@ module bs_planner #(
         for (int k = 0; k < CPC; k++) begin n0[k] = (t_data[2*k +: 2] != 2'd0); n1[k] = (t_data[2*k +: 2] == 2'd2); end
         c0 <= {n0, c0[G-1:CPC]}; c1 <= {n1, c1[G-1:CPC]};
         cbeat <= cbeat + 1'b1;
-        if (cbeat == BPG - 1) begin cfull <= 1'b1; clast <= t_last; end
+        if (cbeat == $bits(cbeat)'(BPG - 1)) begin cfull <= 1'b1; clast <= t_last; end
       end
 
       // ---- pending stage: consume the event register ----

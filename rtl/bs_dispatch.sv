@@ -19,6 +19,8 @@
 // largest untaken unit of the current tile (ties -> lower index). Before the plan is complete, units go out in plan
 // order (overlap with the front-end is kept). Unit sizes are the same in every tile, so every tile after the plan is
 // complete is dispatched largest-first; the end of the matrix then finishes on small units (less imbalance).
+// 24 Dec 2026: the unit tables ut / ub are written in a block without the asynchronous reset (LUTRAM, not flip-flops),
+// and table indices are cut to the table width (nu, sidx, gsel are one bit wider so they can hold MAXU).
 // FAULT (verification only): 5 = N0/N1 tile offset advances by d_in*256 instead of d_in*512.
 //                            11 = (ORD 1) the scanner ignores the taken mask (a unit is granted twice in a tile).
 `timescale 1ns/1ps
@@ -87,6 +89,12 @@ module bs_dispatch #(
     end
   end
   logic can;
+  localparam int UI = UW - 1;              // table index width
+  wire pw_act = pw_fire && active && !start;
+  always_ff @(posedge clk) begin           // unit tables: valid only below nu, so they need no reset
+    if (pw_act && !uopen)     ut[nu[UI-1:0]] <= wcnt;
+    if (pw_act && pw_word[7]) ub[nu[UI-1:0]] <= cb + eb;
+  end
   assign can  = active && (cu < nu) && (ctau < nt) && (ctau <= tiles_done + 16'd1) && (!lpt || pk_ok);
   assign busy = active;
   assign n_units = 6'(nu);
@@ -109,26 +117,26 @@ module bs_dispatch #(
         if (plan_empty) begin pdone <= 1'b1; active <= 1'b0; done <= 1'b1; end   // Run 23: no units at all
         if (pw_fire) begin
           wcnt <= wcnt + 13'd1;
-          if (!uopen) begin ut[nu] <= wcnt; uopen <= 1'b1; end
-          if (pw_word[7]) begin nu <= nu + 1'b1; uopen <= 1'b0; ub[nu] <= cb + eb; cb <= '0; end
+          if (!uopen) uopen <= 1'b1;
+          if (pw_word[7]) begin nu <= nu + 1'b1; uopen <= 1'b0; cb <= '0; end
           else cb <= cb + eb;
           if (pw_word[6]) pdone <= 1'b1;
         end
         // ---- Run 26 (ORD 1): scanner for the largest untaken unit of the current tile (restarts after every grant)
         if (ORD == 1 && pdone) begin
           if (sidx < nu) begin
-            if ((!taken[sidx] || FAULT == 11) && (!bok || ub[sidx] > bv)) begin bv <= ub[sidx]; bi <= sidx; bok <= 1'b1; end
+            if ((!taken[sidx[UI-1:0]] || FAULT == 11) && (!bok || ub[sidx[UI-1:0]] > bv)) begin bv <= ub[sidx[UI-1:0]]; bi <= sidx; bok <= 1'b1; end
             sidx <= sidx + 1'b1;
           end else if (!pk_ok) begin pk_ok <= bok; pk_i <= bi; end
         end
         // ---- grant
         if (can && any) begin
-          gnt <= pick; g_first <= ut[gsel]; g_tau <= ctau; g_noff <= noff; g_scoff <= scoff;
-          taken[gsel] <= 1'b1; sidx <= '0; bok <= 1'b0; pk_ok <= 1'b0;
-          for (int s = 0; s < S; s++) if (pick[s]) rr <= s + 1;
+          gnt <= pick; g_first <= ut[gsel[UI-1:0]]; g_tau <= ctau; g_noff <= noff; g_scoff <= scoff;
+          taken[gsel[UI-1:0]] <= 1'b1; sidx <= '0; bok <= 1'b0; pk_ok <= 1'b0;
+          for (int s = 0; s < S; s++) if (pick[s]) rr <= $clog2(S)'(s + 1);
           if (pdone && (cu + 1'b1 == nu)) begin                // last unit of this tile
             cu <= '0; ctau <= ctau + 16'd1; taken <= '0;
-            noff  <= noff + ((FAULT == 5) ? {7'd0, dn, 8'd0} : {7'd0, dn, 9'd0});
+            noff  <= noff + ((FAULT == 5) ? {8'd0, dn, 8'd0} : {7'd0, dn, 9'd0});
             scoff <= scoff + {13'd0, dn, 3'd0};
             if (ctau + 16'd1 == nt) begin active <= 1'b0; done <= 1'b1; end
           end else cu <= cu + 1'b1;

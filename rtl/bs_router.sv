@@ -8,6 +8,8 @@
 //   STREAM : kind 2, data only (to the stream merge / VU FIFO)
 // gend marks the last beat of a unit (tag unit_end and the read's last beat): the lanes swap banks and start the drain.
 // Output register with valid/ready; RREADY = output register free (zero-bubble pass-through).
+// Tag FIFO memory (24 Dec 2026, idea from the BitSieve-FPGA-LLM-Decoding S05 router): written in its own clocked block
+// without the asynchronous reset, so synthesis maps it to LUTRAM instead of OUT x TW flip-flops and a read mux.
 // err (sticky): RLAST not on beat len-1, or a beat with no tag. 'keep' (planned or promoted column) is decided by the
 // lane block from the tier map, because it needs the column's x anyway (A3 §6.5).
 // FAULT (verification only): 4 = SC row ignores the beat counter (every beat of a read writes the same 16 rows).
@@ -48,7 +50,7 @@ module bs_router #(
   logic [QW-1:0] wp, rp;
   logic [QW:0]   cnt;
   logic [4:0]    bi;
-  assign tq_full = (cnt == OUT);
+  assign tq_full = (cnt == (QW+1)'(OUT));
 
   wire [TW-1:0] h     = q[rp];
   wire [17:0]   h_ro  = h[17:0];
@@ -63,14 +65,17 @@ module bs_router #(
   wire   rfire  = rvalid && rready;
   assign r_done = rfire && rlast;
 
+  // the entry is valid only through cnt, so the memory needs no reset
+  always_ff @(posedge clk) if (tq_push) q[wp] <= tq_tag;
+
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       wp <= '0; rp <= '0; cnt <= '0; bi <= '0; o_valid <= 1'b0; err <= 1'b0;
       o_kind <= '0; o_data <= '0; o_pt <= '0; o_col <= '0; o_beat <= '0; o_row <= '0; o_tau <= '0; o_gend <= 1'b0;
     end else begin
       if (start) err <= 1'b0;
-      if (tq_push) begin q[wp] <= tq_tag; wp <= wp + 1'b1; end
-      cnt <= cnt + (tq_push ? 1'b1 : 1'b0) - ((rfire && rlast) ? 1'b1 : 1'b0);
+      if (tq_push) wp <= wp + 1'b1;
+      cnt <= cnt + (QW+1)'(tq_push) - (QW+1)'(rfire && rlast);
       if (o_valid && o_ready) o_valid <= 1'b0;
       if (rvalid && cnt == 0) err <= 1'b1;
       if (rfire) begin
