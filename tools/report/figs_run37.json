@@ -1,0 +1,14 @@
+[
+ [
+  "diagrams/daily/R37_1_VU_RMSNorm_Lanes_F6.png",
+  "Figure R37.1 (format F6, CPU-microarchitecture, pastel regions). Run 37: bs_vu_norm, the first vector-unit RTL block. Pink = job fields, vector memory and the SQ phase (16 lanes, 8 issue slots); yellow = TREE and the scalar rsqrt pipeline with a worked example from the real Qwen3-0.6B layer-13 input norm; blue = OUT phase and results. Embedded: R37.2 and R37.3."
+ ],
+ [
+  "sim/2026-12-24_run37_vu_rmsnorm/R37_2_vu_norm_cycles.png",
+  "Figure R37.2 (chart). (a) One RMSNorm job by phase on the RTL (1 x 1 024 and 8 x 128) against the Run-11 op-level model (dashed) [sim]. (b) All RMSNorms of one Qwen3-0.6B token: Run-11 model, RTL as built and RTL with the sum of squares fused into the residual add; tok/s at ctx 512 from the 62.2 tok/s baseline [sim cycles, est token]."
+ ],
+ [
+  "sim/2026-12-24_run37_vu_rmsnorm/R37_3_vu_norm_verif.png",
+  "Figure R37.3 (chart). (a) Verdicts of FAULT 0..5 on the 4 cases, identical in Icarus and Verilator [sim]. (b) Relative error of the sum of squares against float64 for the A3 lane order and a 16 x 8 interleaved order [meas]. (c) Yosys 0.33 resource estimate of bs_vu_norm [est, not Vivado]."
+ ]
+]

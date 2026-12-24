@@ -1,0 +1,89 @@
+JOB 0 n_vec 8 nbeat 8 cycles 305
+JOB 1 n_vec 1 nbeat 64 cycles 676
+JOB 2 n_vec 3 nbeat 1 cycles 133
+JOB 3 n_vec 2 nbeat 8 cycles 191
+JOB 4 n_vec 5 nbeat 8 cycles 248
+PASS vectors/syn_edge: 5 jobs, 187 y beats, 1553 cycles, 0 errors (FAULT 0)
+JOB 0 n_vec 2 nbeat 1 cycles 121
+JOB 1 n_vec 6 nbeat 8 cycles 267
+JOB 2 n_vec 2 nbeat 64 cycles 751
+JOB 3 n_vec 8 nbeat 33 cycles 705
+JOB 4 n_vec 5 nbeat 3 cycles 183
+JOB 5 n_vec 6 nbeat 3 cycles 197
+JOB 6 n_vec 7 nbeat 8 cycles 286
+JOB 7 n_vec 1 nbeat 3 cycles 127
+JOB 8 n_vec 7 nbeat 8 cycles 286
+JOB 9 n_vec 7 nbeat 33 cycles 661
+JOB 10 n_vec 8 nbeat 2 cycles 209
+JOB 11 n_vec 4 nbeat 1 cycles 145
+JOB 12 n_vec 4 nbeat 1 cycles 145
+JOB 13 n_vec 5 nbeat 8 cycles 248
+JOB 14 n_vec 2 nbeat 33 cycles 441
+JOB 15 n_vec 5 nbeat 16 cycles 352
+JOB 16 n_vec 3 nbeat 16 cycles 298
+JOB 17 n_vec 8 nbeat 8 cycles 305
+JOB 18 n_vec 1 nbeat 2 cycles 118
+JOB 19 n_vec 7 nbeat 8 cycles 286
+JOB 20 n_vec 5 nbeat 3 cycles 183
+JOB 21 n_vec 4 nbeat 64 cycles 901
+PASS vectors/syn_rand1: 22 jobs, 1472 y beats, 7215 cycles, 0 errors (FAULT 0)
+JOB 0 n_vec 7 nbeat 16 cycles 406
+JOB 1 n_vec 6 nbeat 2 cycles 183
+JOB 2 n_vec 3 nbeat 2 cycles 144
+JOB 3 n_vec 7 nbeat 3 cycles 211
+JOB 4 n_vec 1 nbeat 8 cycles 172
+JOB 5 n_vec 6 nbeat 64 cycles 1051
+JOB 6 n_vec 2 nbeat 8 cycles 191
+JOB 7 n_vec 1 nbeat 8 cycles 172
+JOB 8 n_vec 2 nbeat 8 cycles 191
+JOB 9 n_vec 6 nbeat 16 cycles 379
+JOB 10 n_vec 3 nbeat 33 cycles 485
+JOB 11 n_vec 7 nbeat 8 cycles 286
+JOB 12 n_vec 7 nbeat 16 cycles 406
+JOB 13 n_vec 5 nbeat 8 cycles 248
+JOB 14 n_vec 8 nbeat 16 cycles 433
+JOB 15 n_vec 4 nbeat 3 cycles 169
+JOB 16 n_vec 4 nbeat 1 cycles 145
+JOB 17 n_vec 2 nbeat 33 cycles 441
+JOB 18 n_vec 7 nbeat 3 cycles 211
+JOB 19 n_vec 8 nbeat 16 cycles 433
+JOB 20 n_vec 3 nbeat 64 cycles 826
+JOB 21 n_vec 3 nbeat 33 cycles 485
+JOB 22 n_vec 2 nbeat 2 cycles 131
+PASS vectors/syn_rand2: 23 jobs, 1640 y beats, 7799 cycles, 0 errors (FAULT 0)
+JOB 0 n_vec 1 nbeat 64 cycles 676
+JOB 1 n_vec 1 nbeat 64 cycles 676
+JOB 2 n_vec 8 nbeat 8 cycles 305
+JOB 3 n_vec 8 nbeat 8 cycles 305
+JOB 4 n_vec 8 nbeat 8 cycles 305
+JOB 5 n_vec 1 nbeat 64 cycles 676
+JOB 6 n_vec 1 nbeat 64 cycles 676
+JOB 7 n_vec 8 nbeat 8 cycles 305
+JOB 8 n_vec 8 nbeat 8 cycles 305
+JOB 9 n_vec 8 nbeat 8 cycles 305
+JOB 10 n_vec 1 nbeat 64 cycles 676
+JOB 11 n_vec 1 nbeat 64 cycles 676
+JOB 12 n_vec 8 nbeat 8 cycles 305
+JOB 13 n_vec 8 nbeat 8 cycles 305
+JOB 14 n_vec 8 nbeat 8 cycles 305
+PASS vectors/real: 15 jobs, 960 y beats, 6801 cycles, 0 errors (FAULT 0)
+FAIL vectors/syn_edge: 5 jobs, 187 y beats, 1553 cycles, 156 errors (FAULT 1)
+FAIL vectors/syn_rand1: 22 jobs, 1472 y beats, 7215 cycles, 1472 errors (FAULT 1)
+FAIL vectors/syn_rand2: 23 jobs, 1640 y beats, 7799 cycles, 1640 errors (FAULT 1)
+FAIL vectors/real: 15 jobs, 960 y beats, 6801 cycles, 960 errors (FAULT 1)
+FAIL vectors/syn_edge: 5 jobs, 187 y beats, 1553 cycles, 172 errors (FAULT 2)
+FAIL vectors/syn_rand1: 22 jobs, 1472 y beats, 7215 cycles, 1472 errors (FAULT 2)
+FAIL vectors/syn_rand2: 23 jobs, 1640 y beats, 7799 cycles, 1640 errors (FAULT 2)
+FAIL vectors/real: 15 jobs, 960 y beats, 6801 cycles, 960 errors (FAULT 2)
+FAIL vectors/syn_edge: 5 jobs, 187 y beats, 1553 cycles, 84 errors (FAULT 3)
+FAIL vectors/syn_rand1: 22 jobs, 1472 y beats, 7215 cycles, 799 errors (FAULT 3)
+FAIL vectors/syn_rand2: 23 jobs, 1640 y beats, 7799 cycles, 930 errors (FAULT 3)
+FAIL vectors/real: 15 jobs, 960 y beats, 6801 cycles, 640 errors (FAULT 3)
+FAIL vectors/syn_edge: 5 jobs, 187 y beats, 1553 cycles, 58 errors (FAULT 4)
+FAIL vectors/syn_rand1: 22 jobs, 1472 y beats, 7215 cycles, 1336 errors (FAULT 4)
+FAIL vectors/syn_rand2: 23 jobs, 1640 y beats, 7799 cycles, 1489 errors (FAULT 4)
+FAIL vectors/real: 15 jobs, 960 y beats, 6801 cycles, 840 errors (FAULT 4)
+FAIL vectors/syn_edge: 5 jobs, 187 y beats, 1553 cycles, 25 errors (FAULT 5)
+FAIL vectors/syn_rand1: 22 jobs, 1472 y beats, 7215 cycles, 618 errors (FAULT 5)
+FAIL vectors/syn_rand2: 23 jobs, 1640 y beats, 7799 cycles, 899 errors (FAULT 5)
+FAIL vectors/real: 15 jobs, 960 y beats, 6801 cycles, 416 errors (FAULT 5)

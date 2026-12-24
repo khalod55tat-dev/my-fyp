@@ -1,0 +1,119 @@
+
+5. Printing statistics.
+
+=== bs_fp_add ===
+
+   Number of wires:                517
+   Number of wire bits:           2464
+   Number of public wires:          32
+   Number of public wire bits:     539
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1264
+     CARRY4                         42
+     FDRE                          332
+     FDSE                            1
+     INV                            45
+     LUT1                            6
+     LUT2                          143
+     LUT3                          137
+     LUT4                           53
+     LUT5                          121
+     LUT6                          175
+     MUXF7                         112
+     MUXF8                          47
+     MUXF9                           8
+     SRL16E                         42
+
+=== bs_fp_mul ===
+
+   Number of wires:                 71
+   Number of wire bits:            985
+   Number of public wires:          14
+   Number of public wire bits:     250
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                298
+     CARRY4                         24
+     DSP48E2                         2
+     FDRE                          125
+     FDSE                            1
+     INV                             1
+     LUT2                           51
+     LUT3                           64
+     LUT4                            4
+     LUT5                            9
+     LUT6                            6
+     MUXF7                           7
+     MUXF8                           3
+     SRL16E                          1
+
+=== bs_vu_norm ===
+
+   Number of wires:               2351
+   Number of wire bits:          15137
+   Number of public wires:         370
+   Number of public wire bits:    9293
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               8596
+     BUFG                            1
+     CARRY4                         49
+     DSP48E2                         2
+     FDCE                          576
+     FDPE                            2
+     FDRE                         2040
+     IBUF                         1162
+     INV                           616
+     LUT1                            1
+     LUT2                          720
+     LUT3                         1267
+     LUT4                          105
+     LUT5                          110
+     LUT6                         1222
+     MUXF7                          54
+     MUXF8                          17
+     OBUF                          553
+     RAM32M16                       48
+     bs_fp_add                      17
+     bs_fp_mul                      34
+
+=== design hierarchy ===
+
+   bs_vu_norm                        1
+     bs_fp_add                      17
+     bs_fp_mul                      34
+
+   Number of wires:              13554
+   Number of wire bits:          90515
+   Number of public wires:        1390
+   Number of public wire bits:   26956
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              40165
+     BUFG                            1
+     CARRY4                       1579
+     DSP48E2                        70
+     FDCE                          576
+     FDPE                            2
+     FDRE                        11934
+     FDSE                           51
+     IBUF                         1162
+     INV                          1415
+     LUT1                          103
+     LUT2                         4885
+     LUT3                         5772
+     LUT4                         1142
+     LUT5                         2473
+     LUT6                         4401
+     MUXF7                        2196
+     MUXF8                         918
+     MUXF9                         136
+     OBUF                          553
+     RAM32M16                       48
+     SRL16E                        748
+

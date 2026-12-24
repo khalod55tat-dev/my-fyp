@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 37 · 2026-12-24 · PM · First vector-unit RTL block: RMSNorm on 16 fp32 lanes (`rtl/bs_vu_norm.sv`)
+
+**Model** (simulated: Icarus Verilog 12 and Verilator 5.054 (`--binary --timing`), new `tb_vu_norm` with an ideal 2-read / 1-write vector memory; inputs synthetic (syn_edge 5 jobs, syn_rand1/2 45 random jobs) and real (Qwen3-0.6B Run-15 token vectors, layers 0 / 13 / 27 at position 299: input norm, post-attention norm, 16 q and 8 k head norms = 15 jobs; no weights needed); golden = `model/golden/vu_a3.py` rmsnorm, asserted = the stored Run-15 x / x2 / qn / kn; measured: sum-order numerics against float64; estimated: Yosys 0.33 (synth_xilinx xcup, ltp depth with the products as DSPs), not Vivado; token time = Run-17 62.2 tok/s with the Run-11 RMSNorm cycles replaced)
+- Decision (unattended): the BACKLOG "order of work from 24 Dec" comes first; no Vivado results pushed, so its second item (VU RTL first block) is the main item; the Run-36 next item (depth audit) is deferred. INPUTS one-time job done (repo A3 / BACKLOG / LOG copied to the project with this run's edits; section removed). Not a Saturday: Week 3–4 digest Sat 26 Dec PM.
+
+**Key numbers**
+- Verification [sim]: **65 / 65 jobs bit-exact in both simulators** (5 + 22 + 23 + 15 jobs; 4 259 y beats, each written once, no stray write); FAULT 1–5 (tree order, no Newton step, no ε, stale accumulator, ROM odd bit) **FAIL in 20 / 20 case runs on both**.
+- Cycles [sim]: 1 × 1 024 **676**, 8 × 128 **305**; formula 8·nbeat + n_vec·nbeat + 89 + 11·n_vec exact on all 65 jobs. Run-11 model: 184 / 440 (24 heads).
+- Per token [sim cycles, est token]: RMSNorms 64 152 cycles vs 22 808 in the Run-11 model → **62.2 → 61.6 tok/s** at ctx 512; with Σh² fused into the residual add 29 592 cycles → 62.1 tok/s [est].
+- Sum order [meas]: Σh² relative error vs float64 7.6·10⁻⁸ (real) / 2.5·10⁻⁷ (random) in the A3 order, 7.6·10⁻⁸ / 1.7·10⁻⁷ in a 16 × 8 interleaved order; y ≤ 5 ulp apart.
+- Yosys [est]: first version 29.5 k LUT (accumulators as flip-flops + 128:1 muxes) → **17 199 LUT, 12 566 FF, 70 DSP48E2, 48 RAM32M16, 12 LUT levels**; 17 bs_fp_add ≈ 10.8 k LUT, 34 bs_fp_mul ≈ 4.6 k, glue 3.4 k.
+
+**Findings**
+1. The VU's element datapath (16 lanes × 2 fmul + 1 fadd) and RMSNorm exist in RTL, bit-exact on real Qwen3-0.6B norms.
+2. A sum in the A3 lane order is a loop-carried chain on a 7-cycle adder: a single vector gets one beat per 8 cycles, so the Run-11 model under-estimated RMSNorm 2.8× (−0.6 tok/s if left so).
+3. Accumulating Σh² where h is produced (residual add) removes most of it without changing the bit-exact spec; the order itself is numerically irrelevant.
+
+**Design changes** (A3 edited: version line, §3.1 Run-37 bullet, §7.5 RMSNorm RTL note, §10 Run-37 kit, §11 item 5, §12; project and repo `docs/`): new block 12 `rtl/bs_vu_norm.sv`; rule [proposed] lane-ordered sums accumulated in the producing pass or over ≥ 8 interleaved vectors. No change to the engine, LM head or §7.5 number rules.
+
+**New in this run:** LightningRMS (GLSVLSI 2026, RMSNorm accelerator, Kintex UltraScale+), Paidimarri et al. (FCCM 2009, single-cycle fp32 accumulation), Uguen & de Dinechin (2017, Kulisch accumulator on FPGA), MIVE (arXiv 2606.17781, re-used).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Run 38 = VU element-pass block (residual add with fused Σh², final scale, q8) on the bs_vu_norm lanes; Week 3–4 digest Sat 26 Dec PM.
+
+**Repo:** COMMIT_PLACEHOLDER
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_vu_norm.sv` (new), `rtl/README.md`
+- sim: `sim/2026-12-24_run37_vu_rmsnorm/` (README.md, gen_rom.py, gen_vectors.py, order.py, analyse.py, charts.py, analysis.json, order.json, tables.md, synth_parsed.json, vectors_summary.json, sv_results_icarus.txt, sv_results_verilator.txt, R37_2..R37_3 PNGs, `vectors/` (syn_edge, syn_rand1, syn_rand2, real), `sv/` (tb_vu_norm.sv, run_sv.sh), `synth/` (synth.sh, hier.sh, *_stat.txt, depth, summary))
+- CI: `scripts/ci_sv.sh` (part 5 +2 positive / +2 negative), `.github/workflows/sv-regression.yml` (Verilator step)
+- tools: `tools/runs/r37_fig1.py`, `tools/report/figs_run37.json`
+- diagrams: `diagrams/daily/R37_1_VU_RMSNorm_Lanes_F6.{drawio,png}`
+- reports: `research/reports/2026-12-24_Run37_PM_report.md`, `reports/BitSieve_Run37_2026-12-24_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`, `sim/README.md`
+- project: `claude/fyp2/daily/2026-12-24_Run37_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Chat session · 2026-12-24 · midday · Comparison with the ChatGPT-built repo, core clean-up, KV260 board layer
 
 Requested by Khalid: compare `my-fyp` with `BitSieve-FPGA-LLM-Decoding` (read only, unchanged at bf31e9b) and take over what is useful.

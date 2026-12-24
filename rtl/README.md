@@ -25,6 +25,8 @@ The two systems use the same engine, descriptors and scratchpad map. The board l
 | `bs_engine.sv` | wires replay, lanes and reduce together | |
 | `bs_gumbel.sv`, `bs_topk.sv`, `bs_refine.sv` | LM head: noise, top-K tracker, INT8 second pass | §6.6 |
 
+`bs_vu_norm.sv` is the first vector-unit block (RMSNorm on 16 fp32 lanes, §3.1, §7.5); it is not yet wired into a top.
+
 `bs_pcpi.sv` decodes the custom instructions for `bs_soc`. `third_party/picorv32.v` is unchanged.
 
 ## Board layer, `rtl/board/`
@@ -45,6 +47,7 @@ What a fault does: a bad descriptor never starts. A bus error, timeout or abort 
 |---|---|---|---|---|
 | `bs_lanes` (each of 4) | 6 876 | 2 014 | 237 RAM32M16, 12 BRAM18 | 14 |
 | `bs_refine` | 8 957 | 5 411 | 92 RAM32M16 | 20 |
+| `bs_vu_norm` (VU, 70 DSP48E2) | 17 199 | 12 566 | 48 RAM32M16 | 12 |
 | `bs_replay` with sub-blocks | 2 910 | 2 332 | 173 RAM32M16, 9 BRAM18 | 12 |
 | `bs_topk` | 2 628 | 1 160 | 2 BRAM36 | 13 |
 | `bs_frontend` | 2 623 | 1 182 | 4 RAM32M16 | 9 |

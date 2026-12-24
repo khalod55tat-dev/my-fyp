@@ -2,10 +2,6 @@
 
 The daily runs read this file first. Khalid, or a chat session with him, adds entries here. Older per-run notes and requests are in the repo in `research/archive/INPUTS_to_2026-12-24.md`; open that file when you work on a block described there (it holds the gotchas of Runs 6 to 36).
 
-## Do this first in the next run (24 Dec 2026)
-
-The chat session of 24 Dec changed the repo, not the project copies. **The repo versions of A3, BACKLOG and LOG are newer.** Copy `docs/A3_BitSieve_Architecture_Spec.md`, `research/BACKLOG.md` and `research/LOG.md` to the project before you edit any of them, then delete this section.
-
 ## Decisions from Khalid
 
 - **24 Dec 2026: take ideas from his ChatGPT-built repo.** `khalod55tat-dev/BitSieve-FPGA-LLM-Decoding` (the former Astra) may be **read only**. Never push to it, never change it. Improvements go into `my-fyp`. What was compared and taken over: `docs/COMPARISON_CHATGPT_REPO.md`.
@@ -17,7 +13,7 @@ The chat session of 24 Dec changed the repo, not the project copies. **The repo 
 ## State on 24 Dec 2026
 
 - RTL blocks 1 to 11 are done in `rtl/` (overview: `rtl/README.md`), `bs_soc` runs firmware, and `rtl/board/` is new: `bs_core` behind AXI-Lite for the first board run, with bus guards, DDR base address, C driver (`sw/`) and Vivado scripts (`fpga/`).
-- Nothing has run in Vivado, Design Compiler or on a board. The VU has no RTL.
+- Nothing has run in Vivado, Design Compiler or on a board. The VU has one RTL block (`rtl/bs_vu_norm.sv`, RMSNorm, Run 37); the rest of the VU has no RTL.
 - Numbers to quote: 62.2 tok/s at context 512 against 38.1 for dense INT4 [sim]. Always give the split: two-pass head 1.23x, column choice 1.33x. N3.0 KL 0.216 against 0.437 for INT4 [meas]. N3.0 stores 8 bits per weight.
 
 ## Rules for the runs
@@ -38,7 +34,7 @@ The chat session of 24 Dec changed the repo, not the project copies. **The repo 
 
 ## Open requests to Khalid
 
-1. **Vivado, the most useful input of all.** Follow `fpga/README.md` step 1 (`bs_lanes`, `bs_planner`, `bs_refine`, then `bs_kv260`) and push `work/vivado/ooc.csv` with the reports, or paste the error.
+1. **Vivado, the most useful input of all.** Follow `fpga/README.md` step 1 (`bs_lanes`, `bs_planner`, `bs_refine`, then `bs_kv260`; if possible also `bs_vu_norm`, whose fp32 adders are the VU's area question) and push `work/vivado/ooc.csv` with the reports, or paste the error.
 2. The exact Vivado version, and whether the KV260 came with an SD card.
 3. **Speed table for the thesis:** use the split 1.23x / 1.33x instead of the single 1.63x? Decide with Dr Arnidza.
 4. **Wording of "near-memory"** on a board where the engine sits beside the PS memory controller. Decide with Dr Arnidza.

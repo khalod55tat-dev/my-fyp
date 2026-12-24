@@ -22,6 +22,8 @@ jobs:
         run: bash scripts/lint.sh
       - name: Board-layer bench
         run: bash sim/2026-12-24_board_shell/run.sh quick
+      - name: VU RMSNorm block (Run 37), Verilator, planted faults included
+        run: bash sim/2026-12-24_run37_vu_rmsnorm/sv/run_sv.sh verilator faults
       - name: Board program compiles without warnings
         run: gcc -O2 -std=gnu99 -Wall -Wextra -Werror -o /tmp/bs_board sw/bs_board.c
       - name: Vivado scripts, dry run

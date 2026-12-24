@@ -1,0 +1,35 @@
+
+11. Printing statistics.
+
+=== bs_vu_norm ===
+
+   Number of wires:              17527
+   Number of wire bits:          97305
+   Number of public wires:        1358
+   Number of public wire bits:   26210
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              39250
+     BUFG                            1
+     CARRY4                       1675
+     DSP48E2                        70
+     FDCE                          576
+     FDPE                            2
+     FDRE                        11937
+     FDSE                           51
+     IBUF                         1162
+     INV                          1610
+     LUT1                           15
+     LUT2                         4180
+     LUT3                         4651
+     LUT4                          894
+     LUT5                         2150
+     LUT6                         5309
+     MUXF7                        2341
+     MUXF8                         878
+     MUXF9                         400
+     OBUF                          553
+     RAM32M16                       48
+     SRL16E                        747
+

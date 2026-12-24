@@ -23,9 +23,11 @@ R31=$ROOT/sim/2026-12-21_run31_vu_pass2
 R32=$ROOT/sim/2026-12-22_run32_refine_core
 R34=$ROOT/sim/2026-12-23_run34_soc_refine
 R36=$ROOT/sim/2026-12-24_run36_refine_pipe
+R37=$ROOT/sim/2026-12-24_run37_vu_rmsnorm
 # Run 33: the job is split into 4 parts (GitHub Actions matrix; the single 20-min job was cancelled from Run 30 on):
 #   1 = Runs 8-22, 2 = Runs 23 + 26 + Run-33 bounds checks, 3 = Run 24 SoC firmware (slowest), 4 = Runs 27-32 + 36,
-#   5 (24 Dec: split off part 3, which came too close to the time limit) = Run 24 faults 2 and 3, Run 34 firmware head.
+#   5 (24 Dec: split off part 3, which came too close to the time limit) = Run 24 faults 2 and 3, Run 34 firmware head,
+#     Run 37 VU RMSNorm (bs_vu_norm).
 # PART=1..5 runs one part, PART=all (default) runs everything. Each part has its own minimum number of positive lines.
 T00=$(date +%s)
 on() { [ "$PART" = all ] || [ "$PART" = "$1" ]; }
@@ -189,9 +191,18 @@ if on 5; then sec R34   # Run 34: firmware runs of the one-descriptor LM head on
   pos sh -c "cd $C34 && vvp -n $B/tbsr +CASE=. +SEED=2 $NOM"
   for f in 5 7; do bash build.sh $B/tbsr_c$f "-Ptb_soc_refine.FAULT_CSR=$f" >/dev/null 2>&1; neg sh -c "cd $C34 && vvp -n $B/tbsr_c$f +CASE=. +SEED=3 $NOM +STOPERR"; done
 fi
+if on 5; then sec R37   # Run 37: first VU block (rtl/bs_vu_norm.sv, RMSNorm on 16 fp32 lanes) against the golden VU
+  S37="$R37/sv/tb_vu_norm.sv $ROOT/rtl/bs_vu_norm.sv $ROOT/rtl/bs_refine.sv $ROOT/rtl/bs_gumbel.sv"
+  iverilog -g2012 -o $B/tbn $S37 2>/dev/null; iverilog -g2012 -Ptb_vu_norm.FAULT=2 -o $B/tbn_f2 $S37 2>/dev/null
+  iverilog -g2012 -Ptb_vu_norm.FAULT=4 -o $B/tbn_f4 $S37 2>/dev/null
+  pos vvp -n $B/tbn +DIR=$R37/vectors/syn_edge +SEED=3
+  pos vvp -n $B/tbn +DIR=$R37/vectors/real +SEED=1
+  neg vvp -n $B/tbn_f2 +DIR=$R37/vectors/syn_edge
+  neg vvp -n $B/tbn_f4 +DIR=$R37/vectors/syn_edge
+fi
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-case $PART in 1) MINP=34;; 2) MINP=19;; 3) MINP=1;; 5) MINP=1;; 4) MINP=23;; *) MINP=78;; esac
+case $PART in 1) MINP=34;; 2) MINP=19;; 3) MINP=1;; 5) MINP=3;; 4) MINP=23;; *) MINP=80;; esac
 [ "$(grep -c '^POS' $OUT)" -ge $MINP ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI part $PART ($(( $(date +%s) - T00 )) s): $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]
