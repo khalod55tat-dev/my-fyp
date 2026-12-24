@@ -19,7 +19,7 @@ Everything below was checked in the code or by running it. Both projects are sim
 | LUT per lane block, same Yosys recipe [est] | 7 769 | 8 023 |
 | LM head: top-K, Gumbel, refine | **yes, RTL + firmware** | no |
 | RISC-V control (PicoRV32, PCPI) | **yes, runs real layers** | dropped |
-| Accuracy on real Qwen3-0.6B, budgets, token-time model | **yes** | no new results |
+| Accuracy on real Qwen3-0.6B, budgets, token-time model | **yes** | one small test (288 labels, `research/nmp/09`) |
 | **Near-memory study: same engine at the host or at the memory** | **none** | **yes, 14 sessions, software only** |
 | Vector unit, attention, KV cache in RTL | no | no |
 | KV260 top with AXI-Lite, C driver, Vivado scripts | no | **yes** |
