@@ -1,0 +1,8 @@
+real_en_p37_S2_K512: 757251 cycles (3.029 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 10019 cycles, token row 311, PASS
+bench head: 339968 checks, 0 failed, 766981 cycles -> PASS
+real_code_p35_S2_K512: 757248 cycles (3.029 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 10045 cycles, token row 2750, PASS
+bench head: 340140 checks, 0 failed, 766934 cycles -> PASS
+real_en_p37_S2G_K128_T1.0: 749903 cycles (3.000 ms at 250 MHz), 2525824 beats, 157984 reads, pass 2 2647 cycles, token row 311, PASS
+bench head: 334131 checks, 0 failed, 753489 cycles -> PASS
+real_en_p37_S2G_K128_T0.7: 749802 cycles (2.999 ms at 250 MHz), 2525824 beats, 157984 reads, pass 2 2647 cycles, token row 311, PASS
+bench head: 334276 checks, 0 failed, 753385 cycles -> PASS
