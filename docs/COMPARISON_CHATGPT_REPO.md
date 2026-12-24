@@ -22,7 +22,7 @@ Everything below was checked in the code or by running it. Both projects are sim
 | Accuracy on real Qwen3-0.6B, budgets, token-time model | **yes** | no new results |
 | Vector unit, attention, KV cache in RTL | no | no |
 | KV260 top with AXI-Lite, C driver, Vivado scripts | no | **yes** |
-| Bus error handling | RRESP and descriptor shape only | **watchdog, RID / RLAST checks, quarantine** |
+| Bus error handling | RRESP errors, no watchdog and no range check | **watchdog, DDR range, RID / RLAST checks, quarantine** |
 | Fast simulation | Icarus, a real head takes 25 to 40 CPU-min | **Verilator, 76 jobs in under 3 min** |
 | Reproduction | commands per study | **one command, pinned versions, checksums** |
 | README | long, out of date | **short, states its limits** |
@@ -34,7 +34,7 @@ I ran B's own regression in a copy: 76 of 76 jobs pass on both interfaces, plus 
 ## Limits of B worth knowing
 
 - One matrix of at most 6 tiles per job, no tokens.
-- After a bus fault it stays in quarantine until something outside isolates and resets it.
+- After a timeout it stays in quarantine until something outside isolates and resets it, even if the late data arrives.
 - Results are locked until the job succeeds, which is safe, but a rejected register access answers SLVERR. On the A53 that can kill the program or the kernel.
 - Software must rewrite each descriptor for the buffer address (a helper does it).
 - The descriptor check is one long combinational path.
@@ -43,7 +43,7 @@ I ran B's own regression in a copy: 76 of 76 jobs pass on both interfaces, plus 
 
 | Idea from B | What was done here |
 |---|---|
-| ARM-first board shell | `rtl/board/`, new code. It also runs the LM head and STREAM; recovers from bus faults without a reset; adds the DDR base address in hardware; bad accesses are counted instead of answered with SLVERR; the descriptor check takes at most 24 short cycles |
+| ARM-first board shell | `rtl/board/`, new code. It also runs the LM head and STREAM; recovers from a timeout without a reset if the data still arrives; adds the DDR base address in hardware; bad accesses are counted instead of answered with SLVERR; the descriptor check takes at most 24 short cycles |
 | Host C API, board guide, Vivado and DC scripts | `sw/`, `fpga/`, `asic/`. The board program and the simulation use the same driver file |
 | Verilator bench | `sim/2026-12-24_board_shell/`. The real LM head now takes about 6 s |
 | Router memory without reset | 270 LUT / 790 FF to 45 / 182 per slice [est]. Extended to the dispatcher, front-end and refine unit: about 5 900 LUT and 6 200 FF less in total [est] |
@@ -58,7 +58,7 @@ All core changes give the same results and the same cycle counts as before.
 - **Shared adder of B:** A already has a pipelined one-adder lane (Run 33).
 - **Read-enable and masking of the lane RAM:** saves energy only. Wait for a Vivado power number.
 - **Skipping exact-zero activations:** it changes the fixed-budget rule and saves almost nothing at 3 b/w.
-- **Dropping RISC-V:** it is in the project title.
+- **Dropping RISC-V:** the control path is part of the thesis contribution (C5).
 
 ## One result in B that matters for the thesis
 
