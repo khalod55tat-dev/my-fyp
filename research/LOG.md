@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** Run 37 = depth audit (bs_topk 13 → ≤ 10 levels, locate the 20-level bs_refine path, explain the Yosys LUT growth); Week 3–4 digest Sat 26 Dec PM.
 
-**Repo:** COMMIT_PLACEHOLDER. No catch-up needed (Run 35 complete at 253b1d9).
+**Repo:** pushed, commit d317eb2 (https://github.com/khalod55tat-dev/my-fyp/commit/d317eb237f7f12e37b48a44377a7d2e3e53efe4d) and a LOG-mirror follow-up. No catch-up needed (Run 35 complete at 253b1d9).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_refine.sv`, `rtl/README.md`

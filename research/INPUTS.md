@@ -24,7 +24,7 @@ The daily runs read this file. Khalid (or a chat session with him) adds entries 
 ## Notes for the daily runs
 - **Architecture:** A3.1 is the canonical version. If a result changes the design, edit the affected A3 section (in the project and in the repo `docs/`) and add a dated line to §12.
 - **Repo:** `khalod55tat-dev/my-fyp`; push works from the scheduled runs since 6 Dec. It is the working copy for code, simulation results, diagrams and reports.
-  - **Run 36 (24 Dec AM):** pushed directly (COMMIT_PLACEHOLDER + LOG mirror).
+  - **Run 36 (24 Dec AM):** pushed directly (d317eb2 + LOG mirror).
   - **Run 35 (23 Dec PM):** pushed directly (7790471 + LOG mirror).
   - **Run 34 (23 Dec AM):** pushed directly (b1f009f + LOG mirror). CI part 3 now also runs the Run-34 firmware head program.
   - **Run 33 (22 Dec PM):** pushed directly (64a975d + LOG mirror). CI now runs as 4 parallel parts.
