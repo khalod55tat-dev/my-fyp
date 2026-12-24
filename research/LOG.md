@@ -25,7 +25,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** Run 38 = VU element-pass block (residual add with fused Σh², final scale, q8) on the bs_vu_norm lanes; Week 3–4 digest Sat 26 Dec PM.
 
-**Repo:** COMMIT_PLACEHOLDER
+**Repo:** pushed, commit ebf76be (https://github.com/khalod55tat-dev/my-fyp/commit/ebf76be4666a63bcde75d9b425b83275dda59536) and a LOG-mirror follow-up. No catch-up needed (chat-session commits up to 1b4a601 present; Run 36 complete).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_vu_norm.sv` (new), `rtl/README.md`
