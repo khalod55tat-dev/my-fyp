@@ -1,5 +1,5 @@
 # Two jobs on every push that touches the RTL, the testbenches or the driver:
-#   icarus     the golden-vector testbenches of Runs 8-36 in 4 parallel parts (Icarus Verilog), planted faults included
+#   icarus     the golden-vector testbenches of Runs 8-36 in 5 parallel parts (Icarus Verilog), planted faults included
 #   verilator  lint without warnings, the KV260 board-layer bench, the C driver, a dry run of the Vivado scripts
 name: sv-regression
 on:
@@ -33,11 +33,11 @@ jobs:
           path: sim/2026-12-24_board_shell/results.txt
   icarus:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5]
     name: icarus part ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +45,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: numpy for the Run-23 max-plan vectors (golden model)
         run: python3 -m pip install --user numpy || sudo apt-get install -y python3-numpy
-      - name: Short regression, part ${{ matrix.part }} of 4
+      - name: Short regression, part ${{ matrix.part }} of 5
         run: PART=${{ matrix.part }} bash scripts/ci_sv.sh
       - uses: actions/upload-artifact@v4
         if: always()

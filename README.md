@@ -53,7 +53,7 @@ python3 -m pip install verilator==5.54.0
 bash scripts/lint.sh
 bash sim/2026-12-24_board_shell/run.sh quick
 
-# golden-vector regression of the engine (Icarus Verilog), parts 1 to 4
+# golden-vector regression of the engine (Icarus Verilog), parts 1 to 5
 sudo apt-get install iverilog
 PART=2 bash scripts/ci_sv.sh
 

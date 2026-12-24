@@ -24,7 +24,7 @@ The chat session of 24 Dec changed the repo, not the project copies. **The repo 
 
 - A result that changes the design is edited into the affected A3 section and gets a dated line in §12, in the repo and in the project.
 - **README, `rtl/README.md` and this file stay short.** Replace what is out of date instead of adding a status section per run. Details go into the study's own README and the run report.
-- New testbenches go into CI: Icarus ones into `scripts/ci_sv.sh` (parts 1 to 4), Verilator ones next to `sim/2026-12-24_board_shell/run.sh`.
+- New testbenches go into CI: Icarus ones into `scripts/ci_sv.sh` (parts 1 to 5, each well under 30 min), Verilator ones next to `sim/2026-12-24_board_shell/run.sh`.
 - `bash scripts/lint.sh` must stay at zero warnings. Memories are written in `always_ff` blocks without reset.
 - **Use the Verilator bench for anything long.** `sim/2026-12-24_board_shell/` runs the real 149-tile LM head in about 6 s (25 to 40 CPU-min in Icarus): `pip install verilator==5.54.0`, `build.sh shell`, then `obj_shell/bench head <case> <ddr.hex>` from `rtl/`. To compare two RTL versions cycle by cycle, build the bench in two trees and `cmp` the output of `bench cases` for several `SEED`s.
 - Reuse the golden models: `model/golden/bitsieve_a3.py` (engine, head), `model/golden/vu_a3.py` (vector unit), `model/cycle/` (token time).

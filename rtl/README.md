@@ -60,6 +60,6 @@ The level count treats adders as LUT logic, so it is pessimistic where Vivado us
 
 - `bash scripts/lint.sh`: no Verilator warnings on `bs_kv260` and `bs_soc`.
 - `bash sim/2026-12-24_board_shell/run.sh quick`: engine + board layer, fast.
-- `PART=1..4 bash scripts/ci_sv.sh`: unit and system tests in Icarus, planted faults included.
+- `PART=1..5 bash scripts/ci_sv.sh`: unit and system tests in Icarus, planted faults included.
 
 Rules that keep it that way: write memories in an `always_ff` block without reset, or they become flip-flops; keep the lint at zero; add a planted fault with every new check. The build log of Runs 19 to 36 is in [`docs/history/`](../docs/history/rtl_README_runs19-36.md).
