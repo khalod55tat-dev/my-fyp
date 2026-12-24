@@ -1,5 +1,19 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Chat session · 2026-12-24 · midday · Comparison with the ChatGPT-built repo, core clean-up, KV260 board layer
+
+Requested by Khalid: compare `my-fyp` with `BitSieve-FPGA-LLM-Decoding` (read only, unchanged at bf31e9b) and take over what is useful.
+
+**Comparison** (`docs/COMPARISON_CHATGPT_REPO.md`): the other repo is ahead on board integration, bus protection, Verilator, reproduction and README; its engine is this repo's Run-31 RTL with three patches; it has no LM head, RISC-V control or new accuracy results. Its regression was repeated in a copy: 76 / 76 jobs on both interfaces.
+
+**Core RTL** (4d2eea8): FIFO memories without reset, explicit widths, drain selector as 16:1 muxes. Verilator width warnings 41 → 0. bs_router 270 LUT / 790 FF → 45 / 182 + 3 RAM32M16 per slice, bs_lanes 7 769 → 6 876 LUT, bs_refine 10 166 / 8 643 → 8 957 / 5 411, bs_dispatch 496 / 634 → 282 / 218 [est]; about 5 900 LUT and 6 200 FF less in total. Results and cycle counts identical to Run 36: CI parts 1 to 4, 240 bench runs (8 seeds), 4 real LM heads [sim].
+
+**Board layer** (d70e41e): `rtl/board/` (AXI-Lite shell, 4 bus guards with DDR base and window, descriptor check, scratchpad, Vivado top), `sw/` (C driver, case loader, Linux program), `fpga/` (OOC and block-design scripts, runbook, dry run in tclsh), `asic/dc.tcl`, Verilator bench `sim/2026-12-24_board_shell/`. All cases bit-exact, bus faults recover or quarantine, 20 M random descriptors agree with a C++ reference, 9 / 9 planted faults caught [sim]. Guards cost < 1 % of the cycles on real cases. Real LM head ≈ 6 s of simulation.
+
+**Docs:** README and `rtl/README.md` rewritten, INPUTS shortened (old text in `research/archive/`), A3 §3 / §10 / §11 / §12, BACKLOG order of work. CI: new Verilator job with lint.
+
+**Not done:** no Vivado, Design Compiler or board run.
+
 ## Run 36 · 2026-12-24 · AM · bs_refine timing: LM-head pass-2 stage B as a pipeline of fp32 operators
 
 **Model** (simulated: Icarus Verilog 12, Run-12 randomised AXI BFM; the same 129 runs on the Run-36 RTL and on a `git worktree` of 253b1d9 (Run-35 RTL): tb_refine (Run 31) syn 33, stress 22, perf 16, SLVERR 2, faults F1–F9 × 4 cases, tb_head2 (Run 32) 4 synthetic heads × 5 BFM settings; equivalence tb of the new operators vs the Run-31 functions (600 000 random operand sets); real = Qwen3-0.6B tied head ('en' p37, Run-16 uniform-S planes for the S2.0 screen, per-row-S INT8 copy, FP-model hidden state; `work/run32` regenerated, same picks) through tb_head2 on the new RTL; estimated: Yosys 0.33 (synth_xilinx xcup, ltp depth), not Vivado; measured: local CI wall time)

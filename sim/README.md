@@ -11,17 +11,11 @@ All simulation and modelling work runs here, in the repo. It is code-first and r
 - Shared, reusable code goes to `model/` (accuracy and golden models) and `tools/` (figures).
 - Results that change the design are written into `docs/A3_BitSieve_Architecture_Spec.md` (§12 change log).
 
-**Planned for the last research week (RTL starts about 12 Dec 2026)**
-1. ~~Qwen3-0.6B validation~~: done in Run 6 (`2026-12-05_run6_qwen3_validation/`) and Run 7 (`2026-12-06_run7_qwen3_perlayer/`).
-2. ~~Golden test-vector generator~~: done in Run 8 (`2026-12-06_run8_golden_vectors/`, golden model `model/golden/bitsieve_a3.py`).
-3. ~~Cycle-level engine model~~: done in Run 9 (`2026-12-07_run9_cycle_model/`, model `model/cycle/bitsieve_cycle.py`).
-4. ~~LM-head study~~: done in Run 10 (`2026-12-07_run10_lm_head/`).
-5. ~~VU / inter-matrix time~~: done in Run 11 (`2026-12-08_run11_vu_token/`).
-6. ~~Testbench upgrades (randomised AXI back-pressure, STREAM + top-K vectors)~~: done in Run 12 (`2026-12-08_run12_verif_kit/`).
-
 **Studies so far**
+
 | Folder | Study |
 |---|---|
+| `2026-12-24_board_shell/` | **KV260 board layer in Verilator**, driven by the real C driver: matrices, LM head and STREAM bit-exact, bus faults, 20 M random descriptors, 9 planted faults. Start here for fast simulation: the real LM head takes about 6 s |
 | `2026-12-05_kv260_platform_estimate/` | KV260 weight-streaming tok/s estimate (A3.1) |
 | `2026-12-05_run6_qwen3_validation/` | Run 6: Qwen3-0.6B tier sets, nested INT8, per-type allocation |
 | `2026-12-06_run7_qwen3_perlayer/` | Run 7: per-layer allocation, low-bit floor, GPTQ planes |

@@ -1,13 +1,36 @@
-# Run 14 (2026-12-09): short SystemVerilog regression of the golden-vector testbenches on every push (Icarus Verilog).
-# Run 33 (2026-12-22): split into 4 parallel parts (matrix). The single job hit its 20-minute limit from Run 30 on and
-# was cancelled on every push since (review finding 1); each part now takes a quarter of the checks.
+# Two jobs on every push that touches the RTL, the testbenches or the driver:
+#   icarus     the golden-vector testbenches of Runs 8-36 in 4 parallel parts (Icarus Verilog), planted faults included
+#   verilator  lint without warnings, the KV260 board-layer bench, the C driver, a dry run of the Vivado scripts
 name: sv-regression
 on:
   push:
-    paths: ["sim/**", "model/golden/**", "rtl/**", "scripts/ci_sv.sh", ".github/workflows/sv-regression.yml"]
+    paths: ["sim/**", "model/golden/**", "rtl/**", "sw/**", "fpga/**", "scripts/ci_sv.sh", "scripts/lint.sh", ".github/workflows/sv-regression.yml"]
   pull_request:
   workflow_dispatch:
 jobs:
+  verilator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    name: lint + board layer (Verilator)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator and Tcl
+        run: |
+          sudo apt-get update && sudo apt-get install -y tcl
+          python3 -m venv ~/v && ~/v/bin/pip install verilator==5.54.0 && echo "$HOME/v/bin" >> "$GITHUB_PATH"
+      - name: Lint
+        run: bash scripts/lint.sh
+      - name: Board-layer bench
+        run: bash sim/2026-12-24_board_shell/run.sh quick
+      - name: Board program compiles without warnings
+        run: gcc -O2 -std=gnu99 -Wall -Wextra -Werror -o /tmp/bs_board sw/bs_board.c
+      - name: Vivado scripts, dry run
+        run: tclsh fpga/test/mock.tcl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: board_layer_results
+          path: sim/2026-12-24_board_shell/results.txt
   icarus:
     runs-on: ubuntu-24.04
     timeout-minutes: 45

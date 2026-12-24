@@ -3,7 +3,7 @@
 Tests `rtl/board/` (AXI-Lite shell, bus guards, descriptor check, scratchpad) around the unchanged `bs_core`, driven by the real host driver `sw/bitsieve.h`. The DDR is a model of four AXI4 read ports.
 
 ```
-python3 -m pip install verilator-cli==5.54.0
+python3 -m pip install verilator==5.54.0
 bash sim/2026-12-24_board_shell/run.sh          # 4 seeds, about 4 min with the builds -> results.txt
 bash sim/2026-12-24_board_shell/run.sh quick    # 1 seed (CI)
 ```
