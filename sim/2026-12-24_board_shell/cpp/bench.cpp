@@ -5,6 +5,9 @@
 //   bench probe                          STREAM jobs: checksum and beats per cycle
 //   bench faults <normal> <gumbel>       bus and host errors: right fault code, recovery without a reset, or quarantine
 //   bench inj <n> <normal> <gumbel>      planted RTL fault n: exit code 0 only if some check catches it
+//   bench place <case dir>...            placement study (Run 38): nominal DDR, one line per case with cycles and link bytes
+// Host link (Run 38, default off): LINK_BPC=<bytes per cycle> limits the R channel like a host link in series with the DDR,
+// LINK_LAT=<cycles> adds that delay to every read (request + data crossing the link). Both 0 = engine next to the DDR.
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -42,10 +45,12 @@ struct Sim {
   struct Rd { u64 a; int n, i; u64 t; };
   std::deque<Rd> q[4]; bool rv[4] = {}; bool pend[4] = {}; u64 pa[4] = {}; int pl[4] = {}; long nb[4] = {}, tok = 0; long reads = 0, beats = 0, out_of_image = 0;
   bool stray_now = false; int peak = 0;
+  int lbpc = 0, llat = 0; long ltok = 0;                  // Run 38 host link: rate (0 = none) and extra read delay
   void newjob() { for (int p = 0; p < 4; p++) nb[p] = 0; reads = beats = 0; peak = 0; }
   void tick() {
     // drive the read channels
     u32 ar = 0, rvm = 0, rl = 0, rr = 0, rid = 0; tok += tm.bpc; if (tok > 256) tok = 256;
+    if (lbpc) { ltok += lbpc; if (ltok > 256) ltok = 256; }
     int first = cyc & 3;
     for (int j = 0; j < 4; j++) {
       int p = (first + j) & 3;
@@ -53,7 +58,7 @@ struct Sim {
       bool hit = f.k != Fault::NONE && f.port == p;
       bool blocked = hit && nb[p] >= f.beat && !q[p].empty() && (f.k == Fault::LOST || (f.k == Fault::HOLD && (long)cyc < f.rel));
       if (blocked) injected++;
-      if (!rv[p] && !q[p].empty() && q[p].front().t <= cyc && tok >= 16 && !blocked && (int)(rnd() % 100) < tm.prv) { rv[p] = true; tok -= 16; }
+      if (!rv[p] && !q[p].empty() && q[p].front().t <= cyc && tok >= 16 && (!lbpc || ltok >= 16) && !blocked && (int)(rnd() % 100) < tm.prv) { rv[p] = true; tok -= 16; if (lbpc) ltok -= 16; }
       if (rv[p]) {
         Rd &r = q[p].front(); rvm |= 1u << p; memcpy(&t.m_rdata[4 * p], mem.at(r.a + 16 * r.i), 16);
         bool last = r.i == r.n - 1;
@@ -78,7 +83,7 @@ struct Sim {
       if (v && ((ar >> p) & 1)) {
         check(!(a & 15) && l < 16 && (a & 4095) + 16 * (l + 1) <= 4096, "port %d: illegal read %llx + %d beats", p, (unsigned long long)a, l + 1);
         if (a < base || a + 16 * (l + 1) > base + bytes) { out_of_image++; check(false, "port %d: read %llx outside the image reached the bus", p, (unsigned long long)a); }
-        u64 tt = cyc + tm.lmin + rnd() % (tm.lmax - tm.lmin + 1); if (!q[p].empty() && q[p].back().t > tt) tt = q[p].back().t;
+        u64 tt = cyc + llat + tm.lmin + rnd() % (tm.lmax - tm.lmin + 1); if (!q[p].empty() && q[p].back().t > tt) tt = q[p].back().t;
         q[p].push_back({a, l + 1, 0, tt}); reads++;
         check(q[p].size() <= 16, "port %d: more than 16 reads outstanding", p); if ((int)q[p].size() > peak) peak = q[p].size();
       }
@@ -159,6 +164,16 @@ static void do_head(const char *dir, const char *ddr) {
   u32 p2 = (u32)(bs_read_word(&D, ydst + 2 * c.k + 1) >> 32);
   printf("%s: %u cycles (%.3f ms at 250 MHz), %llu beats, %llu reads, pass 2 %u cycles, token row %u, %s\n", c.name, r.cycles, r.cycles / 250e3,
          (unsigned long long)r.c[BS_C_BEATS], (unsigned long long)r.c[BS_C_TXN], p2, c.tok[0], ok ? "PASS" : "FAIL");
+}
+// Run 38 placement study: one case per line, nominal DDR, host link from LINK_BPC / LINK_LAT; every job still checked bit-exact
+static void do_place(std::vector<const char *> dirs) {
+  u64 b = 0x840001000ull; S->tm = NOMINAL;
+  for (const char *d : dirs) {
+    bs_case c; load(c, d, b); bs_report r; bool ok = good_job(c, b, "place", &r);
+    printf("PLACE %s d_in %u rows %u head %d k %u link_bpc %d link_lat %d cycles %u beats %llu reads %llu %s\n", c.name, c.d_in, c.n_rows, c.head, c.k,
+           S->lbpc, S->llat, r.cycles, (unsigned long long)r.c[BS_C_BEATS], (unsigned long long)r.c[BS_C_TXN], ok ? "PASS" : "FAIL");
+    b += (c.img_bytes + 0x3FFFFFull) & ~0xFFFFFull;
+  }
 }
 static void do_probe() {
   u64 b = 0x7F0000000ull; S->base = b; S->bytes = 1 << 20; bs_set_image(&D, b, 1 << 20);
@@ -248,11 +263,14 @@ static void do_inj(int k, const char *nd, const char *gd) {
 int main(int argc, char **argv) {
   std::unique_ptr<Sim> s(new Sim); S = s.get(); D = {S, io_rd, io_wr}; IMG = {S, img_put}; std::string m = argc > 1 ? argv[1] : "";
   if (const char *e = getenv("SEED")) rs = strtoull(e, 0, 0) * 0x9E3779B97F4A7C15ull | 1;
+  if (const char *e = getenv("LINK_BPC")) S->lbpc = atoi(e);
+  if (const char *e = getenv("LINK_LAT")) S->llat = atoi(e);
   S->reset(); check(bs_probe(&D) == BS_OK, "ID register"); check(bs_rd(&D, BS_BUILD) == 0x31004u, "BUILD %x", bs_rd(&D, BS_BUILD));
   int planted = 0;
   if (m == "cases") do_cases(std::vector<const char *>(argv + 2, argv + argc));
   else if (m == "head") do_head(argv[2], argv[3]);
   else if (m == "probe") do_probe();
+  else if (m == "place") do_place(std::vector<const char *>(argv + 2, argv + argc));
   else if (m == "faults") do_faults(argv[2], argv[3]);
   else if (m == "inj") { planted = atoi(argv[2]); do_inj(planted, argv[3], argv[4]); }
   else { fprintf(stderr, "usage: see the header of bench.cpp\n"); return 2; }

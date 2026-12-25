@@ -1,0 +1,784 @@
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 0 link_lat 0 cycles 16018 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 19334 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 20672 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 4195 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 5285 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 11346 beats 33024 reads 2064 PASS
+seed 1 bench place: 45395 checks, 0 failed, 144071 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 0 cycles 201895 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 234705 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 253377 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 25884 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 34034 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 132975 beats 33024 reads 2064 PASS
+seed 1 bench place: 45384 checks, 0 failed, 950124 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 0 cycles 101607 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 118046 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 127523 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 13398 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 17463 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 66915 beats 33024 reads 2064 PASS
+seed 1 bench place: 45396 checks, 0 failed, 512147 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 0 cycles 68178 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 79084 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 85554 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 9220 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 11968 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 44949 beats 33024 reads 2064 PASS
+seed 1 bench place: 45409 checks, 0 failed, 366147 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 0 cycles 51222 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 59675 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 64573 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 7242 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 9289 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 33967 beats 33024 reads 2064 PASS
+seed 1 bench place: 45409 checks, 0 failed, 293188 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 0 cycles 34556 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 40414 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 43567 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 5556 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 6453 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 22935 beats 33024 reads 2064 PASS
+seed 1 bench place: 45447 checks, 0 failed, 220715 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 0 cycles 26247 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 30656 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 33170 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 4171 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 5287 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 17466 beats 33024 reads 2064 PASS
+seed 1 bench place: 45435 checks, 0 failed, 184186 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 0 cycles 21565 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 25319 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 27724 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 4180 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 5243 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 14664 beats 33024 reads 2064 PASS
+seed 1 bench place: 45426 checks, 0 failed, 165874 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 0 cycles 18016 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 21014 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 23270 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 4195 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 5279 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 11994 beats 33024 reads 2064 PASS
+seed 1 bench place: 45394 checks, 0 failed, 150932 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 0 cycles 16018 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 19334 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 20672 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 4195 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 5285 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 11346 beats 33024 reads 2064 PASS
+seed 1 bench place: 45395 checks, 0 failed, 144071 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 0 cycles 16018 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 19334 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 20672 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 4195 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 5285 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 11346 beats 33024 reads 2064 PASS
+seed 1 bench place: 45395 checks, 0 failed, 144071 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 0 cycles 16018 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 19334 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 20672 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 4195 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 5285 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 11346 beats 33024 reads 2064 PASS
+seed 1 bench place: 45395 checks, 0 failed, 144071 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 50 cycles 201945 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 234755 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 253384 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 25876 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 34096 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 132954 beats 33024 reads 2064 PASS
+seed 1 bench place: 45426 checks, 0 failed, 950266 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 50 cycles 101657 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 118051 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 127529 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 13409 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 17524 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 66935 beats 33024 reads 2064 PASS
+seed 1 bench place: 45388 checks, 0 failed, 512310 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 50 cycles 68228 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 79186 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 85531 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 9243 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 12014 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 44989 beats 33024 reads 2064 PASS
+seed 1 bench place: 45301 checks, 0 failed, 366360 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 50 cycles 51259 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 59706 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 64617 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 7256 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 9317 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 33963 beats 33024 reads 2064 PASS
+seed 1 bench place: 45428 checks, 0 failed, 293359 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 50 cycles 34631 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 40488 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 43604 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 5126 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 6511 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 23064 beats 33024 reads 2064 PASS
+seed 1 bench place: 45310 checks, 0 failed, 220640 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 50 cycles 26311 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 30703 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 33227 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 4222 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 5334 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 17504 beats 33024 reads 2064 PASS
+seed 1 bench place: 45414 checks, 0 failed, 184587 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 50 cycles 21588 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 25278 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 27820 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 4273 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 5315 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 14730 beats 33024 reads 2064 PASS
+seed 1 bench place: 45362 checks, 0 failed, 166171 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 50 cycles 18032 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 20982 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 23345 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 4275 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 5353 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 12040 beats 33024 reads 2064 PASS
+seed 1 bench place: 45389 checks, 0 failed, 151205 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 50 cycles 16235 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 19310 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 20744 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 4231 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 5333 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 11408 beats 33024 reads 2064 PASS
+seed 1 bench place: 45293 checks, 0 failed, 144453 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 50 cycles 16235 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 19310 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 20744 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 4231 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 5333 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 11408 beats 33024 reads 2064 PASS
+seed 1 bench place: 45293 checks, 0 failed, 144453 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 50 cycles 16235 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 19310 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 20744 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 4231 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 5333 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 11408 beats 33024 reads 2064 PASS
+seed 1 bench place: 45293 checks, 0 failed, 144453 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 125 cycles 202020 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 234855 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 253534 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 25955 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 34181 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 133078 beats 33024 reads 2064 PASS
+seed 1 bench place: 45407 checks, 0 failed, 950847 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 125 cycles 101732 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 118123 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 127629 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 13511 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 17552 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 67022 beats 33024 reads 2064 PASS
+seed 1 bench place: 45395 checks, 0 failed, 512725 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 125 cycles 68303 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 79226 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 85605 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 9351 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 12062 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 45066 beats 33024 reads 2064 PASS
+seed 1 bench place: 45339 checks, 0 failed, 366776 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 125 cycles 51338 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 59801 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 64786 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 7479 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 9635 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 34086 beats 33024 reads 2064 PASS
+seed 1 bench place: 45438 checks, 0 failed, 294371 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 125 cycles 34678 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 40364 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 43725 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 5204 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 6688 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 23076 beats 33024 reads 2064 PASS
+seed 1 bench place: 45359 checks, 0 failed, 220965 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 125 cycles 26407 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 30837 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 33461 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 4616 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 5785 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 17586 beats 33024 reads 2064 PASS
+seed 1 bench place: 45394 checks, 0 failed, 185961 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 125 cycles 21931 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 25705 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 28050 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 4642 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 5772 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 15022 beats 33024 reads 2064 PASS
+seed 1 bench place: 45412 checks, 0 failed, 168269 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 125 cycles 18195 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 21159 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 23502 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 4600 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 5745 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 12085 beats 33024 reads 2064 PASS
+seed 1 bench place: 45354 checks, 0 failed, 152465 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 125 cycles 16274 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 19098 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 21175 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 4644 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 5769 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 11295 beats 33024 reads 2064 PASS
+seed 1 bench place: 45460 checks, 0 failed, 145415 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 125 cycles 16274 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 19098 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 21175 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 4644 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 5769 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 11295 beats 33024 reads 2064 PASS
+seed 1 bench place: 45460 checks, 0 failed, 145415 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 125 cycles 16274 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 19098 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 21175 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 4644 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 5769 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 11295 beats 33024 reads 2064 PASS
+seed 1 bench place: 45460 checks, 0 failed, 145415 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 250 cycles 202145 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 234985 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 253658 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 26067 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 34318 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 133211 beats 33024 reads 2064 PASS
+seed 1 bench place: 45389 checks, 0 failed, 951632 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 250 cycles 101857 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 118261 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 127720 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 13604 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 17670 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 67199 beats 33024 reads 2064 PASS
+seed 1 bench place: 45486 checks, 0 failed, 513518 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 250 cycles 68697 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 79680 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 86429 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 9736 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 12530 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 46873 beats 33024 reads 2064 PASS
+seed 1 bench place: 45381 checks, 0 failed, 371147 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 250 cycles 51475 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 59930 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 65147 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 8024 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 10227 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 34152 beats 33024 reads 2064 PASS
+seed 1 bench place: 45401 checks, 0 failed, 296204 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 250 cycles 35020 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 40998 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 44330 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 6065 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 7679 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 24045 beats 33024 reads 2064 PASS
+seed 1 bench place: 45412 checks, 0 failed, 225403 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 250 cycles 26748 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 30910 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 34353 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 6086 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 7609 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 17750 beats 33024 reads 2064 PASS
+seed 1 bench place: 45450 checks, 0 failed, 190690 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 250 cycles 22039 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 25612 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 28711 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 6030 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 7705 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 14619 beats 33024 reads 2064 PASS
+seed 1 bench place: 45449 checks, 0 failed, 171844 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 250 cycles 21462 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 25108 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 28041 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 5994 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 7602 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 14339 beats 33024 reads 2064 PASS
+seed 1 bench place: 45305 checks, 0 failed, 169735 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 250 cycles 21552 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 24858 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 28025 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 6033 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 7707 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 14201 beats 33024 reads 2064 PASS
+seed 1 bench place: 45319 checks, 0 failed, 169553 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 250 cycles 21552 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 24858 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 28025 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 6033 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 7707 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 14201 beats 33024 reads 2064 PASS
+seed 1 bench place: 45319 checks, 0 failed, 169553 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 250 cycles 21552 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 24858 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 28025 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 6033 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 7707 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 14201 beats 33024 reads 2064 PASS
+seed 1 bench place: 45319 checks, 0 failed, 169553 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 500 cycles 202395 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 235221 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 253887 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 26384 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 34540 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 133446 beats 33024 reads 2064 PASS
+seed 1 bench place: 45398 checks, 0 failed, 953116 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 500 cycles 102362 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 118850 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 127944 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 14902 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 17939 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 67459 beats 33024 reads 2064 PASS
+seed 1 bench place: 45422 checks, 0 failed, 516682 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 500 cycles 70318 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 82212 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 88484 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 9869 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 12991 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 54126 beats 33024 reads 2064 PASS
+seed 1 bench place: 45378 checks, 0 failed, 385262 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 500 cycles 51947 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 60411 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 65878 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 9232 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 11819 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 34452 beats 33024 reads 2064 PASS
+seed 1 bench place: 45393 checks, 0 failed, 301003 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 500 cycles 35411 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 41374 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 45348 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 9207 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 11715 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 24004 beats 33024 reads 2064 PASS
+seed 1 bench place: 45265 checks, 0 failed, 234329 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 500 cycles 33835 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 39171 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 43892 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 9196 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 11562 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 22249 beats 33024 reads 2064 PASS
+seed 1 bench place: 45385 checks, 0 failed, 227118 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 500 cycles 33626 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 38814 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 44005 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 9264 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 11677 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 22224 beats 33024 reads 2064 PASS
+seed 1 bench place: 45404 checks, 0 failed, 226849 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 500 cycles 33705 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 38883 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 43779 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 9287 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 11655 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 22112 beats 33024 reads 2064 PASS
+seed 1 bench place: 45408 checks, 0 failed, 226665 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 500 cycles 33695 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 39009 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 43629 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 9358 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 11680 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 22103 beats 33024 reads 2064 PASS
+seed 1 bench place: 45416 checks, 0 failed, 226678 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 500 cycles 33695 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 39009 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 43629 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 9358 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 11680 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 22103 beats 33024 reads 2064 PASS
+seed 1 bench place: 45416 checks, 0 failed, 226678 cycles -> PASS
+seed 1 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 500 cycles 33695 beats 50176 reads 3136 PASS
+seed 1 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 39009 beats 58368 reads 3648 PASS
+seed 1 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 43629 beats 62976 reads 3936 PASS
+seed 1 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 9358 beats 6272 reads 392 PASS
+seed 1 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 11680 beats 8320 reads 520 PASS
+seed 1 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 22103 beats 33024 reads 2064 PASS
+seed 1 bench place: 45416 checks, 0 failed, 226678 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 0 link_lat 0 cycles 16256 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 18824 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 20681 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 4219 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 5296 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 0 link_lat 0 cycles 11421 beats 33024 reads 2064 PASS
+seed 2 bench place: 45424 checks, 0 failed, 143888 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 0 cycles 201971 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 234737 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 253363 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 25896 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 34076 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 0 cycles 132958 beats 33024 reads 2064 PASS
+seed 2 bench place: 45443 checks, 0 failed, 950145 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 0 cycles 101651 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 117969 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 127442 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 13312 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 17448 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 0 cycles 66904 beats 33024 reads 2064 PASS
+seed 2 bench place: 45300 checks, 0 failed, 511927 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 0 cycles 68211 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 79117 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 85477 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 9144 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 11933 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 0 cycles 44920 beats 33024 reads 2064 PASS
+seed 2 bench place: 45364 checks, 0 failed, 366000 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 0 cycles 51237 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 59679 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 64567 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 7222 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 9273 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 0 cycles 33911 beats 33024 reads 2064 PASS
+seed 2 bench place: 45424 checks, 0 failed, 293097 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 0 cycles 34604 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 40444 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 43570 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 5060 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 6468 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 0 cycles 22982 beats 33024 reads 2064 PASS
+seed 2 bench place: 45396 checks, 0 failed, 220281 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 0 cycles 26211 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 30648 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 33177 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 4178 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 5270 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 0 cycles 17485 beats 33024 reads 2064 PASS
+seed 2 bench place: 45406 checks, 0 failed, 184203 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 0 cycles 21684 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 25380 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 27779 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 4235 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 5276 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 0 cycles 14755 beats 33024 reads 2064 PASS
+seed 2 bench place: 45359 checks, 0 failed, 166345 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 0 cycles 18043 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 21002 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 23271 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 4222 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 5259 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 0 cycles 11993 beats 33024 reads 2064 PASS
+seed 2 bench place: 45315 checks, 0 failed, 151005 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 0 cycles 16256 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 18824 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 20681 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 4219 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 5296 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 0 cycles 11421 beats 33024 reads 2064 PASS
+seed 2 bench place: 45424 checks, 0 failed, 143888 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 0 cycles 16256 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 18824 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 20681 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 4219 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 5296 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 0 cycles 11421 beats 33024 reads 2064 PASS
+seed 2 bench place: 45424 checks, 0 failed, 143888 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 0 cycles 16256 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 18824 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 20681 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 4219 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 5296 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 0 cycles 11421 beats 33024 reads 2064 PASS
+seed 2 bench place: 45424 checks, 0 failed, 143888 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 50 cycles 202021 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 234807 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 253474 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 25927 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 34058 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 50 cycles 133001 beats 33024 reads 2064 PASS
+seed 2 bench place: 45410 checks, 0 failed, 950454 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 50 cycles 101702 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 118021 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 127544 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 13356 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 17492 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 50 cycles 66982 beats 33024 reads 2064 PASS
+seed 2 bench place: 45429 checks, 0 failed, 512300 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 50 cycles 68261 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 79119 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 85565 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 9245 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 11972 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 50 cycles 44996 beats 33024 reads 2064 PASS
+seed 2 bench place: 45470 checks, 0 failed, 366363 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 50 cycles 51284 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 59717 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 64626 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 7222 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 9381 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 50 cycles 33998 beats 33024 reads 2064 PASS
+seed 2 bench place: 45362 checks, 0 failed, 293403 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 50 cycles 34612 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 40477 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 43639 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 5614 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 6457 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 50 cycles 23014 beats 33024 reads 2064 PASS
+seed 2 bench place: 45373 checks, 0 failed, 220987 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 50 cycles 26274 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 30700 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 33290 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 4266 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 5321 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 50 cycles 17504 beats 33024 reads 2064 PASS
+seed 2 bench place: 45323 checks, 0 failed, 184559 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 50 cycles 21741 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 25382 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 27824 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 4250 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 5306 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 50 cycles 14782 beats 33024 reads 2064 PASS
+seed 2 bench place: 45348 checks, 0 failed, 166504 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 50 cycles 18053 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 21026 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 23328 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 4292 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 5304 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 50 cycles 12033 beats 33024 reads 2064 PASS
+seed 2 bench place: 45414 checks, 0 failed, 151223 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 50 cycles 16135 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 18920 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 20651 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 4236 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 5271 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 50 cycles 11448 beats 33024 reads 2064 PASS
+seed 2 bench place: 45367 checks, 0 failed, 143853 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 50 cycles 16135 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 18920 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 20651 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 4236 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 5271 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 50 cycles 11448 beats 33024 reads 2064 PASS
+seed 2 bench place: 45367 checks, 0 failed, 143853 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 50 cycles 16135 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 18920 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 20651 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 4236 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 5271 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 50 cycles 11448 beats 33024 reads 2064 PASS
+seed 2 bench place: 45367 checks, 0 failed, 143853 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 125 cycles 202096 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 234795 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 253570 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 25972 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 34168 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 125 cycles 133083 beats 33024 reads 2064 PASS
+seed 2 bench place: 45364 checks, 0 failed, 950855 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 125 cycles 101776 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 118121 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 127570 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 13512 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 17620 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 125 cycles 67084 beats 33024 reads 2064 PASS
+seed 2 bench place: 45425 checks, 0 failed, 512888 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 125 cycles 68336 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 79240 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 85653 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 9354 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 12040 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 125 cycles 45037 beats 33024 reads 2064 PASS
+seed 2 bench place: 45407 checks, 0 failed, 366842 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 125 cycles 51367 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 59757 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 64797 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 7534 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 9597 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 125 cycles 34064 beats 33024 reads 2064 PASS
+seed 2 bench place: 45347 checks, 0 failed, 294371 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 125 cycles 34751 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 40626 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 43711 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 5633 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 6535 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 125 cycles 23082 beats 33024 reads 2064 PASS
+seed 2 bench place: 45356 checks, 0 failed, 221527 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 125 cycles 26429 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 30769 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 33475 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 4623 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 5796 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 125 cycles 17623 beats 33024 reads 2064 PASS
+seed 2 bench place: 45352 checks, 0 failed, 185954 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 125 cycles 21732 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 25503 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 28056 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 4624 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 5718 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 125 cycles 15073 beats 33024 reads 2064 PASS
+seed 2 bench place: 45423 checks, 0 failed, 167883 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 125 cycles 18173 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 21239 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 23487 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 4631 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 5763 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 125 cycles 12103 beats 33024 reads 2064 PASS
+seed 2 bench place: 45398 checks, 0 failed, 152607 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 125 cycles 16308 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 18931 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 21195 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 4591 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 5729 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 125 cycles 10997 beats 33024 reads 2064 PASS
+seed 2 bench place: 45360 checks, 0 failed, 144922 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 125 cycles 16308 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 18931 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 21195 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 4591 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 5729 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 125 cycles 10997 beats 33024 reads 2064 PASS
+seed 2 bench place: 45360 checks, 0 failed, 144922 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 125 cycles 16308 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 18931 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 21195 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 4591 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 5729 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 125 cycles 10997 beats 33024 reads 2064 PASS
+seed 2 bench place: 45360 checks, 0 failed, 144922 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 250 cycles 202221 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 234910 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 253585 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 26134 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 34329 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 250 cycles 133188 beats 33024 reads 2064 PASS
+seed 2 bench place: 45435 checks, 0 failed, 951525 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 250 cycles 101901 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 118219 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 127738 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 13650 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 17679 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 250 cycles 67173 beats 33024 reads 2064 PASS
+seed 2 bench place: 45458 checks, 0 failed, 513570 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 250 cycles 68731 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 79833 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 86435 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 9817 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 12654 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 250 cycles 46809 beats 33024 reads 2064 PASS
+seed 2 bench place: 45423 checks, 0 failed, 371504 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 250 cycles 51633 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 59935 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 65067 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 8039 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 10249 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 250 cycles 34181 beats 33024 reads 2064 PASS
+seed 2 bench place: 45363 checks, 0 failed, 296343 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 250 cycles 34913 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 41030 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 44180 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 6122 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 7661 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 250 cycles 24006 beats 33024 reads 2064 PASS
+seed 2 bench place: 45374 checks, 0 failed, 225093 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 250 cycles 26649 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 30978 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 34276 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 6115 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 7623 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 250 cycles 17700 beats 33024 reads 2064 PASS
+seed 2 bench place: 45414 checks, 0 failed, 190577 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 250 cycles 21985 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 25434 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 28537 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 6018 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 7706 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 250 cycles 14635 beats 33024 reads 2064 PASS
+seed 2 bench place: 45415 checks, 0 failed, 171513 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 250 cycles 21555 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 24982 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 28038 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 6026 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 7677 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 250 cycles 14290 beats 33024 reads 2064 PASS
+seed 2 bench place: 45439 checks, 0 failed, 169768 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 250 cycles 21445 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 24918 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 28008 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 6130 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 7600 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 250 cycles 14318 beats 33024 reads 2064 PASS
+seed 2 bench place: 45441 checks, 0 failed, 169628 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 250 cycles 21445 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 24918 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 28008 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 6130 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 7600 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 250 cycles 14318 beats 33024 reads 2064 PASS
+seed 2 bench place: 45441 checks, 0 failed, 169628 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 250 cycles 21445 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 24918 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 28008 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 6130 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 7600 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 250 cycles 14318 beats 33024 reads 2064 PASS
+seed 2 bench place: 45441 checks, 0 failed, 169628 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 4 link_lat 500 cycles 202471 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 235202 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 253915 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 26376 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 34543 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 4 link_lat 500 cycles 133473 beats 33024 reads 2064 PASS
+seed 2 bench place: 45489 checks, 0 failed, 953127 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 8 link_lat 500 cycles 102401 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 118962 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 127952 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 13832 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 19413 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 8 link_lat 500 cycles 67373 beats 33024 reads 2064 PASS
+seed 2 bench place: 45352 checks, 0 failed, 517192 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 12 link_lat 500 cycles 71070 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 80988 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 88410 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 9891 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 12626 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 12 link_lat 500 cycles 53915 beats 33024 reads 2064 PASS
+seed 2 bench place: 45519 checks, 0 failed, 384096 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 16 link_lat 500 cycles 51968 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 60413 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 65980 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 9291 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 11880 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 16 link_lat 500 cycles 34424 beats 33024 reads 2064 PASS
+seed 2 bench place: 45447 checks, 0 failed, 301186 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 24 link_lat 500 cycles 35754 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 41386 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 45539 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 9329 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 11793 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 24 link_lat 500 cycles 23982 beats 33024 reads 2064 PASS
+seed 2 bench place: 45413 checks, 0 failed, 235039 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 32 link_lat 500 cycles 33635 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 39205 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 43854 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 9178 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 11621 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 32 link_lat 500 cycles 22352 beats 33024 reads 2064 PASS
+seed 2 bench place: 45398 checks, 0 failed, 226994 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 40 link_lat 500 cycles 33495 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 38898 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 43650 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 9216 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 11540 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 40 link_lat 500 cycles 22286 beats 33024 reads 2064 PASS
+seed 2 bench place: 45413 checks, 0 failed, 226263 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 48 link_lat 500 cycles 33367 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 39007 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 43638 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 9100 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 11652 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 48 link_lat 500 cycles 22076 beats 33024 reads 2064 PASS
+seed 2 bench place: 45446 checks, 0 failed, 226026 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 56 link_lat 500 cycles 33456 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 39243 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 43759 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 9310 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 11719 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 56 link_lat 500 cycles 22100 beats 33024 reads 2064 PASS
+seed 2 bench place: 45403 checks, 0 failed, 226750 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 64 link_lat 500 cycles 33456 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 39243 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 43759 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 9310 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 11719 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 64 link_lat 500 cycles 22100 beats 33024 reads 2064 PASS
+seed 2 bench place: 45403 checks, 0 failed, 226750 cycles -> PASS
+seed 2 PLACE real_L0_qkv_N30 d_in 1024 rows 2048 head 0 k 1 link_bpc 96 link_lat 500 cycles 33456 beats 50176 reads 3136 PASS
+seed 2 PLACE real_L13_o_N35 d_in 2048 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 39243 beats 58368 reads 3648 PASS
+seed 2 PLACE real_L27_down_S25 d_in 3072 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 43759 beats 62976 reads 3936 PASS
+seed 2 PLACE syn_m1_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 9310 beats 6272 reads 392 PASS
+seed 2 PLACE syn_m3_d256 d_in 256 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 11719 beats 8320 reads 520 PASS
+seed 2 PLACE syn_worst_d512 d_in 512 rows 1024 head 0 k 1 link_bpc 96 link_lat 500 cycles 22100 beats 33024 reads 2064 PASS
+seed 2 bench place: 45403 checks, 0 failed, 226750 cycles -> PASS

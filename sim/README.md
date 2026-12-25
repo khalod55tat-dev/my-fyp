@@ -15,6 +15,7 @@ All simulation and modelling work runs here, in the repo. It is code-first and r
 
 | Folder | Study |
 |---|---|
+| `2026-12-25_run38_nm_placement/` | Run 38: **near-memory placement (NM1)**: the same engine at the memory side vs the host side of a host link; RTL in Verilator with a link model on the R channel (672 jobs + real LM head bit-exact) and the token model on real Qwen3 plans; crossover = the DDR sustained rate, attention must be memory side |
 | `2026-12-24_board_shell/` | **KV260 board layer in Verilator**, driven by the real C driver: matrices, LM head and STREAM bit-exact, bus faults, 20 M random descriptors, 9 planted faults. Start here for fast simulation: the real LM head takes about 6 s |
 | `2026-12-05_kv260_platform_estimate/` | KV260 weight-streaming tok/s estimate (A3.1) |
 | `2026-12-05_run6_qwen3_validation/` | Run 6: Qwen3-0.6B tier sets, nested INT8, per-type allocation |

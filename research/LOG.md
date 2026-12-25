@@ -1,5 +1,38 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 38 · 2026-12-25 · AM · NM1: placement study, the same engine at the memory side vs the host side of a host link
+
+**Model** (simulated: (E1) `bs_core` + board shell in Verilator 5.054 with a new host-link model on the AXI R channel (`LINK_BPC` rate, `LINK_LAT` extra delay; default off), nominal bench DDR model (13.5 GB/s), Run-8 real Qwen3-0.6B matrices (L0 qkv N3.0, L13 o N3.5, L27 down S2.5) + 3 synthetic cases × 11 rates × 5 latencies × 2 seeds; (E1b) the real Run-32 LM head (S2.0 + K 512, one descriptor) at 10 link settings; memory side = no-link job + serial link transfer of descriptor / x / y (model); (E2) Run-9 cycle model on real plans of 2 decode positions + Run-11 VU model, KV260 DDR4 16.2 GB/s sustained, N3.0 and D4 layers, S2.0 / K 512 head planned on a proxy input (layer-27 input-norm activation), ctx 512 / 4096, 13 link rates × 5 RTTs; no board measurement)
+- Decision (unattended): Khalid's 24-Dec direction (near-memory first, VU / sampling paused) → BACKLOG NM1 as the main item; the planned VU element pass dropped. INPUTS one-time job done (repo BACKLOG copied to the project, section removed). The ChatGPT repo's NM study could not be re-read (scheduled session's GitHub scope = `my-fyp` only). Not a Saturday: Week 3–4 digest Sat 26 Dec PM.
+
+**Key numbers**
+- Verification [sim]: **672 / 672 RTL jobs and 10 / 10 real LM-head runs bit-exact** under every link setting (head token row 311 every time); board-shell quick regression with the changed bench (link off): PASS.
+- RTL host side [sim]: real matrices 6.2–6.3× the no-link cycles at 2 GB/s, 1.60–1.63× at 8 GB/s, equal from 56 B/cycle (14 GB/s); memory side 1.07–1.14× at 2 GB/s (10–17 KB of x / y per matrix vs 0.83–1.04 MB of weights). +2 µs link delay: host side 2.05–2.11× even at 16 GB/s. Real head: 3.03 ms no link, 10.21 ms at 4 GB/s, 3.04 / 4.04 / 6.43 ms at 16 GB/s with 0.5 / 1 / 2 µs.
+- Token model, N3.0 + S2.0/K512 [sim]: ctx 512 at 4 GB/s HOST **16.4** / MEM-A (attention at host, KV over the link) **44.5** / MEM-B (KV stream + attention memory side) **59.1** tok/s; 1 GB/s 4.2 / 21.2 / 51.5; 16 GB/s 61.5 / 61.4 / 61.3; no link 62.1. RTT 1 µs: HOST capped at 47.7 for any rate. ctx 4096 at 4 GB/s 8.8 / 13.4 / 33.4 (no link 34.3).
+- Link bytes per token [sim]: HOST 246 MB (ctx 512) / 454 MB (4096); MEM-A 33 / 242 MB; MEM-B 3.3 MB (83 % y as 64-b words). D4 host side 303 MB.
+
+**Findings**
+1. With one engine behind one DDR channel, the memory side wins only when the link is slower than the DDR's sustained rate (crossover ≈ 16.2 GB/s token model / 14 GB/s bench) or adds ≥ ≈ 1 µs round trip (16 outstanding 256-B reads × 4 ports = 16 KB in flight); above that it is 0.1–1.0 % slower (serial x / y).
+2. Attention must be memory side with the engine: with the KV stream over the link the ctx-4096 gain mostly disappears.
+3. A near-memory bandwidth gain therefore needs several units (one per rank / DIMM) → NM2; y on the link should be narrowed (fp16 / INT8, ≈ 1.3 MB per token [est]).
+
+**Design changes** (A3 edited: version line, new §9 "Run 38: placement" table, §11 item 9, §12; project and repo `docs/`): none to the RTL / datapath; new verification hook `LINK_BPC` / `LINK_LAT` / `bench place` in `sim/2026-12-24_board_shell/cpp/bench.cpp` (software twin of NM4); proposals for NM3: attention memory side, narrowed y, one RTT per matrix.
+
+**New in this run:** CENT (ASPLOS 2025, arXiv 2502.07578), Hermes NDP-DIMM (arXiv 2502.16963), L3 DIMM-PIM (arXiv 2504.17584), PNM KV cache for 1M tokens (arXiv 2511.00321).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Run 39 = NM2, one unit per rank / DIMM (Ramulator 2.1, 1–8 units, row split, x / plan broadcast, y collection); Week 3–4 digest Sat 26 Dec PM.
+
+**Repo:** COMMIT_PLACEHOLDER
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-25_run38_nm_placement/` (README.md, rtl_sweep.sh, rtl_head.sh, token_place.py, analyse.py, charts.py, rtl_sweep.txt, rtl_head.txt, token_place.json, token_place.log, analysis.json, tables.md, R38_2..R38_3 PNGs); `sim/2026-12-24_board_shell/cpp/bench.cpp` (link model, `bench place`); `sim/README.md`
+- tools: `tools/runs/r38_fig1.py`, `tools/report/figs_run38.json`
+- diagrams: `diagrams/daily/R38_1_Placement_Storyboard_F1.{drawio,png}`
+- reports: `research/reports/2026-12-25_Run38_AM_report.md`, `reports/BitSieve_Run38_2026-12-25_AM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-25_Run38_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 37 · 2026-12-24 · PM · First vector-unit RTL block: RMSNorm on 16 fp32 lanes (`rtl/bs_vu_norm.sv`)
 
 **Model** (simulated: Icarus Verilog 12 and Verilator 5.054 (`--binary --timing`), new `tb_vu_norm` with an ideal 2-read / 1-write vector memory; inputs synthetic (syn_edge 5 jobs, syn_rand1/2 45 random jobs) and real (Qwen3-0.6B Run-15 token vectors, layers 0 / 13 / 27 at position 299: input norm, post-attention norm, 16 q and 8 k head norms = 15 jobs; no weights needed); golden = `model/golden/vu_a3.py` rmsnorm, asserted = the stored Run-15 x / x2 / qn / kn; measured: sum-order numerics against float64; estimated: Yosys 0.33 (synth_xilinx xcup, ltp depth with the products as DSPs), not Vivado; token time = Run-17 62.2 tok/s with the Run-11 RMSNorm cycles replaced)

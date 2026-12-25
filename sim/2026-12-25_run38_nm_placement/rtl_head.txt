@@ -1,0 +1,30 @@
+link_bpc 0 link_lat 0
+real_en_p37_S2_K512: 757260 cycles (3.029 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 10035 cycles, token row 311, PASS
+bench head: 339882 checks, 0 failed, 766980 cycles -> PASS
+link_bpc 16 link_lat 0
+real_en_p37_S2_K512: 2551972 cycles (10.208 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 33373 cycles, token row 311, PASS
+bench head: 339588 checks, 0 failed, 2561691 cycles -> PASS
+link_bpc 32 link_lat 0
+real_en_p37_S2_K512: 1276645 cycles (5.107 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 16780 cycles, token row 311, PASS
+bench head: 339795 checks, 0 failed, 1286364 cycles -> PASS
+link_bpc 48 link_lat 0
+real_en_p37_S2_K512: 851599 cycles (3.406 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 11235 cycles, token row 311, PASS
+bench head: 339964 checks, 0 failed, 861318 cycles -> PASS
+link_bpc 56 link_lat 0
+real_en_p37_S2_K512: 757260 cycles (3.029 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 10035 cycles, token row 311, PASS
+bench head: 339882 checks, 0 failed, 766980 cycles -> PASS
+link_bpc 64 link_lat 0
+real_en_p37_S2_K512: 757260 cycles (3.029 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 10035 cycles, token row 311, PASS
+bench head: 339882 checks, 0 failed, 766980 cycles -> PASS
+link_bpc 32 link_lat 125
+real_en_p37_S2_K512: 1276933 cycles (5.108 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 16931 cycles, token row 311, PASS
+bench head: 340038 checks, 0 failed, 1286653 cycles -> PASS
+link_bpc 64 link_lat 125
+real_en_p37_S2_K512: 759085 cycles (3.036 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 11610 cycles, token row 311, PASS
+bench head: 339685 checks, 0 failed, 768803 cycles -> PASS
+link_bpc 64 link_lat 250
+real_en_p37_S2_K512: 1009503 cycles (4.038 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 16276 cycles, token row 311, PASS
+bench head: 339954 checks, 0 failed, 1019222 cycles -> PASS
+link_bpc 64 link_lat 500
+real_en_p37_S2_K512: 1607333 cycles (6.429 ms at 250 MHz), 2550784 beats, 159904 reads, pass 2 26115 cycles, token row 311, PASS
+bench head: 339905 checks, 0 failed, 1617052 cycles -> PASS

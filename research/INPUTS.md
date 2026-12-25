@@ -2,10 +2,6 @@
 
 The daily runs read this file first. Khalid, or a chat session with him, adds entries here. Older per-run notes and requests are in the repo in `research/archive/INPUTS_to_2026-12-24.md`; open that file when you work on a block described there (it holds the gotchas of Runs 6 to 36).
 
-## Do this first in the next run (24 Dec 2026, evening)
-
-`research/BACKLOG.md` in the repo is newer than the project copy (new order of work). Copy it to the project, then delete this section.
-
 ## Decisions from Khalid
 
 - **24 Dec 2026, evening: focus on near-memory processing.** In his words, the recent work was "making a general purpose accelerator". **Pause the vector unit, sampling and other general-decoder blocks** (Run 38's planned VU element pass included). The near-memory items at the top of BACKLOG come first. The order and content of those items are Claude's proposal; Khalid has only set the direction.
@@ -19,6 +15,7 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 ## State on 24 Dec 2026
 
 - RTL blocks 1 to 11 are done in `rtl/` (overview: `rtl/README.md`), `bs_soc` runs firmware, and `rtl/board/` is new: `bs_core` behind AXI-Lite for the first board run, with bus guards, DDR base address, C driver (`sw/`) and Vivado scripts (`fpga/`).
+- Near-memory: NM1 placement study done (Run 38, `sim/2026-12-25_run38_nm_placement/`): one unit per channel gains only when the link is slower than the DDR (≈ 16 GB/s) or ≥ ≈ 1 µs RTT; attention must be memory side. Next NM2 (one unit per rank / DIMM).
 - Nothing has run in Vivado, Design Compiler or on a board. The VU has one RTL block (`rtl/bs_vu_norm.sv`, RMSNorm, Run 37); the rest of the VU has no RTL.
 - Numbers to quote: 62.2 tok/s at context 512 against 38.1 for dense INT4 [sim]. Always give the split: two-pass head 1.23x, column choice 1.33x. N3.0 KL 0.216 against 0.437 for INT4 [meas]. N3.0 stores 8 bits per weight.
 
@@ -45,3 +42,4 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 3. **Speed table for the thesis:** use the split 1.23x / 1.33x instead of the single 1.63x? Decide with Dr Arnidza.
 4. **What "near-memory" means in this thesis.** Proposal: one BitSieve unit per memory rank or DIMM, with the KV260 as a prototype of one unit. Decide with Dr Arnidza.
 5. The full WikiText-2 raw test split as a release asset.
+6. (Run 38) Optional: give the scheduled runs read access to `BitSieve-FPGA-LLM-Decoding` (add it to the routine's repositories) so its near-memory numbers can be compared line by line; today only `my-fyp` is reachable.
