@@ -1,5 +1,39 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 39 · 2026-12-25 · PM · NM2: one BitSieve unit per rank / DIMM (row slices, shared host link)
+
+**Model** (simulated: Run-9 cycle-level engine model generalised to a tile height h (`nm_cycle.py`, identical to Run 9 at h 1 024), one KV260-class unit per rank on its own DDR4-2400 x64 data path (19.2 GB/s × 0.845), the busiest unit simulated; Qwen3-0.6B real plans (token 0, 28 layers), Qwen3-4B / 8B shapes from their config.json with proxy activations (0.6B activations concatenated, 7 sampled layers); Run-11 VU model, attention split by kv head, local top-K head; shared host link = the DDR4 channel 16.2 GB/s, RTT 100 ns; Ramulator 2.1 (DDR4-2400R x64, FR-FCFS, MOP4CLXOR) on one unit's real stream; no RTL change, no board)
+- Decision (unattended): BACKLOG NM2 as the main item, with the x / y overlap item as a link mode. Not a Saturday: Week 3–4 digest Sat 26 Dec PM. Push check OK, no catch-up needed.
+
+**Key numbers**
+- ctx 512, N3.0 [sim]: Qwen3-0.6B HOST (one engine on the channel) 62.2 → N = 1 / 2 / 4 / 8 units 61.4 / 115.8 / 204.5 / **341.3 tok/s (5.5×)**; Qwen3-4B 9.7 → 67.3 (6.9×); Qwen3-8B 5.4 → **38.9 (7.2×)** [proxy act.]. ctx 4096: 0.6B 34.3 → 219, 8B 4.6 → 33.5.
+- BitSieve / dense INT4 at equal N [sim]: 0.6B 1.18 / 1.17 / 1.12 / 1.08×, 4B 1.26 → 1.20×, 8B 1.27 → 1.23×.
+- Whole 1 024-row tiles instead of row slices [sim]: 0.6B N = 8 145 vs 341 tok/s (72 % idle unit-time); 8B N = 8 29.5 vs 38.9.
+- Ramulator [sim]: N3.0 94.0 / 93.8 / 94.2 / 94.8 % of peak at h 1 024 / 512 / 256 / 128, dense 93.6–94.6 %; Run-9 rule 81.9 → 67.5 % (pessimistic for short runs; tables use it, flat rule +1–4 %).
+- Link at N = 8 [sim]: 0.6B 226 / 341 / 361 tok/s at 2 / 16.2 / 64 GB/s; y fp16 +5 %, x unicast −3 % (16.2 GB/s); link bytes 3.3 MB (0.6B) / 13 MB (8B) per token for any N. Plan words 175 KB vs x 201 KB per token [meas]. Local top-K vs split pass 2: 341.3 vs 344.7 tok/s.
+
+**Findings**
+1. Rank-level units give the bandwidth the host cannot see: 5.5–7.2× at 8 units over one engine on the channel; larger models scale better.
+2. Rows must be sliced (tile height h < 1 024), not dealt out as whole tiles (o / down have one tile).
+3. Column choice still pays inside each unit (1.08–1.23× at N = 8), shrinking for small models because fixed cycles do not shrink with h; host VU + link reach 19 % of the token for Qwen3-0.6B at N = 8.
+
+**Design changes** (A3 edited: version line, new §9 "Run 39: NM2" table, §10 Run-39 kit, §11 item 9, §12; project and repo `docs/`): no RTL change; proposed for A4: per-descriptor tile height h (drain / reduce h/4), plan in every unit + x broadcast, local top-K head merged at the host, attention per unit by kv head.
+
+**New in this run:** RecNMP (ISCA 2020, arXiv 1912.12953), Sangam (arXiv 2511.12286), RH+ (arXiv 2606.05511), AQPIM (arXiv 2604.18137).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Run 40 = NM3, architecture draft A4 (memory / host split, packets, tile height h, rank broadcast; F6 figure); Week 3–4 digest Sat 26 Dec PM.
+
+**Repo:** pushed, commit 43fdc8d (https://github.com/khalod55tat-dev/my-fyp/commit/43fdc8d00d61673a9278287b95856ecb16608b69). No catch-up needed (Run 38 complete at cc1e071 / de0290e).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-25_run39_nm2_ranks/` (README.md, nm_cycle.py, nm2_engine.py, ram_check.py, nm2_token.py, analyse.py, charts.py, nm2_engine.json, nm2_engine.log, ram_check.json, nm2_token.json, analysis.json, tables.md, R39_2..R39_3 PNGs); `sim/README.md`
+- tools: `tools/runs/r39_fig1.py`, `tools/report/figs_run39.json`
+- diagrams: `diagrams/daily/R39_1_NM2_Rank_Units_Hierarchy_F2.{drawio,png}`
+- reports: `research/reports/2026-12-25_Run39_PM_report.md`, `reports/BitSieve_Run39_2026-12-25_PM.pdf`; docs: `docs/A3_BitSieve_Architecture_Spec.md`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-25_Run39_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 38 · 2026-12-25 · AM · NM1: placement study, the same engine at the memory side vs the host side of a host link
 
 **Model** (simulated: (E1) `bs_core` + board shell in Verilator 5.054 with a new host-link model on the AXI R channel (`LINK_BPC` rate, `LINK_LAT` extra delay; default off), nominal bench DDR model (13.5 GB/s), Run-8 real Qwen3-0.6B matrices (L0 qkv N3.0, L13 o N3.5, L27 down S2.5) + 3 synthetic cases × 11 rates × 5 latencies × 2 seeds; (E1b) the real Run-32 LM head (S2.0 + K 512, one descriptor) at 10 link settings; memory side = no-link job + serial link transfer of descriptor / x / y (model); (E2) Run-9 cycle model on real plans of 2 decode positions + Run-11 VU model, KV260 DDR4 16.2 GB/s sustained, N3.0 and D4 layers, S2.0 / K 512 head planned on a proxy input (layer-27 input-norm activation), ctx 512 / 4096, 13 link rates × 5 RTTs; no board measurement)
