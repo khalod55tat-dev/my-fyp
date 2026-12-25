@@ -24,7 +24,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** Run 39 = NM2, one unit per rank / DIMM (Ramulator 2.1, 1–8 units, row split, x / plan broadcast, y collection); Week 3–4 digest Sat 26 Dec PM.
 
-**Repo:** COMMIT_PLACEHOLDER
+**Repo:** pushed, commit cc1e071 (https://github.com/khalod55tat-dev/my-fyp/commit/cc1e071e1a3dfeae0bbff1d4b3e9bf20100d5c73) and a LOG-mirror follow-up. No catch-up needed (Run 37 complete at ebf76be; chat commits 199bc0d / be06327 present).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - sim: `sim/2026-12-25_run38_nm_placement/` (README.md, rtl_sweep.sh, rtl_head.sh, token_place.py, analyse.py, charts.py, rtl_sweep.txt, rtl_head.txt, token_place.json, token_place.log, analysis.json, tables.md, R38_2..R38_3 PNGs); `sim/2026-12-24_board_shell/cpp/bench.cpp` (link model, `bench place`); `sim/README.md`
