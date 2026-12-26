@@ -1,5 +1,42 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 41 · 2026-12-26 · PM · Tile height h in the RTL (NM2 row slices) + Weeks 3–4 digest
+
+**Model** (simulated: Icarus Verilog 12, `bs_core` (control + front-end + planner + engine) in the new `tb_core41` with the Run-12 randomised AXI BFM (nominal ARREADY 90 % / RVALID 95 % / latency 40–160, harsh 40 % / 50 % / 100–400); inputs synthetic (random weights, d_out 1 024, M0 / M1 / M3, regions moved off 4 KB) and real (Qwen3-0.6B weights × Run-19 real activations, prompt 'en': L13 o N3.0 at h 1 024 / 512 / 256 / 128, L0 qkv N3.0 h 128, L27 down S2.5 h 256, L13 gate;up N3.5 h 512); golden = new Run-41 section of `model/golden/bitsieve_a3.py` (= Run-8 functions at h 1 024, asserted); Run-39 cycle model on the same tier map; estimated: Yosys 0.33, not Vivado; no board)
+- Decision (unattended): Saturday PM → Weeks 3–4 digest (Runs 21–41); main item = top unchecked near-memory BACKLOG item "Tile height h in the RTL". Push check OK, no catch-up needed. Descriptor field chosen as w6[27:26] (unused in normal descriptors; head descriptors already require w6[31:26] = 0).
+
+**Key numbers**
+- Verification [sim]: **30 / 30 bs_core runs bit-exact** (19 synthetic nominal incl. 2-descriptor chains, 4 harsh BFM with moved regions, 7 real); h 1 024: Run-22 tb_core cycle lines identical Run 40 vs Run 41 RTL on 7 / 7 Run-8 cases; FAULT 16 (router ignores hs) and FAULT_CTL 15 (y tile stride 1 024) FAIL 3 / 3 at h < 1 024; FAULT 17 (drain always 256) results exact, +33 % cycles only; CI parts 1 / 2 / 4 locally 0 unexpected (part 3 not rerun).
+- Real L13 o, one engine [sim]: **14 857 / 14 436 / 14 242 / 15 293 cycles at h 1 024 / 512 / 256 / 128**; AXI reads 3 136 → 5 144 (16.0 → 9.8 beats each); Run-39 model predicted 1.000 / 0.950 / 0.921 / 0.912. With 32 outstanding reads (above the HP limit) h 128 → 14 180; L0 qkv h 128 29 003 → 27 063. AGU prefetch PF 2 at h 128 −0.5 % / 0.0 %.
+- Synthetic d_in 256 (2 units per tile): 3 311 → 1 903 cycles at h 1 024 → 512 (slice fill) [sim].
+- Yosys [est]: router 45 → 66 LUT (5 → 6 levels), AGU 420 → 509, dispatcher 280 → 324 (9 → 11 levels), bs_ctrl 1 250 → 1 345, lanes 6 876 → 6 881, reduce unchanged.
+
+**Findings**
+1. The tile height is a 2-bit descriptor field: replay side scales addresses / lengths, lanes and reduce walk h/4 addresses; front-end and planner unchanged; bit-exact at every h.
+2. Down to h 256 a smaller tile is faster on one engine (short tail, better slice fill); at h 128 one-column runs are 4-beat reads and 16 outstanding reads per port no longer hide the latency (≈ 7 %), which the Run-39 cycle model does not see.
+3. A rank unit should allow ≥ 32 outstanding reads; the KV260 prototype is capped at 16 by the HP ports.
+
+**Design changes** (A3 edited: version line, §6.3 new "Tile height h" bullet, §7.1 w6[27:26], §10 Run-41 kit, §11 item 9, §12; A4 §7 item 1 marked built; project and repo `docs/`): RTL `bs_dispatch`, `bs_agu`, `bs_router`, `bs_lanes`, `bs_reduce`, `bs_replay`, `bs_engine`, `bs_ctrl`, `bs_core` gained input hs (default 0). Not adopted: AGU prefetch at small h.
+
+**New in this run:** BitAcc (arXiv 2612.09494), UMDAM (arXiv 2511.03293), MVDRAM (arXiv 2503.23817).
+
+**Weekly digest:** `reports/BitSieve_Week3_4_Digest.pdf` (Runs 21–41 + 24-Dec chat session, 21 diagrams, decisions, 5 questions for Dr Arnidza, papers); figures downscaled to 1 900 px for size.
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** tile-height follow-ups (dispatcher strides, hs in the board shell), fp16 Y writer (A4 §7.2), toolflow per-unit packing, NM4.
+
+**Repo:** pushed (commit hash in the LOG-mirror follow-up). No catch-up needed (Run 40 complete at 7d94d9c / 23bb7f1).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_dispatch.sv`, `bs_agu.sv`, `bs_router.sv`, `bs_lanes.sv`, `bs_reduce.sv`, `bs_replay.sv`, `bs_engine.sv`, `bs_ctrl.sv`, `bs_core.sv`, `rtl/README.md`; model: `model/golden/bitsieve_a3.py` (Run-41 section)
+- sim: `sim/2026-12-26_run41_tile_height/` (README.md, gen_vectors.py, vectors/syn (16 cases), vectors_summary.json, gen_real.log, sv/ (tb_core41.sv, build.sh, run_sv.sh, run_pf.sh, run_out.sh), sv_results.txt, pf_results.txt, out_results.txt, fault_results.txt, same_h1024.txt, cycles.csv, ci_local.txt, synth/, analyse.py, analysis.json, tables.md, charts.py, R41_2 PNG); `sim/README.md`
+- docs: `docs/A3_BitSieve_Architecture_Spec.md`, `docs/A4_BitSieve_NearMemory_Draft.md`
+- tools: `tools/runs/r41_fig1.py`, `tools/report/figs_run41.json`
+- diagrams: `diagrams/daily/R41_1_Tile_Height_RTL_F6.{drawio,png}`
+- reports: `research/reports/2026-12-26_Run41_PM_report.md`, `reports/BitSieve_Run41_2026-12-26_PM.pdf`, `research/reports/BitSieve_Week3_4_Digest.md` (+ figs json), `reports/BitSieve_Week3_4_Digest.pdf`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-26_Run41_PM_report.md`, `claude/fyp2/daily/BitSieve_Week3_4_Digest.md`, A3, A4, BACKLOG, LOG, INPUTS
+
 ## Run 40 · 2026-12-26 · AM · NM3: architecture draft A4 (host side vs memory side, link packets)
 
 **Model** (simulated: Run-39 token model without link (`nm2_token.token`: cycle-level engine on real Qwen3-0.6B plans, Qwen3-4B / 8B shapes with proxy activations, Run-11 VU, attention by kv head) + a new per-packet link model (`a4_packets.py`) for placements P0 (= Run 39) … P4, N 1–8, ctx 512 / 4096, link 2–64 GB/s × RTT 100 / 500 / 1 000 ns, x broadcast / unicast, plan in unit / from host; element-wise VU time kept at the Run-11 host value; measured: real Qwen3-0.6B (numpy model), Run-7 text 8 wiki + 4 code windows, positions 4–127, KL to the FP model: link formats with FP weights + INT8 x (E1), without INT8 x + an fp32 last-bit-noise control (E1c), o / down split by input columns with N3.0 weights (E1b); no RTL change, no board)

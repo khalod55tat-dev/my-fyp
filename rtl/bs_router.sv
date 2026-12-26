@@ -12,6 +12,8 @@
 // without the asynchronous reset, so synthesis maps it to LUTRAM instead of OUT x TW flip-flops and a read mux.
 // err (sticky): RLAST not on beat len-1, or a beat with no tag. 'keep' (planned or promoted column) is decided by the
 // lane block from the tier map, because it needs the column's x anyway (A3 §6.5).
+// Run 41 (2026-12-26): input hs (tile height h = 1024 >> hs): the column / plane / beat and SC group / row fields of off
+// move by hs bits (a 4:1 mux per field).
 // FAULT (verification only): 4 = SC row ignores the beat counter (every beat of a read writes the same 16 rows).
 `timescale 1ns/1ps
 module bs_router #(
@@ -22,6 +24,7 @@ module bs_router #(
   input  logic          clk,
   input  logic          rst_n,
   input  logic          start,
+  input  logic [1:0]    hs = 2'd0,      // Run 41: tile height h = 1024 >> hs (chunk h/4 B, column h/2 B, SC block h B)
   // tags from the AGU
   input  logic          tq_push,
   input  logic [TW-1:0] tq_tag,
@@ -59,6 +62,15 @@ module bs_router #(
   wire          h_ue  = h[25];
   wire [11:0]   h_tau = h[37:26];
   wire [17:0]   off   = h_ro + ((FAULT == 4 && h_reg == 2'd0) ? 18'd0 : {13'd0, bi});
+  // Run 41: field split of off by tile height (16-B units): N0/N1 col = off >> (5 - hs), plane = off[4 - hs],
+  // beat = off[3 - hs : 0]; SC group = off >> (6 - hs), 16-row block = off[5 - hs : 0]
+  logic [11:0] d_col, d_grp; logic d_pl; logic [3:0] d_beat; logic [5:0] d_r16;
+  always_comb case ((FAULT == 16) ? 2'd0 : hs)   // FAULT 16 (Run 41): hs ignored in the beat labels
+    2'd0: begin d_col = off[16:5]; d_pl = off[4]; d_beat = off[3:0];        d_grp = off[17:6]; d_r16 = off[5:0]; end
+    2'd1: begin d_col = off[15:4]; d_pl = off[3]; d_beat = {1'b0, off[2:0]}; d_grp = off[16:5]; d_r16 = {1'b0, off[4:0]}; end
+    2'd2: begin d_col = off[14:3]; d_pl = off[2]; d_beat = {2'b0, off[1:0]}; d_grp = off[15:4]; d_r16 = {2'b0, off[3:0]}; end
+    default: begin d_col = off[13:2]; d_pl = off[1]; d_beat = {3'b0, off[0]}; d_grp = off[14:3]; d_r16 = {3'b0, off[2:0]}; end
+  endcase
   wire          lastb = ({1'b0, bi} == {1'b0, h_len} - 6'd1);
 
   assign rready = (!o_valid || o_ready) && (cnt != 0);
@@ -81,10 +93,10 @@ module bs_router #(
       if (rfire) begin
         o_valid <= 1'b1; o_data <= rdata; o_tau <= h_tau; o_gend <= h_ue && lastb;
         o_kind  <= (h_reg == 2'd3) ? 2'd2 : (h_reg == 2'd0) ? 2'd0 : 2'd1;
-        o_pt    <= {h_reg == 2'd2, off[4]};
-        o_col   <= (h_reg == 2'd0) ? off[17:6] : off[16:5];
-        o_beat  <= off[3:0];
-        o_row   <= {off[5:0], 4'd0};
+        o_pt    <= {h_reg == 2'd2, d_pl};
+        o_col   <= (h_reg == 2'd0) ? d_grp : d_col;
+        o_beat  <= d_beat;
+        o_row   <= {d_r16, 4'd0};
         if (rlast != lastb) err <= 1'b1;
         if (rlast) begin bi <= '0; rp <= rp + 1'b1; end else bi <= bi + 5'd1;
       end

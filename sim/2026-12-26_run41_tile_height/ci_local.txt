@@ -1,0 +1,4 @@
+CI part 1 (355 s): 34 positive, 32 negative checks, 0 unexpected
+CI part 2 (314 s): 19 positive, 3 negative checks, 0 unexpected
+CI part 4 (636 s): 23 positive, 27 negative checks, 0 unexpected
+part 3 (Run-24 SoC firmware layer, ~30 min) not rerun locally; GitHub Actions runs all 4 parts on push

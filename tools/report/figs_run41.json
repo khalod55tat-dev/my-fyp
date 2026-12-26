@@ -1,0 +1,4 @@
+[
+ ["diagrams/daily/R41_1_Tile_Height_RTL_F6.png", "Figure R41.1 (format F6, CPU-microarchitecture style). Tile height h = 1024 >> hs in the RTL: descriptor w6[27:26] and bs_ctrl (left), replay side with the dispatcher strides, AGU entry address / length and the router field split, with a worked example of real L13 o addresses at h 128 (middle), lanes drain and reduce over h/4 addresses, prefetch and outstanding-read experiments, Yosys estimate (right). Orange = Run-41 change. Embedded: R41.2 [sim / golden]."],
+ ["sim/2026-12-26_run41_tile_height/R41_2_tile_height_rtl.png", "Figure R41.2 (chart). (a) Real L13 o cycles on one engine against h, RTL with 16 outstanding reads (bars), RTL with 32 (diamonds) and the Run-39 cycle model, relative to h = 1 024 [sim]; (b) mean AXI read length for the same bytes [golden]; (c) synthetic matrices with 2 or 4 units per tile on 4 slices [sim]."]
+]

@@ -1,0 +1,548 @@
+{
+ "n_runs": 30,
+ "n_pass": 30,
+ "syn_runs": 23,
+ "real_runs": 7,
+ "harsh_runs": 4,
+ "pf_runs": 10,
+ "pf_pass": 10,
+ "faults": [
+  "fault -Ptb_core41.FAULT=16: 3 of 4 runs FAIL (hs 0 case must PASS) -> DETECTED",
+  "fault -Ptb_core41.FAULT=17: 0 of 4 runs FAIL (hs 0 case must PASS) -> CHECK",
+  "fault -Ptb_core41.FAULT_CTL=15: 3 of 4 runs FAIL (hs 0 case must PASS) -> DETECTED"
+ ],
+ "same": [
+  "same h=1024: 7 of 7 cycle lines identical old/new RTL, 7 PASS on the new RTL"
+ ],
+ "fault17": "fault -Ptb_core41.FAULT=17 (drain always 256 addresses): results unaffected (the extra drain cycles add 0 from fresh-0 accumulator words to partial-y addresses the reduce never reads) -> not observable in the results; observable in cycles: syn_m0_d256_hs3 seed 1 nominal 2674 -> 3565 cycles (+33 %), SLICE_IDLE 2820 -> 6376 [sim]",
+ "syn": {
+  "syn_m0_d256": {
+   "1024": {
+    "cycles": 3311.0,
+    "txn": 264.0,
+    "util": 0.31893687707641194,
+    "idle": 8471.0
+   },
+   "512": {
+    "cycles": 1903.0,
+    "txn": 264.0,
+    "util": 0.5549132947976878,
+    "idle": 2645.0
+   },
+   "256": {
+    "cycles": 2009.0,
+    "txn": 352.0,
+    "util": 0.525634644101543,
+    "idle": 2501.0
+   },
+   "128": {
+    "cycles": 2642.0,
+    "txn": 616.0,
+    "util": 0.3996971990915973,
+    "idle": 2670.0
+   }
+  },
+  "syn_m1_d512": {
+   "1024": {
+    "cycles": 4757.5,
+    "txn": 784.0,
+    "util": 0.6591697320021019,
+    "idle": 5230.0
+   },
+   "512": {
+    "cycles": 4103.5,
+    "txn": 784.0,
+    "util": 0.7642256610210796,
+    "idle": 2630.0
+   },
+   "256": {
+    "cycles": 3919.0,
+    "txn": 976.0,
+    "util": 0.8002041337075785,
+    "idle": 1916.0
+   },
+   "128": {
+    "cycles": 4279.5,
+    "txn": 1424.0,
+    "util": 0.7327958873700199,
+    "idle": 1630.5
+   }
+  },
+  "syn_m1_d512_shift": {
+   "1024": {
+    "cycles": 4767.0,
+    "txn": 827.0,
+    "util": 0.657856093979442,
+    "idle": 5269.5
+   },
+   "512": {
+    "cycles": 4102.5,
+    "txn": 819.0,
+    "util": 0.764411943936624,
+    "idle": 2642.0
+   },
+   "256": {
+    "cycles": 3901.0,
+    "txn": 1009.0,
+    "util": 0.803896436811074,
+    "idle": 1872.0
+   },
+   "128": {
+    "cycles": 4377.5,
+    "txn": 1473.0,
+    "util": 0.7163906339234724,
+    "idle": 1671.5
+   }
+  },
+  "syn_m3_d256": {
+   "1024": {
+    "cycles": 5220.5,
+    "txn": 520.0,
+    "util": 0.39842926922708555,
+    "idle": 11804.5
+   },
+   "512": {
+    "cycles": 2889.0,
+    "txn": 520.0,
+    "util": 0.7199723087573555,
+    "idle": 2268.5
+   },
+   "256": {
+    "cycles": 2988.0,
+    "txn": 520.0,
+    "util": 0.6961178045515395,
+    "idle": 2195.5
+   },
+   "128": {
+    "cycles": 3318.0,
+    "txn": 528.0,
+    "util": 0.6268836648583485,
+    "idle": 2316.0
+   }
+  }
+ },
+ "real": {
+  "en.0.qkv.t1.N3.0.hs3": {
+   "h": 128,
+   "cycles": 29003,
+   "txn": 10368,
+   "beats": 100352,
+   "util": 0.8650139640726822,
+   "idle": 2021,
+   "stall_dram": 13591,
+   "result": "PASS"
+  },
+  "en.13.gu.t1.N3.5.hs1": {
+   "h": 512,
+   "cycles": 47038,
+   "txn": 10944,
+   "beats": 175104,
+   "util": 0.9306518134274416,
+   "idle": 3186,
+   "stall_dram": 9814,
+   "result": "PASS"
+  },
+  "en.13.o.t1.N3.0.hs0": {
+   "h": 1024,
+   "cycles": 14857,
+   "txn": 3136,
+   "beats": 50176,
+   "util": 0.8443158107289493,
+   "idle": 6073,
+   "stall_dram": 3131,
+   "result": "PASS"
+  },
+  "en.13.o.t1.N3.0.hs1": {
+   "h": 512,
+   "cycles": 14436,
+   "txn": 3136,
+   "beats": 50176,
+   "util": 0.8689387642006096,
+   "idle": 4421,
+   "stall_dram": 3099,
+   "result": "PASS"
+  },
+  "en.13.o.t1.N3.0.hs2": {
+   "h": 256,
+   "cycles": 14242,
+   "txn": 3736,
+   "beats": 50176,
+   "util": 0.8807751720264008,
+   "idle": 3513,
+   "stall_dram": 3231,
+   "result": "PASS"
+  },
+  "en.13.o.t1.N3.0.hs3": {
+   "h": 128,
+   "cycles": 15293,
+   "txn": 5144,
+   "beats": 50176,
+   "util": 0.8202445563329628,
+   "idle": 3039,
+   "stall_dram": 7909,
+   "result": "PASS"
+  },
+  "en.27.down.t1.S2.5.hs2": {
+   "h": 256,
+   "cycles": 18102,
+   "txn": 3964,
+   "beats": 62912,
+   "util": 0.8688542702463816,
+   "idle": 4708,
+   "stall_dram": 3785,
+   "result": "PASS"
+  }
+ },
+ "pf": {
+  "en.0.qkv.t1.N3.0.hs3": {
+   "0": {
+    "cycles": 29003,
+    "util": 0.8650139640726822,
+    "result": "PASS"
+   },
+   "1": {
+    "cycles": 29004,
+    "util": 0.8649841401186044,
+    "result": "PASS"
+   },
+   "2": {
+    "cycles": 28996,
+    "util": 0.8652227893502552,
+    "result": "PASS"
+   }
+  },
+  "en.13.gu.t1.N3.5.hs1": {
+   "0": {
+    "cycles": 47038,
+    "util": 0.9306518134274416,
+    "result": "PASS"
+   }
+  },
+  "en.13.o.t1.N3.0.hs0": {
+   "0": {
+    "cycles": 14857,
+    "util": 0.8443158107289493,
+    "result": "PASS"
+   },
+   "1": {
+    "cycles": 14891,
+    "util": 0.8423880196091599,
+    "result": "PASS"
+   },
+   "2": {
+    "cycles": 14899,
+    "util": 0.841935700382576,
+    "result": "PASS"
+   }
+  },
+  "en.13.o.t1.N3.0.hs1": {
+   "0": {
+    "cycles": 14436,
+    "util": 0.8689387642006096,
+    "result": "PASS"
+   },
+   "1": {
+    "cycles": 14480,
+    "util": 0.8662983425414365,
+    "result": "PASS"
+   },
+   "2": {
+    "cycles": 14448,
+    "util": 0.8682170542635659,
+    "result": "PASS"
+   }
+  },
+  "en.13.o.t1.N3.0.hs2": {
+   "0": {
+    "cycles": 14242,
+    "util": 0.8807751720264008,
+    "result": "PASS"
+   },
+   "1": {
+    "cycles": 14239,
+    "util": 0.8809607416251142,
+    "result": "PASS"
+   },
+   "2": {
+    "cycles": 14213,
+    "util": 0.8825722929712235,
+    "result": "PASS"
+   }
+  },
+  "en.13.o.t1.N3.0.hs3": {
+   "0": {
+    "cycles": 15293,
+    "util": 0.8202445563329628,
+    "result": "PASS"
+   },
+   "1": {
+    "cycles": 15261,
+    "util": 0.8219644846340345,
+    "result": "PASS"
+   },
+   "2": {
+    "cycles": 15224,
+    "util": 0.8239621650026274,
+    "result": "PASS"
+   }
+  },
+  "en.27.down.t1.S2.5.hs2": {
+   "0": {
+    "cycles": 18102,
+    "util": 0.8688542702463816,
+    "result": "PASS"
+   }
+  }
+ },
+ "model_L13o": {
+  "1024": {
+   "t_done": 15057.232741617358,
+   "util": 0.9026257409099224
+  },
+  "512": {
+   "t_done": 14308.293885601579,
+   "util": 0.9358195297011747
+  },
+  "256": {
+   "t_done": 13862.597633136094,
+   "util": 0.9585379142580037
+  },
+  "128": {
+   "t_done": 13727.366863905363,
+   "util": 0.963783820399825
+  }
+ },
+ "reads": {
+  "syn_m0_d256_hs0": {
+   "h": 1024,
+   "reads": 264,
+   "beats": 4224,
+   "short": 0,
+   "mean_len": 16.0
+  },
+  "syn_m1_d512_hs0": {
+   "h": 1024,
+   "reads": 784,
+   "beats": 12544,
+   "short": 0,
+   "mean_len": 16.0
+  },
+  "syn_m1_d512_hs0_shift": {
+   "h": 1024,
+   "reads": 827,
+   "beats": 12544,
+   "short": 86,
+   "mean_len": 15.168077388149939
+  },
+  "syn_m3_d256_hs0": {
+   "h": 1024,
+   "reads": 520,
+   "beats": 8320,
+   "short": 0,
+   "mean_len": 16.0
+  },
+  "syn_m0_d256_hs1": {
+   "h": 512,
+   "reads": 264,
+   "beats": 4224,
+   "short": 0,
+   "mean_len": 16.0
+  },
+  "syn_m1_d512_hs1": {
+   "h": 512,
+   "reads": 784,
+   "beats": 12544,
+   "short": 0,
+   "mean_len": 16.0
+  },
+  "syn_m1_d512_hs1_shift": {
+   "h": 512,
+   "reads": 819,
+   "beats": 12544,
+   "short": 70,
+   "mean_len": 15.316239316239317
+  },
+  "syn_m3_d256_hs1": {
+   "h": 512,
+   "reads": 520,
+   "beats": 8320,
+   "short": 0,
+   "mean_len": 16.0
+  },
+  "syn_m0_d256_hs2": {
+   "h": 256,
+   "reads": 352,
+   "beats": 4224,
+   "short": 176,
+   "mean_len": 12.0
+  },
+  "syn_m1_d512_hs2": {
+   "h": 256,
+   "reads": 976,
+   "beats": 12544,
+   "short": 384,
+   "mean_len": 12.852459016393443
+  },
+  "syn_m1_d512_hs2_shift": {
+   "h": 256,
+   "reads": 1009,
+   "beats": 12544,
+   "short": 438,
+   "mean_len": 12.43211100099108
+  },
+  "syn_m3_d256_hs2": {
+   "h": 256,
+   "reads": 520,
+   "beats": 8320,
+   "short": 0,
+   "mean_len": 16.0
+  },
+  "syn_m0_d256_hs3": {
+   "h": 128,
+   "reads": 616,
+   "beats": 4224,
+   "short": 568,
+   "mean_len": 6.857142857142857
+  },
+  "syn_m1_d512_hs3": {
+   "h": 128,
+   "reads": 1424,
+   "beats": 12544,
+   "short": 1112,
+   "mean_len": 8.808988764044944
+  },
+  "syn_m1_d512_hs3_shift": {
+   "h": 128,
+   "reads": 1473,
+   "beats": 12544,
+   "short": 1193,
+   "mean_len": 8.515953835709437
+  },
+  "syn_m3_d256_hs3": {
+   "h": 128,
+   "reads": 528,
+   "beats": 8320,
+   "short": 16,
+   "mean_len": 15.757575757575758
+  },
+  "en.13.o.t1.N3.0.hs0": {
+   "h": 1024,
+   "reads": 3136,
+   "beats": 50176,
+   "short": 0,
+   "mean_len": 16.0
+  },
+  "en.13.o.t1.N3.0.hs1": {
+   "h": 512,
+   "reads": 3136,
+   "beats": 50176,
+   "short": 0,
+   "mean_len": 16.0
+  },
+  "en.13.o.t1.N3.0.hs2": {
+   "h": 256,
+   "reads": 3736,
+   "beats": 50176,
+   "short": 1200,
+   "mean_len": 13.430406852248394
+  },
+  "en.13.o.t1.N3.0.hs3": {
+   "h": 128,
+   "reads": 5144,
+   "beats": 50176,
+   "short": 3424,
+   "mean_len": 9.754276827371696
+  },
+  "en.0.qkv.t1.N3.0.hs3": {
+   "h": 128,
+   "reads": 10368,
+   "beats": 100352,
+   "short": 7328,
+   "mean_len": 9.679012345679013
+  },
+  "en.27.down.t1.S2.5.hs2": {
+   "h": 256,
+   "reads": 3964,
+   "beats": 62912,
+   "short": 64,
+   "mean_len": 15.870837537840565
+  },
+  "en.13.gu.t1.N3.5.hs1": {
+   "h": 512,
+   "reads": 10944,
+   "beats": 175104,
+   "short": 0,
+   "mean_len": 16.0
+  }
+ },
+ "out": {
+  "en.13.o.t1.N3.0.hs0": {
+   "32": {
+    "cycles": 14843,
+    "errors": 0,
+    "util": 0.84
+   },
+   "64": {
+    "cycles": 14876,
+    "errors": 0,
+    "util": 0.84
+   },
+   "16": {
+    "cycles": 14857,
+    "errors": 0,
+    "util": 0.8443158107289493
+   }
+  },
+  "en.13.o.t1.N3.0.hs2": {
+   "32": {
+    "cycles": 14247,
+    "errors": 0,
+    "util": 0.88
+   },
+   "64": {
+    "cycles": 14269,
+    "errors": 0,
+    "util": 0.87
+   },
+   "16": {
+    "cycles": 14242,
+    "errors": 0,
+    "util": 0.8807751720264008
+   }
+  },
+  "en.13.o.t1.N3.0.hs3": {
+   "32": {
+    "cycles": 14180,
+    "errors": 0,
+    "util": 0.88
+   },
+   "64": {
+    "cycles": 14114,
+    "errors": 0,
+    "util": 0.88
+   },
+   "16": {
+    "cycles": 15293,
+    "errors": 0,
+    "util": 0.8202445563329628
+   }
+  },
+  "en.0.qkv.t1.N3.0.hs3": {
+   "32": {
+    "cycles": 27063,
+    "errors": 0,
+    "util": 0.92
+   },
+   "64": {
+    "cycles": 27104,
+    "errors": 0,
+    "util": 0.92
+   },
+   "16": {
+    "cycles": 29003,
+    "errors": 0,
+    "util": 0.8650139640726822
+   }
+  }
+ }
+}

@@ -11,6 +11,7 @@
 // tile's region (column*512 + plane*256 + beat*16 for N0/N1; row block for SC). At most OUT reads are outstanding.
 // STREAM (mode 2): read k (k = 0 .. n_reads-1, 256 B at start + 256k) is issued by slice k mod S (Run-12 contract).
 // The tile offsets come from the dispatcher (no multiplier here); entry address = tile base register + (col << 9).
+// Run 41 (2026-12-26): input hs (tile height h = 1024 >> hs): SC entry g*h, h B; N0/N1 entry col*h/2, ncols*h/2 B (shifts).
 // FAULT (verification only): 1 = no 4 KB split, 2 = N1 entries use the N0 base, 3 = unit_end tag on the entry's
 // first read instead of its last.
 // Run 23 (Astra port 1): Plan RAM addresses 13 b (cur, pr_addr, g_first; depth 4 128).
@@ -32,6 +33,7 @@ module bs_agu #(
   input  logic           rst_n,
   input  logic           start,
   input  logic [1:0]     mode,
+  input  logic [1:0]     hs = 2'd0,     // Run 41: tile height h = 1024 >> hs
   input  logic [31:0]    n0_base, n1_base, sc_base,
   input  logic [31:0]    st_start,       // STREAM: start offset (256-B aligned)
   input  logic [31:0]    st_nreads,      // STREAM: number of 256-B reads
@@ -104,10 +106,10 @@ module bs_agu #(
   logic [31:0] dec_in, dec_bsel; logic [21:0] dec_eoff; logic [12:0] dec_rem;
   assign dec_in = (st == WAIT) ? pr_data : src_d;
   always_comb begin
-    if (dec_in[31:30] == 2'd0) begin
-      dec_bsel = sct; dec_eoff = {dec_in[29:18], 10'd0}; dec_rem = 13'd64;
-    end else begin
-      dec_bsel = (dec_in[31:30] == 2'd1) ? n0t : n1t; dec_eoff = {1'b0, dec_in[29:18], 9'd0}; dec_rem = {dec_in[17:10], 5'd0};
+    if (dec_in[31:30] == 2'd0) begin      // Run 41: SC block h B = 64 >> hs beats at g*h
+      dec_bsel = sct; dec_eoff = {dec_in[29:18], 10'd0} >> hs; dec_rem = 13'd64 >> hs;
+    end else begin                        // Run 41: column h/2 B, ncols * (32 >> hs) beats
+      dec_bsel = (dec_in[31:30] == 2'd1) ? n0t : n1t; dec_eoff = {1'b0, dec_in[29:18], 9'd0} >> hs; dec_rem = {dec_in[17:10], 5'd0} >> hs;
     end
   end
   // PF = 2: preload registers (next entry's byte offset, region offset, beats, region, group_end), formed from pf_d

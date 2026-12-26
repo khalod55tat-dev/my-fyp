@@ -13,6 +13,7 @@
 // cycle. Pipeline now R0 address -> R1 slice data -> R2 pair sums (v0 + v1, v2 + v3) registered -> R3 final add ->
 // queue. A queue slot is reserved for every read in flight (used + a1 + a2 < 4); with an always-ready consumer a slot
 // lives 3 cycles, so the 4-entry queue still sustains one beat per cycle (+1 cycle per tile).
+// Run 41 (2026-12-26): input hs: a tile has h = 1024 >> hs rows, the reduce reads h/4 addresses.
 // FAULT (verification only): 10 = the reduce starts one unit early (before the last drain of the tile is done),
 //   15 = (Run 35) the queue reservation ignores the read in R2 (used + a1 < 4): a stalled consumer loses a beat.
 `timescale 1ns/1ps
@@ -24,6 +25,7 @@ module bs_reduce #(
   input  logic              rst_n,
   input  logic              start,
   input  logic [15:0]       n_tiles,
+  input  logic [1:0]        hs = 2'd0,     // Run 41: tile height h = 1024 >> hs (h/4 reads per tile)
   input  logic [5:0]        n_units,       // units per tile (valid when units_ok)
   input  logic              units_ok,
   input  logic [S-1:0]      dd_valid,
@@ -70,7 +72,7 @@ module bs_reduce #(
       if (go) begin act <= 1'b1; rr_addr <= '0; rr_par <= rt[0]; end
       else if (iss) begin
         rr_addr <= rr_addr + 8'd1;
-        if (rr_addr == 8'd255) begin act <= 1'b0; rr_clr <= 1'b1; rt <= rt + 16'd1; tiles_done <= tiles_done + 16'd1; end
+        if (rr_addr == (8'd255 >> hs)) begin act <= 1'b0; rr_clr <= 1'b1; rt <= rt + 16'd1; tiles_done <= tiles_done + 16'd1; end
       end
     end
   end

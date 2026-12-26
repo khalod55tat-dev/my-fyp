@@ -1,0 +1,7 @@
+en.13.o.t1.N3.0.hs0 {'hs': 0, 'h': 1024, 'mode': 1, 'd_in': 2048, 'd_out': 1024, 'n_tiles': 1, 'reads': 3136, 'beats': 50176, 'short_reads': 0, 'entries': 461, 'units': 16, 'golden_beats': 50176, 'bytes': 802816}
+en.13.o.t1.N3.0.hs1 {'hs': 1, 'h': 512, 'mode': 1, 'd_in': 2048, 'd_out': 1024, 'n_tiles': 2, 'reads': 3136, 'beats': 50176, 'short_reads': 0, 'entries': 461, 'units': 16, 'golden_beats': 50176, 'bytes': 802816}
+en.13.o.t1.N3.0.hs2 {'hs': 2, 'h': 256, 'mode': 1, 'd_in': 2048, 'd_out': 1024, 'n_tiles': 4, 'reads': 3736, 'beats': 50176, 'short_reads': 1200, 'entries': 461, 'units': 16, 'golden_beats': 50176, 'bytes': 802816}
+en.13.o.t1.N3.0.hs3 {'hs': 3, 'h': 128, 'mode': 1, 'd_in': 2048, 'd_out': 1024, 'n_tiles': 8, 'reads': 5144, 'beats': 50176, 'short_reads': 3424, 'entries': 461, 'units': 16, 'golden_beats': 50176, 'bytes': 802816}
+en.0.qkv.t1.N3.0.hs3 {'hs': 3, 'h': 128, 'mode': 1, 'd_in': 1024, 'd_out': 4096, 'n_tiles': 32, 'reads': 10368, 'beats': 100352, 'short_reads': 7328, 'entries': 248, 'units': 8, 'golden_beats': 100352, 'bytes': 1605632}
+en.27.down.t1.S2.5.hs2 {'hs': 2, 'h': 256, 'mode': 0, 'd_in': 3072, 'd_out': 1024, 'n_tiles': 4, 'reads': 3964, 'beats': 62912, 'short_reads': 64, 'entries': 55, 'units': 23, 'golden_beats': 62912, 'bytes': 1006592}
+en.13.gu.t1.N3.5.hs1 {'hs': 1, 'h': 512, 'mode': 1, 'd_in': 1024, 'd_out': 6144, 'n_tiles': 12, 'reads': 10944, 'beats': 175104, 'short_reads': 0, 'entries': 253, 'units': 8, 'golden_beats': 175104, 'bytes': 2801664}

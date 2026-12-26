@@ -1,0 +1,12 @@
+bs_router_run40: LUT 45 FF 182 | Longest topological path in bs_router (length=5):
+bs_router_run41: LUT 66 FF 186 | Longest topological path in bs_router (length=6):
+bs_agu_run40: LUT 420 FF 307 | Longest topological path in bs_agu (length=13):
+bs_agu_run41: LUT 509 FF 302 | Longest topological path in bs_agu (length=13):
+bs_dispatch_run40: LUT 280 FF 218 | Longest topological path in bs_dispatch (length=9):
+bs_dispatch_run41: LUT 324 FF 242 | Longest topological path in bs_dispatch (length=11):
+bs_reduce_run40: LUT 595 FF 402 | Longest topological path in bs_reduce (length=14):
+bs_reduce_run41: LUT 595 FF 402 | Longest topological path in bs_reduce (length=14):
+bs_ctrl_run40: LUT 1250 FF 907 | Longest topological path in bs_ctrl (length=20):
+bs_ctrl_run41: LUT 1345 FF 915 | Longest topological path in bs_ctrl (length=20):
+bs_lanes_run40: LUT 6876 FF 2014 | Longest topological path in bs_lanes (length=14):
+bs_lanes_run41: LUT 6881 FF 2014 | Longest topological path in bs_lanes (length=14):

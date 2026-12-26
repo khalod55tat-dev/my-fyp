@@ -1,0 +1,28 @@
+
+3. Printing statistics.
+
+=== bs_router ===
+
+   Number of wires:                292
+   Number of wire bits:           1258
+   Number of public wires:          34
+   Number of public wire bits:     462
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                789
+     BUFG                            1
+     CARRY4                         13
+     FDCE                          182
+     IBUF                          173
+     INV                           193
+     LUT2                           20
+     LUT3                           15
+     LUT4                            3
+     LUT5                            2
+     LUT6                            5
+     MUXF7                           2
+     MUXF8                           1
+     OBUF                          176
+     RAM32M16                        3
+

@@ -19,7 +19,7 @@ The two systems use the same engine, descriptors and scratchpad map. The board l
 | `bs_ctrl.sv` | descriptor fetch and check, job FSM, counters | §6.7, §7 |
 | `bs_frontend.sv` | activation histogram, budget scan, tier per column | §6.1 |
 | `bs_planner.sv` | tiers to burst list | §6.2 |
-| `bs_replay.sv` with `bs_dispatch`, `bs_agu`, `bs_router`, `bs_stream_merge` | replays the list per tile on 4 ports, labels the returned beats | §6.3, §6.4 |
+| `bs_replay.sv` with `bs_dispatch`, `bs_agu`, `bs_router`, `bs_stream_merge` | replays the list per tile on 4 ports, labels the returned beats; tile height h = 1024 >> hs (Run 41, w6[27:26]) | §6.3, §6.4 |
 | `bs_lanes.sv` (x4) | 64 multiplier-free lanes, accumulators, scale drain | §6.5, §6.6 |
 | `bs_reduce.sv` | adds the 4 slices, 4 rows per cycle | §6.6 |
 | `bs_engine.sv` | wires replay, lanes and reduce together | |

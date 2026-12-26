@@ -21,6 +21,7 @@ module bs_engine #(
   input  logic              promo_en,
   input  logic [15:0]       d_in,
   input  logic [15:0]       n_tiles,
+  input  logic [1:0]        hs = 2'd0,     // Run 41: tile height h = 1024 >> hs (descriptor w6[27:26])
   input  logic [31:0]       n0_base, n1_base, sc_base,
   input  logic [31:0]       st_start, st_nreads,
   input  logic              x_we,
@@ -70,7 +71,7 @@ module bs_engine #(
   logic [S*144-1:0] rr_data;
 
   bs_replay #(.S(S), .OUT(OUT), .AW(AW), .PF(PF), .ORD(ORD), .FAULT(FAULT)) u_rep (
-    .clk, .rst_n, .start, .mode, .d_in, .n_tiles, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads,
+    .clk, .rst_n, .start, .mode, .d_in, .n_tiles, .hs, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads,
     .p_valid, .p_ready, .p_word, .p_empty, .tiles_done,
     .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
     .o_valid, .o_ready, .o_kind, .o_data, .o_pt, .o_col, .o_beat, .o_row, .o_tau, .o_gend,
@@ -79,7 +80,7 @@ module bs_engine #(
   genvar gs;
   generate for (gs = 0; gs < S; gs++) begin : g_l
     bs_lanes #(.FAULT(FAULT)) u_l (
-      .clk, .rst_n, .start, .promo_en, .x_we, .x_wa, .x_wd, .x_we4, .x_wa4, .x_wd4,
+      .clk, .rst_n, .start, .promo_en, .hs, .x_we, .x_wa, .x_wd, .x_we4, .x_wa4, .x_wd4,
       .i_valid(o_valid[gs]), .i_ready(o_ready[gs]), .i_kind(o_kind[2*gs +: 2]), .i_data(o_data[128*gs +: 128]),
       .i_pt(o_pt[2*gs +: 2]), .i_col(o_col[12*gs +: 12]), .i_beat(o_beat[4*gs +: 4]), .i_row(o_row[10*gs +: 10]),
       .i_tau(o_tau[12*gs +: 12]), .i_gend(o_gend[gs]),
@@ -90,7 +91,7 @@ module bs_engine #(
 
   logic red_done;
   bs_reduce #(.S(S), .FAULT(FAULT)) u_red (
-    .clk, .rst_n, .start(start && mode != 2'd2), .n_tiles, .n_units, .units_ok, .dd_valid, .dd_tau,
+    .clk, .rst_n, .start(start && mode != 2'd2), .n_tiles, .hs, .n_units, .units_ok, .dd_valid, .dd_tau,
     .rr_en, .rr_par, .rr_addr, .rr_data, .rr_clr, .y_valid, .y_ready, .y_tau, .y_row, .y_data, .tiles_done, .done(red_done));
 
   assign done = r_done && ((mode == 2'd2) || (red_done && (l_busy == '0)));

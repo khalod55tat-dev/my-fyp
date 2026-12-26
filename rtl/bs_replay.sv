@@ -30,6 +30,7 @@ module bs_replay #(
   input  logic [1:0]        mode,
   input  logic [15:0]       d_in,
   input  logic [15:0]       n_tiles,
+  input  logic [1:0]        hs = 2'd0,      // Run 41: tile height h = 1024 >> hs
   input  logic [31:0]       n0_base, n1_base, sc_base,
   input  logic [31:0]       st_start, st_nreads,
   // planner write stream (from bs_planner)
@@ -119,7 +120,7 @@ module bs_replay #(
   logic [12:0]  g_first; logic [15:0] g_tau; logic [31:0] g_noff, g_scoff;
   logic dbusy, ddone, dall;
   bs_dispatch #(.S(S), .ORD(ORD), .FAULT(FAULT)) u_disp (
-    .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .plan_empty(p_empty), .pw_fire, .pw_word(p_word), .tiles_done,
+    .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .hs, .plan_empty(p_empty), .pw_fire, .pw_word(p_word), .tiles_done,
     .req(dreq), .gnt(dgnt), .g_first, .g_tau, .g_noff, .g_scoff, .busy(dbusy), .done(ddone),
     .n_units, .plan_done(units_ok));
   always_ff @(posedge clk or negedge rst_n)
@@ -134,13 +135,13 @@ module bs_replay #(
   genvar gs;
   generate for (gs = 0; gs < S; gs++) begin : g_slice
     bs_agu #(.SID(gs), .S(S), .OUT(OUT), .AW(AW), .TW(TW), .PF(PF), .FAULT(FAULT)) u_agu (
-      .clk, .rst_n, .start, .mode, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads, .disp_done(dall),
+      .clk, .rst_n, .start, .mode, .hs, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads, .disp_done(dall),
       .req(dreq[gs]), .gnt(dgnt[gs]), .g_first, .g_tau, .g_noff, .g_scoff,
       .pr_req(pr_req[gs]), .pr_addr(pr_addr[13*gs +: 13]), .pr_gnt(pr_gnt[gs]), .pr_rvalid(pr_rv[gs]), .pr_data,
       .arvalid(arvalid[gs]), .arready(arready[gs]), .araddr(araddr[AW*gs +: AW]), .arlen(arlen[8*gs +: 8]),
       .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]), .r_done(r_done[gs]), .idle(s_idle[gs]), .done(s_done[gs]));
     bs_router #(.OUT(OUT), .TW(TW), .FAULT(FAULT)) u_rt (
-      .clk, .rst_n, .start, .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]),
+      .clk, .rst_n, .start, .hs, .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]),
       .rvalid(rvalid[gs]), .rready(rready[gs]), .rdata(rdata[128*gs +: 128]), .rlast(rlast[gs]), .r_done(r_done[gs]),
       .o_valid(ro_valid[gs]), .o_ready(ro_ready[gs]), .o_kind(ro_kind[gs]), .o_data(o_data[128*gs +: 128]),
       .o_pt(o_pt[2*gs +: 2]), .o_col(o_col[12*gs +: 12]), .o_beat(o_beat[4*gs +: 4]), .o_row(o_row[10*gs +: 10]),

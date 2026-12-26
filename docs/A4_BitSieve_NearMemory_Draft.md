@@ -77,8 +77,10 @@ budget (column split) changes the C1 semantics and is rejected (§6).
 - **x unicast** −3 %, **plan from the host** −0.4 % [sim]: broadcast and plan-in-unit kept.
 
 ## 7. Changes to the A3 RTL that A4 needs [proposed, not built]
-1. Tile height h as a descriptor field (AGU column stride h/2 B, lanes / drain / reduce over h rows; drain and reduce
-   h/4 cycles); row base for the unit's slice (BACKLOG "tile height h").
+1. ~~Tile height h as a descriptor field~~ **built in Run 41** (w6[27:26] = hs, h = 1024 >> hs; AGU column stride h/2 B,
+   drain and reduce h/4 cycles; bit-exact at h 1 024–128 [sim], A3 §6.3 / §7.1). Still open: the row base of the unit's
+   slice is today only the region base in the descriptor (per-unit images, item 5); at h 128 a KV260 unit with 16
+   outstanding reads per HP port loses ≈ 7 % to short reads (Run 41: L13 o 15 293 vs 14 180 cycles, L0 qkv 29 003 vs 27 063 with 32 outstanding [sim]); a rank unit should allow ≥ 32 outstanding reads.
 2. Final scale (§7.5) and fp16 conversion at the reduce output, Y packet writer (today y_int goes to the scratchpad).
 3. Per-unit element lanes (the 16 bs_vu_norm lanes are enough for 1/N of the q/k norms, RoPE, SiLU·mul and attention
    normalisation) and the attention unit (A3 §3.1, M = 128 MAC) per unit.

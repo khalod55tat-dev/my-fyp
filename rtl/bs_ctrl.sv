@@ -44,6 +44,8 @@
 //   tracker's output rows; bs_core reports the tracker and the refine unit together on tk_busy. Extra checks: refine_en
 //   without topk_en, without the refine unit built (REFINE = 0), with d_in != 1024 (the row copy has 1 024 columns), or
 //   with the pass-2 CSRs misaligned (rf_cfg_ok low: RQ_BASE not 1 KB, RSC_BASE not 16-B aligned); K <= 1 024 holds.
+// Run 41 (2026-12-26): tile height h = 1024 >> hs, hs = w6[27:26] of a normal descriptor (A4 §7.1 / NM2 row slices); 0 for
+//   STREAM and head descriptors (a head with w6[31:26] != 0 is rejected as before). y needs n_tiles * h words.
 // Run 33 (review finding 6): scratchpad bounds. A normal descriptor writes y at y_dst .. y_dst + 1024 n_tiles - 1
 //   (64-b words), a topk_en one K result words (2K + 2 with refine_en); x is read at x_src .. x_src + d_in/4 - 1
 //   (32-b words). The descriptor is rejected if the y / result region ends beyond SPY or the x region beyond SPX
@@ -81,6 +83,7 @@ module bs_ctrl #(
   output logic [2:0]        theta,
   output logic [15:0]       d_in,
   output logic [15:0]       n_tiles,
+  output logic [1:0]        hs,              // Run 41: tile height h = 1024 >> hs (w6[27:26], normal descriptors only)
   output logic [31:0]       n0_base, n1_base, sc_base,
   output logic [31:0]       st_start, st_nreads,
   output logic [15:0]       x_src, y_dst,
@@ -129,6 +132,7 @@ module bs_ctrl #(
   assign theta    = w[0][5:3];
   assign d_in     = w[1][15:0];
   assign n_tiles  = w[1][31:16];
+  assign hs       = (topk_en || mode == 2'd2) ? 2'd0 : w[6][27:26];   // Run 41 (head descriptors: w6[31:26] must be 0)
   assign n0_base  = w[2];
   assign n1_base  = w[3];
   assign sc_base  = w[4];
@@ -152,7 +156,7 @@ module bs_ctrl #(
   logic [26:0] y_end, x_end;
   always_comb begin
     if (topk_en) y_end = {11'd0, y_dst} + (refine_en ? ((27'd2 << log2k) + 27'd2) : (27'd1 << log2k));
-    else         y_end = {11'd0, y_dst} + {1'b0, n_tiles, 10'd0};
+    else         y_end = {11'd0, y_dst} + ({1'b0, n_tiles, 10'd0} >> hs);   // Run 41: n_tiles * h rows
     x_end = {11'd0, x_src} + {13'd0, d_in[15:2]};
   end
   // Run 23: descriptor check (fields are stable in START)
@@ -206,7 +210,7 @@ module bs_ctrl #(
       end
       if (ev_pw) begin
         fr_on <= 1'b0;
-        pb <= pb + ((ev_pword[31:30] == 2'd0) ? 32'd64 : {19'd0, ev_pword[17:10], 5'd0});
+        pb <= pb + (((ev_pword[31:30] == 2'd0) ? 32'd64 : {19'd0, ev_pword[17:10], 5'd0}) >> hs);   // Run 41: beats scale with h
       end
       if (q_tile) cnt[3] <= cnt[3] + {32'd0, q_pb};
       // ---- FSM

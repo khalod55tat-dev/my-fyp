@@ -739,3 +739,102 @@ def refine_ref(xq, s_x, rows, q8, s8, S, invT=None, g_q=None):
         return dict(P=P, y2=y2, z=z, score=z, row=int(rows[o]), idx=int(o))
     row, sc = vu_gumbel_pick(z, rows, g_q, invT)
     return dict(P=P, y2=y2, z=z, score=sc, row=row, idx=int(np.where(np.asarray(rows) == row)[0][0]))
+
+
+# =============================== Run 41 (2026-12-26 PM): tile height h (NM2 row slices, A4 §7.1) ===============================
+# A tile holds h rows instead of 1 024 (h = 1024 >> hs, hs = 0..3 -> h = 1024 / 512 / 256 / 128). Everything per column
+# scales with h: a 2-bit plane chunk is h/4 B (h/64 beats), a column h/2 B, a scale-group SC block h B (h/16 beats).
+# Descriptor: hs = w6[27:26] for normal (non-topk) descriptors; d_out = h * n_tiles. Drain and reduce walk h/4 addresses.
+# At hs = 0 every function below equals its Run-8 / Run-12 counterpart (asserted in sim/2026-12-26_run41_tile_height/).
+def tile_h(hs): return T >> hs
+
+
+def pack_image_h(t, r, s8, mode, hs):
+    """DRAM image with h-row tiles. N0 / N1: base + tau*d_in*h/2 + col*h/2 + plane*h/4 + beat*16 (beat b = rows 64b..64b+63);
+    SC: SC_base + tau*ng*h + g*h + row. Regions 4 KB aligned as in pack_image."""
+    h = tile_h(hs); d_out, d_in = t.shape; assert d_out % h == 0 and d_in % G == 0
+    nt, ng, nb, cw = d_out // h, d_in // G, h // LANES, h // 2
+    p0, p1, r0, r1 = plane_codes(t, r)
+    n0 = np.zeros(nt * d_in * cw, np.uint8)
+    n1 = np.zeros(nt * d_in * cw, np.uint8) if mode == M1 else np.zeros(0, np.uint8)
+    sc = np.zeros(nt * ng * h, np.uint8)
+    for tau in range(nt):
+        rows = slice(tau * h, (tau + 1) * h)
+        def cb(codes):
+            c = codes[rows].T.reshape(d_in, nb, LANES // 4, 4).astype(np.uint8)
+            return (c[..., 0] | (c[..., 1] << 2) | (c[..., 2] << 4) | (c[..., 3] << 6)).reshape(d_in, h // 4)
+        n0[tau * d_in * cw:(tau + 1) * d_in * cw] = np.concatenate([cb(p0), cb(p1)], 1).reshape(-1)
+        if mode == M1:
+            n1[tau * d_in * cw:(tau + 1) * d_in * cw] = np.concatenate([cb(r0), cb(r1)], 1).reshape(-1)
+        sc[tau * ng * h:(tau + 1) * ng * h] = s8[rows].T.reshape(-1)
+    N0_base = 0; N1_base = _align(len(n0)) if mode == M1 else 0
+    SC_base = _align(N1_base + len(n1)) if mode == M1 else _align(len(n0))
+    img = np.zeros(_align(SC_base + len(sc)), np.uint8)
+    img[:len(n0)] = n0
+    if mode == M1: img[N1_base:N1_base + len(n1)] = n1
+    img[SC_base:SC_base + len(sc)] = sc
+    return img, dict(N0_base=N0_base, N1_base=N1_base, SC_base=SC_base, n_tiles=nt, d_in=d_in, n_groups=ng, hs=hs)
+
+
+def descriptor_h(mode, d_in, n_tiles, lay, N_hi, N_any, hs, **kw):
+    """descriptor() + hs in w6[27:26] (chain pointer w6[15:0] stays 0 here)."""
+    d = descriptor(mode, d_in, n_tiles, lay, N_hi, N_any, **kw); d[6] = (hs & 3) << 26; return d
+
+
+def agu_h(e, tau, lay):
+    """agu() for h-row tiles: SC entry h B, N0/N1 entry ncols*h/2 B, cut at 4 KB."""
+    hs = lay.get("hs", 0); h = tile_h(hs); reg, sc, nc = e[0], e[1], e[2]
+    d_in, ng = lay["d_in"], lay["n_groups"]
+    if reg == REG_SC: a, n = lay["SC_base"] + tau * ng * h + sc * h, h
+    else:
+        base = lay["N0_base"] if reg == REG_N0 else lay["N1_base"]
+        a, n = base + tau * d_in * (h // 2) + sc * (h // 2), nc * (h // 2)
+    out = []
+    while n > 0:
+        k = min(n, ALIGN - (a % ALIGN)); out.append((a, k // 16)); a += k; n -= k
+    return out
+
+
+def agu16_h(e, tau, lay):
+    out = []
+    for a, nb in agu_h(e, tau, lay):
+        while nb > 0:
+            k = min(nb, RD_BEATS); out.append((a, k)); a += 16 * k; nb -= k
+    return out
+
+
+def unit_beats_h(u, hs):
+    return sum((64 if e[0] == REG_SC else 32 * e[2]) >> hs for e in u)
+
+
+def run_matrix_h(img, lay, desc_mode, tiers, x, S=4, promo_en=0, theta=0):
+    """Beat-level replay with h-row tiles (same lane / drain / reduce arithmetic as run_matrix; reads from agu16_h).
+    Returns y (d_out = n_tiles*h) and stats."""
+    hs = lay.get("hs", 0); h = tile_h(hs); nb_c = h // LANES
+    d_in, nt, ng = lay["d_in"], lay["n_tiles"], lay["n_groups"]
+    ent = plan(tiers, desc_mode, theta); us = units(ent)
+    y = np.zeros(nt * h, np.int64); st = dict(beats=0, axi_txn=0, entries=len(ent), units=len(us))
+    for tau in range(nt):
+        yt = np.zeros(h, np.int64)
+        for u in us:
+            acc = np.zeros((2, nb_c, LANES), np.int64); sign = np.zeros((nb_c, LANES), np.int64); s8 = np.zeros(h, np.int64)
+            for e in u:
+                for (a, nb) in agu16_h(e, tau, lay):
+                    st["axi_txn"] += 1
+                    for k in range(nb):
+                        ad = a + 16 * k; st["beats"] += 1
+                        if e[0] == REG_SC:
+                            off = ad - (lay["SC_base"] + tau * ng * h); r0 = off % h
+                            s8[r0:r0 + 16] = img[ad:ad + 16]; continue
+                        base = lay["N0_base"] if e[0] == REG_N0 else lay["N1_base"]
+                        off = ad - (base + tau * d_in * (h // 2))
+                        j = off // (h // 2); pl = (off % (h // 2)) // (h // 4); b = (off % (h // 4)) // 16
+                        planned = tiers[j] > 0 if e[0] == REG_N0 else tiers[j] == 2
+                        if not (planned or (promo_en and e[0] == REG_N0)): continue
+                        pt = (PT_P0 + pl) if e[0] == REG_N0 else (PT_R0 + pl)
+                        contrib, aid, sg = _decode_vec(pt, beat_codes(img, ad), int(x[j]), sign[b])
+                        if pt == PT_P0: sign[b] = sg
+                        acc[aid, b] += contrib
+            yt += s8 * ((acc[0] << 4) + acc[1]).reshape(-1)
+        y[tau * h:(tau + 1) * h] = yt
+    return y, dict(entries=ent, units=us, stats=st)

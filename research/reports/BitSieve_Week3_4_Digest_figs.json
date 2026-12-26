@@ -1,0 +1,86 @@
+[
+[
+"diagrams/daily/R21_1_RTL_Lanes_Drain_Reduce_F6.png",
+"<b>Weeks 3–4 figure 1.</b> R21.1 RTL lanes, drain and reduce (Run 21, format F6)"
+],
+[
+"diagrams/daily/R22_1_Ctrl_Core_Top_F6.png",
+"<b>Weeks 3–4 figure 2.</b> R22.1 Control FSM and the bs_core top (Run 22, format F6)"
+],
+[
+"diagrams/daily/R23_1_Astra_Port_Fixes_F6.png",
+"<b>Weeks 3–4 figure 3.</b> R23.1 Astra-port fixes (Run 23, format F6)"
+],
+[
+"diagrams/daily/R24_1_PCPI_Firmware_SoC_F6.png",
+"<b>Weeks 3–4 figure 4.</b> R24.1 PCPI + PicoRV32 firmware SoC (Run 24, format F6)"
+],
+[
+"diagrams/daily/R25_1_AQED_Formal_Loop_F4.png",
+"<b>Weeks 3–4 figure 5.</b> R25.1 A-QED formal loop (Run 25, format F4)"
+],
+[
+"diagrams/daily/R26_1_Matrix_Tail_Dispatch_F1.png",
+"<b>Weeks 3–4 figure 6.</b> R26.1 Matrix tail: largest unit first (Run 26, format F1)"
+],
+[
+"diagrams/daily/R27_1_TopK_Tracker_RTL_F6.png",
+"<b>Weeks 3–4 figure 7.</b> R27.1 Top-K tracker RTL (Run 27, format F6)"
+],
+[
+"diagrams/daily/R28_1_Gumbel_Noise_Unit_RTL_F6.png",
+"<b>Weeks 3–4 figure 8.</b> R28.1 Gumbel noise unit RTL (Run 28, format F6)"
+],
+[
+"diagrams/daily/R29_1_Head_Pass1_in_bs_core_F6.png",
+"<b>Weeks 3–4 figure 9.</b> R29.1 Head pass 1 in bs_core (Run 29, format F6)"
+],
+[
+"diagrams/daily/R30_1_SoC_Gumbel_CSRs_Firmware_Head_F6.png",
+"<b>Weeks 3–4 figure 10.</b> R30.1 SoC Gumbel CSRs + firmware head (Run 30, format F6)"
+],
+[
+"diagrams/daily/R31_1_LMHead_Pass2_Refine_F6.png",
+"<b>Weeks 3–4 figure 11.</b> R31.1 Head pass 2 (bs_refine) (Run 31, format F6)"
+],
+[
+"diagrams/daily/R32_1_TwoPass_Head_One_Descriptor_F6.png",
+"<b>Weeks 3–4 figure 12.</b> R32.1 Two-pass head in one descriptor (Run 32, format F6)"
+],
+[
+"diagrams/daily/R33_1_Review_Fixes_Lane_Pipeline_F6.png",
+"<b>Weeks 3–4 figure 13.</b> R33.1 Review fixes: lane pipeline (Run 33, format F6)"
+],
+[
+"diagrams/daily/R34_1_Firmware_OneDescriptor_Head_F6.png",
+"<b>Weeks 3–4 figure 14.</b> R34.1 Firmware one-descriptor head (Run 34, format F6)"
+],
+[
+"diagrams/daily/R35_1_LMHead_Ready_Chain_F6.png",
+"<b>Weeks 3–4 figure 15.</b> R35.1 Head ready chain (Run 35, format F6)"
+],
+[
+"diagrams/daily/R36_1_Refine_StageB_Pipeline_F6.png",
+"<b>Weeks 3–4 figure 16.</b> R36.1 bs_refine stage-B pipeline (Run 36, format F6)"
+],
+[
+"diagrams/daily/R37_1_VU_RMSNorm_Lanes_F6.png",
+"<b>Weeks 3–4 figure 17.</b> R37.1 VU RMSNorm lanes (Run 37, format F6)"
+],
+[
+"diagrams/daily/R38_1_Placement_Storyboard_F1.png",
+"<b>Weeks 3–4 figure 18.</b> R38.1 NM1 placement storyboard (Run 38, format F1)"
+],
+[
+"diagrams/daily/R39_1_NM2_Rank_Units_Hierarchy_F2.png",
+"<b>Weeks 3–4 figure 19.</b> R39.1 NM2 rank units (hierarchy zoom) (Run 39, format F2)"
+],
+[
+"diagrams/daily/R40_1_A4_Host_Memory_Split_F6.png",
+"<b>Weeks 3–4 figure 20.</b> R40.1 A4 host / memory split (Run 40, format F6)"
+],
+[
+"diagrams/daily/R41_1_Tile_Height_RTL_F6.png",
+"<b>Weeks 3–4 figure 21.</b> R41.1 Tile height h in the RTL (Run 41, format F6)"
+]
+]

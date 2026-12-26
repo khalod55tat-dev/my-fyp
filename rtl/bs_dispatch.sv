@@ -21,6 +21,7 @@
 // complete is dispatched largest-first; the end of the matrix then finishes on small units (less imbalance).
 // 24 Dec 2026: the unit tables ut / ub are written in a block without the asynchronous reset (LUTRAM, not flip-flops),
 // and table indices are cut to the table width (nu, sidx, gsel are one bit wider so they can hold MAXU).
+// Run 41 (2026-12-26): input hs: tiles of h = 1024 >> hs rows, so the tile strides are d_in*h/2 (N0/N1) and d_in*h/8 (SC).
 // FAULT (verification only): 5 = N0/N1 tile offset advances by d_in*256 instead of d_in*512.
 //                            11 = (ORD 1) the scanner ignores the taken mask (a unit is granted twice in a tile).
 `timescale 1ns/1ps
@@ -35,6 +36,7 @@ module bs_dispatch #(
   input  logic              start,       // one-cycle pulse at matrix start (same cycle as the front-end start)
   input  logic [15:0]       d_in,
   input  logic [15:0]       n_tiles,
+  input  logic [1:0]        hs = 2'd0,   // Run 41: tile height h = 1024 >> hs (tile strides d_in*h/2, d_in*h/8)
   // Plan RAM write snoop (the planner's write handshake)
   input  logic              plan_empty,  // Run 23: the planner finished without writing any entry
   input  logic              pw_fire,
@@ -63,6 +65,7 @@ module bs_dispatch #(
   logic [31:0]   noff, scoff;
   logic [$clog2(S)-1:0] rr;
   logic [15:0]   dn, nt;
+  logic [1:0]    hq;                     // Run 41: hs latched at start
   // Run 26 (ORD 1): beats per unit, taken mask, serial largest-untaken scanner
   logic [15:0]   ub [0:MAXU-1];
   logic [15:0]   cb;                     // beats of the unit being written
@@ -104,13 +107,13 @@ module bs_dispatch #(
     if (!rst_n) begin
       wcnt <= '0; uopen <= 1'b0; pdone <= 1'b0; active <= 1'b0; nu <= '0; cu <= '0; ctau <= '0;
       noff <= '0; scoff <= '0; rr <= '0; gnt <= '0; g_first <= '0; g_tau <= '0; g_noff <= '0; g_scoff <= '0;
-      done <= 1'b0; dn <= '0; nt <= '0;
+      done <= 1'b0; dn <= '0; nt <= '0; hq <= '0;
       cb <= '0; taken <= '0; sidx <= '0; bi <= '0; pk_i <= '0; bv <= '0; bok <= 1'b0; pk_ok <= 1'b0;
     end else begin
       gnt <= '0; done <= 1'b0;
       if (start) begin
         wcnt <= '0; uopen <= 1'b0; pdone <= 1'b0; active <= 1'b1; nu <= '0; cu <= '0; ctau <= '0;
-        noff <= '0; scoff <= '0; dn <= d_in; nt <= n_tiles;
+        noff <= '0; scoff <= '0; dn <= d_in; nt <= n_tiles; hq <= hs;
         cb <= '0; taken <= '0; sidx <= '0; bok <= 1'b0; pk_ok <= 1'b0;
       end else if (active) begin
         // ---- unit table from the Plan RAM write stream
@@ -136,8 +139,8 @@ module bs_dispatch #(
           for (int s = 0; s < S; s++) if (pick[s]) rr <= $clog2(S)'(s + 1);
           if (pdone && (cu + 1'b1 == nu)) begin                // last unit of this tile
             cu <= '0; ctau <= ctau + 16'd1; taken <= '0;
-            noff  <= noff + ((FAULT == 5) ? {8'd0, dn, 8'd0} : {7'd0, dn, 9'd0});
-            scoff <= scoff + {13'd0, dn, 3'd0};
+            noff  <= noff + (((FAULT == 5) ? {8'd0, dn, 8'd0} : {7'd0, dn, 9'd0}) >> hq);
+            scoff <= scoff + ({13'd0, dn, 3'd0} >> hq);
             if (ctau + 16'd1 == nt) begin active <= 1'b0; done <= 1'b1; end
           end else cu <= cu + 1'b1;
         end

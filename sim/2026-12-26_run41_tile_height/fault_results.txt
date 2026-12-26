@@ -1,0 +1,1 @@
+fault -Ptb_core41.FAULT=17 (drain always 256 addresses): results unaffected (the extra drain cycles add 0 from fresh-0 accumulator words to partial-y addresses the reduce never reads) -> not observable in the results; observable in cycles: syn_m0_d256_hs3 seed 1 nominal 2674 -> 3565 cycles (+33 %), SLICE_IDLE 2820 -> 6376 [sim]

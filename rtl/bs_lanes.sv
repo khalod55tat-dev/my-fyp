@@ -23,6 +23,8 @@
 //   (yval flag), so the reduce needs no clearing pass either.
 // Stall rule (STALL_SCALE): a group-end beat is held while the previous drain still runs (the bank it will swap to
 // is not empty yet).
+// Run 41 (2026-12-26): input hs (tile height h = 1024 >> hs, descriptor w6[27:26]): a unit drains h/4 addresses
+// (beats 0 .. h/64 - 1); everything else is unchanged because rows, beats and banks are already indexed from 0.
 // FAULT (verification only): 7 = P1 ignores the latched sign, 8 = drain uses the s8 byte of the next row,
 //                            9 = partial y never "fresh" (adds onto the tile-2 leftovers).
 `timescale 1ns/1ps
@@ -33,6 +35,7 @@ module bs_lanes #(
   input  logic          rst_n,
   input  logic          start,         // matrix start
   input  logic          promo_en,
+  input  logic [1:0]    hs = 2'd0,      // Run 41: tile height h = 1024 >> hs (drain h/4 cycles)
   // x / tier write port (front-end)
   input  logic          x_we,
   input  logic [11:0]   x_wa,
@@ -67,6 +70,7 @@ module bs_lanes #(
   output logic [31:0]   beat_cnt
 );
   localparam int L = 64, AW = 24, YW = 36;   // v4: one 24-b accumulator a = 16*acc0 + acc1 per row
+  wire [7:0] dlast = (FAULT == 17) ? 8'd255 : (8'd255 >> hs);   // FAULT 17 (Run 41): drain always 256 addresses           // Run 41: last drain address (h/4 - 1)
 
   // ---------------- x / tier RAM (registered read). Run 22: 4 banks of 1024 x 10 b (bank = column mod 4), so the
   // front-end can write a whole 4-column tier word per cycle (x_we4); the 1-column port x_we is kept for testbenches.
@@ -180,7 +184,7 @@ module bs_lanes #(
         yval[b_tau[0]] <= 1'b1;
       end else if (draining) begin
         dc <= dc + 8'd1;
-        if (dc == 8'd255) begin
+        if (dc == dlast) begin
           draining <= 1'b0;
           fr0[dbank] <= '0;                // the drained bank reads as zero again
         end
@@ -268,7 +272,7 @@ module bs_lanes #(
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin dd_valid <= 1'b0; dd_tau <= '0; stall_cnt <= '0; beat_cnt <= '0; end
     else begin
-      dd_valid <= e2_v && (e2_a == 8'd255); dd_tau <= e2_t;
+      dd_valid <= e2_v && (e2_a == dlast); dd_tau <= e2_t;
       if (start) begin stall_cnt <= '0; beat_cnt <= '0; end
       else begin
         if (i_valid && !i_ready) stall_cnt <= stall_cnt + 32'd1;

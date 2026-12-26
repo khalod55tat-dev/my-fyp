@@ -109,7 +109,7 @@ module bs_core #(
   output logic              err
 );
   // ---------------- control
-  logic start; logic [1:0] mode; logic promo; logic [2:0] theta; logic [15:0] d_in, n_tiles, x_src, y_dst;
+  logic start; logic [1:0] mode; logic promo; logic [2:0] theta; logic [15:0] d_in, n_tiles, x_src, y_dst; logic [1:0] hs;
   logic [31:0] n0b, n1b, scb, st_start, st_nreads; logic [12:0] n_hi, n_any;
   logic d_re; logic [15:0] d_addr;
   logic eng_done, fe_busy, pl_busy, pw_fire, tile_ev, p_empty; logic [31:0] p_word; logic p_valid, p_ready;
@@ -124,7 +124,7 @@ module bs_core #(
   bs_ctrl #(.S(S), .TOPK(TOPK), .LK(LK), .REFINE(REFINE), .SPY(SPY), .SPX(SPX), .FAULT(FAULT_CTL)) u_ctl (
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done,
     .d_re, .d_addr, .d_rdata(sa_rdata),
-    .start, .mode, .promo_en(promo), .theta, .d_in, .n_tiles, .n0_base(n0b), .n1_base(n1b), .sc_base(scb),
+    .start, .mode, .promo_en(promo), .theta, .d_in, .n_tiles, .hs, .n0_base(n0b), .n1_base(n1b), .sc_base(scb),
     .st_start, .st_nreads, .x_src, .y_dst, .n_hi, .n_any,
     .topk_en, .log2k, .gumbel_en, .n_rows, .tk_busy(hd_busy), .g_seeded, .g_rk_ok, .refine_en, .rf_cfg_ok,
     .eng_done, .fe_busy, .pl_busy,
@@ -159,7 +159,7 @@ module bs_core #(
   logic [S-1:0] e_arvalid, e_arready, e_rvalid, e_rready, e_rlast; logic [S*AW-1:0] e_araddr; logic [S*8-1:0] e_arlen;
   logic y_valid, e_y_ready; logic [15:0] y_tau; logic [9:0] y_row; logic [4*36-1:0] y_data;
   bs_engine #(.S(S), .OUT(OUT), .AW(AW), .PF(PF), .ORD(ORD), .FAULT(FAULT)) u_eng (
-    .clk, .rst_n, .start, .mode, .promo_en(promo), .d_in, .n_tiles, .n0_base(n0b), .n1_base(n1b), .sc_base(scb),
+    .clk, .rst_n, .start, .mode, .promo_en(promo), .d_in, .n_tiles, .hs, .n0_base(n0b), .n1_base(n1b), .sc_base(scb),
     .st_start, .st_nreads, .x_we(1'b0), .x_wa(12'd0), .x_wd(10'd0), .x_we4, .x_wa4(xw), .x_wd4,
     .p_valid, .p_ready, .p_word, .p_empty,
     .arvalid(e_arvalid), .arready(e_arready), .araddr(e_araddr), .arlen(e_arlen), .rvalid(e_rvalid), .rready(e_rready),
@@ -280,6 +280,8 @@ module bs_core #(
   // ---------------- y to the scratchpad
   assign sb_we    = y_valid && !tk_on && !ctl_err;      // Run 23: results of an errored job are discarded (queue still drains)
   assign err      = ctl_err || eng_err;   // (a pass-2 RRESP error reaches bs_ctrl through rerr_ev on the shared ports)
-  assign sb_addr  = (FAULT_CTL == 2) ? y_dst + {6'd0, y_row} : y_dst + {y_tau[5:0], 10'd0} + {6'd0, y_row};
+  // Run 41: row r of tile tau at y_dst + tau*h + r (h = 1024 >> hs); FAULT_CTL 15 = tile stride stays 1 024
+  wire [15:0] ytoff = (FAULT_CTL == 15) ? {y_tau[5:0], 10'd0} : 16'({y_tau, 10'd0} >> hs);
+  assign sb_addr  = (FAULT_CTL == 2) ? y_dst + {6'd0, y_row} : y_dst + ytoff + {6'd0, y_row};
   assign sb_wdata = y_data;
 endmodule
