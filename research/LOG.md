@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** tile-height follow-ups (dispatcher strides, hs in the board shell), fp16 Y writer (A4 §7.2), toolflow per-unit packing, NM4.
 
-**Repo:** pushed (commit hash in the LOG-mirror follow-up). No catch-up needed (Run 40 complete at 7d94d9c / 23bb7f1).
+**Repo:** pushed, commit 6614fc8 (https://github.com/khalod55tat-dev/my-fyp/commit/6614fc8ce0729c91a990b70c512f72d20980ae9b) and a LOG-mirror follow-up. No catch-up needed (Run 40 complete at 7d94d9c / 23bb7f1).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_dispatch.sv`, `bs_agu.sv`, `bs_router.sv`, `bs_lanes.sv`, `bs_reduce.sv`, `bs_replay.sv`, `bs_engine.sv`, `bs_ctrl.sv`, `bs_core.sv`, `rtl/README.md`; model: `model/golden/bitsieve_a3.py` (Run-41 section)
