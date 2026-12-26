@@ -1,5 +1,39 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 40 · 2026-12-26 · AM · NM3: architecture draft A4 (host side vs memory side, link packets)
+
+**Model** (simulated: Run-39 token model without link (`nm2_token.token`: cycle-level engine on real Qwen3-0.6B plans, Qwen3-4B / 8B shapes with proxy activations, Run-11 VU, attention by kv head) + a new per-packet link model (`a4_packets.py`) for placements P0 (= Run 39) … P4, N 1–8, ctx 512 / 4096, link 2–64 GB/s × RTT 100 / 500 / 1 000 ns, x broadcast / unicast, plan in unit / from host; element-wise VU time kept at the Run-11 host value; measured: real Qwen3-0.6B (numpy model), Run-7 text 8 wiki + 4 code windows, positions 4–127, KL to the FP model: link formats with FP weights + INT8 x (E1), without INT8 x + an fp32 last-bit-noise control (E1c), o / down split by input columns with N3.0 weights (E1b); no RTL change, no board)
+- Decision (unattended): BACKLOG NM3 as the main item; "narrow y" and "rank broadcast" answered inside it. Saturday AM: the Week 3–4 digest belongs to the PM run. Push check OK, no catch-up needed.
+
+**Key numbers**
+- N = 8, ctx 512, 16.2 GB/s, RTT 100 ns [sim]: Qwen3-0.6B P0 341.3 → P1 (fp16 y) 358.0 → P2 (head-aligned qkv, local attention) 361.1 → **P3 (paired gate / up, local SiLU·mul) 362.5 tok/s** (no link 369.5); link **3.39 → 0.67 MB** per token, 141 → 113 round trips; P4 (o / down column split) 345.5 (1.04 MB, 57 round trips). Qwen3-8B 38.9 → 39.9 (13.0 → 2.7 MB). 2 GB/s link: 0.6B 226 → 328 tok/s.
+- Options at N = 8, P3 [sim]: x unicast 351.4 (−3 %), plan from the host 361.1 (−0.4 %).
+- Link format [meas]: FP model y fp16 KL 2·10⁻⁶, bf16 8·10⁻⁵, INT8 per unit slice 0.011; with INT8 x: A8 0.0366 / 0.0270, fp16 0.0323 / 0.0274, bf16 0.0351 / 0.0247 (within spread; last-bit noise alone moves the A8 model by KL 0.033), INT8 per unit slice +25 % / +37 %, INT8 per token +79 % / +89 %.
+- Column split (P4), N3.0 [meas]: KL 0.239 / 0.234 → 0.258 / 0.235 (fp32 partials), 0.248 / 0.254 (fp16 partials).
+
+**Findings**
+1. The host only needs what uses the whole vector (RMSNorm, residual, q8 scale, token pick); everything local to a unit's rows or heads moves memory side, cutting link bytes 5× and one round trip per layer.
+2. fp16 on the link is free; INT8 is not (one scale per slice or per token loses 25–89 % KL).
+3. On the shared DDR4 channel the A4 split is worth +6 % (0.6B) / +3 % (8B) at N = 8; it matters for narrower links (+45 % at 2 GB/s). The Megatron-style column split of o / down does not pay at batch 1.
+
+**Design changes** (A3 edited: version line, new §9 "Run 40" table, §10 Run-40 kit, §11 item 9, §12; project and repo `docs/`): new **`docs/A4_BitSieve_NearMemory_Draft.md`** (draft 0) [proposed]: final scale + fp16 Y in the unit; head-aligned qkv rows with q/k norm, RoPE, KV append and attention in the unit; paired gate / up rows with SiLU·mul in the unit; plan in every unit; x broadcast; packets CMD / X / Y / ATT / HEAD; 4 round trips per layer; rejected: INT8 y, o / down column split. No RTL change.
+
+**New in this run:** LoL-PIM (arXiv 2412.20166), Megatron-LM (arXiv 1909.08053), CD-PIM (arXiv 2601.12298), PUD-LLM (arXiv 2611.02401, preprint); seen: arXiv 2604.04253.
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Week 3–4 digest Sat 26 Dec PM; then tile height h in the RTL (A4 §7.1), fp16 Y writer, NM4.
+
+**Repo:** pushed, commit 7d94d9c (https://github.com/khalod55tat-dev/my-fyp/commit/7d94d9c7d109107a2c59a48b608d36858173e792) and a LOG-mirror follow-up. No catch-up needed (Run 39 complete at 43fdc8d / 2d9851b).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- sim: `sim/2026-12-26_run40_nm3_a4/` (README.md, a4_packets.py, ynarrow.py, ydiag.py, colsplit.py, run_quality.sh, analyse.py, charts.py, a4_packets.json, ynarrow.json, ydiag.json, colsplit.json, logs, analysis.json, tables.md, R40_2..R40_3 PNGs); `sim/README.md`
+- docs: `docs/A4_BitSieve_NearMemory_Draft.md` (new), `docs/A3_BitSieve_Architecture_Spec.md`
+- tools: `tools/runs/r40_fig1.py`, `tools/report/figs_run40.json`
+- diagrams: `diagrams/daily/R40_1_A4_Host_Memory_Split_F6.{drawio,png}`
+- reports: `research/reports/2026-12-26_Run40_AM_report.md`, `reports/BitSieve_Run40_2026-12-26_AM.pdf`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-26_Run40_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 39 · 2026-12-25 · PM · NM2: one BitSieve unit per rank / DIMM (row slices, shared host link)
 
 **Model** (simulated: Run-9 cycle-level engine model generalised to a tile height h (`nm_cycle.py`, identical to Run 9 at h 1 024), one KV260-class unit per rank on its own DDR4-2400 x64 data path (19.2 GB/s × 0.845), the busiest unit simulated; Qwen3-0.6B real plans (token 0, 28 layers), Qwen3-4B / 8B shapes from their config.json with proxy activations (0.6B activations concatenated, 7 sampled layers); Run-11 VU model, attention split by kv head, local top-K head; shared host link = the DDR4 channel 16.2 GB/s, RTT 100 ns; Ramulator 2.1 (DDR4-2400R x64, FR-FCFS, MOP4CLXOR) on one unit's real stream; no RTL change, no board)
