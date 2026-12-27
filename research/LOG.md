@@ -24,7 +24,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** hs in the board layer (bs_dcheck, sw, Verilator bench at h 512 / 128); then fp16 Y writer (A4 §7.2), toolflow per-unit packing, NM4.
 
-**Repo:** COMMIT_PLACEHOLDER
+**Repo:** pushed, commit b29c60b (https://github.com/khalod55tat-dev/my-fyp/commit/b29c60bce9c43de91248e88e636a22a9c550a180) and a LOG-mirror follow-up. No catch-up needed (Run 41 complete at 6614fc8 / c48081a).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_dispatch.sv`
