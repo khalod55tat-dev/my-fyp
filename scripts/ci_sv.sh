@@ -24,8 +24,10 @@ R32=$ROOT/sim/2026-12-22_run32_refine_core
 R34=$ROOT/sim/2026-12-23_run34_soc_refine
 R36=$ROOT/sim/2026-12-24_run36_refine_pipe
 R37=$ROOT/sim/2026-12-24_run37_vu_rmsnorm
+R41=$ROOT/sim/2026-12-26_run41_tile_height
+NOM41="+PAR=90 +PRV=95 +PRR=95 +LMIN=40 +LMAX=160"
 # Run 33: the job is split into 4 parts (GitHub Actions matrix; the single 20-min job was cancelled from Run 30 on):
-#   1 = Runs 8-22, 2 = Runs 23 + 26 + Run-33 bounds checks, 3 = Run 24 SoC firmware (slowest), 4 = Runs 27-32 + 36,
+#   1 = Runs 8-22, 2 = Runs 23 + 26 + Run-33 bounds checks + Runs 41-42 tile height, 3 = Run 24 SoC firmware (slowest), 4 = Runs 27-32 + 36,
 #   5 (24 Dec: split off part 3, which came too close to the time limit) = Run 24 faults 2 and 3, Run 34 firmware head,
 #     Run 37 VU RMSNorm (bs_vu_norm).
 # PART=1..5 runs one part, PART=all (default) runs everything. Each part has its own minimum number of positive lines.
@@ -128,6 +130,12 @@ if on 2; then sec R26   # Run 26: dispatcher ORD 1 (largest unit first once the 
   pos vvp -n $B/tbo1 +CASE=$R20/vectors/shift/syn_worst_d512 +SEED=3 +PW=50
   neg vvp -n $B/tbo1_f11 +CASE=$R8/vectors/real_L13_o_N35 +EXP=$R20/vectors/run8/real_L13_o_N35 +SEED=3 +PW=50 $NOM
 fi
+if on 2; then sec R41/R42   # Runs 41-42: tile height h (hs = w6[27:26]) in bs_core, with a cycle budget (+CYCMAX = 1.03 x Run 41)
+  cd $R41 && bash sv/build.sh $B/tbc41 || true; bash sv/build.sh $B/tbc41_f17 "-Ptb_core41.FAULT=17" >/dev/null 2>&1
+  pos vvp -n $B/tbc41 +CASE=vectors/syn/syn_m1_d512_hs3 +SEED=1 $NOM41 +CHAIN +CYCMAX=8815
+  pos vvp -n $B/tbc41 +CASE=vectors/syn/syn_m0_d256_hs1 +SEED=1 $NOM41 +CHAIN +CYCMAX=3920
+  neg vvp -n $B/tbc41_f17 +CASE=vectors/syn/syn_m0_d256_hs3 +SEED=1 $NOM41 +CHAIN +CYCMAX=5442
+fi
 if on 4; then sec R27   # Run 27: block 9 (rtl/bs_topk.sv), LM-head top-K tracker
   cd $R27/sv && bash build.sh $B/tbk -Ptb_topk_rtl.LK=9 || true
   pos vvp -n $B/tbk +CASE=../vectors/syn_equal64 +LK=6 +NROWS=4096 +GAP=20 +ORDY=60 +TAG=equal64
@@ -202,7 +210,7 @@ if on 5; then sec R37   # Run 37: first VU block (rtl/bs_vu_norm.sv, RMSNorm on 
 fi
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-case $PART in 1) MINP=34;; 2) MINP=19;; 3) MINP=1;; 5) MINP=3;; 4) MINP=23;; *) MINP=80;; esac
+case $PART in 1) MINP=34;; 2) MINP=21;; 3) MINP=1;; 5) MINP=3;; 4) MINP=23;; *) MINP=80;; esac
 [ "$(grep -c '^POS' $OUT)" -ge $MINP ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI part $PART ($(( $(date +%s) - T00 )) s): $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 42 · 2026-12-27 · AM · Tile-height follow-ups: dispatcher strides, cycle budget, engine model checked against the RTL
+
+**Model** (simulated: Icarus Verilog 12, `bs_core` in the Run-41 `tb_core41` (+ new `+CYCMAX` cycle budget) with the Run-12 randomised AXI BFM (nominal 90 % / 95 % / 40–160, harsh 40 % / 50 % / 100–400); the 30 Run-41 runs (synthetic + 7 real Qwen3-0.6B cases × Run-19 activations, `work/run41/real` regenerated) and faults 5 / 16 / 17 / CTL 15; engine model `nm_cycle42.py` = Run-39 model + BFM memory mode + ORD 1 dispatch (DDR mode = Run 39, self-test), fitted to the 7 real O-16 RTL runs, checked on 8 O-32 / 64 runs; NM2 token table (Run-39 `nm2_engine` / `nm2_token`, Qwen3-0.6B real plans, Qwen3-8B proxy activations) at O 16 / 32 × HP latency 300 / 500 / 600 ns; estimated: Yosys 0.33, not Vivado; no board)
+- Decision (unattended): main item = top unchecked near-memory BACKLOG item "Tile-height follow-ups", parts (a), (c), (d); (b) (hs in the board layer) moved to its own item. Cycle budget = 1.03 × Run-41 cycles (not exact equality, for simulator robustness). Push check OK, no catch-up needed. Not a Saturday (Week 5 digest Sat 2 Jan PM).
+
+**Key numbers**
+- RTL [sim]: **30 / 30 PASS, 30 / 30 cycle counts identical to Run 41** with the registered dispatcher strides; FAULT 5 / 16 / CTL 15 4 / 4 FAIL, FAULT 17 (results correct, drain 256 addresses) **3 / 4 FAIL** with the budget (h 512: 8 440 vs 8 453, +2.8 %). CI part 2 locally 305 s, 21 positive / 4 negative, 0 unexpected. Yosys [est]: bs_dispatch ORD 0 / 1 **11 → 10 LUT levels**, LUT unchanged (328 / 473); remaining path = window compare τ ≤ tiles_done + 1.
+- Model vs RTL [sim]: Run-39 model −11.2 … +1.3 %; BFM memory in plan order up to +6.1 % (single-tile o: ORD 1 missing); **BFM memory + ORD 1, pipe 2 cycles: MAE 0.19 %, max 0.50 % over 15 runs** (incl. the unfitted O 32 / 64 runs).
+- L13 o one engine, calibrated model in DDR mode [sim]: h 128 (mean read 9.8 beats) O 16 / 32: 13 576 / 13 502 (300 ns), **14 642 / 13 602 (500 ns), 15 568 / 13 652 (600 ns)**; h 1 024 O 16 = O 32 up to 800 ns; O 8 too few at ≥ 500 ns for every h.
+- NM2, ctx 512, N = 8, Qwen3-0.6B N3.0 [sim]: Run 39 341.3 → ORD 1 344.9 tok/s; O 16 at 500 / 600 ns 340.0 / 336.9, O 32 341.6 / 339.6; Qwen3-8B 38.9 → 39.1–39.2 in every case [proxy act.]. Dense INT4 N = 8 315.4 (Run 39) / 302.7–315.5 (O 32 slower in the model's single FCFS queue).
+
+**Findings**
+1. The tile-height engine model is now validated against the RTL (≤ 0.5 %); the Run-41 gap was the bench's longer effective latency (≈ 100 cycles) and the missing ORD 1.
+2. 16 outstanding reads per port are enough for the NM2 table up to 600 ns (≤ 1.5 % at N = 8): only o / down use h 128 and their column runs are mostly ≥ 2 columns. Rule: O × mean read length ≥ latency in cycles.
+3. A cycle budget turns pure performance faults into failures; exact cycle equality (deterministic BFM) catches all four FAULT 17 runs.
+
+**Design changes** (A3 edited: version line, §6.3 tile-height bullet, §9 Run-39 note, §10 Run-42 kit, §11 item 9, §12; project and repo `docs/`): `rtl/bs_dispatch.sv` strides registered at start (no interface / cycle change). Not adopted: ≥ 32 outstanding reads as a rank-unit requirement (Run 41 proposal).
+
+**New in this run:** DuoPD (arXiv 2610.26131), KARAT (arXiv 2608.03555), Li et al. FPGA memory under Vitis (arXiv 2010.08916); Duet (arXiv 2612.35933) seen, not read (fetch limit).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** hs in the board layer (bs_dcheck, sw, Verilator bench at h 512 / 128); then fp16 Y writer (A4 §7.2), toolflow per-unit packing, NM4.
+
+**Repo:** COMMIT_PLACEHOLDER
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_dispatch.sv`
+- sim: `sim/2026-12-27_run42_tile_followups/` (README.md, cycle_budget.csv, sv/run_sv.sh, sv_results.txt, cycles.csv, fault_detail.txt, run_all.log, synth/ (synth.sh, *_stat.txt, *_depth.txt, synth_summary.txt), nm_cycle42.py, calib_bfm.py, calib_bfm.json, calib_bfm.log, lat_sweep.py, lat_sweep.json, nm2_o42.py, nm2_o42.json, nm2_o42.log, analyse.py, analysis.json, tables.md, charts.py, R42_2..R42_3 PNGs); `sim/2026-12-26_run41_tile_height/sv/tb_core41.sv` (+CYCMAX); `sim/README.md`
+- CI: `scripts/ci_sv.sh` (part 2 +2 positive / +1 negative)
+- docs: `docs/A3_BitSieve_Architecture_Spec.md`
+- tools: `tools/runs/r42_fig1.py`, `tools/report/figs_run42.json`
+- diagrams: `diagrams/daily/R42_1_Model_RTL_Calibration_F4.{drawio,png}`
+- reports: `research/reports/2026-12-27_Run42_AM_report.md`, `reports/BitSieve_Run42_2026-12-27_AM.pdf`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-27_Run42_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 41 · 2026-12-26 · PM · Tile height h in the RTL (NM2 row slices) + Weeks 3–4 digest
 
 **Model** (simulated: Icarus Verilog 12, `bs_core` (control + front-end + planner + engine) in the new `tb_core41` with the Run-12 randomised AXI BFM (nominal ARREADY 90 % / RVALID 95 % / latency 40–160, harsh 40 % / 50 % / 100–400); inputs synthetic (random weights, d_out 1 024, M0 / M1 / M3, regions moved off 4 KB) and real (Qwen3-0.6B weights × Run-19 real activations, prompt 'en': L13 o N3.0 at h 1 024 / 512 / 256 / 128, L0 qkv N3.0 h 128, L27 down S2.5 h 256, L13 gate;up N3.5 h 512); golden = new Run-41 section of `model/golden/bitsieve_a3.py` (= Run-8 functions at h 1 024, asserted); Run-39 cycle model on the same tier map; estimated: Yosys 0.33, not Vivado; no board)

@@ -129,6 +129,8 @@ module tb_core41;
     if (ctr[11] != jobs || njd != jobs) begin err++; $display("JOBS %0d / pulses %0d exp %0d", ctr[11], njd, jobs); end
     if (nirq != 1) begin err++; $display("irq pulses %0d", nirq); end
     err += bfm_err;
+    // Run 42 (BACKLOG tile-height follow-up c): optional cycle budget, so performance faults (e.g. FAULT 17) fail too
+    begin int cmax; if ($value$plusargs("CYCMAX=%d", cmax) && cyc_done > cmax) begin err++; $display("cycles %0d over the budget %0d", cyc_done, cmax); end end
     $display("tb_core41 h %0d %s PF %0d FAULT %0d/%0d seed %0d LAT %0d-%0d jobs %0d: %0d cycles, first_tier %0d, first_plan %0d, CYC_BUSY %0d CYC_FRONT %0d BEATS %0d PLANNED %0d TXN %0d STALL_DRAM %0d STALL_SCALE %0d SLICE_IDLE %0d, util %0d %%, %0d mismatches -> %s",
              hrows, cdir, PFP, FAULT, FAULT_CTL, seed0, lmin, lmax, jobs, cyc_done, first_tier, first_pw, ctr[0], ctr[1], ctr[2], ctr[3], ctr[5], ctr[6], ctr[7], ctr[8],
              (100 * ctr[2]) / (4 * ctr[0]), err, err ? "FAIL" : "PASS");

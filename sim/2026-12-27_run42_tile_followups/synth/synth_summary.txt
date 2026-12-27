@@ -1,0 +1,4 @@
+bs_dispatch_ord0_run41: LUT 328 FF 242 | Longest topological path in bs_dispatch (length=11):
+bs_dispatch_ord0_run42: LUT 328 FF 243 | Longest topological path in bs_dispatch (length=10):
+bs_dispatch_ord1_run41: LUT 473 FF 320 | Longest topological path in bs_dispatch (length=11):
+bs_dispatch_ord1_run42: LUT 473 FF 321 | Longest topological path in bs_dispatch (length=10):
