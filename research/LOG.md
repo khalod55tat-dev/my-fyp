@@ -24,7 +24,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** HP read latency on the board (prepare a timestamping STREAM probe until the KV260 is up); then fp16 Y writer (A4 §7.2), toolflow per-unit packing, NM4.
 
-**Repo:** pushed (hash in the LOG-mirror follow-up).
+**Repo:** pushed, commit 85370f4 (https://github.com/khalod55tat-dev/my-fyp/commit/85370f4ae1fb9fe43ae4675eec78aa33941d81ef) and a LOG-mirror follow-up. No catch-up needed (Run 42 complete at b29c60b / 86d4fa5).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/board/bs_dcheck.sv`, `rtl/board/bs_shell.sv`; sw: `sw/bitsieve.h`, `sw/bs_case.h`
