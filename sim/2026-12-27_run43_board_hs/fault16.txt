@@ -1,0 +1,340 @@
+syn_m0_d256_hs0  fast        3140 cycles    4224 beats   264 reads   21.5 B/cycle  peak 16  PASS
+  syn_m0_d256_hs1 word 0 = 0000000000064080, expected fffffffffff05830
+  syn_m0_d256_hs1 word 1 = 00000000000d12e0, expected fffffffffff84dc0
+  syn_m0_d256_hs1 word 2 = 0000000000018780, expected fffffffffffc6580
+  syn_m0_d256_hs1 word 3 = 00000000000027b0, expected 0000000000032fb0
+  CHECK FAILED: fast: syn_m0_d256_hs1: 1024 wrong result words
+syn_m0_d256_hs1  fast        1821 cycles    4224 beats   264 reads   37.1 B/cycle  peak 16  FAIL
+  syn_m0_d256_hs2 word 0 = 0000000000017e80, expected ffffffffffe92800
+  syn_m0_d256_hs2 word 1 = 0000000000053ac0, expected ffffffffffdf0210
+  syn_m0_d256_hs2 word 2 = fffffffffff9d630, expected ffffffffffb731f0
+  syn_m0_d256_hs2 word 3 = 0000000000013ec0, expected fffffffffff70c30
+  CHECK FAILED: fast: syn_m0_d256_hs2: 1024 wrong result words
+syn_m0_d256_hs2  fast        1819 cycles    4224 beats   352 reads   37.2 B/cycle  peak 16  FAIL
+  syn_m0_d256_hs3 word 0 = fffffffffffd9270, expected ffffffffffeb64a0
+  syn_m0_d256_hs3 word 1 = ffffffffffffe020, expected ffffffffffff6010
+  syn_m0_d256_hs3 word 2 = 00000000000309c0, expected fffffffffffc5b60
+  syn_m0_d256_hs3 word 3 = fffffffffffce430, expected ffffffffffe56890
+  CHECK FAILED: fast: syn_m0_d256_hs3: 1024 wrong result words
+syn_m0_d256_hs3  fast        1917 cycles    4224 beats   616 reads   35.3 B/cycle  peak 16  FAIL
+syn_m1_d512_hs0  fast        4546 cycles   12544 beats   784 reads   44.1 B/cycle  peak 16  PASS
+syn_m1_d512_hs0_shift fast        4552 cycles   12544 beats   827 reads   44.1 B/cycle  peak 16  PASS
+  syn_m1_d512_hs1 word 0 = 000000000004b3a8, expected fffffffffff13a1e
+  syn_m1_d512_hs1 word 1 = fffffffffff0eed8, expected ffffffffffe7ff85
+  syn_m1_d512_hs1 word 2 = fffffffffffc46c4, expected 0000000000254810
+  syn_m1_d512_hs1 word 3 = ffffffffffd977a8, expected 0000000000112e25
+  CHECK FAILED: fast: syn_m1_d512_hs1: 1024 wrong result words
+syn_m1_d512_hs1  fast        3901 cycles   12544 beats   784 reads   51.4 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs1_shift word 0 = 0000000000075ba8, expected fffffffffff13a1e
+  syn_m1_d512_hs1_shift word 1 = ffffffffffff0a48, expected ffffffffffe7ff85
+  syn_m1_d512_hs1_shift word 2 = fffffffffff80aa4, expected 0000000000254810
+  syn_m1_d512_hs1_shift word 3 = ffffffffffd85978, expected 0000000000112e25
+  CHECK FAILED: fast: syn_m1_d512_hs1_shift: 1024 wrong result words
+syn_m1_d512_hs1_shift fast        3918 cycles   12544 beats   819 reads   51.2 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs2 word 0 = ffffffffffeceec0, expected 00000000001de65f
+  syn_m1_d512_hs2 word 1 = 00000000000202a0, expected ffffffffffe9dc1b
+  syn_m1_d512_hs2 word 2 = fffffffffff86830, expected ffffffffffa7ba40
+  syn_m1_d512_hs2 word 3 = fffffffffffc8290, expected fffffffffff86058
+  CHECK FAILED: fast: syn_m1_d512_hs2: 1024 wrong result words
+syn_m1_d512_hs2  fast        3763 cycles   12544 beats   976 reads   53.3 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs2_shift word 0 = ffffffffffeba120, expected 00000000001de65f
+  syn_m1_d512_hs2_shift word 1 = ffffffffffff9790, expected ffffffffffe9dc1b
+  syn_m1_d512_hs2_shift word 2 = fffffffffff4a600, expected ffffffffffa7ba40
+  syn_m1_d512_hs2_shift word 3 = 000000000002cbe0, expected fffffffffff86058
+  CHECK FAILED: fast: syn_m1_d512_hs2_shift: 1024 wrong result words
+syn_m1_d512_hs2_shift fast        3760 cycles   12544 beats  1009 reads   53.4 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs3 word 0 = fffffffffff7e921, expected fffffffffff08501
+  syn_m1_d512_hs3 word 1 = fffffffffff42ae1, expected fffffffffff8f38e
+  syn_m1_d512_hs3 word 2 = fffffffffff49671, expected 000000000018ba3e
+  syn_m1_d512_hs3 word 3 = fffffffffff1f4f5, expected fffffffffffe9e2a
+  CHECK FAILED: fast: syn_m1_d512_hs3: 1024 wrong result words
+syn_m1_d512_hs3  fast        3689 cycles   12544 beats  1424 reads   54.4 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs3_shift word 0 = fffffffffff6b4c1, expected fffffffffff08501
+  syn_m1_d512_hs3_shift word 1 = fffffffffff3c101, expected fffffffffff8f38e
+  syn_m1_d512_hs3_shift word 2 = fffffffffff0f6f1, expected 000000000018ba3e
+  syn_m1_d512_hs3_shift word 3 = fffffffffff4f245, expected fffffffffffe9e2a
+  CHECK FAILED: fast: syn_m1_d512_hs3_shift: 1024 wrong result words
+syn_m1_d512_hs3_shift fast        3663 cycles   12544 beats  1473 reads   54.8 B/cycle  peak 16  FAIL
+syn_m3_d256_hs0  fast        4968 cycles    8320 beats   520 reads   26.8 B/cycle  peak 16  PASS
+  syn_m3_d256_hs1 word 0 = 0000000000020760, expected ffffffffffd995f0
+  syn_m3_d256_hs1 word 1 = fffffffffff78a10, expected ffffffffffd15750
+  syn_m3_d256_hs1 word 2 = ffffffffffee9160, expected 00000000000b41e0
+  syn_m3_d256_hs1 word 3 = fffffffffffcc770, expected 00000000001522a0
+  CHECK FAILED: fast: syn_m3_d256_hs1: 1024 wrong result words
+syn_m3_d256_hs1  fast        2760 cycles    8320 beats   520 reads   48.2 B/cycle  peak 16  FAIL
+  syn_m3_d256_hs2 word 0 = fffffffffff82f00, expected ffffffffffc165a0
+  syn_m3_d256_hs2 word 1 = 0000000000060d90, expected ffffffffff7fab90
+  syn_m3_d256_hs2 word 2 = ffffffffffef2f50, expected 00000000006ac6b0
+  syn_m3_d256_hs2 word 3 = 0000000000115e20, expected 00000000001cda90
+  CHECK FAILED: fast: syn_m3_d256_hs2: 1024 wrong result words
+syn_m3_d256_hs2  fast        2774 cycles    8320 beats   520 reads   48.0 B/cycle  peak 16  FAIL
+  syn_m3_d256_hs3 word 0 = fffffffffffc5380, expected 000000000025fbd0
+  syn_m3_d256_hs3 word 1 = 00000000000af280, expected 00000000000f3760
+  syn_m3_d256_hs3 word 2 = 0000000000037b10, expected ffffffffffa47820
+  syn_m3_d256_hs3 word 3 = fffffffffff53ea0, expected ffffffffffea7cf0
+  CHECK FAILED: fast: syn_m3_d256_hs3: 1024 wrong result words
+syn_m3_d256_hs3  fast        2893 cycles    8320 beats   528 reads   46.0 B/cycle  peak 16  FAIL
+  en.0.qkv.t1.N3.0.hs3 word 0 = 0000000000004c61, expected 000000000005ea7a
+  en.0.qkv.t1.N3.0.hs3 word 1 = 0000000000087363, expected fffffffffffa8377
+  en.0.qkv.t1.N3.0.hs3 word 2 = 00000000000e46c2, expected 000000000004ab24
+  en.0.qkv.t1.N3.0.hs3 word 3 = fffffffffff2b424, expected fffffffffffd29f2
+  CHECK FAILED: fast: en.0.qkv.t1.N3.0.hs3: 4096 wrong result words
+en.0.qkv.t1.N3.0.hs3 fast       25717 cycles  100352 beats 10368 reads   62.4 B/cycle  peak 16  FAIL
+  en.13.gu.t1.N3.5.hs1 word 0 = 00000000000e80b1, expected ffffffffffd430cb
+  en.13.gu.t1.N3.5.hs1 word 1 = 00000000000a9a0b, expected 0000000000499047
+  en.13.gu.t1.N3.5.hs1 word 2 = 00000000000b81ea, expected 00000000007c7ce0
+  en.13.gu.t1.N3.5.hs1 word 3 = 0000000000184432, expected fffffffffff9adb8
+  CHECK FAILED: fast: en.13.gu.t1.N3.5.hs1: 6144 wrong result words
+en.13.gu.t1.N3.5.hs1 fast       44666 cycles  175104 beats 10944 reads   62.7 B/cycle  peak 16  FAIL
+en.13.o.t1.N3.0.hs0 fast       14188 cycles   50176 beats  3136 reads   56.6 B/cycle  peak 16  PASS
+  en.13.o.t1.N3.0.hs1 word 0 = 000000000056c506, expected ffffffffffcab28f
+  en.13.o.t1.N3.0.hs1 word 1 = ffffffffffd24af4, expected 00000000004f735a
+  en.13.o.t1.N3.0.hs1 word 2 = ffffffffffa37f54, expected 0000000000408aa4
+  en.13.o.t1.N3.0.hs1 word 3 = ffffffffffb8cf36, expected ffffffffffd94c1d
+  CHECK FAILED: fast: en.13.o.t1.N3.0.hs1: 1024 wrong result words
+en.13.o.t1.N3.0.hs1 fast       13755 cycles   50176 beats  3136 reads   58.4 B/cycle  peak 16  FAIL
+  en.13.o.t1.N3.0.hs2 word 0 = 00000000002ea5ab, expected ffffffffffcab28f
+  en.13.o.t1.N3.0.hs2 word 1 = 000000000032d71e, expected 00000000004f735a
+  en.13.o.t1.N3.0.hs2 word 2 = 00000000001c65e3, expected 0000000000408aa4
+  en.13.o.t1.N3.0.hs2 word 3 = fffffffffffb9086, expected ffffffffffd94c1d
+  CHECK FAILED: fast: en.13.o.t1.N3.0.hs2: 1024 wrong result words
+en.13.o.t1.N3.0.hs2 fast       13533 cycles   50176 beats  3736 reads   59.3 B/cycle  peak 16  FAIL
+  en.13.o.t1.N3.0.hs3 word 0 = ffffffffffebcde0, expected ffffffffffcab28f
+  en.13.o.t1.N3.0.hs3 word 1 = 00000000000ac4c8, expected 00000000004f735a
+  en.13.o.t1.N3.0.hs3 word 2 = 000000000044c3d8, expected 0000000000408aa4
+  en.13.o.t1.N3.0.hs3 word 3 = 0000000000220380, expected ffffffffffd94c1d
+  CHECK FAILED: fast: en.13.o.t1.N3.0.hs3: 1024 wrong result words
+en.13.o.t1.N3.0.hs3 fast       13453 cycles   50176 beats  5144 reads   59.7 B/cycle  peak 16  FAIL
+  en.27.down.t1.S2.5.hs2 word 0 = fffffffffff24890, expected fffffffffff33410
+  en.27.down.t1.S2.5.hs2 word 1 = fffffffffffc7ad0, expected 00000000002259e0
+  en.27.down.t1.S2.5.hs2 word 2 = 00000000003af790, expected ffffffffffcf2280
+  en.27.down.t1.S2.5.hs2 word 3 = 00000000003484d0, expected 00000000002160d0
+  CHECK FAILED: fast: en.27.down.t1.S2.5.hs2: 1024 wrong result words
+en.27.down.t1.S2.5.hs2 fast       17292 cycles   62912 beats  3964 reads   58.2 B/cycle  peak 16  FAIL
+syn_m0_d256_hs0  nominal     3343 cycles    4224 beats   264 reads   20.2 B/cycle  peak 16  PASS
+  syn_m0_d256_hs1 word 0 = 00000000000fe400, expected fffffffffff05830
+  syn_m0_d256_hs1 word 1 = fffffffffffc2f80, expected fffffffffff84dc0
+  syn_m0_d256_hs1 word 2 = 00000000000f6060, expected fffffffffffc6580
+  syn_m0_d256_hs1 word 3 = 000000000009b0f0, expected 0000000000032fb0
+  CHECK FAILED: nominal: syn_m0_d256_hs1: 1024 wrong result words
+syn_m0_d256_hs1  nominal     2184 cycles    4224 beats   264 reads   30.9 B/cycle  peak 16  FAIL
+  syn_m0_d256_hs2 word 0 = 00000000000bbf80, expected ffffffffffe92800
+  syn_m0_d256_hs2 word 1 = fffffffffffc5ec0, expected ffffffffffdf0210
+  syn_m0_d256_hs2 word 2 = fffffffffff58e30, expected ffffffffffb731f0
+  syn_m0_d256_hs2 word 3 = 000000000000ca80, expected fffffffffff70c30
+  CHECK FAILED: nominal: syn_m0_d256_hs2: 1024 wrong result words
+syn_m0_d256_hs2  nominal     2150 cycles    4224 beats   352 reads   31.4 B/cycle  peak 16  FAIL
+  syn_m0_d256_hs3 word 0 = 000000000006b2b0, expected ffffffffffeb64a0
+  syn_m0_d256_hs3 word 1 = 00000000000816c0, expected ffffffffffff6010
+  syn_m0_d256_hs3 word 2 = ffffffffffffc2a0, expected fffffffffffc5b60
+  syn_m0_d256_hs3 word 3 = fffffffffffa5930, expected ffffffffffe56890
+  CHECK FAILED: nominal: syn_m0_d256_hs3: 1024 wrong result words
+syn_m0_d256_hs3  nominal     2691 cycles    4224 beats   616 reads   25.1 B/cycle  peak 16  FAIL
+syn_m1_d512_hs0  nominal     5110 cycles   12544 beats   784 reads   39.3 B/cycle  peak 16  PASS
+syn_m1_d512_hs0_shift nominal     5107 cycles   12544 beats   827 reads   39.3 B/cycle  peak 16  PASS
+  syn_m1_d512_hs1 word 0 = 000000000004b3a8, expected fffffffffff13a1e
+  syn_m1_d512_hs1 word 1 = fffffffffff0eed8, expected ffffffffffe7ff85
+  syn_m1_d512_hs1 word 2 = fffffffffffc46c4, expected 0000000000254810
+  syn_m1_d512_hs1 word 3 = ffffffffffd977a8, expected 0000000000112e25
+  CHECK FAILED: nominal: syn_m1_d512_hs1: 1024 wrong result words
+syn_m1_d512_hs1  nominal     4750 cycles   12544 beats   784 reads   42.3 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs1_shift word 0 = 0000000000075ba8, expected fffffffffff13a1e
+  syn_m1_d512_hs1_shift word 1 = ffffffffffff0a48, expected ffffffffffe7ff85
+  syn_m1_d512_hs1_shift word 2 = fffffffffff80aa4, expected 0000000000254810
+  syn_m1_d512_hs1_shift word 3 = ffffffffffd85978, expected 0000000000112e25
+  CHECK FAILED: nominal: syn_m1_d512_hs1_shift: 1024 wrong result words
+syn_m1_d512_hs1_shift nominal     4556 cycles   12544 beats   819 reads   44.1 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs2 word 0 = ffffffffffeceec0, expected 00000000001de65f
+  syn_m1_d512_hs2 word 1 = 00000000000202a0, expected ffffffffffe9dc1b
+  syn_m1_d512_hs2 word 2 = fffffffffff86830, expected ffffffffffa7ba40
+  syn_m1_d512_hs2 word 3 = fffffffffffc8290, expected fffffffffff86058
+  CHECK FAILED: nominal: syn_m1_d512_hs2: 1024 wrong result words
+syn_m1_d512_hs2  nominal     4385 cycles   12544 beats   976 reads   45.8 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs2_shift word 0 = ffffffffffec99a0, expected 00000000001de65f
+  syn_m1_d512_hs2_shift word 1 = 0000000000058290, expected ffffffffffe9dc1b
+  syn_m1_d512_hs2_shift word 2 = ffffffffffea54c0, expected ffffffffffa7ba40
+  syn_m1_d512_hs2_shift word 3 = 0000000000001280, expected fffffffffff86058
+  CHECK FAILED: nominal: syn_m1_d512_hs2_shift: 1024 wrong result words
+syn_m1_d512_hs2_shift nominal     4391 cycles   12544 beats  1009 reads   45.7 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs3 word 0 = fffffffffff7a041, expected fffffffffff08501
+  syn_m1_d512_hs3 word 1 = fffffffffff42ae1, expected fffffffffff8f38e
+  syn_m1_d512_hs3 word 2 = fffffffffff0bb71, expected 000000000018ba3e
+  syn_m1_d512_hs3 word 3 = fffffffffff60325, expected fffffffffffe9e2a
+  CHECK FAILED: nominal: syn_m1_d512_hs3: 1024 wrong result words
+syn_m1_d512_hs3  nominal     4532 cycles   12544 beats  1424 reads   44.3 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs3_shift word 0 = fffffffffff7b13e, expected fffffffffff08501
+  syn_m1_d512_hs3_shift word 1 = fffffffffff7a564, expected fffffffffff8f38e
+  syn_m1_d512_hs3_shift word 2 = fffffffffff23697, expected 000000000018ba3e
+  syn_m1_d512_hs3_shift word 3 = fffffffffff804c9, expected fffffffffffe9e2a
+  CHECK FAILED: nominal: syn_m1_d512_hs3_shift: 1024 wrong result words
+syn_m1_d512_hs3_shift nominal     4618 cycles   12544 beats  1473 reads   43.5 B/cycle  peak 16  FAIL
+syn_m3_d256_hs0  nominal     5275 cycles    8320 beats   520 reads   25.2 B/cycle  peak 16  PASS
+  syn_m3_d256_hs1 word 0 = 0000000000020760, expected ffffffffffd995f0
+  syn_m3_d256_hs1 word 1 = fffffffffff78a10, expected ffffffffffd15750
+  syn_m3_d256_hs1 word 2 = ffffffffffee9160, expected 00000000000b41e0
+  syn_m3_d256_hs1 word 3 = fffffffffffcc770, expected 00000000001522a0
+  CHECK FAILED: nominal: syn_m3_d256_hs1: 1024 wrong result words
+syn_m3_d256_hs1  nominal     3359 cycles    8320 beats   520 reads   39.6 B/cycle  peak 16  FAIL
+  syn_m3_d256_hs2 word 0 = fffffffffff82f00, expected ffffffffffc165a0
+  syn_m3_d256_hs2 word 1 = 0000000000060d90, expected ffffffffff7fab90
+  syn_m3_d256_hs2 word 2 = ffffffffffef2f50, expected 00000000006ac6b0
+  syn_m3_d256_hs2 word 3 = 0000000000115e20, expected 00000000001cda90
+  CHECK FAILED: nominal: syn_m3_d256_hs2: 1024 wrong result words
+syn_m3_d256_hs2  nominal     3426 cycles    8320 beats   520 reads   38.9 B/cycle  peak 16  FAIL
+  syn_m3_d256_hs3 word 0 = fffffffffffc5380, expected 000000000025fbd0
+  syn_m3_d256_hs3 word 1 = 00000000000af280, expected 00000000000f3760
+  syn_m3_d256_hs3 word 2 = 0000000000037b10, expected ffffffffffa47820
+  syn_m3_d256_hs3 word 3 = fffffffffff53ea0, expected ffffffffffea7cf0
+  CHECK FAILED: nominal: syn_m3_d256_hs3: 1024 wrong result words
+syn_m3_d256_hs3  nominal     3545 cycles    8320 beats   528 reads   37.6 B/cycle  peak 16  FAIL
+  en.0.qkv.t1.N3.0.hs3 word 0 = fffffffffffabe31, expected 000000000005ea7a
+  en.0.qkv.t1.N3.0.hs3 word 1 = 00000000000060a3, expected fffffffffffa8377
+  en.0.qkv.t1.N3.0.hs3 word 2 = 0000000000107b02, expected 000000000004ab24
+  en.0.qkv.t1.N3.0.hs3 word 3 = fffffffffff2d964, expected fffffffffffd29f2
+  CHECK FAILED: nominal: en.0.qkv.t1.N3.0.hs3: 4096 wrong result words
+en.0.qkv.t1.N3.0.hs3 nominal    31005 cycles  100352 beats 10368 reads   51.8 B/cycle  peak 16  FAIL
+  en.13.gu.t1.N3.5.hs1 word 0 = 00000000000a1821, expected ffffffffffd430cb
+  en.13.gu.t1.N3.5.hs1 word 1 = 00000000000ef4eb, expected 0000000000499047
+  en.13.gu.t1.N3.5.hs1 word 2 = 00000000000e395a, expected 00000000007c7ce0
+  en.13.gu.t1.N3.5.hs1 word 3 = 0000000000180d12, expected fffffffffff9adb8
+  CHECK FAILED: nominal: en.13.gu.t1.N3.5.hs1: 6144 wrong result words
+en.13.gu.t1.N3.5.hs1 nominal    53502 cycles  175104 beats 10944 reads   52.4 B/cycle  peak 16  FAIL
+en.13.o.t1.N3.0.hs0 nominal    16438 cycles   50176 beats  3136 reads   48.8 B/cycle  peak 16  PASS
+  en.13.o.t1.N3.0.hs1 word 0 = 000000000052aec6, expected ffffffffffcab28f
+  en.13.o.t1.N3.0.hs1 word 1 = ffffffffffca6dd4, expected 00000000004f735a
+  en.13.o.t1.N3.0.hs1 word 2 = ffffffffff953cd4, expected 0000000000408aa4
+  en.13.o.t1.N3.0.hs1 word 3 = ffffffffffc62286, expected ffffffffffd94c1d
+  CHECK FAILED: nominal: en.13.o.t1.N3.0.hs1: 1024 wrong result words
+en.13.o.t1.N3.0.hs1 nominal    16088 cycles   50176 beats  3136 reads   49.9 B/cycle  peak 16  FAIL
+  en.13.o.t1.N3.0.hs2 word 0 = 00000000002a352b, expected ffffffffffcab28f
+  en.13.o.t1.N3.0.hs2 word 1 = 0000000000389afe, expected 00000000004f735a
+  en.13.o.t1.N3.0.hs2 word 2 = 000000000020a373, expected 0000000000408aa4
+  en.13.o.t1.N3.0.hs2 word 3 = fffffffffff49b76, expected ffffffffffd94c1d
+  CHECK FAILED: nominal: en.13.o.t1.N3.0.hs2: 1024 wrong result words
+en.13.o.t1.N3.0.hs2 nominal    16011 cycles   50176 beats  3736 reads   50.1 B/cycle  peak 16  FAIL
+  en.13.o.t1.N3.0.hs3 word 0 = ffffffffffeaaa00, expected ffffffffffcab28f
+  en.13.o.t1.N3.0.hs3 word 1 = 0000000000041458, expected 00000000004f735a
+  en.13.o.t1.N3.0.hs3 word 2 = 00000000002cd008, expected 0000000000408aa4
+  en.13.o.t1.N3.0.hs3 word 3 = 0000000000273840, expected ffffffffffd94c1d
+  CHECK FAILED: nominal: en.13.o.t1.N3.0.hs3: 1024 wrong result words
+en.13.o.t1.N3.0.hs3 nominal    16365 cycles   50176 beats  5144 reads   49.1 B/cycle  peak 16  FAIL
+  en.27.down.t1.S2.5.hs2 word 0 = fffffffffff32c30, expected fffffffffff33410
+  en.27.down.t1.S2.5.hs2 word 1 = fffffffffffade60, expected 00000000002259e0
+  en.27.down.t1.S2.5.hs2 word 2 = 0000000000364bd0, expected ffffffffffcf2280
+  en.27.down.t1.S2.5.hs2 word 3 = 0000000000208390, expected 00000000002160d0
+  CHECK FAILED: nominal: en.27.down.t1.S2.5.hs2: 1024 wrong result words
+en.27.down.t1.S2.5.hs2 nominal    20000 cycles   62912 beats  3964 reads   50.3 B/cycle  peak 16  FAIL
+syn_m0_d256_hs0  harsh       4743 cycles    4224 beats   264 reads   14.2 B/cycle  peak 16  PASS
+  syn_m0_d256_hs1 word 0 = 00000000000fe400, expected fffffffffff05830
+  syn_m0_d256_hs1 word 1 = fffffffffffc2f80, expected fffffffffff84dc0
+  syn_m0_d256_hs1 word 2 = 00000000000f6060, expected fffffffffffc6580
+  syn_m0_d256_hs1 word 3 = 000000000009b0f0, expected 0000000000032fb0
+  CHECK FAILED: harsh: syn_m0_d256_hs1: 1024 wrong result words
+syn_m0_d256_hs1  harsh       2784 cycles    4224 beats   264 reads   24.3 B/cycle  peak 16  FAIL
+  syn_m0_d256_hs2 word 0 = 00000000000bbf80, expected ffffffffffe92800
+  syn_m0_d256_hs2 word 1 = fffffffffffc5ec0, expected ffffffffffdf0210
+  syn_m0_d256_hs2 word 2 = fffffffffff58e30, expected ffffffffffb731f0
+  syn_m0_d256_hs2 word 3 = 000000000000ca80, expected fffffffffff70c30
+  CHECK FAILED: harsh: syn_m0_d256_hs2: 1024 wrong result words
+syn_m0_d256_hs2  harsh       2937 cycles    4224 beats   352 reads   23.0 B/cycle  peak 16  FAIL
+  syn_m0_d256_hs3 word 0 = 000000000006b2b0, expected ffffffffffeb64a0
+  syn_m0_d256_hs3 word 1 = 00000000000816c0, expected ffffffffffff6010
+  syn_m0_d256_hs3 word 2 = ffffffffffffc2a0, expected fffffffffffc5b60
+  syn_m0_d256_hs3 word 3 = fffffffffffa5930, expected ffffffffffe56890
+  CHECK FAILED: harsh: syn_m0_d256_hs3: 1024 wrong result words
+syn_m0_d256_hs3  harsh       4371 cycles    4224 beats   616 reads   15.5 B/cycle  peak 16  FAIL
+syn_m1_d512_hs0  harsh       7207 cycles   12544 beats   784 reads   27.8 B/cycle  peak 16  PASS
+syn_m1_d512_hs0_shift harsh       7114 cycles   12544 beats   827 reads   28.2 B/cycle  peak 16  PASS
+  syn_m1_d512_hs1 word 0 = 000000000004b3a8, expected fffffffffff13a1e
+  syn_m1_d512_hs1 word 1 = fffffffffff0eed8, expected ffffffffffe7ff85
+  syn_m1_d512_hs1 word 2 = fffffffffffc46c4, expected 0000000000254810
+  syn_m1_d512_hs1 word 3 = ffffffffffd977a8, expected 0000000000112e25
+  CHECK FAILED: harsh: syn_m1_d512_hs1: 1024 wrong result words
+syn_m1_d512_hs1  harsh       6268 cycles   12544 beats   784 reads   32.0 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs1_shift word 0 = 0000000000075ba8, expected fffffffffff13a1e
+  syn_m1_d512_hs1_shift word 1 = ffffffffffff0a48, expected ffffffffffe7ff85
+  syn_m1_d512_hs1_shift word 2 = fffffffffff80aa4, expected 0000000000254810
+  syn_m1_d512_hs1_shift word 3 = ffffffffffd85978, expected 0000000000112e25
+  CHECK FAILED: harsh: syn_m1_d512_hs1_shift: 1024 wrong result words
+syn_m1_d512_hs1_shift harsh       6214 cycles   12544 beats   819 reads   32.3 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs2 word 0 = ffffffffffeceec0, expected 00000000001de65f
+  syn_m1_d512_hs2 word 1 = 00000000000202a0, expected ffffffffffe9dc1b
+  syn_m1_d512_hs2 word 2 = fffffffffff86830, expected ffffffffffa7ba40
+  syn_m1_d512_hs2 word 3 = 000000000002fa10, expected fffffffffff86058
+  CHECK FAILED: harsh: syn_m1_d512_hs2: 1024 wrong result words
+syn_m1_d512_hs2  harsh       6009 cycles   12544 beats   976 reads   33.4 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs2_shift word 0 = ffffffffffec99a0, expected 00000000001de65f
+  syn_m1_d512_hs2_shift word 1 = 0000000000058290, expected ffffffffffe9dc1b
+  syn_m1_d512_hs2_shift word 2 = ffffffffffea54c0, expected ffffffffffa7ba40
+  syn_m1_d512_hs2_shift word 3 = 0000000000001280, expected fffffffffff86058
+  CHECK FAILED: harsh: syn_m1_d512_hs2_shift: 1024 wrong result words
+syn_m1_d512_hs2_shift harsh       6179 cycles   12544 beats  1009 reads   32.5 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs3 word 0 = fffffffffff966d7, expected fffffffffff08501
+  syn_m1_d512_hs3 word 1 = fffffffffff62afd, expected fffffffffff8f38e
+  syn_m1_d512_hs3 word 2 = fffffffffff113f6, expected 000000000018ba3e
+  syn_m1_d512_hs3 word 3 = fffffffffff3b4f6, expected fffffffffffe9e2a
+  CHECK FAILED: harsh: syn_m1_d512_hs3: 1024 wrong result words
+syn_m1_d512_hs3  harsh       7340 cycles   12544 beats  1424 reads   27.3 B/cycle  peak 16  FAIL
+  syn_m1_d512_hs3_shift word 0 = fffffffffff847cf, expected fffffffffff08501
+  syn_m1_d512_hs3_shift word 1 = fffffffffff5680d, expected fffffffffff8f38e
+  syn_m1_d512_hs3_shift word 2 = fffffffffff3b62b, expected 000000000018ba3e
+  syn_m1_d512_hs3_shift word 3 = fffffffffff8bdd9, expected fffffffffffe9e2a
+  CHECK FAILED: harsh: syn_m1_d512_hs3_shift: 1024 wrong result words
+syn_m1_d512_hs3_shift harsh       7516 cycles   12544 beats  1473 reads   26.7 B/cycle  peak 16  FAIL
+syn_m3_d256_hs0  harsh       7904 cycles    8320 beats   520 reads   16.8 B/cycle  peak 16  PASS
+  syn_m3_d256_hs1 word 0 = 0000000000020760, expected ffffffffffd995f0
+  syn_m3_d256_hs1 word 1 = fffffffffff78a10, expected ffffffffffd15750
+  syn_m3_d256_hs1 word 2 = ffffffffffee9160, expected 00000000000b41e0
+  syn_m3_d256_hs1 word 3 = fffffffffffcc770, expected 00000000001522a0
+  CHECK FAILED: harsh: syn_m3_d256_hs1: 1024 wrong result words
+syn_m3_d256_hs1  harsh       4402 cycles    8320 beats   520 reads   30.2 B/cycle  peak 16  FAIL
+  syn_m3_d256_hs2 word 0 = fffffffffff82f00, expected ffffffffffc165a0
+  syn_m3_d256_hs2 word 1 = 0000000000060d90, expected ffffffffff7fab90
+  syn_m3_d256_hs2 word 2 = ffffffffffef2f50, expected 00000000006ac6b0
+  syn_m3_d256_hs2 word 3 = 0000000000115e20, expected 00000000001cda90
+  CHECK FAILED: harsh: syn_m3_d256_hs2: 1024 wrong result words
+syn_m3_d256_hs2  harsh       4643 cycles    8320 beats   520 reads   28.7 B/cycle  peak 16  FAIL
+  syn_m3_d256_hs3 word 0 = fffffffffffc5380, expected 000000000025fbd0
+  syn_m3_d256_hs3 word 1 = 00000000000af280, expected 00000000000f3760
+  syn_m3_d256_hs3 word 2 = 0000000000037b10, expected ffffffffffa47820
+  syn_m3_d256_hs3 word 3 = fffffffffff53ea0, expected ffffffffffea7cf0
+  CHECK FAILED: harsh: syn_m3_d256_hs3: 1024 wrong result words
+syn_m3_d256_hs3  harsh       5128 cycles    8320 beats   528 reads   26.0 B/cycle  peak 16  FAIL
+  en.0.qkv.t1.N3.0.hs3 word 0 = 000000000003a5d1, expected 000000000005ea7a
+  en.0.qkv.t1.N3.0.hs3 word 1 = 0000000000000f33, expected fffffffffffa8377
+  en.0.qkv.t1.N3.0.hs3 word 2 = 0000000000075842, expected 000000000004ab24
+  en.0.qkv.t1.N3.0.hs3 word 3 = ffffffffffee19f4, expected fffffffffffd29f2
+  CHECK FAILED: harsh: en.0.qkv.t1.N3.0.hs3: 4096 wrong result words
+en.0.qkv.t1.N3.0.hs3 harsh      49697 cycles  100352 beats 10368 reads   32.3 B/cycle  peak 16  FAIL
+  en.13.gu.t1.N3.5.hs1 word 0 = 00000000000e1b31, expected ffffffffffd430cb
+  en.13.gu.t1.N3.5.hs1 word 1 = 00000000000b46cb, expected 0000000000499047
+  en.13.gu.t1.N3.5.hs1 word 2 = 000000000007c5aa, expected 00000000007c7ce0
+  en.13.gu.t1.N3.5.hs1 word 3 = 000000000018b532, expected fffffffffff9adb8
+  CHECK FAILED: harsh: en.13.gu.t1.N3.5.hs1: 6144 wrong result words
+en.13.gu.t1.N3.5.hs1 harsh      74508 cycles  175104 beats 10944 reads   37.6 B/cycle  peak 16  FAIL
+en.13.o.t1.N3.0.hs0 harsh      22767 cycles   50176 beats  3136 reads   35.3 B/cycle  peak 16  PASS
+  en.13.o.t1.N3.0.hs1 word 0 = 000000000045b966, expected ffffffffffcab28f
+  en.13.o.t1.N3.0.hs1 word 1 = ffffffffffd10704, expected 00000000004f735a
+  en.13.o.t1.N3.0.hs1 word 2 = ffffffffff9e6764, expected 0000000000408aa4
+  en.13.o.t1.N3.0.hs1 word 3 = ffffffffffb51db0, expected ffffffffffd94c1d
+  CHECK FAILED: harsh: en.13.o.t1.N3.0.hs1: 1024 wrong result words
+en.13.o.t1.N3.0.hs1 harsh      22321 cycles   50176 beats  3136 reads   36.0 B/cycle  peak 16  FAIL
+  en.13.o.t1.N3.0.hs2 word 0 = 000000000033ef7b, expected ffffffffffcab28f
+  en.13.o.t1.N3.0.hs2 word 1 = 00000000002d02ae, expected 00000000004f735a
+  en.13.o.t1.N3.0.hs2 word 2 = 00000000001ed3d3, expected 0000000000408aa4
+  en.13.o.t1.N3.0.hs2 word 3 = ffffffffffe73546, expected ffffffffffd94c1d
+  CHECK FAILED: harsh: en.13.o.t1.N3.0.hs2: 1024 wrong result words
+en.13.o.t1.N3.0.hs2 harsh      22327 cycles   50176 beats  3736 reads   36.0 B/cycle  peak 16  FAIL
+  en.13.o.t1.N3.0.hs3 word 0 = ffffffffffe02968, expected ffffffffffcab28f
+  en.13.o.t1.N3.0.hs3 word 1 = 00000000000b70d8, expected 00000000004f735a
+  en.13.o.t1.N3.0.hs3 word 2 = 0000000000325ff8, expected 0000000000408aa4
+  en.13.o.t1.N3.0.hs3 word 3 = 00000000002c7074, expected ffffffffffd94c1d
+  CHECK FAILED: harsh: en.13.o.t1.N3.0.hs3: 1024 wrong result words
+en.13.o.t1.N3.0.hs3 harsh      25761 cycles   50176 beats  5144 reads   31.2 B/cycle  peak 16  FAIL
+  en.27.down.t1.S2.5.hs2 word 0 = fffffffffff4fc60, expected fffffffffff33410
+  en.27.down.t1.S2.5.hs2 word 1 = fffffffffffd3cb0, expected 00000000002259e0
+  en.27.down.t1.S2.5.hs2 word 2 = 000000000039e0b0, expected ffffffffffcf2280
+  en.27.down.t1.S2.5.hs2 word 3 = 00000000001e2d10, expected 00000000002160d0
+  CHECK FAILED: harsh: en.27.down.t1.S2.5.hs2: 1024 wrong result words
+en.27.down.t1.S2.5.hs2 harsh      28082 cycles   62912 beats  3964 reads   35.8 B/cycle  peak 16  FAIL
+bench cases: 579434 checks, 54 failed, 1612173 cycles -> FAIL

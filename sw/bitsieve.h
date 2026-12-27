@@ -92,6 +92,14 @@ static inline void bs_desc_head(uint32_t w[8], unsigned log2k, int gumbel, int r
   w[0] |= (1u << 25) | ((uint32_t)log2k << 26) | (gumbel ? 1u << 30 : 0u) | (refine ? 1u << 6 : 0u);
   w[6] = n_pad << 16;
 }
+/* Run 43: tile height h = 1024 >> hs rows (hs 0..3) for a normal matrix descriptor (A3 §7.1 w6[27:26]): the image holds
+ * n_tiles tiles of h rows (N0 / N1 512 d_in n_tiles >> hs bytes, scales 8 d_in n_tiles >> hs), y gets n_tiles * h words.
+ * Needs a bitstream whose BUILD register has BS_BUILD_HS set; older ones reject the descriptor (fault 1). */
+#define BS_BUILD_HS (1u << 18)
+static inline void bs_desc_height(uint32_t w[8], unsigned hs) { w[6] = (w[6] & ~(3u << 26)) | ((hs & 3u) << 26); }
+static inline uint32_t bs_desc_rows(const uint32_t w[8]) {                             /* result rows of a normal descriptor */
+  return (1024u >> ((w[6] >> 26) & 3u)) * (w[1] >> 16);
+}
 static inline void bs_desc_stream(uint32_t w[8], uint32_t start, uint32_t bytes) {    /* DDR read probe, 256-B units */
   for (int i = 0; i < 8; i++) w[i] = 0;
   w[0] = BS_STREAM; w[1] = bytes / 256u; w[2] = start;

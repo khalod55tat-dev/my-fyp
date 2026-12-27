@@ -1,0 +1,100 @@
+## seed 1
+dcheck: 1000000 descriptors (576689 fine, 95506 of them h < 1024; 328238 bad descriptor, 95073 bad range), 0 wrong, at most 24 cycles -> PASS
+syn_m1_d256      fast        3969 cycles    6272 beats   392 reads   25.3 B/cycle  peak 16  PASS
+syn_m3_d256      fast        4956 cycles    8320 beats   520 reads   26.9 B/cycle  peak 16  PASS
+syn_worst_d512   fast        9203 cycles   33024 beats  2064 reads   57.4 B/cycle  peak 16  PASS
+real_L0_qkv_N30  fast       13865 cycles   50176 beats  3136 reads   57.9 B/cycle  peak 16  PASS
+real_L13_o_N35   fast       16143 cycles   58368 beats  3648 reads   57.9 B/cycle  peak 16  PASS
+real_L27_down_S25 fast       18176 cycles   62976 beats  3936 reads   55.4 B/cycle  peak 16  PASS
+syn_rf_k64       fast       10755 cycles   37952 beats  2432 reads   56.5 B/cycle  peak 16  PASS
+syn_rf_g16       fast        9961 cycles   34832 beats  2192 reads   55.9 B/cycle  peak 16  PASS
+syn_rf_k256      fast       14265 cycles   50432 beats  3392 reads   56.6 B/cycle  peak 16  PASS
+syn_rf_g128      fast       16012 cycles   59008 beats  3808 reads   59.0 B/cycle  peak 16  PASS
+syn_m1_d512_hs1_shift fast        3909 cycles   12544 beats   819 reads   51.3 B/cycle  peak 16  PASS
+syn_m0_d256_hs3  fast        1911 cycles    4224 beats   616 reads   35.4 B/cycle  peak 16  PASS
+syn_m3_d256_hs2  fast        2764 cycles    8320 beats   520 reads   48.2 B/cycle  peak 16  PASS
+syn_m1_d512_hs3_shift fast        3661 cycles   12544 beats  1473 reads   54.8 B/cycle  peak 16  PASS
+syn_m1_d256      nominal     4226 cycles    6272 beats   392 reads   23.7 B/cycle  peak 16  PASS
+syn_m3_d256      nominal     5250 cycles    8320 beats   520 reads   25.4 B/cycle  peak 16  PASS
+syn_worst_d512   nominal    11379 cycles   33024 beats  2064 reads   46.4 B/cycle  peak 16  PASS
+real_L0_qkv_N30  nominal    16049 cycles   50176 beats  3136 reads   50.0 B/cycle  peak 16  PASS
+real_L13_o_N35   nominal    18841 cycles   58368 beats  3648 reads   49.6 B/cycle  peak 16  PASS
+real_L27_down_S25 nominal    20651 cycles   62976 beats  3936 reads   48.8 B/cycle  peak 16  PASS
+syn_rf_k64       nominal    12878 cycles   37952 beats  2432 reads   47.2 B/cycle  peak 16  PASS
+syn_rf_g16       nominal    11821 cycles   34832 beats  2192 reads   47.1 B/cycle  peak 16  PASS
+syn_rf_k256      nominal    16882 cycles   50432 beats  3392 reads   47.8 B/cycle  peak 16  PASS
+syn_rf_g128      nominal    18803 cycles   59008 beats  3808 reads   50.2 B/cycle  peak 16  PASS
+syn_m1_d512_hs1_shift nominal     4543 cycles   12544 beats   819 reads   44.2 B/cycle  peak 16  PASS
+syn_m0_d256_hs3  nominal     2714 cycles    4224 beats   616 reads   24.9 B/cycle  peak 16  PASS
+syn_m3_d256_hs2  nominal     3361 cycles    8320 beats   520 reads   39.6 B/cycle  peak 16  PASS
+syn_m1_d512_hs3_shift nominal     4596 cycles   12544 beats  1473 reads   43.7 B/cycle  peak 16  PASS
+syn_m1_d256      harsh       6259 cycles    6272 beats   392 reads   16.0 B/cycle  peak 16  PASS
+syn_m3_d256      harsh       7912 cycles    8320 beats   520 reads   16.8 B/cycle  peak 16  PASS
+syn_worst_d512   harsh      14898 cycles   33024 beats  2064 reads   35.5 B/cycle  peak 16  PASS
+real_L0_qkv_N30  harsh      22488 cycles   50176 beats  3136 reads   35.7 B/cycle  peak 16  PASS
+real_L13_o_N35   harsh      26313 cycles   58368 beats  3648 reads   35.5 B/cycle  peak 16  PASS
+real_L27_down_S25 harsh      29438 cycles   62976 beats  3936 reads   34.2 B/cycle  peak 16  PASS
+syn_rf_k64       harsh      17601 cycles   37952 beats  2432 reads   34.5 B/cycle  peak 16  PASS
+syn_rf_g16       harsh      16262 cycles   34832 beats  2192 reads   34.3 B/cycle  peak 16  PASS
+syn_rf_k256      harsh      23325 cycles   50432 beats  3392 reads   34.6 B/cycle  peak 16  PASS
+syn_rf_g128      harsh      26463 cycles   59008 beats  3808 reads   35.7 B/cycle  peak 16  PASS
+syn_m1_d512_hs1_shift harsh       6155 cycles   12544 beats   819 reads   32.6 B/cycle  peak 16  PASS
+syn_m0_d256_hs3  harsh       4446 cycles    4224 beats   616 reads   15.2 B/cycle  peak 16  PASS
+syn_m3_d256_hs2  harsh       4557 cycles    8320 beats   520 reads   29.2 B/cycle  peak 16  PASS
+syn_m1_d512_hs3_shift harsh       7524 cycles   12544 beats  1473 reads   26.7 B/cycle  peak 16  PASS
+bench cases: 291366 checks, 0 failed, 843351 cycles -> PASS
+probe    4 KB fast        197 cycles   20.8 B/cycle
+probe  256 KB fast       4226 cycles   62.0 B/cycle
+probe 1024 KB fast      16512 cycles   63.5 B/cycle
+probe    4 KB nominal     275 cycles   14.9 B/cycle
+probe  256 KB nominal    5076 cycles   51.6 B/cycle
+probe 1024 KB nominal   19599 cycles   53.5 B/cycle
+probe    4 KB harsh       452 cycles    9.1 B/cycle
+probe  256 KB harsh      7251 cycles   36.2 B/cycle
+probe 1024 KB harsh     28053 cycles   37.4 B/cycle
+bench probe: 37095 checks, 0 failed, 83576 cycles -> PASS
+bench faults: 254079 checks, 0 failed, 796236 cycles -> PASS
+real_L0_qkv_N30  fast       13871 cycles   50176 beats  3136 reads   57.9 B/cycle  peak 16  PASS
+syn_rf_g16       fast        9962 cycles   34832 beats  2192 reads   55.9 B/cycle  peak 16  PASS
+real_L0_qkv_N30  nominal    16089 cycles   50176 beats  3136 reads   49.9 B/cycle  peak 16  PASS
+syn_rf_g16       nominal    11917 cycles   34832 beats  2192 reads   46.8 B/cycle  peak 16  PASS
+real_L0_qkv_N30  harsh      22561 cycles   50176 beats  3136 reads   35.6 B/cycle  peak 16  PASS
+syn_rf_g16       harsh      16226 cycles   34832 beats  2192 reads   34.3 B/cycle  peak 16  PASS
+bench cases: 52249 checks, 0 failed, 149371 cycles -> PASS
+probe    4 KB fast        197 cycles   20.8 B/cycle
+probe  256 KB fast       4226 cycles   62.0 B/cycle
+probe 1024 KB fast      16512 cycles   63.5 B/cycle
+probe    4 KB nominal     275 cycles   14.9 B/cycle
+probe  256 KB nominal    5076 cycles   51.6 B/cycle
+probe 1024 KB nominal   19599 cycles   53.5 B/cycle
+probe    4 KB harsh       452 cycles    9.1 B/cycle
+probe  256 KB harsh      7251 cycles   36.2 B/cycle
+probe 1024 KB harsh     28053 cycles   37.4 B/cycle
+bench probe: 37095 checks, 0 failed, 83576 cycles -> PASS
+## planted RTL faults (every one must be caught)
+bench inj 1: CAUGHT
+bench inj 2: CAUGHT
+bench inj 3: CAUGHT
+bench inj 4: CAUGHT
+bench inj 5: CAUGHT
+bench inj 6: CAUGHT
+bench inj 7: CAUGHT
+bench inj 8: CAUGHT
+bench inj 9: CAUGHT
+bench inj 10: CAUGHT
+## cycle budget (Run 43): 1.03 x cycles_ref_ci.txt, SEED 1
+syn_m0_d256_hs2  fast        1829 cycles    4224 beats   352 reads   37.0 B/cycle  peak 16  PASS
+syn_m0_d256_hs3  fast        1910 cycles    4224 beats   616 reads   35.4 B/cycle  peak 16  PASS
+syn_m3_d256_hs3  fast        2895 cycles    8320 beats   528 reads   46.0 B/cycle  peak 16  PASS
+syn_m1_d512_hs3  fast        3675 cycles   12544 beats  1424 reads   54.6 B/cycle  peak 16  PASS
+syn_m0_d256_hs2  nominal     2162 cycles    4224 beats   352 reads   31.3 B/cycle  peak 16  PASS
+syn_m0_d256_hs3  nominal     2758 cycles    4224 beats   616 reads   24.5 B/cycle  peak 16  PASS
+syn_m3_d256_hs3  nominal     3580 cycles    8320 beats   528 reads   37.2 B/cycle  peak 16  PASS
+syn_m1_d512_hs3  nominal     4454 cycles   12544 beats  1424 reads   45.1 B/cycle  peak 16  PASS
+syn_m0_d256_hs2  harsh       3012 cycles    4224 beats   352 reads   22.4 B/cycle  peak 16  PASS
+syn_m0_d256_hs3  harsh       4321 cycles    4224 beats   616 reads   15.6 B/cycle  peak 16  PASS
+syn_m3_d256_hs3  harsh       5108 cycles    8320 beats   528 reads   26.1 B/cycle  peak 16  PASS
+syn_m1_d512_hs3  harsh       7319 cycles   12544 beats  1424 reads   27.4 B/cycle  peak 16  PASS
+cycle budget: 12 jobs, 0 over 1.03 x reference
+bench cases: 47002 checks, 0 failed, 148581 cycles -> PASS
+board shell: PASS

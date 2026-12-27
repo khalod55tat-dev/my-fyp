@@ -22,7 +22,7 @@
 //   018 BASE_LO  RW image address, 4 KB  01C BASE_HI RW [7:0]                    020 BYTES RW image size, multiple of 16
 //   024 WDOG     RW cycles, not 0        028 FLAGS  RO sticky port flags         02C PEAK  RO reads outstanding, 8 b/port
 //   030 WORDS    RO result words written 034 CYCLES RO START to HELD             038 BADACC RO rejected accesses
-//   03C BUILD    RO {REFINE, TOPK, OUT[7:0], S[7:0]}
+//   03C BUILD    RO {HS, REFINE, TOPK, OUT[7:0], S[7:0]}  (HS, Run 43: normal descriptors may set the tile height w6[27:26])
 //   040-05C      RW descriptor w0..w7 (A3 §7.1; w6[15:0] = 0, no chaining here)
 //   060 GSEED_LO 064 GSEED_HI (write starts the key schedule) 068 TOK 06C GSCALE 070 GSH 074 RQ_BASE 078 RSC_BASE
 //   07C RSX 080 RINVT (LM-head CSRs, same meaning as in bs_soc)   090 / 094 XSUM RO STREAM checksum
@@ -212,7 +212,7 @@ module bs_shell #(
   always_comb for (int i = 0; i < 8; i++) desc_f[32*i +: 32] = desc[i];
   always_ff @(posedge clk) win_ok <= (bytes != 32'd0) && (bytes[3:0] == 4'd0) && (wdog != 32'd0);
   bs_dcheck u_dcheck (.clk, .rst_n, .go(dc_go), .desc(desc_f), .rq_base(rf_qbase), .rsc_base(rf_scbase), .win_bytes({1'b0, bytes}),
-                      .win_ok, .done(dc_done), .code(dc_code), .y_end);
+                      .win_ok, .nohs(inj == 4'd10), .done(dc_done), .code(dc_code), .y_end);   // Run 43: planted fault 10
 
   // ---------------- job FSM
   logic [4:0]  k; logic [DRAIN_LOG2:0] dr; logic ok_acc;
@@ -314,7 +314,7 @@ module bs_shell #(
       10'h00C: csr_q <= words;
       10'h00D: csr_q <= cycles;
       10'h00E: csr_q <= badacc;
-      10'h00F: csr_q <= {14'd0, REFINE != 0, TOPK != 0, 8'(OUT), 8'(S)};
+      10'h00F: csr_q <= {13'd0, 1'b1, REFINE != 0, TOPK != 0, 8'(OUT), 8'(S)};   // Run 43: bit 18 = tile height hs accepted
       10'h018: csr_q <= gs_lo;
       10'h019: csr_q <= gs_hi;
       10'h01A: csr_q <= {18'd0, g_tok};

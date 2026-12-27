@@ -21,6 +21,7 @@ bash sim/2026-12-24_board_shell/run.sh quick    # 1 seed (CI)
 | Host mistakes during a job (writes, reads, second START, wrong ACK) | ignored and counted exactly, result still right |
 | `bs_dcheck` alone, 20 M random descriptors against a C++ reference | 0 differences, at most 24 cycles |
 | 9 planted RTL faults | all caught |
+| Run 43: tile height h < 1 024 (w6[27:26]): the 16 synthetic + 7 real Run-41 cases x 3 timings (`sim/2026-12-27_run43_board_hs/`) | 69 / 69 bit-exact; h 1 024 cycles unchanged; fault 10 (check ignores hs) caught; 12-job cycle budget (`cycles_ref_ci.txt`, 1.03 x) in `run.sh` |
 
 **Speed of the simulation.** The real LM head takes about 6 s here. In Icarus the same head takes 25 to 40 CPU-minutes (notes of Runs 32 to 36), so long real cases are now cheap.
 

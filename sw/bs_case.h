@@ -1,6 +1,7 @@
 /* bs_case.h -- load a golden-vector case (the .hex folders under sim/) and run it through bitsieve.h. Used by the Verilator
  * bench and by the board program, so a case that passes in simulation can be repeated on the KV260 with the same code.
- *   normal matrix: desc.hex x.hex ddr.hex y.hex (sim/2026-12-06_run8_golden_vectors/vectors/<case>)
+ *   normal matrix: desc.hex x.hex ddr.hex y.hex (sim/2026-12-06_run8_golden_vectors/vectors/<case>; tile height h from
+ *                  w6[27:26], e.g. sim/2026-12-26_run41_tile_height/vectors/syn/<case>)
  *   LM head:       desc.hex x.hex ddr.hex topk.hex csr.hex rf.hex exp.hex tok.hex rfd.hex (Run-32 cases)              */
 #ifndef BS_CASE_H
 #define BS_CASE_H
@@ -40,7 +41,8 @@ static inline int bs_case_load(bs_case *c, const char *dir, const char *ddr, con
   if (bs_hex(dir, "desc.hex", t, 8) != 8) { fprintf(stderr, "no case in %s\n", dir); return -1; }
   for (int i = 0; i < 8; i++) c->desc[i] = (uint32_t)t[i];
   c->head = (c->desc[0] >> 25) & 1; c->gumbel = (c->desc[0] >> 30) & 1; c->d_in = c->desc[1] & 0xFFFF; c->k = 1u << ((c->desc[0] >> 26) & 15);
-  c->n_rows = 1024 * (c->desc[1] >> 16); if (c->head) c->n_rows -= c->desc[6] >> 16;
+  if (c->head) c->n_rows = 1024 * (c->desc[1] >> 16) - (c->desc[6] >> 16);
+  else c->n_rows = bs_desc_rows(c->desc);                                              /* Run 43: n_tiles * h (Run-41 cases) */
   if (bs_hex(dir, "x.hex", t, 4096) != (long)c->d_in) return -2;
   for (uint32_t i = 0; i < c->d_in; i++) c->x[i] = (int8_t)t[i];
   if (ddr) snprintf(p, sizeof p, "%s", ddr); else snprintf(p, sizeof p, "%s/ddr.hex", dir);

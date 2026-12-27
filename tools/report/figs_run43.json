@@ -1,0 +1,4 @@
+[
+ ["diagrams/daily/R43_1_Board_Layer_Tile_Height_F6.png", "Figure R43.1 (format F6, CPU-microarchitecture, pastel regions). The tile height h through the KV260 board layer: host driver (BUILD bit 18, bs_desc_height, rows n_tiles·h; worked example: real L13 o at h 128), board shell (job FSM, bs_dcheck with hs-scaled region sizes and result region, w6 rules, bus guards, verification and planted faults) and bs_core + DDR model (unchanged; real L13 o cycles by h). Embedded: R43.2 [sim / est]."],
+ ["sim/2026-12-27_run43_board_hs/R43_2_board_hs.png", "Figure R43.2 (chart). (a) Real Qwen3-0.6B L13 o cycles against the tile height through the board layer for the three DDR-model timings, and in the Run-41 Icarus bench; (b) FAULT 17 (drain always 256 addresses) cycles / reference for every h < 1 024 job, with the 1.03 budget; (c) check summary [sim / est]."]
+]

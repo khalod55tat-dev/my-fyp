@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 43 · 2026-12-27 · PM · Tile height hs in the KV260 board layer (bs_dcheck, driver, Verilator bench)
+
+**Model** (simulated: Verilator 5.054, `bs_shell` + `bs_core` (board-shell bench of 24 Dec) driven by the real host driver `sw/bitsieve.h`, DDR = the bench's 4-port model with the assumed timings fast / nominal / harsh (not KV260 measurements); inputs = the 16 synthetic + 7 real Run-41 cases (Qwen3-0.6B weights × Run-19 activations, `work/run41/real` regenerated) + the 10 h-1 024 board-shell cases; `bs_dcheck` against an independent C++ reference (20 M random descriptors); planted faults FAULT 16 / 17 (private rtl/ copies), shell fault 10; estimated: Yosys 0.33, not Vivado; no board)
+- Decision (unattended): main item = top unchecked near-memory BACKLOG item "hs in the board layer"; hs advertised as BUILD bit 18 (ID unchanged, old host programs keep working); CI budget 1.03 × (exact equality gives false alarms, see findings). Push check OK, no catch-up needed. Sunday: no digest (Week 5 digest Sat 2 Jan PM).
+
+**Key numbers**
+- Board layer [sim]: **69 / 69 Run-41 jobs bit-exact** (23 cases × 3 timings, incl. L0 qkv h 128 = 32 tiles, L13 gate;up h 512 = 6 144 rows); **h 1 024: 30 / 30 board-shell jobs with cycle lines identical to 24 Dec**; bus / host fault suite PASS (+2 new bad w6 descriptors); CI `run.sh quick` PASS.
+- Real L13 o, one engine, fast / nominal / harsh [sim]: h 1 024 14 187 / 16 448 / 22 999; h 512 13 744 / 16 205 / 22 510; h 256 13 557 / 15 997 / 22 392; h 128 13 449 / 16 313 / 25 786 cycles (AXI reads 3 136 → 5 144).
+- bs_dcheck [sim]: 20 M descriptors, 0 differences to the C++ reference, ≤ 24 cycles, 11.5 M accepted (1.91 M with h < 1 024); with hs ignored 10.9 % wrong. Yosys [est]: 754 → 778 LUT, 426 → 445 FF, 13 → 13 levels.
+- Faults [sim]: FAULT 16 54 / 54 h < 1 024 jobs wrong y; shell fault 10 3 / 3; FAULT 17 (results exact) 33 / 54 over a 1.03 budget, 0 false alarms; exact budget 54 / 54 but 2 false alarms at h 1 024.
+
+**Findings**
+1. The board shell (the top Vivado gets) can now run a rank unit's row slice with the simulation's host code; the change costs no cycle at h 1 024.
+2. The short-read penalty at h 128 (Run 41) appears through the whole board layer too: +12 % over h 1 024 with the harsh DDR model, ≈ 0 with the fast one.
+3. In the bench a job's cycle count depends by 1.5–5 % on the jobs before it (cause not found), so cycle budgets compare identical job sequences with 3 % slack; FAULT 17 costs < 1.5 % on large real matrices and escapes that budget.
+
+**Design changes** (A3 edited: version line, §7.1 w6 row, §10 Run-43 kit, §11 item 9, §12; project and repo `docs/`): `rtl/board/bs_dcheck.sv` (sizes ≫ hs registered in D_SIZE, result region n_tiles·h, n_tiles ≤ 256 bounded by the region, normal w6[31:28] / [25:16] = 0, input nohs), `rtl/board/bs_shell.sv` (BUILD bit 18, inj 10); driver `bs_desc_height` / `bs_desc_rows` / `BS_BUILD_HS`, `bs_case.h` rows n_tiles·h. bs_core unchanged.
+
+**New in this run:** Galimberti et al. DDR4 FPGA benchmark (arXiv 2501.15582), Samsung AXDIMM (Hot Chips 33 / IEEE Micro 2022), Ai et al. 3D-stacked NMP systolic array (arXiv 2604.04253); Duet (2612.35933) closed: not found, DuetServe (2511.04791) not relevant.
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** HP read latency on the board (prepare a timestamping STREAM probe until the KV260 is up); then fp16 Y writer (A4 §7.2), toolflow per-unit packing, NM4.
+
+**Repo:** pushed (hash in the LOG-mirror follow-up).
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/board/bs_dcheck.sv`, `rtl/board/bs_shell.sv`; sw: `sw/bitsieve.h`, `sw/bs_case.h`
+- bench: `sim/2026-12-24_board_shell/` (cpp/bench.cpp, cpp/dcheck.cpp, sv/bench_dcheck.sv, build.sh, run.sh, cycles_ref_ci.txt, README.md)
+- sim: `sim/2026-12-27_run43_board_hs/` (README.md, run_hs.sh, hs_cases.txt, cycles_ref.txt, budget_ok*.txt, budget_f17*.txt, fault16.txt, inj10.txt, base_seed1.txt, faults.txt, dcheck.txt, ci_quick.txt, synth/ (synth.sh, *_stat.txt, *_depth.txt, synth_summary.txt), analyse.py, analysis.json, tables.md, charts.py, R43_2_board_hs.png); `sim/README.md`
+- docs: `docs/A3_BitSieve_Architecture_Spec.md`
+- tools: `tools/runs/r43_fig1.py`, `tools/report/figs_run43.json`
+- diagrams: `diagrams/daily/R43_1_Board_Layer_Tile_Height_F6.{drawio,png}`
+- reports: `research/reports/2026-12-27_Run43_PM_report.md`, `reports/BitSieve_Run43_2026-12-27_PM.pdf`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-27_Run43_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 42 · 2026-12-27 · AM · Tile-height follow-ups: dispatcher strides, cycle budget, engine model checked against the RTL
 
 **Model** (simulated: Icarus Verilog 12, `bs_core` in the Run-41 `tb_core41` (+ new `+CYCMAX` cycle budget) with the Run-12 randomised AXI BFM (nominal 90 % / 95 % / 40–160, harsh 40 % / 50 % / 100–400); the 30 Run-41 runs (synthetic + 7 real Qwen3-0.6B cases × Run-19 activations, `work/run41/real` regenerated) and faults 5 / 16 / 17 / CTL 15; engine model `nm_cycle42.py` = Run-39 model + BFM memory mode + ORD 1 dispatch (DDR mode = Run 39, self-test), fitted to the 7 real O-16 RTL runs, checked on 8 O-32 / 64 runs; NM2 token table (Run-39 `nm2_engine` / `nm2_token`, Qwen3-0.6B real plans, Qwen3-8B proxy activations) at O 16 / 32 × HP latency 300 / 500 / 600 ns; estimated: Yosys 0.33, not Vivado; no board)

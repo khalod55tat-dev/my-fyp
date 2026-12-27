@@ -1,0 +1,1 @@
+bench faults: 254079 checks, 0 failed, 796236 cycles -> PASS

@@ -6,6 +6,12 @@
 //   bench faults <normal> <gumbel>       bus and host errors: right fault code, recovery without a reset, or quarantine
 //   bench inj <n> <normal> <gumbel>      planted RTL fault n: exit code 0 only if some check catches it
 //   bench place <case dir>...            placement study (Run 38): nominal DDR, one line per case with cycles and link bytes
+// Run 43: cases with a tile height h < 1 024 (w6[27:26], Run-41 vectors) run like any other case; x_src / y_dst fall back to
+// x at the top of the scratchpad and y at word 0 when the default pair would overlap or overrun (a 6 144-row gate;up).
+// CYCREF=<file> (lines "<case> <timing> <cycles>"): every job of 'cases' must finish within CYCTOL (default 1.03) times its
+// reference count, so a planted performance fault (e.g. Run-41 FAULT 17, drain always 256 addresses) fails. The memory
+// model is deterministic: with CYCREF or CYCOUT set, each job draws from its own stream seeded by SEED, case and timing, so a
+// change in one job does not move the others (CYCTOL=1.0 then asks for exact equality). CYCOUT=<file> writes the reference.
 // Host link (Run 38, default off): LINK_BPC=<bytes per cycle> limits the R channel like a host link in series with the DDR,
 // LINK_LAT=<cycles> adds that delay to every read (request + data crossing the link). Both 0 = engine next to the DDR.
 #include <cstdio>
@@ -22,7 +28,7 @@
 #include "bs_case.h"
 using u64 = uint64_t; using u32 = uint32_t;
 
-static u64 rs = 1;
+static u64 rs = 1, seed0 = 1;
 static u32 rnd() { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
 static int errors = 0, checks = 0; static bool quiet = false;
 static void check(bool ok, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
@@ -146,6 +152,7 @@ static bool good_job(bs_case &c, u64 base, const char *what, bs_report *out = nu
   return errors == before;
 }
 
+static std::unordered_map<std::string, u32> cycref; static double cyctol = 1.03; static FILE *cycout = nullptr; static long budget_n = 0, budget_bad = 0;
 static void do_cases(std::vector<const char *> dirs) {
   std::vector<bs_case> cs(dirs.size()); std::vector<u64> bs; u64 b = 0x840001000ull;            // high DDR, only 4 KB aligned
   for (size_t i = 0; i < dirs.size(); i++) { load(cs[i], dirs[i], b); bs.push_back(b); b += (cs[i].img_bytes + 0x3FFFFFull) & ~0xFFFFFull; }
@@ -153,7 +160,17 @@ static void do_cases(std::vector<const char *> dirs) {
   int k = 0;
   for (const Timing &tm : {FAST, NOMINAL, HARSH}) for (size_t i = 0; i < cs.size(); i++) {
     S->tm = tm; xsrc = xs[k % 3]; ydst = ys[k % 3]; k++;
+    { u32 ny = cs[i].head ? (cs[i].desc[0] >> 6 & 1 ? 2 * cs[i].k + 2 : cs[i].k) : cs[i].n_rows, nx = cs[i].d_in / 4;     // Run 43: legal placement
+      if (ydst + ny > 8192 || xsrc + nx > 16384 || (xsrc < 2 * (ydst + ny) && 2 * ydst < xsrc + nx)) { xsrc = 16384 - nx; ydst = 0; } }
+    std::string key = std::string(cs[i].name) + " " + tm.name;
+    if (!cycref.empty() || cycout) { u64 h = 1469598103934665603ull; for (char ch : key) h = (h ^ (uint8_t)ch) * 1099511628211ull;   // Run 43: draws
+      while (S->cyc & 3) S->tick();                               // the memory model's port rotation starts at cyc & 3
+      rs = (seed0 ^ h) | 1; }                                     // per job, so a slower earlier job does not shift a later one
     bs_report r; bool ok = good_job(cs[i], bs[i], tm.name, &r);
+    if (cycout) fprintf(cycout, "%s %u\n", key.c_str(), r.cycles);
+    if (!cycref.empty()) { auto it = cycref.find(key); budget_n++;
+      bool in = it != cycref.end() && r.cycles <= cyctol * it->second; if (!in) budget_bad++;
+      check(in, "%s: %u cycles, budget %.0f (%.2f x reference %u)", key.c_str(), r.cycles, it == cycref.end() ? 0.0 : cyctol * it->second, cyctol, it == cycref.end() ? 0u : it->second); }
     printf("%-16s %-8s %7u cycles  %6llu beats %5llu reads  %5.1f B/cycle  peak %d  %s\n", cs[i].name, tm.name, r.cycles, (unsigned long long)r.c[BS_C_BEATS],
            (unsigned long long)r.c[BS_C_TXN], 16.0 * r.c[BS_C_BEATS] / r.cycles, S->peak, ok ? "PASS" : "FAIL");
   }
@@ -221,7 +238,7 @@ static void do_faults(const char *nd, const char *gd) {
   select_img(n, bn); bs_case_setup(&D, &n, xsrc, ydst, 0);
   auto bad = [&](int w, u32 v, u32 code, const char *s) { u32 d[8]; memcpy(d, n.desc, sizeof d); d[w] = v; expect_fault(d, code, s, false); };
   bad(1, n.desc[1] & 0xFFFF, 1, "n_tiles = 0"); bad(1, (n.desc[1] & 0xFFFF0000u) | 100, 1, "d_in = 100"); bad(0, n.desc[0] | 1u << 31, 1, "block refine");
-  bad(6, 0x20, 1, "chained descriptor"); bad(5, xsrc | 0x41u << 16, 1, "y_dst not 64-word aligned"); bad(5, xsrc | 0x1C40u << 16, 1, "y past the scratchpad"); bad(5, 0x00C0u | 0x40u << 16, 1, "x inside y");
+  bad(6, 0x20, 1, "chained descriptor"); bad(6, 1u << 16, 1, "n_pad in a normal descriptor"); bad(6, 1u << 28, 1, "w6[28] set (Run 43)"); bad(5, xsrc | 0x41u << 16, 1, "y_dst not 64-word aligned"); bad(5, xsrc | 0x1C40u << 16, 1, "y past the scratchpad"); bad(5, 0x00C0u | 0x40u << 16, 1, "x inside y");
   bad(2, n.img_bytes - 4096, 2, "N0 past the image"); bad(4, n.desc[2] + 16, 2, "scales inside N0"); bad(2, n.desc[2] + 8, 2, "N0 not 16-B aligned"); bad(7, n.desc[7] | 0x1FFFu, 8, "N_hi > N_any (engine check)");
   S->bytes = n.img_bytes / 2; bs_set_image(&D, bn, n.img_bytes / 2); expect_fault(n.desc, 2, "image half as big", false);
   // second barrier: with the descriptor check disabled the bus guard must stop the read and the shell must recover
@@ -257,15 +274,21 @@ static void do_inj(int k, const char *nd, const char *gd) {
     case 8: good_job(g, bg, "seed"); select_img(n, bn); bs_case_setup(&D, &n, xsrc, ydst, 0); S->f = {Fault::RESP, 0, 5}; expect_fault(n.desc, 4, "RRESP", true); S->f = {}; good_job(g, bg, "Gumbel keys not reloaded", nullptr, 0); break;
     case 9: S->newjob(); bs_start(&D, d, ++job); for (u32 i = 0; i < n.d_in / 4; i++) bs_wr(&D, BS_SPAD + 4 * (xsrc + n.d_in / 4 - 1 - i), 0x7F7F7F7F); while (!S->t.irq) S->tick();
       { bs_report r; int rc = bs_wait(&D, job, 1, &r); check(rc == BS_OK && bs_case_check(&D, &n, 0) == 0 && bs_rd(&D, BS_BADACC) != 0, "write while busy"); } break;
+    case 10: good_job(n, bn, "descriptor check ignores hs (Run 43)"); break;          // needs a case with h < 1 024 as <normal>
     default: break;
   }
 }
 int main(int argc, char **argv) {
   std::unique_ptr<Sim> s(new Sim); S = s.get(); D = {S, io_rd, io_wr}; IMG = {S, img_put}; std::string m = argc > 1 ? argv[1] : "";
   if (const char *e = getenv("SEED")) rs = strtoull(e, 0, 0) * 0x9E3779B97F4A7C15ull | 1;
+  seed0 = rs;
   if (const char *e = getenv("LINK_BPC")) S->lbpc = atoi(e);
   if (const char *e = getenv("LINK_LAT")) S->llat = atoi(e);
-  S->reset(); check(bs_probe(&D) == BS_OK, "ID register"); check(bs_rd(&D, BS_BUILD) == 0x31004u, "BUILD %x", bs_rd(&D, BS_BUILD));
+  S->reset(); check(bs_probe(&D) == BS_OK, "ID register"); check(bs_rd(&D, BS_BUILD) == (0x31004u | BS_BUILD_HS), "BUILD %x", bs_rd(&D, BS_BUILD));
+  if (const char *e = getenv("CYCTOL")) cyctol = atof(e);
+  if (const char *e = getenv("CYCREF")) { FILE *f = fopen(e, "r"); char a[128], b[32]; unsigned c;
+    if (!f) { fprintf(stderr, "no %s\n", e); return 2; } while (fscanf(f, "%127s %31s %u", a, b, &c) == 3) cycref[std::string(a) + " " + b] = c; fclose(f); }
+  if (const char *e = getenv("CYCOUT")) cycout = fopen(e, "w");
   int planted = 0;
   if (m == "cases") do_cases(std::vector<const char *>(argv + 2, argv + argc));
   else if (m == "head") do_head(argv[2], argv[3]);
@@ -275,6 +298,8 @@ int main(int argc, char **argv) {
   else if (m == "inj") { planted = atoi(argv[2]); do_inj(planted, argv[3], argv[4]); }
   else { fprintf(stderr, "usage: see the header of bench.cpp\n"); return 2; }
   if (planted) { printf("bench inj %d: %s\n", planted, errors ? "CAUGHT" : "MISSED"); return errors ? 0 : 1; }
+  if (!cycref.empty()) printf("cycle budget: %ld jobs, %ld over %.2f x reference\n", budget_n, budget_bad, cyctol);
+  if (cycout) fclose(cycout);
   printf("bench %s: %d checks, %d failed, %llu cycles -> %s\n", m.c_str(), checks, errors, (unsigned long long)S->cyc, errors ? "FAIL" : "PASS");
   return errors ? 1 : 0;
 }
