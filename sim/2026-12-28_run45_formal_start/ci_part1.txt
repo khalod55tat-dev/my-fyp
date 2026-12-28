@@ -1,0 +1,66 @@
+POS tb_lane: 8192 rows, 0 mismatches -> PASS
+POS tb_frontend: 44 cases, 64256 columns, 0 mismatches -> PASS
+POS tb_engine ../vectors/syn_m1_d256: mode M1 d_in 256 tiles 1 plan 65 entries, 81 AXI reads, 6272 beats, 0 mismatches -> PASS
+POS tb_engine_axi syn_m1_d256 seed 1 PAR 90 PRV 95 PRR 95 LAT 40-160 OUT 16 FAULT 0: 392 reads, 6272 beats, 3657 cycles, port util 42 %, stall_scale 0, 0 mismatches -> PASS
+POS tb_engine_axi syn_m1_d256 seed 2 PAR 50 PRV 60 PRR 70 LAT 20-300 OUT 16 FAULT 0: 392 reads, 6272 beats, 7769 cycles, port util 20 %, stall_scale 0, 0 mismatches -> PASS
+NEG tb_engine_axi syn_m1_d256 seed 3 PAR 70 PRV 80 PRR 90 LAT 40-160 OUT 16 FAULT 2: 392 reads, 6272 beats, 4471 cycles, port util 35 %, stall_scale 0, 3 mismatches -> FAIL
+POS tb_stream_axi stream_syn seed 1 STG 2 PVU 100 PAR 50 PRV 60 LAT 20-300 OUT 16 FAULT 0: 37 reads, 148 words, 516 cycles, eff 0.28, 0 mismatches -> PASS
+POS tb_topk ../vectors/topk_ties MODE u K 16 FAULT 0: 4096 rows, 26 replacements after the fill, 0 mismatches -> PASS
+NEG tb_topk ../vectors/topk_ties MODE u K 16 FAULT 1: 4096 rows, 431 replacements after the fill, 16 mismatches -> FAIL
+POS tb_gumbel speck ../vectors/gnu_speck/speck.hex FAULT 0: 1024 vectors (first = Beaulieu et al. 2013 test vector), 0 mismatches -> PASS
+POS tb_gumbel ../vectors/gnu_real FAULT 0: 16384 rows, 0 saturated keys, 0 mismatches -> PASS
+POS tb_gumbel ../vectors/gnu_edge FAULT 0: 4096 rows, 99 saturated keys, 0 mismatches -> PASS
+POS tb_topk ../vectors/topk_gumbel_real MODE u K 32 FAULT 0: 151936 rows, 72 replacements after the fill, 0 mismatches -> PASS
+POS tb_blkagu ../vectors/blk_syn FAULT 0: 4 blocks, 4104 reads, 0 read mismatches; y checked on 4 blocks (256 rows), 0 mismatches -> PASS
+POS tb_blkagu ../vectors/blk_real FAULT 0: 23 blocks, 94392 reads, 0 read mismatches; y checked on 4 blocks (256 rows), 0 mismatches -> PASS
+NEG tb_gumbel ../vectors/gnu_edge FAULT 1: 4096 rows, 99 saturated keys, 4096 mismatches -> FAIL
+NEG tb_blkagu ../vectors/blk_syn FAULT 1: 4 blocks, 4104 reads, 4104 read mismatches; y checked on 4 blocks (256 rows), 256 mismatches -> FAIL
+NEG tb_gumbel ../vectors/gnu_edge FAULT 2: 4096 rows, 99 saturated keys, 1895 mismatches -> FAIL
+NEG tb_blkagu ../vectors/blk_syn FAULT 2: 4 blocks, 4104 reads, 2048 read mismatches; y checked on 4 blocks (256 rows), 256 mismatches -> FAIL
+NEG tb_gumbel ../vectors/gnu_edge FAULT 3: 4096 rows, 0 saturated keys, 99 mismatches -> FAIL
+NEG tb_blkagu ../vectors/blk_syn FAULT 3: 4 blocks, 4104 reads, 0 read mismatches; y checked on 4 blocks (256 rows), 1 mismatches -> FAIL
+NEG tb_gumbel ../vectors/gnu_edge FAULT 4: 4096 rows, 83 saturated keys, 4096 mismatches -> FAIL
+NEG tb_blkagu ../vectors/blk_syn FAULT 4: 4 blocks, 4104 reads, 0 read mismatches; y checked on 4 blocks (256 rows), 256 mismatches -> FAIL
+POS tb_vu: ../vectors/token_L13_p299 FAULT=0 59490 values checked, 0 mismatches: PASS
+NEG tb_vu: ../vectors/token_L13_p299 FAULT=1 59490 values checked, 32104 mismatches: FAIL
+NEG tb_vu: ../vectors/token_L13_p299 FAULT=3 59490 values checked, 1536 mismatches: FAIL
+POS tb_vu: ../vectors/tokA_L0_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+POS tb_vu: ../vectors/tokA_L27_p4 FAULT=0 59458 values checked, 0 mismatches: PASS
+POS tb_topk ../vectors/tokA_head MODE u K 128 FAULT 0: 151936 rows, 428 replacements after the fill, 0 mismatches -> PASS
+POS tb_vu: ../vectors/tokA_head FAULT=0 22786 values checked, 0 mismatches: PASS
+NEG tb_vu: ../vectors/tokA_head FAULT=6 22786 values checked, 257 mismatches: FAIL
+POS tb_fe_plan: 7 cases, 7680 columns, 893 plan entries, BP 30%, 0 mismatches -> PASS
+POS tb_fe_plan: 80 cases, 19200 columns, 2021 plan entries, BP 30%, 0 mismatches -> PASS
+NEG tb_fe_plan: 80 cases, 19200 columns, 2021 plan entries, BP 0%, 40 mismatches -> FAIL
+NEG tb_fe_plan: 80 cases, 19200 columns, 2021 plan entries, BP 0%, 186 mismatches -> FAIL
+NEG tb_fe_plan: 80 cases, 19200 columns, 2021 plan entries, BP 0%, 1361 mismatches -> FAIL
+NEG tb_fe_plan: 80 cases, 19200 columns, 2021 plan entries, BP 0%, 76 mismatches -> FAIL
+NEG tb_fe_plan: 80 cases, 19200 columns, 2021 plan entries, BP 0%, 90 mismatches -> FAIL
+NEG tb_fe_plan: 80 cases, 19200 columns, 2021 plan entries, BP 0%, 24 mismatches -> FAIL
+POS tb_replay ../vectors/shift/syn_m1_d256 FAULT 0 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 416 reads, 6272 beats, 4750 cycles, util 33 %, first_ar 71, plan_done 136, pr_wait 0, stall_scale 0, slice beats 3168/3104/0/0, 0 mismatches -> PASS
+POS tb_replay ../vectors/shift/syn_m0_th2_promo FAULT 0 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 1882 reads, 29504 beats, 10855 cycles, util 67 %, first_ar 19, plan_done 49, pr_wait 0, stall_scale 0, slice beats 7616/7328/7552/7008, 0 mismatches -> PASS
+POS tb_replay ../vectors/shift/syn_m3_d256 FAULT 0 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 522 reads, 8320 beats, 6079 cycles, util 34 %, first_ar 10, plan_done 8, pr_wait 0, stall_scale 0, slice beats 4160/4160/0/0, 0 mismatches -> PASS
+POS tb_replay ../vectors/shift/syn_worst_d512 FAULT 0 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 2073 reads, 33024 beats, 11767 cycles, util 70 %, first_ar 11, plan_done 28, pr_wait 0, stall_scale 0, slice beats 8256/8256/8256/8256, 0 mismatches -> PASS
+POS tb_replay /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 FAULT 0 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 392 reads, 6272 beats, 4790 cycles, util 32 %, first_ar 71, plan_done 136, pr_wait 1, stall_scale 0, slice beats 3168/3104/0/0, 0 mismatches -> PASS
+POS tb_replay /home/claude/my-fyp/sim/2026-12-08_run12_verif_kit/vectors/stream_syn FAULT 0 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 37 reads, 592 beats, 342 cycles, util 43 %, first_ar 0, plan_done -1, pr_wait 0, stall_scale 0, slice beats 0/0/0/0, 0 mismatches -> PASS
+NEG tb_replay ../vectors/shift/syn_m1_d256 FAULT 1 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 392 reads, 6272 beats, 24535 cycles, util 6 %, first_ar 71, plan_done 136, pr_wait 1, stall_scale 0, slice beats 3168/3104/0/0, 1740 mismatches -> FAIL
+NEG tb_replay ../vectors/shift/syn_m1_d256 FAULT 2 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 416 reads, 6272 beats, 4752 cycles, util 32 %, first_ar 71, plan_done 136, pr_wait 0, stall_scale 0, slice beats 3168/3104/0/0, 1079 mismatches -> FAIL
+NEG tb_replay ../vectors/shift/syn_m0_th2_promo FAULT 3 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 1882 reads, 29504 beats, 60585 cycles, util 12 %, first_ar 19, plan_done 49, pr_wait 0, stall_scale 77846, slice beats 7616/3968/7552/10368, 2397 mismatches -> FAIL
+NEG tb_replay ../vectors/shift/syn_m1_d256 FAULT 4 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 416 reads, 6272 beats, 4750 cycles, util 33 %, first_ar 71, plan_done 136, pr_wait 0, stall_scale 0, slice beats 3168/3104/0/0, 1143 mismatches -> FAIL
+NEG tb_replay ../vectors/shift/syn_m0_th2_promo FAULT 5 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 1882 reads, 29504 beats, 10855 cycles, util 67 %, first_ar 19, plan_done 49, pr_wait 0, stall_scale 0, slice beats 7616/7328/7552/7008, 1948 mismatches -> FAIL
+NEG tb_replay /home/claude/my-fyp/sim/2026-12-08_run12_verif_kit/vectors/stream_syn FAULT 6 seed 3 PW 50 PRR 90 LAT 40-160 OUT 16: 37 reads, 592 beats, 20301 cycles, util 0 %, first_ar 0, plan_done -1, pr_wait 0, stall_scale 0, slice beats 0/0/0/0, 138 mismatches -> FAIL
+POS tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_m1_d256 FAULT 0 seed 3 PW 50 LAT 40-160 OUT 16: 416 reads, 6272 beats, 4705 cycles, util 33 %, first_ar 66, plan_done 113, last_beat 4181, last_y 4703, pr_wait 0, stall_scale 0, slice beats 3168/3104/0/0, 0 mismatches -> PASS
+POS tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_m0_th2_promo FAULT 0 seed 3 PW 50 LAT 40-160 OUT 16: 1882 reads, 29504 beats, 10219 cycles, util 72 %, first_ar 22, plan_done 48, last_beat 9695, last_y 10217, pr_wait 1, stall_scale 0, slice beats 7616/7328/7552/7008, 0 mismatches -> PASS
+POS tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 FAULT 0 seed 3 PW 50 LAT 40-160 OUT 16: 2073 reads, 33024 beats, 11105 cycles, util 74 %, first_ar 11, plan_done 28, last_beat 10581, last_y 11103, pr_wait 0, stall_scale 0, slice beats 8256/8256/8256/8256, 0 mismatches -> PASS
+POS tb_engine /home/claude/my-fyp/sim/2026-12-08_run12_verif_kit/vectors/stream_syn FAULT 0 seed 3 PW 50 LAT 40-160 OUT 16: 37 reads, 592 beats, 332 cycles, util 44 %, first_ar 0, plan_done -1, last_beat 0, last_y 0, pr_wait 0, stall_scale 0, slice beats 0/0/0/0, 0 mismatches -> PASS
+NEG tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 FAULT 7 seed 3 PW 50 LAT 40-160 OUT 16: 2073 reads, 33024 beats, 11105 cycles, util 74 %, first_ar 11, plan_done 28, last_beat 10581, last_y 11103, pr_wait 0, stall_scale 0, slice beats 8256/8256/8256/8256, 1024 mismatches -> FAIL
+NEG tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_m1_d256 FAULT 8 seed 3 PW 50 LAT 40-160 OUT 16: 416 reads, 6272 beats, 4705 cycles, util 33 %, first_ar 66, plan_done 113, last_beat 4181, last_y 4703, pr_wait 0, stall_scale 0, slice beats 3168/3104/0/0, 1019 mismatches -> FAIL
+NEG tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 FAULT 9 seed 3 PW 50 LAT 40-160 OUT 16: 2073 reads, 33024 beats, 11105 cycles, util 74 %, first_ar 11, plan_done 28, last_beat 10581, last_y 11103, pr_wait 0, stall_scale 0, slice beats 8256/8256/8256/8256, 1024 mismatches -> FAIL
+NEG tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 FAULT 10 seed 3 PW 50 LAT 40-160 OUT 16: 2073 reads, 33024 beats, 10968 cycles, util 75 %, first_ar 11, plan_done 28, last_beat 10581, last_y 10966, pr_wait 0, stall_scale 0, slice beats 8256/8256/8256/8256, 536 mismatches -> FAIL
+POS tb_core /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 2: 9561 cycles, first_tier 97, first_plan 133, CYC_BUSY 9561 CYC_FRONT 248 BEATS 12544 PLANNED 12544 TXN 784 STALL_DRAM 3676 STALL_SCALE 0 SLICE_IDLE 21932, util 32 %, 0 mismatches -> PASS
+POS tb_core /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_m0_th2_promo PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 2: 20523 cycles, first_tier 161, first_plan 197, CYC_BUSY 20523 CYC_FRONT 376 BEATS 59008 PLANNED 59008 TXN 3764 STALL_DRAM 15782 STALL_SCALE 0 SLICE_IDLE 7210, util 71 %, 0 mismatches -> PASS
+POS tb_core /home/claude/my-fyp/sim/2026-12-08_run12_verif_kit/vectors/stream_syn PF 0 FAULT 0/0 seed 3 LAT 40-160 jobs 1: 370 cycles, first_tier -1, first_plan -1, CYC_BUSY 370 CYC_FRONT 0 BEATS 592 PLANNED 592 TXN 37 STALL_DRAM 660 STALL_SCALE 0 SLICE_IDLE 96, util 40 %, 0 mismatches -> PASS
+POS tb_engine /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_worst_d512 PF 1 FAULT 0 seed 3 PW 50 LAT 40-160 OUT 16: 2073 reads, 33024 beats, 11074 cycles, util 74 %, first_ar 11, plan_done 29, last_beat 10550, last_y 11072, pr_wait 1, stall_scale 0, slice beats 8256/8256/8256/8256, 0 mismatches -> PASS
+NEG tb_core /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 PF 0 FAULT 0/1 seed 3 LAT 40-160 jobs 2: 9561 cycles, first_tier 97, first_plan 133, CYC_BUSY 9561 CYC_FRONT 248 BEATS 12544 PLANNED 12544 TXN 784 STALL_DRAM 3676 STALL_SCALE 0 SLICE_IDLE 21932, util 32 %, 2048 mismatches -> FAIL
+NEG tb_core /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/syn_m1_d256 PF 0 FAULT 0/3 seed 3 LAT 40-160 jobs 2: 4810 cycles, first_tier 97, first_plan 133, CYC_BUSY 4810 CYC_FRONT 124 BEATS 6272 PLANNED 6272 TXN 392 STALL_DRAM 1891 STALL_SCALE 0 SLICE_IDLE 11029, util 32 %, 1028 mismatches -> FAIL
+NEG tb_core /home/claude/my-fyp/sim/2026-12-12_run20_rtl_replay/vectors/shift/syn_m0_th2_promo PF 0 FAULT 0/2 seed 3 LAT 40-160 jobs 1: 10222 cycles, first_tier 161, first_plan 197, CYC_BUSY 10222 CYC_FRONT 188 BEATS 29504 PLANNED 29504 TXN 1882 STALL_DRAM 7840 STALL_SCALE 0 SLICE_IDLE 3496, util 72 %, 3072 mismatches -> FAIL

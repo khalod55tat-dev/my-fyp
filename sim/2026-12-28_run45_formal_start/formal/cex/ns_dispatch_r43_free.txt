@@ -1,0 +1,4 @@
+step t=0: rr: A=00 B=10
+step t=1: rr: A=00 B=10
+step t=2: pick: A=0010 B=1000; rr: A=00 B=10
+step t=3: gnt: A=0010 B=1000; rr: A=10 B=00

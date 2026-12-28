@@ -1,0 +1,4 @@
+RESULT ns_ctrl_free FAIL 8 steps=3 ns_ctrl_free ns_stat_data 
+RESULT ns_ctrl_hist FAIL 10 steps=11 ns_ctrl_hist ns_stat_data 
+RESULT ns_agu_free BOUNDED 600 frames=21
+RESULT ns_smerge_hist BOUNDED 600 frames=20

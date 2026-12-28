@@ -1,0 +1,2 @@
+step t=0: can_issue: A=0 B=1; idle: A=0 B=1; outst: A=100 B=000
+step t=1: arvalid: A=0 B=1; can_issue: A=0 B=1; outst: A=100 B=000

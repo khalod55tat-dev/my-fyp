@@ -1,0 +1,2 @@
+step t=0: a1: A=0 B=1; done: A=1 B=0; infl: A=00 B=01
+step t=1: a2: A=0 B=1; done: A=1 B=0; infl: A=00 B=01

@@ -1,0 +1,2 @@
+step t=0: bt: A=11 B=00; bv: A=1 B=0
+step t=1: active: A=0 B=1; bt: A=11 B=00; busy: A=0 B=1; done: A=1 B=0; empty: A=1 B=0; t_ready: A=0 B=1

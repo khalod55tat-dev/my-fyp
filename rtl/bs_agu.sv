@@ -12,6 +12,8 @@
 // STREAM (mode 2): read k (k = 0 .. n_reads-1, 256 B at start + 256k) is issued by slice k mod S (Run-12 contract).
 // The tile offsets come from the dispatcher (no multiplier here); entry address = tile base register + (col << 9).
 // Run 41 (2026-12-26): input hs (tile height h = 1024 >> hs): SC entry g*h, h B; N0/N1 entry col*h/2, ncols*h/2 B (shifts).
+// Run 45 (2026-12-28): tau cleared at start, so STREAM read tags (which never load tau) no longer carry the last
+// matrix's tile index (found by the two-copy "nothing survives a start" check; no cycle or result change).
 // FAULT (verification only): 1 = no 4 KB split, 2 = N1 entries use the N0 base, 3 = unit_end tag on the entry's
 // first read instead of its last.
 // Run 23 (Astra port 1): Plan RAM addresses 13 b (cur, pr_addr, g_first; depth 4 128).
@@ -143,6 +145,7 @@ module bs_agu #(
       // outstanding reads
       outst <= outst + $bits(outst)'(tq_push) - $bits(outst)'(r_done);
       if (start) begin
+        tau <= '0;                                // Run 45: STREAM tags carried the previous matrix's tile (formal check)
         if (mode == 2'd2) begin
           sk <= SID + S; a <= st_start + (SID << 8); ro <= '0; rem <= 13'd16; len_r <= 5'd16;
           st <= (SID < st_nreads) ? SISSUE : FIN;

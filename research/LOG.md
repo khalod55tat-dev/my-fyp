@@ -1,5 +1,40 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 45 · 2026-12-28 · PM · Formal check "nothing survives a start": two-copy harnesses for the control blocks, bs_agu tau fixed
+
+**Model** (formal, bounded: SymbiYosys (yosys-0.33 tag) + Yosys 0.33 + ABC bmc3; two copies of the unchanged RTL block, FREE = free initial state of every flip-flop / memory word, start at cycle 0; HIST = reset + 8 cycles of independent free inputs, common start at 8; identical symbolic inputs after the start; start contract on outputs; every output compared (data while valid); blocks bs_dispatch (MAXU 8, ORD 0 / 1), bs_agu (OUT 4), bs_router (OUT 4), bs_reduce, bs_planner (G 8), bs_stream_merge, bs_ctrl; Run-43 bs_dispatch and Run-44 bs_agu copies for failing-first; symbolic inputs, not real-weight data; regression after the RTL change: simulated, Icarus CI part 1 + Verilator board shell quick; no board)
+- Decision (unattended): main item = top unchecked near-memory BACKLOG item "Formal check: nothing survives a start" (Run 44); the HP-latency item needs the board. Push check OK, no catch-up needed (Run 44 complete at 282f45d / e3653d2). No weights downloaded (not needed). Monday PM: no digest (Week 5 digest Sat 2 Jan PM). bs_replay not checked (4 128-word Plan RAM too large for BMC).
+
+**Key numbers**
+- Failing-first [formal]: Run-43 bs_dispatch FAIL at start + 3 (gnt) in 3 s, FREE and HIST; current bs_dispatch clean to start + 19 (HIST, PASS) / + 16 (FREE, time-out), ORD 1 FREE + 12.
+- **New [formal]: bs_agu kept tau (tile of its last unit) across a start; STREAM read tags carried the previous matrix's tile** (Run-44 AGU: FAIL at start + 1 in FREE and HIST). Fixed (`tau <= 0` at start): FREE clean to + 20, HIST + 19.
+- FREE-only (HIST clean to + 10 … + 17): router (wp ≠ rp with empty FIFO), reduce (read in the sum pipeline; contract quiet 3 cycles), planner (pending event register while idle overrides the start in the same cycle), bs_ctrl with the engine contract (fr_on while idle). bs_ctrl without the contract: BEATS_PLANNED takes engine events while idle with the last job's pb (FREE and HIST) → contract "engine events only between start and job_done", then HIST clean to + 16. AGU without its contract: outstanding reads change arvalid (by design). Stream merge clean to + 12 / + 11.
+- Regression [sim]: CI part 1 34 positive / 32 negative, 0 unexpected; board shell `run.sh quick` PASS (exact budget, 12 jobs, 0 over 1.00 ×); lint 0 warnings.
+
+**Findings**
+1. The two-copy check finds history state by construction: Run 44's bench-found rr bug in 3 s, plus one the bench could not see (tau only reaches a tag field the merge ignores).
+2. Every other counterexample is an unreachable state or a start contract the controller already guarantees; the contracts are now written down (AGU idle, router no read wanted, reduce quiet 3 cycles, planner / ctrl not busy, engine events only inside a job).
+3. Rule (extends Run 44): no register that reaches an output may survive a start unless the start contract makes it unreachable.
+
+**Design changes** (A3 edited: version line, §6.3 dispatch-order bullet, §10 Run-45 kit, §11 item 9, §12; project and repo `docs/`): `rtl/bs_agu.sv` tau <= 0 at start; results and cycles unchanged.
+
+**New in this run:** AutoCC (MICRO 2023), UPEC (DATE 2019, arXiv 1812.04975), Wistoff et al. full temporal partitioning / fence.t (arXiv 2202.12029).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** fp16 Y writer at the reduce output (A4 §7.2); new BACKLOG items: two-copy check for the remaining blocks + formal CI step, planner start-ordering hardening; HP read latency waits for the board.
+
+**Repo:** COMMIT_LINE
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_agu.sv`
+- sim: `sim/2026-12-28_run45_formal_start/` (README.md, formal/ (gen_ns.py, fv_ns_*.sv, ns_*.sby, fvrun.sh, run_all.sh, vcd_diff.py, run_*.log, cex/, bs_dispatch_r43.sv, bs_replay_r43.sv, bs_agu_r44.sv, .gitignore), analyse.py, analysis.json, tables.md, charts.py, R45_2_start_checks.png, ci_part1.txt, ci_board_quick.txt); `sim/README.md`
+- docs: `docs/A3_BitSieve_Architecture_Spec.md`
+- tools: `tools/runs/r45_fig1.py`, `tools/report/figs_run45.json`
+- diagrams: `diagrams/daily/R45_1_Nothing_Survives_Start_F5.{drawio,png}`
+- reports: `research/reports/2026-12-28_Run45_PM_report.md`, `reports/BitSieve_Run45_2026-12-28_PM.pdf`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-28_Run45_PM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 44 · 2026-12-28 · AM · Why bench cycle counts depended on earlier jobs: round-robin pointers restart every job, exact cycle budget
 
 **Model** (simulated: Verilator 5.054, `bs_shell` + `bs_core` board bench of 24 Dec driven by `sw/bitsieve.h`, DDR = the bench's 4-port model with assumed timings fast / nominal / harsh (not KV260), per-job memory streams; E1 69 synthetic jobs (16 Run-41 tile-height, 3 Run-8, 4 Run-32 LM-head cases × 3 timings) in list order / reversed / alone, seeds 1 / 2, four RTL variants from copies of rtl/; E2 Run-43 job set (16 synthetic + 7 real Qwen3-0.6B × Run-19 activations, `work/run41/real` regenerated) with an exact budget, FAULT 17; Icarus CI part 2; estimated: Yosys 0.33, not Vivado; no board)

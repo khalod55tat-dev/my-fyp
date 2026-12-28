@@ -1,0 +1,254 @@
+{
+ "H": 8,
+ "depth": {
+  "free": 24,
+  "hist": 28
+ },
+ "jobs": {
+  "ns_dispatch_r43_free": {
+   "status": "FAIL",
+   "sec": 3,
+   "steps": 4,
+   "frames": null,
+   "failed": [
+    "gnt"
+   ],
+   "class": "bug",
+   "note": "Run-43 bs_dispatch: rr not cleared (fixed in Run 44) \u2192 first grant to another slice",
+   "after": 3
+  },
+  "ns_dispatch_r43_hist": {
+   "status": "FAIL",
+   "sec": 3,
+   "steps": 12,
+   "frames": null,
+   "failed": [
+    "gnt"
+   ],
+   "class": "bug",
+   "note": "same, reachable: a grant in the 8-cycle history moves rr",
+   "after": 3
+  },
+  "ns_router_free": {
+   "status": "FAIL",
+   "sec": 1,
+   "steps": 3,
+   "frames": null,
+   "failed": [
+    "err"
+   ],
+   "class": "unreach",
+   "note": "read / write pointers differ while the FIFO is empty (unreachable: wp \u2212 rp = cnt)",
+   "after": 2
+  },
+  "ns_agu_nc_free": {
+   "status": "FAIL",
+   "sec": 3,
+   "steps": 2,
+   "frames": null,
+   "failed": [
+    "arvalid"
+   ],
+   "class": "contract",
+   "note": "without the start contract (slice idle) reads still outstanding change arvalid: by design",
+   "after": 1
+  },
+  "ns_reduce_free": {
+   "status": "FAIL",
+   "sec": 4,
+   "steps": 2,
+   "frames": null,
+   "failed": [
+    "done"
+   ],
+   "class": "unreach",
+   "note": "a reduce read still in the 2-stage sum pipeline at the start (contract: quiet \u2265 3 cycles)",
+   "after": 1
+  },
+  "ns_planner_free": {
+   "status": "FAIL",
+   "sec": 1,
+   "steps": 2,
+   "frames": null,
+   "failed": [
+    "busy",
+    "done",
+    "empty",
+    "t_ready"
+   ],
+   "class": "unreach",
+   "note": "stale event register (bv) while idle: its V_MEND is applied after the start clears in the same cycle",
+   "after": 1
+  },
+  "ns_agu_r44_free": {
+   "status": "FAIL",
+   "sec": 3,
+   "steps": 2,
+   "frames": null,
+   "failed": [
+    "tq_tag"
+   ],
+   "class": "bug",
+   "note": "Run-44 bs_agu: STREAM read tags carry the previous matrix tile index tau",
+   "after": 1
+  },
+  "ns_smerge_free": {
+   "status": "BOUNDED",
+   "sec": 600,
+   "steps": null,
+   "frames": 13,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation (bounded)",
+   "after": 12
+  },
+  "ns_dispatch_free": {
+   "status": "BOUNDED",
+   "sec": 600,
+   "steps": null,
+   "frames": 17,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation (bounded)",
+   "after": 16
+  },
+  "ns_dispatch_hist": {
+   "status": "PASS",
+   "sec": 586,
+   "steps": null,
+   "frames": null,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation",
+   "after": 19
+  },
+  "ns_dispatch_ord_free": {
+   "status": "BOUNDED",
+   "sec": 600,
+   "steps": null,
+   "frames": 13,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation (bounded)",
+   "after": 12
+  },
+  "ns_agu_hist": {
+   "status": "PASS",
+   "sec": 252,
+   "steps": null,
+   "frames": null,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation",
+   "after": 19
+  },
+  "ns_router_hist": {
+   "status": "BOUNDED",
+   "sec": 600,
+   "steps": null,
+   "frames": 19,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation (bounded)",
+   "after": 10
+  },
+  "ns_reduce_hist": {
+   "status": "BOUNDED",
+   "sec": 600,
+   "steps": null,
+   "frames": 26,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation (bounded)",
+   "after": 17
+  },
+  "ns_agu_r44_hist": {
+   "status": "FAIL",
+   "sec": 8,
+   "steps": 10,
+   "frames": null,
+   "failed": [
+    "tq_tag"
+   ],
+   "class": "bug",
+   "note": "same, reachable: a grant of tile 0x800 in the history, then a STREAM job",
+   "after": 1
+  },
+  "ns_planner_hist": {
+   "status": "BOUNDED",
+   "sec": 300,
+   "steps": null,
+   "frames": 26,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation (bounded)",
+   "after": 17
+  },
+  "ns_ctrl_free": {
+   "status": "FAIL",
+   "sec": 8,
+   "steps": 3,
+   "frames": null,
+   "failed": [
+    "stat_data"
+   ],
+   "class": "contract",
+   "note": "BEATS_PLANNED (stat_data) took an engine event that arrived while idle, with the last job's planned beats pb",
+   "after": 2
+  },
+  "ns_ctrl_hist": {
+   "status": "FAIL",
+   "sec": 10,
+   "steps": 11,
+   "frames": null,
+   "failed": [
+    "stat_data"
+   ],
+   "class": "contract",
+   "note": "same, reachable only if the engine reports plan writes / tiles while no job runs (it cannot): counters are totals by design",
+   "after": 2
+  },
+  "ns_agu_free": {
+   "status": "BOUNDED",
+   "sec": 600,
+   "steps": null,
+   "frames": 21,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation (bounded)",
+   "after": 20
+  },
+  "ns_smerge_hist": {
+   "status": "BOUNDED",
+   "sec": 600,
+   "steps": null,
+   "frames": 20,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation (bounded)",
+   "after": 11
+  },
+  "ns_ctrl_c_free": {
+   "status": "FAIL",
+   "sec": 18,
+   "steps": 3,
+   "frames": null,
+   "failed": [
+    "stat_data"
+   ],
+   "class": "unreach",
+   "note": "fr_on (front-end-exposed flag) set while idle: CYC_FRONT keeps counting after bs.cfg (every job clears it in FLUSH)",
+   "after": 2
+  },
+  "ns_ctrl_c_hist": {
+   "status": "BOUNDED",
+   "sec": 601,
+   "steps": null,
+   "frames": 25,
+   "failed": [],
+   "class": "clean",
+   "note": "no violation (bounded)",
+   "after": 16
+  }
+ }
+}

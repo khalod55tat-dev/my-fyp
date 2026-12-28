@@ -1,0 +1,14 @@
+RESULT ns_dispatch_r43_free FAIL 3 steps=4 ns_dispatch_r43_free ns_gnt 
+RESULT ns_dispatch_r43_hist FAIL 3 steps=12 ns_dispatch_r43_hist ns_gnt 
+RESULT ns_router_free FAIL 1 steps=3 ns_err ns_router_free 
+RESULT ns_agu_nc_free FAIL 3 steps=2 ns_agu_nc_free ns_arvalid 
+RESULT ns_reduce_free FAIL 4 steps=2 ns_done ns_reduce_free 
+RESULT ns_planner_free FAIL 1 steps=2 ns_busy ns_done ns_empty ns_planner_free ns_t_ready 
+RESULT ns_agu_free FAIL 3 steps=2 ns_agu_free ns_tq_tag 
+RESULT ns_smerge_free BOUNDED 600 frames=13
+RESULT ns_dispatch_free BOUNDED 600 frames=17
+RESULT ns_dispatch_hist PASS 586 
+RESULT ns_dispatch_ord_free BOUNDED 600 frames=13
+RESULT ns_agu_hist PASS 252 
+RESULT ns_router_hist BOUNDED 600 frames=19
+RESULT ns_reduce_hist BOUNDED 600 frames=26

@@ -1,0 +1,2 @@
+RESULT ns_ctrl_c_free FAIL 18 steps=3 ns_ctrl_c_free ns_stat_data 
+RESULT ns_ctrl_c_hist BOUNDED 601 frames=25
