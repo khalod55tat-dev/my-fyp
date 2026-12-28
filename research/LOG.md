@@ -1,5 +1,41 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 44 · 2026-12-28 · AM · Why bench cycle counts depended on earlier jobs: round-robin pointers restart every job, exact cycle budget
+
+**Model** (simulated: Verilator 5.054, `bs_shell` + `bs_core` board bench of 24 Dec driven by `sw/bitsieve.h`, DDR = the bench's 4-port model with assumed timings fast / nominal / harsh (not KV260), per-job memory streams; E1 69 synthetic jobs (16 Run-41 tile-height, 3 Run-8, 4 Run-32 LM-head cases × 3 timings) in list order / reversed / alone, seeds 1 / 2, four RTL variants from copies of rtl/; E2 Run-43 job set (16 synthetic + 7 real Qwen3-0.6B × Run-19 activations, `work/run41/real` regenerated) with an exact budget, FAULT 17; Icarus CI part 2; estimated: Yosys 0.33, not Vivado; no board)
+- Decision (unattended): main item = top unchecked near-memory BACKLOG item "Bench cycle counts depend on earlier jobs" (Run 43). Push check OK, no catch-up needed (Run 43 complete at 85370f4 / d016c66; d1c3625 diagrams index present). iverilog / yosys installed from apt (missing in the container). Monday: no digest (Week 5 digest Sat 2 Jan PM).
+
+**Key numbers**
+- Bisection [sim]: a PL reset before every job (`RESETJOB=1`) removes the spread → RTL state. Run-43 RTL: 45 / 43 of 69 jobs differ between orders (seeds 1 / 2, max 4.73 / 5.53 %); Plan RAM arbiter prr cleared: identical to Run 43 in every job; **dispatcher rr cleared: 0 / 69 both seeds**, = reset per job in 69 / 69.
+- Exact budget (1.00 ×), Run-43 set [sim]: unchanged RTL 0 / 69 over in list order and reversed, 0 / 12 for the CI subset alone; **FAULT 17 54 / 54 h < 1 024 jobs over, 0 / 15 false alarms at h 1 024** (Run 43 at 1.03: 33 / 54); smallest overrun 0.17 %, 22 jobs < 3 %.
+- Fix effect [sim]: 68 / 138 jobs change by −4.4 … +5.5 %, mean −0.02 % (a convention, not a speed-up). Yosys bs_dispatch ORD 1 473 → 491 LUT, 10 → 10 levels [est].
+- Regression [sim]: board-shell `run.sh quick` PASS (dcheck 1 M, cases, probe, faults, kv260, inj 1–10 caught, exact 12-job budget); Icarus CI part 2 21 / 4, 0 unexpected (tb_core41 chains within +CYCMAX); lint 0 warnings.
+
+**Findings**
+1. bs_dispatch's round-robin pointer carried a job's history into the next job; every later job's first grants depended on it.
+2. With every job starting from the same control state, one cycle reference serves any order or subset of its jobs, so the CI budget is exact and catches a 0.17 % performance fault.
+3. Rule for the RTL: no arbitration or rotation state survives from one descriptor to the next (matters for rank units that run descriptor streams without resets, and for comparing board cycles with the model).
+
+**Design changes** (A3 edited: version line, §6.3 dispatch-order bullet, §10 Run-44 kit, §11 item 9, §12; project and repo `docs/`): `rtl/bs_dispatch.sv` rr <= 0 at start, `rtl/bs_replay.sv` prr <= 0 at start; results unchanged. Bench: `RESETJOB`, `RTLDIR=… build.sh shell_v<name>`; `run.sh` budget exact, `cycles_ref_ci.txt` regenerated.
+
+**New in this run:** AMMA (arXiv 2604.26103), Endor (DATE 2026), Larson et al. arbiter performance verification (2010).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** HP read latency on the board (timestamping STREAM probe); new BACKLOG item: formal "nothing survives a start" check; then fp16 Y writer (A4 §7.2), toolflow per-unit packing, NM4.
+
+**Repo:** COMMIT_PLACEHOLDER
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_dispatch.sv`, `rtl/bs_replay.sv`
+- bench: `sim/2026-12-24_board_shell/` (cpp/bench.cpp, build.sh, run.sh, cycles_ref_ci.txt, results.txt)
+- sim: `sim/2026-12-28_run44_job_state/` (README.md, variants.sh, order.sh, order/, order_an.py, order.json, budget.sh, cycles_ref44.txt, ref44_cases.txt, exact_*.txt, base_seed1.txt, ci_part2.txt, ci_part2_full.log, ci_board_quick.txt, synth/, analyse.py, analysis.json, tables.md, charts.py, R44_2_job_state.png); `sim/README.md`
+- docs: `docs/A3_BitSieve_Architecture_Spec.md`
+- tools: `tools/runs/r44_fig1.py`, `tools/report/figs_run44.json`
+- diagrams: `diagrams/daily/R44_1_Job_State_Search_F4.{drawio,png}`
+- reports: `research/reports/2026-12-28_Run44_AM_report.md`, `reports/BitSieve_Run44_2026-12-28_AM.pdf`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-28_Run44_AM_report.md`, A3, BACKLOG, LOG, INPUTS
+
 ## Run 43 · 2026-12-27 · PM · Tile height hs in the KV260 board layer (bs_dcheck, driver, Verilator bench)
 
 **Model** (simulated: Verilator 5.054, `bs_shell` + `bs_core` (board-shell bench of 24 Dec) driven by the real host driver `sw/bitsieve.h`, DDR = the bench's 4-port model with the assumed timings fast / nominal / harsh (not KV260 measurements); inputs = the 16 synthetic + 7 real Run-41 cases (Qwen3-0.6B weights × Run-19 activations, `work/run41/real` regenerated) + the 10 h-1 024 board-shell cases; `bs_dcheck` against an independent C++ reference (20 M random descriptors); planted faults FAULT 16 / 17 (private rtl/ copies), shell fault 10; estimated: Yosys 0.33, not Vivado; no board)

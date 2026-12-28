@@ -115,7 +115,7 @@ module bs_dispatch #(
       gnt <= '0; done <= 1'b0;
       if (start) begin
         wcnt <= '0; uopen <= 1'b0; pdone <= 1'b0; active <= 1'b1; nu <= '0; cu <= '0; ctau <= '0;
-        noff <= '0; scoff <= '0; nt <= n_tiles;
+        noff <= '0; scoff <= '0; nt <= n_tiles; rr <= '0;   // Run 44: round robin restarts at slice 0 every job
         nstr <= ((FAULT == 5) ? {8'd0, d_in, 8'd0} : {7'd0, d_in, 9'd0}) >> hs;
         sstr <= {13'd0, d_in, 3'd0} >> hs;
         cb <= '0; taken <= '0; sidx <= '0; bok <= 1'b0; pk_ok <= 1'b0;

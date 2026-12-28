@@ -19,7 +19,7 @@ done
 echo "## planted RTL faults (every one must be caught)" | tee -a "$O"
 for i in 1 2 3 4 5 6 7 8 9; do run "$D/obj_shell/bench" inj $i $N $G; done
 run "$D/obj_shell/bench" inj 10 $V41/syn_m1_d512_hs1 $G                       # Run 43: descriptor check ignores hs
-echo "## cycle budget (Run 43): 1.03 x cycles_ref_ci.txt, SEED 1" | tee -a "$O"
+echo "## cycle budget (Run 44: exact, 1.00 x cycles_ref_ci.txt, SEED 1; the job sequence no longer matters)" | tee -a "$O"
 BC="$V41/syn_m0_d256_hs2 $V41/syn_m0_d256_hs3 $V41/syn_m3_d256_hs3 $V41/syn_m1_d512_hs3"
-SEED=1 CYCREF=$D/cycles_ref_ci.txt run "$D/obj_shell/bench" cases $BC
+SEED=1 CYCTOL=1.0 CYCREF=$D/cycles_ref_ci.txt run "$D/obj_shell/bench" cases $BC
 echo "board shell: $([ $fail = 0 ] && echo PASS || echo FAIL)" | tee -a "$O"; exit $fail

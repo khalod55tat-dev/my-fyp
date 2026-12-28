@@ -1,0 +1,11 @@
+bench cases: 578929 checks, 0 failed, 1612107 cycles -> PASS
+cycle budget: 69 jobs, 0 over 1.00 x reference
+bench cases: 578998 checks, 0 failed, 1612107 cycles -> PASS
+cycle budget: 69 jobs, 0 over 1.00 x reference
+bench cases: 578998 checks, 0 failed, 1612108 cycles -> PASS
+cycle budget: 12 jobs, 0 over 1.00 x reference
+bench cases: 47039 checks, 0 failed, 148496 cycles -> PASS
+cycle budget: 69 jobs, 54 over 1.00 x reference
+bench cases: 579101 checks, 54 failed, 1631945 cycles -> FAIL
+cycle budget: 69 jobs, 54 over 1.00 x reference
+bench cases: 579101 checks, 54 failed, 1631948 cycles -> FAIL

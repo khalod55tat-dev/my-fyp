@@ -1,0 +1,174 @@
+{
+ "E1": {
+  "v0_s1": {
+   "jobs": 69,
+   "differ": 45,
+   "max_pct": 4.73,
+   "mean_pct_of_differing": 1.22
+  },
+  "v0_s2": {
+   "jobs": 69,
+   "differ": 43,
+   "max_pct": 5.53,
+   "mean_pct_of_differing": 1.14
+  },
+  "vD_s1": {
+   "jobs": 69,
+   "differ": 0,
+   "max_pct": 0.0,
+   "mean_pct_of_differing": 0.0
+  },
+  "vD_s2": {
+   "jobs": 69,
+   "differ": 0,
+   "max_pct": 0.0,
+   "mean_pct_of_differing": 0.0
+  },
+  "vP_s1": {
+   "jobs": 69,
+   "differ": 45,
+   "max_pct": 4.73,
+   "mean_pct_of_differing": 1.22
+  },
+  "vP_s2": {
+   "jobs": 69,
+   "differ": 43,
+   "max_pct": 5.53,
+   "mean_pct_of_differing": 1.14
+  },
+  "v2_s1": {
+   "jobs": 69,
+   "differ": 0,
+   "max_pct": 0.0,
+   "mean_pct_of_differing": 0.0
+  },
+  "v2_s2": {
+   "jobs": 69,
+   "differ": 0,
+   "max_pct": 0.0,
+   "mean_pct_of_differing": 0.0
+  }
+ },
+ "v2_equals_reset_per_job": {
+  "1": 69,
+  "2": 69
+ },
+ "vP_identical_to_v0": {
+  "1": true,
+  "2": true
+ },
+ "fix_vs_v0_fwd": {
+  "jobs": 138,
+  "changed": 68,
+  "mean_pct": -0.02,
+  "min_pct": -4.37,
+  "max_pct": 5.53
+ },
+ "E2": {
+  "ok_fwd": {
+   "jobs": 69,
+   "over": 0,
+   "over_h1024": 0,
+   "over_hlt1024": 0
+  },
+  "ok_rev": {
+   "jobs": 69,
+   "over": 0,
+   "over_h1024": 0,
+   "over_hlt1024": 0
+  },
+  "ok_ci": {
+   "jobs": 12,
+   "over": 0,
+   "over_h1024": 0,
+   "over_hlt1024": 0
+  },
+  "f17_fwd": {
+   "jobs": 69,
+   "over": 54,
+   "over_h1024": 0,
+   "over_hlt1024": 54
+  },
+  "f17_rev": {
+   "jobs": 69,
+   "over": 54,
+   "over_h1024": 0,
+   "over_hlt1024": 54
+  },
+  "f17_overrun_pct": {
+   "min": 0.17,
+   "median": 4.16,
+   "max": 46.81,
+   "n_below_3pct": 22
+  },
+  "n_jobs_h1024": 15,
+  "n_jobs_hlt1024": 54,
+  "ref44_vs_ref43": {
+   "jobs": 69,
+   "changed": 44,
+   "mean_pct": -0.301,
+   "min_pct": -5.52,
+   "max_pct": 1.69
+  }
+ },
+ "f17_per_job": {
+  "en.0.qkv.t1.N3.0.hs3 fast": 0.87,
+  "en.0.qkv.t1.N3.0.hs3 harsh": 0.45,
+  "en.0.qkv.t1.N3.0.hs3 nominal": 0.72,
+  "en.13.gu.t1.N3.5.hs1 fast": 0.29,
+  "en.13.gu.t1.N3.5.hs1 harsh": 0.17,
+  "en.13.gu.t1.N3.5.hs1 nominal": 0.24,
+  "en.13.o.t1.N3.0.hs1 fast": 0.93,
+  "en.13.o.t1.N3.0.hs1 harsh": 0.57,
+  "en.13.o.t1.N3.0.hs1 nominal": 0.8,
+  "en.13.o.t1.N3.0.hs2 fast": 1.42,
+  "en.13.o.t1.N3.0.hs2 harsh": 0.86,
+  "en.13.o.t1.N3.0.hs2 nominal": 1.2,
+  "en.13.o.t1.N3.0.hs3 fast": 2.4,
+  "en.13.o.t1.N3.0.hs3 harsh": 0.87,
+  "en.13.o.t1.N3.0.hs3 nominal": 1.37,
+  "en.27.down.t1.S2.5.hs2 fast": 9.65,
+  "en.27.down.t1.S2.5.hs2 harsh": 5.98,
+  "en.27.down.t1.S2.5.hs2 nominal": 8.65,
+  "syn_m0_d256_hs1 fast": 6.98,
+  "syn_m0_d256_hs1 harsh": 4.74,
+  "syn_m0_d256_hs1 nominal": 6.34,
+  "syn_m0_d256_hs2 fast": 20.78,
+  "syn_m0_d256_hs2 harsh": 11.9,
+  "syn_m0_d256_hs2 nominal": 17.77,
+  "syn_m0_d256_hs3 fast": 46.81,
+  "syn_m0_d256_hs3 harsh": 23.77,
+  "syn_m0_d256_hs3 nominal": 31.0,
+  "syn_m1_d512_hs1 fast": 3.27,
+  "syn_m1_d512_hs1 harsh": 2.03,
+  "syn_m1_d512_hs1 nominal": 2.83,
+  "syn_m1_d512_hs1_shift fast": 3.28,
+  "syn_m1_d512_hs1_shift harsh": 2.06,
+  "syn_m1_d512_hs1_shift nominal": 2.83,
+  "syn_m1_d512_hs2 fast": 5.13,
+  "syn_m1_d512_hs2 harsh": 3.1,
+  "syn_m1_d512_hs2 nominal": 4.39,
+  "syn_m1_d512_hs2_shift fast": 5.11,
+  "syn_m1_d512_hs2_shift harsh": 3.14,
+  "syn_m1_d512_hs2_shift nominal": 4.37,
+  "syn_m1_d512_hs3 fast": 8.44,
+  "syn_m1_d512_hs3 harsh": 2.41,
+  "syn_m1_d512_hs3 nominal": 5.09,
+  "syn_m1_d512_hs3_shift fast": 9.0,
+  "syn_m1_d512_hs3_shift harsh": 2.99,
+  "syn_m1_d512_hs3_shift nominal": 4.83,
+  "syn_m3_d256_hs1 fast": 4.65,
+  "syn_m3_d256_hs1 harsh": 2.95,
+  "syn_m3_d256_hs1 nominal": 3.96,
+  "syn_m3_d256_hs2 fast": 13.85,
+  "syn_m3_d256_hs2 harsh": 8.94,
+  "syn_m3_d256_hs2 nominal": 11.98,
+  "syn_m3_d256_hs3 fast": 30.85,
+  "syn_m3_d256_hs3 harsh": 18.98,
+  "syn_m3_d256_hs3 nominal": 23.74
+ },
+ "synth": [
+  "bs_dispatch_ord1_run43: LUT 473 FF 321 | Longest topological path in bs_dispatch (length=10):",
+  "bs_dispatch_ord1_run44: LUT 491 FF 321 | Longest topological path in bs_dispatch (length=10):"
+ ]
+}

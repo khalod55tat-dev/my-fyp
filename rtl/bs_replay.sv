@@ -105,6 +105,7 @@ module bs_replay #(
       if (start) pr_wait <= '0;
       else if ((pr_req & ~pr_gnt) != '0) pr_wait <= pr_wait + 32'd1;
       for (int s = 0; s < S; s++) if (pr_gnt[s]) prr <= $clog2(S)'(s + 1);
+      if (start) prr <= '0;                                  // Run 44: round robin restarts at slice 0 every job
     end
   end
   // Run 23: one enabled synchronous read port (address muxed before the RAM)

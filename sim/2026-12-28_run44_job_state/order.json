@@ -1,0 +1,100 @@
+{
+ "v0_s1": {
+  "jobs": 69,
+  "differ": 45,
+  "max_rel": 4.73,
+  "worst": [
+   "syn_m1_d512_hs0_shift nominal",
+   {
+    "fwd": 5136,
+    "rev": 5379,
+    "alone": 5136,
+    "rst": 5136
+   }
+  ],
+  "rst_equals_alone": 48
+ },
+ "v0_s2": {
+  "jobs": 69,
+  "differ": 43,
+  "max_rel": 5.53,
+  "worst": [
+   "syn_m0_d256_hs3 harsh",
+   {
+    "fwd": 4269,
+    "rev": 4345,
+    "alone": 4505,
+    "rst": 4505
+   }
+  ],
+  "rst_equals_alone": 53
+ },
+ "vD_s1": {
+  "jobs": 69,
+  "differ": 0,
+  "max_rel": 0.0,
+  "worst": null,
+  "rst_equals_alone": null
+ },
+ "vD_s2": {
+  "jobs": 69,
+  "differ": 0,
+  "max_rel": 0.0,
+  "worst": null,
+  "rst_equals_alone": null
+ },
+ "vP_s1": {
+  "jobs": 69,
+  "differ": 45,
+  "max_rel": 4.73,
+  "worst": [
+   "syn_m1_d512_hs0_shift nominal",
+   {
+    "fwd": 5136,
+    "rev": 5379,
+    "alone": 5136
+   }
+  ],
+  "rst_equals_alone": null
+ },
+ "vP_s2": {
+  "jobs": 69,
+  "differ": 43,
+  "max_rel": 5.53,
+  "worst": [
+   "syn_m0_d256_hs3 harsh",
+   {
+    "fwd": 4269,
+    "rev": 4345,
+    "alone": 4505
+   }
+  ],
+  "rst_equals_alone": null
+ },
+ "v2_s1": {
+  "jobs": 69,
+  "differ": 0,
+  "max_rel": 0.0,
+  "worst": null,
+  "rst_equals_alone": null
+ },
+ "v2_s2": {
+  "jobs": 69,
+  "differ": 0,
+  "max_rel": 0.0,
+  "worst": null,
+  "rst_equals_alone": null
+ },
+ "fix_alone_s1": {
+  "changed": 21,
+  "jobs": 69,
+  "min": -1.043,
+  "max": 2.011
+ },
+ "fix_alone_s2": {
+  "changed": 16,
+  "jobs": 69,
+  "min": -2.755,
+  "max": 1.589
+ }
+}

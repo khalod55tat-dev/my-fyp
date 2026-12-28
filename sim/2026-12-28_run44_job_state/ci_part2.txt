@@ -1,0 +1,3 @@
+NEG tb_engine /home/claude/my-fyp/sim/2026-12-06_run8_golden_vectors/vectors/real_L13_o_N35 PF 0 ORD 1 FAULT 11 seed 3 PW 50 LAT 40-160 OUT 16: 4384 reads, 70144 beats, 39947 cycles, util 43 %, first_ar 75, plan_done 926, last_beat 19424, last_y 19946, pr_wait 8, stall_scale 0, slice beats 17152/16832/18080/18080, 1047 mismatches -> FAIL
+NEG tb_core41 h 128 vectors/syn/syn_m0_d256_hs3 PF 0 FAULT 17/0 seed 1 LAT 40-160 jobs 2: 7134 cycles, first_tier 97, first_plan 133, CYC_BUSY 7134 CYC_FRONT 248 BEATS 8448 PLANNED 8448 TXN 1232 STALL_DRAM 7296 STALL_SCALE 0 SLICE_IDLE 12700, util 29 %, 1 mismatches -> FAIL
+CI part 2 (298 s): 21 positive, 4 negative checks, 0 unexpected

@@ -1,0 +1,18 @@
+dcheck: 1000000 descriptors (576689 fine, 95506 of them h < 1024; 328238 bad descriptor, 95073 bad range), 0 wrong, at m
+bench cases: 291313 checks, 0 failed, 843883 cycles -> PASS
+bench probe: 37095 checks, 0 failed, 83576 cycles -> PASS
+bench faults: 253753 checks, 0 failed, 795842 cycles -> PASS
+bench cases: 52207 checks, 0 failed, 149249 cycles -> PASS
+bench probe: 37095 checks, 0 failed, 83576 cycles -> PASS
+bench inj 1: CAUGHT
+bench inj 2: CAUGHT
+bench inj 3: CAUGHT
+bench inj 4: CAUGHT
+bench inj 5: CAUGHT
+bench inj 6: CAUGHT
+bench inj 7: CAUGHT
+bench inj 8: CAUGHT
+bench inj 9: CAUGHT
+bench inj 10: CAUGHT
+bench cases: 47039 checks, 0 failed, 148496 cycles -> PASS
+board shell: PASS

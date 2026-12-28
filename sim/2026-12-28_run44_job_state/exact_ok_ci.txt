@@ -1,0 +1,14 @@
+syn_m0_d256_hs2  fast        1829 cycles    4224 beats   352 reads   37.0 B/cycle  peak 16  PASS
+syn_m0_d256_hs3  fast        1910 cycles    4224 beats   616 reads   35.4 B/cycle  peak 16  PASS
+syn_m3_d256_hs3  fast        2895 cycles    8320 beats   528 reads   46.0 B/cycle  peak 16  PASS
+syn_m1_d512_hs3  fast        3675 cycles   12544 beats  1424 reads   54.6 B/cycle  peak 16  PASS
+syn_m0_d256_hs2  nominal     2133 cycles    4224 beats   352 reads   31.7 B/cycle  peak 16  PASS
+syn_m0_d256_hs3  nominal     2755 cycles    4224 beats   616 reads   24.5 B/cycle  peak 16  PASS
+syn_m3_d256_hs3  nominal     3614 cycles    8320 beats   528 reads   36.8 B/cycle  peak 16  PASS
+syn_m1_d512_hs3  nominal     4502 cycles   12544 beats  1424 reads   44.6 B/cycle  peak 16  PASS
+syn_m0_d256_hs2  harsh       3016 cycles    4224 beats   352 reads   22.4 B/cycle  peak 16  PASS
+syn_m0_d256_hs3  harsh       4257 cycles    4224 beats   616 reads   15.9 B/cycle  peak 16  PASS
+syn_m3_d256_hs3  harsh       5083 cycles    8320 beats   528 reads   26.2 B/cycle  peak 16  PASS
+syn_m1_d512_hs3  harsh       7269 cycles   12544 beats  1424 reads   27.6 B/cycle  peak 16  PASS
+cycle budget: 12 jobs, 0 over 1.00 x reference
+bench cases: 47039 checks, 0 failed, 148496 cycles -> PASS

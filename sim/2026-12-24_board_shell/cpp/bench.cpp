@@ -12,6 +12,8 @@
 // reference count, so a planted performance fault (e.g. Run-41 FAULT 17, drain always 256 addresses) fails. The memory
 // model is deterministic: with CYCREF or CYCOUT set, each job draws from its own stream seeded by SEED, case and timing, so a
 // change in one job does not move the others (CYCTOL=1.0 then asks for exact equality). CYCOUT=<file> writes the reference.
+// Run 44: bs_dispatch's round-robin pointer now restarts at slice 0 with every job, so a job's cycle count no longer depends on
+// the jobs before it (fwd / reversed / alone identical); the CI budget is exact. RESETJOB=1 resets the PL before every job.
 // Host link (Run 38, default off): LINK_BPC=<bytes per cycle> limits the R channel like a host link in series with the DDR,
 // LINK_LAT=<cycles> adds that delay to every read (request + data crossing the link). Both 0 = engine next to the DDR.
 #include <cstdio>
@@ -163,6 +165,7 @@ static void do_cases(std::vector<const char *> dirs) {
     { u32 ny = cs[i].head ? (cs[i].desc[0] >> 6 & 1 ? 2 * cs[i].k + 2 : cs[i].k) : cs[i].n_rows, nx = cs[i].d_in / 4;     // Run 43: legal placement
       if (ydst + ny > 8192 || xsrc + nx > 16384 || (xsrc < 2 * (ydst + ny) && 2 * ydst < xsrc + nx)) { xsrc = 16384 - nx; ydst = 0; } }
     std::string key = std::string(cs[i].name) + " " + tm.name;
+    if (getenv("RESETJOB")) S->reset();                            // Run 44 diagnostic: hardware reset before every job
     if (!cycref.empty() || cycout) { u64 h = 1469598103934665603ull; for (char ch : key) h = (h ^ (uint8_t)ch) * 1099511628211ull;   // Run 43: draws
       while (S->cyc & 3) S->tick();                               // the memory model's port rotation starts at cyc & 3
       rs = (seed0 ^ h) | 1; }                                     // per job, so a slower earlier job does not shift a later one
