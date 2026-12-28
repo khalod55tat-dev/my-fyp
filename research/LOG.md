@@ -24,7 +24,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** fp16 Y writer at the reduce output (A4 §7.2); new BACKLOG items: two-copy check for the remaining blocks + formal CI step, planner start-ordering hardening; HP read latency waits for the board.
 
-**Repo:** COMMIT_LINE
+**Repo:** pushed, commit e939e02 (https://github.com/khalod55tat-dev/my-fyp/commit/e939e02ec80760869782c072bafeb7052986762a) and a LOG-mirror follow-up. No catch-up needed (Run 44 complete at 282f45d / e3653d2).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_agu.sv`
