@@ -24,7 +24,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** HP read latency on the board (timestamping STREAM probe); new BACKLOG item: formal "nothing survives a start" check; then fp16 Y writer (A4 §7.2), toolflow per-unit packing, NM4.
 
-**Repo:** COMMIT_PLACEHOLDER
+**Repo:** pushed, commit 282f45d (https://github.com/khalod55tat-dev/my-fyp/commit/282f45d787ddca8d6fb9165789bd6ac9588711a9) and a LOG-mirror follow-up. No catch-up needed (Run 43 complete at 85370f4 / d016c66).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_dispatch.sv`, `rtl/bs_replay.sv`
