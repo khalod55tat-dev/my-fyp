@@ -69,7 +69,7 @@ What a fault does: a bad descriptor never starts. A bus error, timeout or abort 
 | `bs_planner` | 1 795 | 904 | | 17 |
 | `bs_ctrl` | 1 250 | 907 | | 20 |
 | `bs_reduce` | 591 | 402 | 14 RAM32M16 | 14 |
-| `sf/bsf_lanes` K = 1 / 2 / 4 (each of 4) | 2 924 / 5 514 / 10 695 | 3 525 / 6 875 / 13 575 | 150 / 260 / 480 RAM32M16, 12 / 20 / 40 BRAM18 | |
+| `sf/bsf_lanes` K = 1 / 2 / 4 (each of 4) | 2 924 / 5 514 / 10 695 (3 570 / 6 807 / 13 278 without the hand-mapped adder) | 3 525 / 6 875 / 13 575 | 150 / 260 / 480 RAM32M16, 12 / 20 / 40 BRAM18 | |
 | `sf/bsf_frontend` K = 4 | 1 252 | 873 | 2 BRAM18 | 8 |
 | `sf/bsf_planner` | 1 361 | 1 416 | | 15 |
 | `bs_gumbel` (Run 28 value) | about 5 800 | | 4 BRAM36 | |
