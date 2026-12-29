@@ -51,6 +51,11 @@
 //   (32-b words). The descriptor is rejected if the y / result region ends beyond SPY or the x region beyond SPX
 //   (STREAM writes nothing to the scratchpad and is not checked). Before Run 33 such a descriptor ran and its
 //   addresses wrapped (16-b sum in bs_core, 13-b bank address in bs_soc), overwriting x, descriptors or results.
+// Run 46 (2026-12-29): fp16 Y writer (block 13, rtl/bs_ywr.sv; A4 §7 item 2). w0.y16_en[7] on a normal descriptor makes
+//   the unit apply the final scale and write fp16 rows (one 64-b word per 4 rows, n_tiles * h / 4 words at y_dst). DESC then
+//   reads a 9th word, s_x (fp32), from the scratchpad word after x (x_src + d_in / 4). Extra checks: y16_en with topk_en or
+//   STREAM, without the writer built (YWR = 0), or with more than SSMAX rows (n_tiles * h); the x region is d_in / 4 + 1
+//   words and the y region n_tiles * h / 4 words.
 `timescale 1ns/1ps
 module bs_ctrl #(
   parameter int S     = 4,
@@ -59,6 +64,8 @@ module bs_ctrl #(
   parameter int REFINE = 1,        // Run 32: refine unit (LM-head pass 2) built in bs_core
   parameter int SPY   = 65536,     // Run 33: scratchpad size in 64-b words (y / result words); bs_soc: 8 192
   parameter int SPX   = 65536,     // Run 33: scratchpad size in 32-b words (x words); bs_soc: 16 384
+  parameter int YWR   = 1,         // Run 46: fp16 Y writer built in bs_core
+  parameter int SSMAX = 8192,      // Run 46: rows per y16 descriptor
   parameter int FAULT = 0          // verification only: 3 = descriptor chain (w6) ignored; Run 29: 6 = RUN ends without
                                    // waiting for the tracker, 7 = START does not wait for rk_ok, 5 = n_pad ignored;
                                    // Run 33: 14 = scratchpad bounds check off
@@ -93,6 +100,8 @@ module bs_ctrl #(
   output logic              gumbel_en,
   output logic [17:0]       n_rows,
   output logic              refine_en,       // Run 32
+  output logic              y16_en,          // Run 46: fp16 Y writer on (normal descriptors)
+  output logic [31:0]       sx,              // Run 46: s_x (fp32) from x_src + d_in / 4
   input  logic              rf_cfg_ok,       // Run 32: pass-2 CSRs aligned
   input  logic              tk_busy,         // tracker (incl. its sorted output) not finished
   input  logic              g_seeded,        // a GSEED write happened since reset
@@ -125,8 +134,8 @@ module bs_ctrl #(
   logic [31:0] pb;                       // planned beats per tile of the current matrix
 
   assign busy     = (st != C_IDLE);
-  assign d_re     = (st == C_DESC) && (di < 4'd8);
-  assign d_addr   = base + {12'd0, di};
+  assign d_re     = (st == C_DESC) && ((di < 4'd8) || (di == 4'd8 && w[0][7]));   // Run 46: 9th read = s_x
+  assign d_addr   = (di == 4'd8) ? w[5][15:0] + {2'd0, w[1][15:2]} : base + {12'd0, di};
   assign mode     = w[0][1:0];
   assign promo_en = w[0][2];
   assign theta    = w[0][5:3];
@@ -146,6 +155,7 @@ module bs_ctrl #(
   assign log2k    = w[0][29:26];
   assign gumbel_en = w[0][30];
   assign refine_en = w[0][6];
+  assign y16_en   = w[0][7];
   logic [25:0] nrows26;
   assign nrows26  = {n_tiles[15:0], 10'd0} - ((FAULT == 5) ? 26'd0 : {16'd0, w[6][25:16]});
   assign n_rows   = nrows26[17:0];
@@ -156,8 +166,9 @@ module bs_ctrl #(
   logic [26:0] y_end, x_end;
   always_comb begin
     if (topk_en) y_end = {11'd0, y_dst} + (refine_en ? ((27'd2 << log2k) + 27'd2) : (27'd1 << log2k));
+    else if (y16_en) y_end = {11'd0, y_dst} + (({1'b0, n_tiles, 10'd0} >> 2) >> hs);   // Run 46: h / 4 words per tile
     else         y_end = {11'd0, y_dst} + ({1'b0, n_tiles, 10'd0} >> hs);   // Run 41: n_tiles * h rows
-    x_end = {11'd0, x_src} + {13'd0, d_in[15:2]};
+    x_end = {11'd0, x_src} + {13'd0, d_in[15:2]} + {26'd0, y16_en};      // Run 46: + the s_x word
   end
   // Run 23: descriptor check (fields are stable in START)
   logic desc_bad;
@@ -173,6 +184,8 @@ module bs_ctrl #(
     if (gumbel_en && (!topk_en || !g_seeded)) desc_bad = 1'b1;
     // Run 32: LM-head pass 2
     if (refine_en && (!topk_en || REFINE == 0 || d_in != 16'd1024 || !rf_cfg_ok)) desc_bad = 1'b1;
+    // Run 46: fp16 Y writer
+    if (y16_en && (YWR == 0 || topk_en || mode == 2'd2 || (({10'd0, n_tiles, 10'd0} >> hs) > 36'(SSMAX)))) desc_bad = 1'b1;
     // Run 33: scratchpad bounds (y / result words and x words must not wrap)
     if (mode != 2'd2 && FAULT != 14 && ((y_end > SPY27) || (x_end > SPX27))) desc_bad = 1'b1;
   end
@@ -196,6 +209,7 @@ module bs_ctrl #(
       st <= C_IDLE; base <= '0; di <= '0; start <= 1'b0; irq <= 1'b0; job_done <= 1'b0; fr_on <= 1'b0; pb <= '0; err <= 1'b0;
       for (int k = 0; k < 8; k++) w[k] <= '0;
       for (int k = 0; k < 12; k++) cnt[k] <= '0;
+      sx <= '0;
     end else begin
       start <= 1'b0; irq <= 1'b0; job_done <= 1'b0;
       if (ev_rerr && st != C_IDLE) err <= 1'b1;          // Run 23: bus error (sticky)
@@ -220,8 +234,9 @@ module bs_ctrl #(
           if (cmd_run) begin di <= '0; st <= C_DESC; end
         end
         C_DESC: begin
-          if (di != 4'd0) w[di[2:0] - 3'd1] <= d_rdata;
-          if (di == 4'd8) st <= C_START; else di <= di + 4'd1;
+          if (di != 4'd0 && di <= 4'd8) w[di[2:0] - 3'd1] <= d_rdata;
+          if (di == 4'd9) sx <= d_rdata;                                   // Run 46: s_x
+          if ((di == 4'd8 && !w[0][7]) || di == 4'd9) st <= C_START; else di <= di + 4'd1;
         end
         C_START: if (desc_bad) begin err <= 1'b1; st <= C_DONE; end   // Run 23: rejected, nothing started
         else if (gumbel_en && !g_rk_ok && FAULT != 7) st <= C_START;     // Run 29: wait for the round keys

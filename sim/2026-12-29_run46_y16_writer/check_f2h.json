@@ -1,0 +1,18 @@
+{
+ "random_bits": {
+  "n": 1992220,
+  "mismatches": 0
+ },
+ "fp16_range": {
+  "n": 1000000,
+  "mismatches": 0
+ },
+ "halfway": {
+  "n": 126975,
+  "mismatches": 0
+ },
+ "edges": {
+  "n": 15,
+  "mismatches": 0
+ }
+}

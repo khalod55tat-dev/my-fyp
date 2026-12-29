@@ -24,6 +24,7 @@ The two systems use the same engine, descriptors and scratchpad map. The board l
 | `bs_reduce.sv` | adds the 4 slices, 4 rows per cycle | §6.6 |
 | `bs_engine.sv` | wires replay, lanes and reduce together | |
 | `bs_gumbel.sv`, `bs_topk.sv`, `bs_refine.sv` | LM head: noise, top-K tracker, INT8 second pass | §6.6 |
+| `bs_ywr.sv` | fp16 Y writer (Run 46, w0.y16_en): loads per-row S_i, applies the final scale, writes fp16 rows (A4 Y packet) | §6.6, §7.5 |
 
 `bs_vu_norm.sv` is the first vector-unit block (RMSNorm on 16 fp32 lanes, §3.1, §7.5); it is not yet wired into a top.
 
@@ -50,6 +51,7 @@ What a fault does: a bad descriptor never starts. A bus error, timeout or abort 
 | `bs_vu_norm` (VU, 70 DSP48E2) | 17 199 | 12 566 | 48 RAM32M16 | 12 |
 | `bs_replay` with sub-blocks | 2 910 | 2 332 | 173 RAM32M16, 9 BRAM18 | 12 |
 | `bs_topk` | 2 628 | 1 160 | 2 BRAM36 | 13 |
+| `bs_ywr` (19 DSP48E2) | 4 168 | 2 078 | 8 BRAM36, 6 RAM32M16 | 21 (multipliers counted as LUTs) |
 | `bs_frontend` | 2 623 | 1 182 | 4 RAM32M16 | 9 |
 | `bs_planner` | 1 795 | 904 | | 17 |
 | `bs_ctrl` | 1 250 | 907 | | 20 |

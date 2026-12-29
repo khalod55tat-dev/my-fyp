@@ -48,6 +48,9 @@ module bs_core #(
   parameter int SPY   = 65536,      // Run 33: scratchpad size in 64-b words (y / result bounds check); bs_soc 8 192
   parameter int SPX   = 65536,      // Run 33: scratchpad size in 32-b words (x bounds check); bs_soc 16 384
   parameter int REFINE = 1,         // Run 32: 1 = refine unit (LM-head pass 2) on the tracker's output (needs TOPK = 1)
+  parameter int YWR   = 1,          // Run 46: 1 = fp16 Y writer (block 13) for w0.y16_en descriptors
+  parameter int SSMAX = 8192,       // Run 46: rows per y16 descriptor (SS banks 4 x SSMAX/32 x 128 b)
+  parameter int FAULT_YW = 0,       // Run 46: bs_ywr FAULT (verification only)
   parameter int FAULT = 0,
   parameter int FAULT_CTL = 0      // 1 = x RAM word address not advanced (lanes read stale x), 2 = y written at y_dst + row only,
                                    // 3 = descriptor chain ignored (bs_ctrl); Run 29: 4 = noise unit never adds noise,
@@ -114,6 +117,7 @@ module bs_core #(
   logic d_re; logic [15:0] d_addr;
   logic eng_done, fe_busy, pl_busy, pw_fire, tile_ev, p_empty; logic [31:0] p_word; logic p_valid, p_ready;
   logic ctl_err, eng_err, rerr_ev;
+  logic y16_en, y16_on, yw_ld, yw_busy, yw_ready, yw_valid; logic [31:0] y16_sx; logic [15:0] yw_addr; logic [63:0] yw_data;
   logic topk_en, gumbel_en, tk_busy, g_seeded, refine_en, rf_cfg_ok, hd_busy; logic [3:0] log2k; logic [17:0] n_rows; logic [63:0] ctl_stat;
   logic [S-1:0] s_idle; logic [S*32-1:0] stall_c, beat_c; logic [15:0] tiles_done, td_q; logic [31:0] stall_sum;
   always_comb begin stall_sum = '0; for (int k = 0; k < S; k++) stall_sum = stall_sum + stall_c[32*k +: 32]; end
@@ -121,12 +125,13 @@ module bs_core #(
   assign tile_ev = (tiles_done != td_q) && (tiles_done != 16'd0);
   assign pw_fire = p_valid && p_ready;
 
-  bs_ctrl #(.S(S), .TOPK(TOPK), .LK(LK), .REFINE(REFINE), .SPY(SPY), .SPX(SPX), .FAULT(FAULT_CTL)) u_ctl (
+  bs_ctrl #(.S(S), .TOPK(TOPK), .LK(LK), .REFINE(REFINE), .SPY(SPY), .SPX(SPX), .YWR(YWR), .SSMAX(SSMAX), .FAULT(FAULT_CTL)) u_ctl (
     .clk, .rst_n, .cmd_cfg, .cmd_addr, .cmd_run, .busy, .irq, .job_done,
     .d_re, .d_addr, .d_rdata(sa_rdata),
     .start, .mode, .promo_en(promo), .theta, .d_in, .n_tiles, .hs, .n0_base(n0b), .n1_base(n1b), .sc_base(scb),
     .st_start, .st_nreads, .x_src, .y_dst, .n_hi, .n_any,
     .topk_en, .log2k, .gumbel_en, .n_rows, .tk_busy(hd_busy), .g_seeded, .g_rk_ok, .refine_en, .rf_cfg_ok,
+    .y16_en, .sx(y16_sx),
     .eng_done, .fe_busy, .pl_busy,
     .ev_rbeat(rvalid & rready), .ev_ar(arvalid & arready), .ev_rvalid(rvalid), .ev_idle(s_idle),
     .ev_pw(pw_fire), .ev_pword(p_word), .ev_tile(tile_ev), .ev_stall(stall_sum), .ev_rerr(rerr_ev), .stat_sel, .stat_data(ctl_stat),
@@ -189,7 +194,7 @@ module bs_core #(
     assign o_addr = '0; assign o_data = '0; assign k_valid = 1'b0; assign g_rk = '0; assign k_tau = '0; assign k_row = '0; assign k_data = '0;
     assign tk_cand = '0; assign tk_ins = '0; assign tk_stall = '0; assign tk_cyc = '0;
   end endgenerate
-  assign e_y_ready = tk_on ? g_y_ready : (sb_ready || ctl_err);
+  assign e_y_ready = tk_on ? g_y_ready : y16_on ? yw_ready : (sb_ready || ctl_err);
 
   // ---------------- Run 32: LM-head pass 2 (bs_refine, block 11)
   logic rf_on, rf_start, eng_fin, rf_sel, rf_busy, rf_done, rf_err, rl_valid, rl_ready, z_valid, z_ready, tk_w, st_d;
@@ -237,16 +242,30 @@ module bs_core #(
     assign z_valid = 1'b0; assign z_word = '0; assign rf_busy = 1'b0; assign rf_done = 1'b0; assign rf_err = 1'b0;
     assign rf_row = '0; assign rf_sc = '0; assign rf_z = '0; assign rf_cyc = '0;
   end endgenerate
-  // HP port mux (engine until eng_fin, then the refine unit)
+  // ---------------- Run 46: fp16 Y writer (block 13): SS loader on the HP ports at start, then final scale + fp16 on the y stream
+  logic [S-1:0] w_arvalid, w_rready; logic [S*AW-1:0] w_araddr; logic [S*8-1:0] w_arlen;
+  assign y16_on = (YWR != 0) && y16_en && !topk_en && (mode != 2'd2);
+  generate if (YWR != 0) begin : g_ywr
+    bs_ywr #(.S(S), .OUT(OUT), .AW(AW), .SSMAX(SSMAX), .FAULT(FAULT_YW)) u_yw (
+      .clk, .rst_n, .start(start && y16_on), .d_in, .n_tiles, .hs, .sc_base(scb), .sx(y16_sx), .y_dst,
+      .ld_busy(yw_ld), .arvalid(w_arvalid), .arready(arready & {S{yw_ld}}), .araddr(w_araddr), .arlen(w_arlen),
+      .rvalid(rvalid & {S{yw_ld}}), .rready(w_rready), .rdata, .rlast(rlast & {S{yw_ld}}),
+      .y_valid(y_valid && y16_on), .y_ready(yw_ready), .y_tau, .y_row, .y_data,
+      .o_valid(yw_valid), .o_ready(sb_ready || ctl_err), .o_addr(yw_addr), .o_data(yw_data), .busy(yw_busy));
+  end else begin : g_noywr
+    assign yw_ld = 1'b0; assign w_arvalid = '0; assign w_araddr = '0; assign w_arlen = '0; assign w_rready = '0;
+    assign yw_ready = 1'b1; assign yw_valid = 1'b0; assign yw_addr = '0; assign yw_data = '0; assign yw_busy = 1'b0;
+  end endgenerate
+  // HP port mux (Run 46: the SS loader while yw_ld; then the engine until eng_fin, then the refine unit)
   always_comb for (int k = 0; k < S; k++) begin
-    arvalid[k]           = rf_sel ? r_arvalid[k] : e_arvalid[k];
-    araddr[AW*k +: AW]   = rf_sel ? {{(AW-32){1'b0}}, r_araddr[32*k +: 32]} : e_araddr[AW*k +: AW];
-    arlen[8*k +: 8]      = rf_sel ? {4'd0, r_arlen[4*k +: 4]} : e_arlen[8*k +: 8];
-    rready[k]            = rf_sel ? r_rready[k] : e_rready[k];
+    arvalid[k]           = yw_ld ? w_arvalid[k] : rf_sel ? r_arvalid[k] : e_arvalid[k];
+    araddr[AW*k +: AW]   = yw_ld ? w_araddr[AW*k +: AW] : rf_sel ? {{(AW-32){1'b0}}, r_araddr[32*k +: 32]} : e_araddr[AW*k +: AW];
+    arlen[8*k +: 8]      = yw_ld ? w_arlen[8*k +: 8] : rf_sel ? {4'd0, r_arlen[4*k +: 4]} : e_arlen[8*k +: 8];
+    rready[k]            = yw_ld ? w_rready[k] : rf_sel ? r_rready[k] : e_rready[k];
   end
-  assign e_arready = arready & {S{!rf_sel}};
-  assign e_rvalid  = rvalid  & {S{!rf_sel}};
-  assign e_rlast   = rlast   & {S{!rf_sel}};
+  assign e_arready = arready & {S{!rf_sel && !yw_ld}};
+  assign e_rvalid  = rvalid  & {S{!rf_sel && !yw_ld}};
+  assign e_rlast   = rlast   & {S{!rf_sel && !yw_ld}};
   // pass-2 timing (first row accepted .. refine done) and the two token words after done
   always_ff @(posedge clk or negedge rst_n)
     if (!rst_n) begin tw <= 2'd0; zc <= '0; p2_on <= 1'b0; p2_cyc <= '0; end
@@ -260,15 +279,16 @@ module bs_core #(
       if (rf_done && rf_on) tw <= 2'd1;
       else if (tw != 2'd0 && !tk_w && !z_valid && (sb_ready || ctl_err)) tw <= (tw == 2'd1) ? 2'd2 : 2'd0;
     end
-  assign hd_busy = tk_busy || (rf_on && (rf_busy || rf_done || tw != 2'd0) && FAULT_CTL != 13);   // done: busy drops with the done pulse
+  assign hd_busy = tk_busy || (y16_on && yw_busy) || (rf_on && (rf_busy || rf_done || tw != 2'd0) && FAULT_CTL != 13);   // done: busy drops with the done pulse
   // sk port: tracker word > refine word > token words
   always_comb begin
-    if (tk_w) begin sk_addr = (FAULT_CTL == 8) ? o_addr + 16'd1 : o_addr; sk_wdata = o_data; end
+    if (y16_on) begin sk_addr = yw_addr; sk_wdata = yw_data; end          // Run 46: fp16 Y words (no tracker / refine words then)
+    else if (tk_w) begin sk_addr = (FAULT_CTL == 8) ? o_addr + 16'd1 : o_addr; sk_wdata = o_data; end
     else if (z_valid) begin sk_addr = y_dst + ((FAULT_CTL == 9) ? 16'd0 : kk) + kk - 16'd1 - {5'd0, zc}; sk_wdata = z_word; end
     else if (tw == 2'd1) begin sk_addr = y_dst + {kk[14:0], 1'b0}; sk_wdata = {14'd0, rf_row, rf_sc}; end
     else begin sk_addr = y_dst + {kk[14:0], 1'b0} + 16'd1; sk_wdata = {p2_cyc, rf_z}; end
   end
-  assign sk_we = !ctl_err && (tk_w || z_valid || tw != 2'd0);
+  assign sk_we = !ctl_err && (y16_on ? yw_valid : (tk_w || z_valid || tw != 2'd0));
   always_comb case (stat_sel)
     4'd12: stat_data = {32'd0, tk_cand};
     4'd13: stat_data = {32'd0, tk_ins};
@@ -278,7 +298,7 @@ module bs_core #(
   endcase
 
   // ---------------- y to the scratchpad
-  assign sb_we    = y_valid && !tk_on && !ctl_err;      // Run 23: results of an errored job are discarded (queue still drains)
+  assign sb_we    = y_valid && !tk_on && !y16_on && !ctl_err;      // Run 23: results of an errored job are discarded (queue still drains)
   assign err      = ctl_err || eng_err;   // (a pass-2 RRESP error reaches bs_ctrl through rerr_ev on the shared ports)
   // Run 41: row r of tile tau at y_dst + tau*h + r (h = 1024 >> hs); FAULT_CTL 15 = tile stride stays 1 024
   wire [15:0] ytoff = (FAULT_CTL == 15) ? {y_tau[5:0], 10'd0} : 16'({y_tau, 10'd0} >> hs);

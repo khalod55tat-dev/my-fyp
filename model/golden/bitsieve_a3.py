@@ -838,3 +838,76 @@ def run_matrix_h(img, lay, desc_mode, tiers, x, S=4, promo_en=0, theta=0):
             yt += s8 * ((acc[0] << 4) + acc[1]).reshape(-1)
         y[tau * h:(tau + 1) * h] = yt
     return y, dict(entries=ent, units=us, stats=st)
+
+
+# =============================== Run 46 (2026-12-29 AM): fp16 Y writer at the reduce output (A4 §7 item 2) ===============================
+# A unit applies the A3 §7.5 final scale to its own rows and returns fp16 (A4 §2, §4 Y packet), so the host never sees y_int.
+#   z_i  = fp32(y_int_i) * c_i,  c_i = fp32(s_x * 2^-4) * fp32(S_i)          (vu_a3.final_scale, bit for bit)
+#   y16_i = fp16(z_i): round to nearest even, fp16 subnormals kept (gradual underflow), |z| beyond the largest fp16 value
+#          saturates to +-65504 (0x7BFF / 0xFBFF; no inf on the link), -0 stays -0.
+# Where the unit finds its operands (descriptor w0[7] = y16_en; no new descriptor word):
+#   s_x : one fp32 word right after x in the scratchpad (x_src + d_in/4), i.e. the A4 X packet "INT8 x + fp32 s_x" as written.
+#   S_i : an SS region in DDR right after the SC region of the matrix: SS_base = SC_base + n_tiles * n_groups * h.
+#         SS is split into 4 bank sub-regions (one per reduce lane k): sub-region k (at SS_base + k * d_out / 2) holds, in row
+#         order, the rows whose bits [5:4] equal k (rows 16k..16k+15, 64+16k.., ...), 2 B each (fp16, little endian).
+#         HP port k reads sub-region k into SS bank k, so the loader never has two ports writing one bank.
+#   y16 : one 64-b scratchpad word per reduce beat, the 4 rows r + 16k of the beat in lanes k = 0..3 ([16k+15:16k]),
+#         at y_dst + tau * h / 4 + (r >> 6) * 16 + (r & 15)  (r = the beat's row inside the tile, r & 0x30 = 0).
+#         The Y region is n_tiles * h / 4 words (2 B per row = the A4 Y packet), 4x smaller than the y_int region.
+def ss_base(lay):
+    return lay["SC_base"] + lay["n_tiles"] * lay["n_groups"] * tile_h(lay.get("hs", 0))
+
+
+def ss_region(S):
+    """fp16 per-row super-scales S (d_out,) -> SS region bytes (4 sub-regions of d_out / 2 B)."""
+    S = np.asarray(S, np.float16); d_out = len(S); assert d_out % 64 == 0
+    rows = np.arange(d_out)
+    return np.concatenate([S[rows[((rows >> 4) & 3) == k]].view(np.uint8) for k in range(4)])
+
+
+def f32_to_f16_sat(z):
+    """fp32 -> fp16 bits (uint16): RNE, subnormals kept, overflow saturates to +-65504. Integer-only reference
+    (independent of numpy's cast; Run 46 checks the two against each other)."""
+    u = np.asarray(z, np.float32).view(np.uint32).astype(np.int64).ravel()
+    s = (u >> 31) & 1; e = (u >> 23) & 0xFF; f = u & 0x7FFFFF
+    out = np.zeros(u.shape, np.int64)
+    E = e - 127
+    m = f | (1 << 23)                                              # 24-b significand, value m * 2^(E-23)
+    # normal fp16 (E >= -14): keep 10 fraction bits
+    nm = (e != 0) & (E >= -14)
+    mant = (m >> 13); g = (m >> 12) & 1; st = (m & 0xFFF) != 0
+    mant = mant + (g & (st | (mant & 1)).astype(np.int64))         # 11-b with hidden bit, may carry to 2048
+    ee = E + 15 + (mant >> 11); mant = np.where(mant >> 11, mant >> 1, mant)
+    nv = (ee << 10) | (mant & 0x3FF)
+    nv = np.where(ee >= 31, 0x7BFF, nv)                            # saturate
+    out = np.where(nm, nv, out)
+    # subnormal fp16 (E < -14): N = round(m * 2^(E+24-23)) = round(m >> (-E-1))
+    sb = (e != 0) & (E < -14)
+    sh = np.clip(-E - 1, 0, 40)
+    q = np.where(sh < 40, m >> np.minimum(sh, 39), 0)
+    gb = np.where(sh >= 1, (m >> np.maximum(sh - 1, 0)) & 1, 0)
+    stb = np.where(sh >= 2, (m & ((np.int64(1) << np.maximum(sh - 1, 0)) - 1)) != 0, False)
+    q = q + (gb & (stb | (q & 1)).astype(np.int64))
+    out = np.where(sb, q, out)                                     # q = 1024 -> exponent field 1 (smallest normal)
+    out = out | (s << 15)
+    return out.astype(np.uint16).reshape(np.shape(z))
+
+
+def ywr_ref(y_int, s_x, S):
+    """Golden Y writer: y_int (d_out,) int, s_x fp32, S (d_out,) fp16 -> (z fp32, y16 bits uint16)."""
+    import vu_a3 as V
+    z = V.final_scale(np.asarray(y_int, np.int64), np.float32(s_x), np.asarray(S, np.float16))
+    return z, f32_to_f16_sat(z)
+
+
+def y16_words(y16, n_tiles, hs):
+    """fp16 row values (n_tiles * h,) -> list of (word offset from y_dst, 64-b word) in reduce-beat order."""
+    h = tile_h(hs); y16 = np.asarray(y16, np.uint16).astype(np.uint64); out = []
+    for tau in range(n_tiles):
+        for blk in range(h // 64):
+            for m in range(16):
+                r = 64 * blk + m; base = tau * h
+                w = 0
+                for k in range(4): w |= int(y16[base + r + 16 * k]) << (16 * k)
+                out.append((tau * h // 4 + blk * 16 + m, w))
+    return out

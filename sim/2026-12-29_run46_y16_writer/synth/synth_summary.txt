@@ -1,0 +1,4 @@
+bs_ywr: LUT 4168 FF 2078 DSP 19 RAMB36E2 8 RAM32M16 6 | Longest topological path in bs_ywr (length=21):
+bs_fp_f2h: LUT 173 FF 39 DSP 0 | Longest topological path in bs_fp_f2h (length=6):
+bs_ctrl_run45: LUT 1345 FF 915 DSP 0 | Longest topological path in bs_ctrl (length=20):
+bs_ctrl_run46: LUT 1399 FF 948 DSP 0 | Longest topological path in bs_ctrl (length=20):

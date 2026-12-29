@@ -1,5 +1,42 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 46 · 2026-12-29 · AM · fp16 Y writer at the reduce output (RTL block 13, A4 §7 item 2)
+
+**Model** (measured: real Qwen3-0.6B weights, every linear layer on the hardware path (q8 → N3.0 tiers → exact integer GEMV → final scale) in the numpy model, Run-19 'en' + 'code' prompts, all 132 positions incl. position 0; passes fp32 z / fp16 / fp32 with a random 1-ulp flip; simulated: Icarus Verilog 12, `bs_core` in the new `tb_core46` (copy of tb_core41, +Y16, +SBR) with the Run-12 randomised AXI BFM (nominal / harsh / ideal), 20 synthetic cases + 8 real (Qwen3-0.6B weights × activations of an FP forward pass, q8 at the matrix input); y_int path vs the Run-45 RTL (git worktree b948d57); board-shell Verilator `run.sh quick`; estimated: Yosys 0.33, not Vivado; no board)
+- Decision (unattended): main item = fp16 Y writer (Run-45 next item; the near-memory item that changes what a unit sends); the two Run-45 formal hardening items stay queued, HP latency needs the board. Push check OK, no catch-up needed (Run 45 complete at e939e02 / b948d57). Tuesday: no digest (Week 5 digest Sat 2 Jan PM). Descriptor bit w0[7] (unused); s_x = scratchpad word after x; S_i from a new SS region after SC (no new descriptor word); fp16 overflow saturates to ±65 504.
+
+**Key numbers**
+- RTL [sim]: **40 / 40 tb_core46 runs bit-exact** (20 synthetic chains incl. saturation / fp16-subnormal / flush / subnormal-S_i edges, 8 with scratchpad ready 70 / 30 %, 4 harsh, **8 / 8 real** incl. L0 qkv h 128 = 32 tiles, L13 gate;up 6 144 rows, L2 down at position 0); FAULT_YW 1–6 caught 12 / 12 runs; y_int path: 16 / 16 Run-41 chains cycle-identical to the Run-45 RTL; CI part 2 24 / 6, 0 unexpected; board shell quick PASS (exact budget); lint 0.
+- Cost [sim]: **+11 cycles per descriptor** on an ideal BFM in all 11 cases (s_x read + 9-cycle pipeline; SS load = 0.17–0.51 % of the engine's bytes, hidden behind the front-end); 0.04–0.41 %.
+- Real outputs [meas]: 45.4 M rows of 112 matrices: **max |z| 5 803** (layer-2 down, position 0; layer-27 down 4 897) = 11× below 65 504, **0 saturated**, 4 250 fp16-subnormal, 2 flushed, rel. error ≤ 2⁻¹¹, |y_int| ≤ 29 b. KL fp32 → fp16 0.105 / 0.118 (en / code) vs 1-ulp control 0.113 / 0.075; KL to FP 0.202 → 0.204, 0.213 → 0.210.
+- Link [arith]: Qwen3-0.6B unit → host 2.75 MB (y_int words) → 0.69 MB (fp16) per token. fp32 → fp16 reference = numpy on 3.1 M values [meas].
+- Yosys [est]: bs_ywr ≈ 4 168 LUT, 2 078 FF, 19 DSP48E2, 8 RAMB36 (first version: SS banks in 134 k FF, rewritten), 21 LUT levels (multipliers as LUTs); bs_ctrl 1 345 → 1 399 LUT, 20 levels.
+
+**Findings**
+1. A unit can return finished fp16 rows: the §7.5 final scale + fp16 conversion fits a 9-cycle pipeline at the reduce rate and costs 11 cycles per matrix.
+2. fp16 has 11× headroom on Qwen3-0.6B even at the massive-activation row; saturation (not inf) is kept as protection for larger models (Gemma-3 overflows fp16, Owen et al. 2025).
+3. The quantised model's KL moves ≈ 0.1 under any 1-ulp change of a matrix output (INT8 x + budget scan are discontinuous), so fp16 cannot be told apart from noise end to end; Run 40's FP-model KL 2·10⁻⁶ stays the clean number.
+
+**Design changes** (A3 edited: version line, §5 SS layout, §6.6 new "fp16 Y writer" bullet, §7.1 w0.y16_en[7] + checks / bounds, §10 Run-46 kit, §11 item 9, §12; A4 §7 item 2 built; project and repo `docs/`): new `rtl/bs_ywr.sv` (block 13, `bs_fp_f2h`); `rtl/bs_ctrl.sv` (y16_en, s_x as a 9th word, checks); `rtl/bs_core.sv` (YWR / SSMAX / FAULT_YW, HP mux loader → engine → refine, Y words on the sk port); every bs_core build script lists `bs_ywr.sv`. y_int path unchanged.
+
+**New in this run:** Owen et al. massive activations (arXiv 2503.22329), Tajdari et al. BF16 PIM weight compression (MLArchSys @ ISCA 2026).
+
+**Solid redraw:** none left (S1–S10 done by Run 15); not refreshed this run.
+
+**Next main item:** Y16 in the board layer (bs_dcheck w0[7] / s_x / SS region, driver, bench) — new BACKLOG item; then the two-copy check for the remaining blocks (+ bs_ywr) and planner start ordering; HP read latency waits for the board.
+
+**Repo:** __COMMIT__
+
+**Files** (repo khalod55tat-dev/my-fyp)
+- rtl: `rtl/bs_ywr.sv` (new), `rtl/bs_ctrl.sv`, `rtl/bs_core.sv`, `rtl/README.md`; model: `model/golden/bitsieve_a3.py` (Run-46 section)
+- sim: `sim/2026-12-29_run46_y16_writer/` (README.md, check_f2h.py/.json, realdata.py/.json/.log, gen_vectors.py, vectors/syn (20 cases), vectors_summary.json, gen_real.log, worked_example.py/.json, sv/ (tb_core46.sv, build.sh, run_sv.sh), sv_results.txt, cycles.csv, synth/, analyse.py, analysis.json, tables.md, charts.py, R46_2_y16_writer.png, ci_part2.txt, ci_board_quick.txt); build scripts of Runs 22 / 23 / 24 / 29 / 30 / 32 / 34 / 41 (+ bs_ywr.sv); `sim/README.md`
+- CI: `scripts/ci_sv.sh` (part 2 +3 positive / +2 negative)
+- docs: `docs/A3_BitSieve_Architecture_Spec.md`, `docs/A4_BitSieve_NearMemory_Draft.md`
+- tools: `tools/runs/r46_fig1.py`, `tools/report/figs_run46.json`
+- diagrams: `diagrams/daily/R46_1_fp16_Y_Writer_F6.{drawio,png}`
+- reports: `research/reports/2026-12-29_Run46_AM_report.md`, `reports/BitSieve_Run46_2026-12-29_AM.pdf`; `research/BACKLOG.md`, `research/LOG.md`, `research/INPUTS.md`
+- project: `claude/fyp2/daily/2026-12-29_Run46_AM_report.md`, A3, A4, BACKLOG, LOG, INPUTS
+
 ## Run 45 · 2026-12-28 · PM · Formal check "nothing survives a start": two-copy harnesses for the control blocks, bs_agu tau fixed
 
 **Model** (formal, bounded: SymbiYosys (yosys-0.33 tag) + Yosys 0.33 + ABC bmc3; two copies of the unchanged RTL block, FREE = free initial state of every flip-flop / memory word, start at cycle 0; HIST = reset + 8 cycles of independent free inputs, common start at 8; identical symbolic inputs after the start; start contract on outputs; every output compared (data while valid); blocks bs_dispatch (MAXU 8, ORD 0 / 1), bs_agu (OUT 4), bs_router (OUT 4), bs_reduce, bs_planner (G 8), bs_stream_merge, bs_ctrl; Run-43 bs_dispatch and Run-44 bs_agu copies for failing-first; symbolic inputs, not real-weight data; regression after the RTL change: simulated, Icarus CI part 1 + Verilator board shell quick; no board)

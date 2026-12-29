@@ -1,0 +1,10 @@
+[
+ [
+  "diagrams/daily/R46_1_fp16_Y_Writer_F6.png",
+  "Figure R46.1 (format F6, CPU-microarchitecture). The fp16 Y writer in a near-memory unit: left the unit's DRAM image with the new SS region (4 bank sub-regions) and the real worked example (layer-2 down, position 0, row 35); middle bs_core with the 9th descriptor word (s_x), the HP-port mux (SS loader \u2192 engine \u2192 refine) and the 9-cycle pipeline Y0\u2013Y9; right the Y words (= A4 Y packet) with the real result. Embedded: R46.2."
+ ],
+ [
+  "sim/2026-12-29_run46_y16_writer/R46_2_y16_writer.png",
+  "Figure R46.2 (chart). (a) Max |z| per matrix and layer over 132 real positions vs the fp16 range [meas]; (b) KL of the fp16 path and of a 1-ulp control to the fp32 path, with KL to the FP model [meas]; (c) cycles added per descriptor by the Y writer, ideal BFM [sim]; (d) unit \u2192 host bytes per token [arith]."
+ ]
+]

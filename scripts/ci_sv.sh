@@ -136,6 +136,16 @@ if on 2; then sec R41/R42   # Runs 41-42: tile height h (hs = w6[27:26]) in bs_c
   pos vvp -n $B/tbc41 +CASE=vectors/syn/syn_m0_d256_hs1 +SEED=1 $NOM41 +CHAIN +CYCMAX=3920
   neg vvp -n $B/tbc41_f17 +CASE=vectors/syn/syn_m0_d256_hs3 +SEED=1 $NOM41 +CHAIN +CYCMAX=5442
 fi
+if on 2; then sec R46   # Run 46: fp16 Y writer (block 13, rtl/bs_ywr.sv) in bs_core: SS loader, final scale, fp16 words
+  R46=$ROOT/sim/2026-12-29_run46_y16_writer
+  cd $R46 && bash sv/build.sh $B/tbc46 || true
+  for f in 1 2; do bash sv/build.sh $B/tbc46_y$f "-Ptb_core46.FAULT_YW=$f" >/dev/null 2>&1; done
+  pos vvp -n $B/tbc46 +CASE=vectors/syn/syn_m1_d512_hs3_shift +SEED=1 $NOM41 +CHAIN +Y16
+  pos vvp -n $B/tbc46 +CASE=vectors/syn/edge_sat +SEED=3 $NOM41 +CHAIN +Y16 +SBR=70
+  pos vvp -n $B/tbc46 +CASE=vectors/syn/edge_tiny +SEED=1 $NOM41 +Y16
+  neg vvp -n $B/tbc46_y1 +CASE=vectors/syn/syn_m1_d512_hs0 +SEED=1 $NOM41 +CHAIN +Y16
+  neg vvp -n $B/tbc46_y2 +CASE=vectors/syn/edge_sat +SEED=1 $NOM41 +Y16
+fi
 if on 4; then sec R27   # Run 27: block 9 (rtl/bs_topk.sv), LM-head top-K tracker
   cd $R27/sv && bash build.sh $B/tbk -Ptb_topk_rtl.LK=9 || true
   pos vvp -n $B/tbk +CASE=../vectors/syn_equal64 +LK=6 +NROWS=4096 +GAP=20 +ORDY=60 +TAG=equal64
@@ -210,7 +220,7 @@ if on 5; then sec R37   # Run 37: first VU block (rtl/bs_vu_norm.sv, RMSNorm on 
 fi
 rm -rf $B
 bad=$(( $(grep '^POS' $OUT | grep -vc 'PASS$') + $(grep '^NEG' $OUT | grep -vc 'FAIL$') ))
-case $PART in 1) MINP=34;; 2) MINP=21;; 3) MINP=1;; 5) MINP=3;; 4) MINP=23;; *) MINP=80;; esac
+case $PART in 1) MINP=34;; 2) MINP=24;; 3) MINP=1;; 5) MINP=3;; 4) MINP=23;; *) MINP=80;; esac
 [ "$(grep -c '^POS' $OUT)" -ge $MINP ] || bad=$((bad + 1))          # every positive check must have printed its line
 echo "CI part $PART ($(( $(date +%s) - T00 )) s): $(grep -c '^POS' $OUT) positive, $(grep -c '^NEG' $OUT) negative checks, $bad unexpected"
 [ "$bad" = "0" ]

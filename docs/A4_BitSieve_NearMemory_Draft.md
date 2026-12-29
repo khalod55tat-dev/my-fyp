@@ -1,6 +1,6 @@
 # BitSieve A4 draft: near-memory organisation (host side, memory side, packets)
 
-**Status:** draft 0, 2026-12-26 (Run 40, BACKLOG NM3). Proposal by the daily run after Khalid's 24-Dec direction
+**Status:** draft 0, 2026-12-26 (Run 40, BACKLOG NM3); §7 item 2 built 2026-12-29 (Run 46). Proposal by the daily run after Khalid's 24-Dec direction
 (near-memory first); the thesis framing is Khalid's and Dr Arnidza's decision. A3 (`docs/A3_BitSieve_Architecture_Spec.md`)
 stays the implementation baseline for the RTL that exists; A4 lists what changes around it. Evidence: Runs 38
 (`sim/2026-12-25_run38_nm_placement/`), 39 (`sim/2026-12-25_run39_nm2_ranks/`), 40 (`sim/2026-12-26_run40_nm3_a4/`).
@@ -81,7 +81,7 @@ budget (column split) changes the C1 semantics and is rejected (§6).
    drain and reduce h/4 cycles; bit-exact at h 1 024–128 [sim], A3 §6.3 / §7.1). Still open: the row base of the unit's
    slice is today only the region base in the descriptor (per-unit images, item 5); at h 128 a KV260 unit with 16
    outstanding reads per HP port loses ≈ 7 % to short reads (Run 41: L13 o 15 293 vs 14 180 cycles, L0 qkv 29 003 vs 27 063 with 32 outstanding [sim]); a rank unit should allow ≥ 32 outstanding reads.
-2. Final scale (§7.5) and fp16 conversion at the reduce output, Y packet writer (today y_int goes to the scratchpad).
+2. ~~Final scale (§7.5) and fp16 conversion at the reduce output, Y packet writer~~ **built in Run 46** (`rtl/bs_ywr.sv`, w0.y16_en[7]: S_i from an SS region after SC, s_x after x in the X packet, fp16 RNE with saturation at ±65 504, one 64-b word per 4 rows; bit-exact on synthetic and real Qwen3-0.6B cases [sim]; real outputs of all 112 matrices peak at 5 803 = 11× below the fp16 limit [meas]). Still open: the Y packet header {tag, unit, row base} belongs to the link port (item 4); Y16 in the board shell.
 3. Per-unit element lanes (the 16 bs_vu_norm lanes are enough for 1/N of the q/k norms, RoPE, SiLU·mul and attention
    normalisation) and the attention unit (A3 §3.1, M = 128 MAC) per unit.
 4. Link port: CMD / X intake, Y / ATT / HEAD writer, byte counters and a rate limit (NM4 on the KV260).
