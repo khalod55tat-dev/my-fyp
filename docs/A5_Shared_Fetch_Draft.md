@@ -1,6 +1,6 @@
 # BitSieve A5 draft: one weight read, K tokens
 
-**Status:** draft 0, 29 Dec 2026, chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys.
+**Status:** draft 0, 29 Dec 2026, chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys. Explained step by step, with a worked example: [A5_Shared_Fetch_Explained.pdf](A5_Shared_Fetch_Explained.pdf).
 
 ![Shared-fetch engine](../diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 

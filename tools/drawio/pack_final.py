@@ -22,7 +22,8 @@ FINAL = [
   (D+'R41_1_Tile_Height_RTL_F6', 'Tile height in the RTL', ''),
   (D+'R43_1_Board_Layer_Tile_Height_F6', 'Tile height in the KV260 board layer', ''),
   (D+'R42_1_Model_RTL_Calibration_F4', 'Speed model calibrated against the RTL', ''),
-  (D+'A5_1_Shared_Fetch_Engine_F6', 'Shared-fetch engine: one weight read for K tokens', 'Draft architecture (A5), newest.')]),
+  (D+'A5_1_Shared_Fetch_Engine_F6', 'Shared-fetch engine: one weight read for K tokens', 'Draft architecture (A5), newest.'),
+  (D+'A5_2_Why_The_Ladder_F1', 'Why four tokens need the precision ladder', 'Real activations.')]),
  ('2_System_Overview', 'System overview (main set)', [
   (S+'S1v2_SoC_KV260_F6', 'SoC on the KV260', 'Outdated labels: scratchpad is 64 KB (not 32), partial y is 36 b (not 32), 16 counters (not 9), 16 reads outstanding.'),
   (S+'S2v2_Storyboard_KV260_F1', 'What crosses the memory wall', 'Outdated: the LM head now uses the S2.0 screen with K = 512; the full token is 62.2 tok/s.'),

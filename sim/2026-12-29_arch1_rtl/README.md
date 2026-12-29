@@ -10,6 +10,7 @@ bash sv/run.sh real
 python3 model_vs_rtl.py           # speed model against RTL cycles
 bash synth/one.sh bsf_lanes "lanes K=4" "-set K 4"     # Yosys size; synth/sizes.txt has the table
 python3 figure.py                 # diagrams/daily/A5_1_Shared_Fetch_Engine_F6
+python3 explain/figure2.py && python3 explain/charts.py && python3 explain/build_pdf.py ../../docs/A5_Shared_Fetch_Explained.pdf
 ```
 
 - Checked per run: every plan word, every read (count, 4 KB rule, at most 16 open), every output of every token, two jobs without a reset between them.
