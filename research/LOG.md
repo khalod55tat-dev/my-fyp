@@ -1,5 +1,27 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Chat session · 2026-12-29 · A5 shared fetch (architecture step 1)
+
+**Asked by Khalid:** architecture before RTL detail; research, software model, RTL, RTL optimisation; more speed inside the near-memory scope.
+
+**Key numbers**
+- Token time [sim]: weight reads 87 % at N = 1, 78 % at N = 8.
+- Dropped [meas]: rotated residual basis (90 % of qkv energy in 183 instead of 753 columns, but INT4 worse there, net error -6 to -15 % on qkv, about 0 on gate/up); mean shift (35 to 70 % of input energy, no KL gain with the ladder); low-budget self-drafts (KL doubles per half bit).
+- Ladder {2, 4, 6, 8, skip} with one cut and a ±1-digit prefix code: K = 1 equal quality at 2.6 to 2.7 b/w instead of 3.0 [meas].
+- **K tokens per fetch [meas]:** 3.2 (K 2), 3.5 (K 4), 3.7 b/w (K 8) at KL 0.178 to 0.190 on wiki, today 0.206; the {8, 4, skip} rule with K = 4 gives 0.360.
+- Speed [sim], ctx 512: N = 1 prompt 75 → 255 tok/s, four users (3.6 b/w: different texts share less) 62 → 163, one user with text lookup 62 → 109 (16 outputs, 1.89 tokens per pass). N = 8: 362 → 520 for one user.
+- RTL [sim]: `rtl/sf/` 71 / 71 runs bit-exact, 12 / 12 faults; model / RTL cycles 1.00 to 1.06 on large matrices, 1.12 to 1.28 on scattered ones.
+- Yosys [est]: lanes per slice 6 882 (today) → 2 924 / 5 514 / 10 695 LUT for K = 1 / 2 / 4; front-end 2 623 → 1 252.
+
+**Findings**
+1. One token's bytes are near their floor; reuse of the read is the lever that is left.
+2. Sharing works only with graded precision. Skip-or-read fails because the union of columns grows.
+3. The earlier rejection of a 2-bit tier (Day 1 to Run 6) was a property of its {0, ±5.5} decode, not of 2 bits.
+
+**Design:** new `docs/A5_Shared_Fetch_Draft.md`; A3 unchanged. `SF` parameter in `bs_replay`, `bs_dispatch`, `bs_agu`, `bs_router` (default 0 = as before).
+
+**Next main item:** A5-1 hot-column order (BACKLOG).
+
 ## Run 46 · 2026-12-29 · AM · fp16 Y writer at the reduce output (RTL block 13, A4 §7 item 2)
 
 **Model** (measured: real Qwen3-0.6B weights, every linear layer on the hardware path (q8 → N3.0 tiers → exact integer GEMV → final scale) in the numpy model, Run-19 'en' + 'code' prompts, all 132 positions incl. position 0; passes fp32 z / fp16 / fp32 with a random 1-ulp flip; simulated: Icarus Verilog 12, `bs_core` in the new `tb_core46` (copy of tb_core41, +Y16, +SBR) with the Run-12 randomised AXI BFM (nominal / harsh / ideal), 20 synthetic cases + 8 real (Qwen3-0.6B weights × activations of an FP forward pass, q8 at the matrix input); y_int path vs the Run-45 RTL (git worktree b948d57); board-shell Verilator `run.sh quick`; estimated: Yosys 0.33, not Vivado; no board)

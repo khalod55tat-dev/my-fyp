@@ -4,6 +4,8 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 
 ## Decisions from Khalid
 
+- **29 Dec 2026: architecture first.** In his words: "focus on architectural improvement not just rtl improvement use opus 5.6 for every thing make research and software modeling then rtl implementation abd then rtl optimization make the architecture achieve higher speed without going out of the scope of nmp". So every cycle goes **research → software model on real weights → RTL → RTL optimisation**, aims at speed, and stays near-memory. RTL-only items (extra checks, formal steps, small depth fixes) wait unless a modelled architecture gain needs them. Model: Opus 5.6.
+
 - **24 Dec 2026, evening: focus on near-memory processing.** In his words, the recent work was "making a general purpose accelerator". **Pause the vector unit, sampling and other general-decoder blocks** (Run 38's planned VU element pass included). The near-memory items at the top of BACKLOG come first. The order and content of those items are Claude's proposal; Khalid has only set the direction.
 
 - **24 Dec 2026: take ideas from his ChatGPT-built repo.** `khalod55tat-dev/BitSieve-FPGA-LLM-Decoding` (the former Astra) may be **read only**. Never push to it, never change it. Improvements go into `my-fyp`. What was compared and taken over: `docs/COMPARISON_CHATGPT_REPO.md`.
@@ -11,6 +13,13 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 - **5 Dec 2026: the KV260 is the main board** (Kria K26, 4 GB DDR4-2400, 19.2 GB/s peak), the A7-Lite is secondary. Khalid has the latest Vivado.
 - **5 Dec 2026: how the runs work.** Simulation is Claude Code work in the repo (`sim/`). Diagrams follow the reference formats F1 to F6 (`STYLE_GUIDE_ZAFRI.md`).
 - Do not change the thesis title or the near-memory framing. Report findings about it; Khalid and Dr Arnidza decide.
+
+## State on 29 Dec 2026: shared fetch (A5 draft)
+
+- `docs/A5_Shared_Fetch_Draft.md` is the current direction: one plane read serves K tokens; one cut, precision 0 / 2 / 4 / 6 / 8 bits per column; ±1-digit weight code. RTL in `rtl/sf/` (engine only: no descriptor, no LM head, no board layer), tests in `sim/2026-12-29_arch1_rtl/`, study in `sim/2026-12-29_arch1_energy_basis/`.
+- Numbers to quote [sim unless noted]: K = 4 at 3.5 b/w, KL 0.178 / 0.185 / 0.159 against 0.206 / 0.201 / 0.176 today [meas]; one channel, ctx 512: prompt 75 → 255 tok/s, four users 62 → 163 in total (3.6 b/w, because different texts share less), one user with text lookup 62 → 109 on average (70 to 153). Always say that the one-user gain depends on the text.
+- Dropped with reasons (A5 §5): rotating the residual stream, mean subtraction, low-budget self-drafts.
+- Working data in `work/arch1/` is not in git; `calib.py`, `means.py` and `acts.py` rebuild it.
 
 ## State on 24 Dec 2026
 
@@ -36,6 +45,8 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 - Still missing: the full WikiText-2 raw test split (runs used the first 131 KB), SmolLM2-135M.
 
 ## Open requests to Khalid
+
+0. **(29 Dec) Is the shared-fetch engine the thesis engine?** It changes the claim from "fewer bytes for one token" to "one read for K tokens at a fixed budget". Decide with Dr Arnidza; until then A3 and A5 stand side by side.
 
 1. **Vivado, the most useful input of all.** Follow `fpga/README.md` step 1 (`bs_lanes`, `bs_planner`, `bs_refine`, then `bs_kv260`; if possible also `bs_vu_norm`, whose fp32 adders are the VU's area question) and push `work/vivado/ooc.csv` with the reports, or paste the error.
 2. The exact Vivado version, and whether the KV260 came with an SD card.

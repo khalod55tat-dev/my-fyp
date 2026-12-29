@@ -11,11 +11,12 @@ When a language model generates text one token at a time, every weight is read f
 
 *The target system. The status table below says which parts exist.*
 
-## Status, 24 December 2026
+## Status, 29 December 2026
 
 | Part | State |
 |---|---|
 | Matrix engine (front-end, planner, 4 replay slices, 256 lanes, reduce) | RTL, bit-exact in simulation on real Qwen3-0.6B weights |
+| Shared-fetch engine: one weight read for up to 4 tokens ([A5 draft](docs/A5_Shared_Fetch_Draft.md)) | RTL, bit-exact in simulation on real matrices; not in the board layer yet |
 | LM head (screen, top-K, Gumbel noise, INT8 refine) | RTL, real 151 936-row head bit-exact in simulation |
 | RISC-V control (PicoRV32, custom instructions, C firmware) | RTL, runs real layers in simulation |
 | KV260 board layer (AXI-Lite, bus protection, C driver, Vivado scripts) | RTL and scripts, simulated only |
@@ -43,6 +44,16 @@ So the hardware cannot generate a token by itself yet. The next step is Vivado: 
 
 The column choice itself is worth **1.33x** (62.2 / 46.7). These numbers assume a vector unit that is not built and a DDR bandwidth that is not measured.
 
+**One read, several tokens** (new, [A5 draft](docs/A5_Shared_Fetch_Draft.md)). Four tokens share one column choice and one byte budget. This needs 3.5 bits per weight for all four together, at slightly better quality than 3.0 bits for one token today (KL 0.178 and 0.206 on WikiText) [meas].
+
+| Qwen3-0.6B, one DDR4 channel, context 512 [sim] | today | 4 tokens per read |
+|---|---|---|
+| Reading the prompt | 75 tok/s | **255** |
+| Four users at once, total | 62 | **163** |
+| One user, next tokens guessed from the text so far | 62 | **109** on average (70 for free writing, 153 for rewriting a text) |
+
+![Shared-fetch engine](diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
+
 **Size** [est]: the engine with the LM head needs roughly 65 000 of the 117 000 LUT on the KV260, about 10 000 of them as LUT RAM. The four lane blocks are half of it. The vector unit still has to fit. Vivado will give the real number.
 
 ## Try it
@@ -52,6 +63,9 @@ The column choice itself is worth **1.33x** (62.2 / 46.7). These numbers assume 
 python3 -m pip install verilator==5.54.0
 bash scripts/lint.sh
 bash sim/2026-12-24_board_shell/run.sh quick
+
+# shared-fetch engine, planted faults included (about 5 min)
+bash sim/2026-12-29_arch1_rtl/sv/run.sh
 
 # golden-vector regression of the engine (Icarus Verilog), parts 1 to 5
 sudo apt-get install iverilog
@@ -65,7 +79,7 @@ bash scripts/get_qwen3.sh
 
 | Folder | Content |
 |---|---|
-| [`docs/`](docs/) | [architecture specification A3](docs/A3_BitSieve_Architecture_Spec.md), glossary, [comparison with the ChatGPT repo](docs/COMPARISON_CHATGPT_REPO.md) |
+| [`docs/`](docs/) | [architecture specification A3](docs/A3_BitSieve_Architecture_Spec.md), [A4 several units](docs/A4_BitSieve_NearMemory_Draft.md), [A5 shared fetch](docs/A5_Shared_Fetch_Draft.md), glossary, [comparison with the ChatGPT repo](docs/COMPARISON_CHATGPT_REPO.md) |
 | [`rtl/`](rtl/) | SystemVerilog; `rtl/board/` is the KV260 layer |
 | [`sw/`](sw/) | C driver and board program |
 | [`fpga/`](fpga/), [`asic/`](asic/) | Vivado and Design Compiler scripts |

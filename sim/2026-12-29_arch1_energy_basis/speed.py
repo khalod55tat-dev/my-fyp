@@ -8,7 +8,7 @@ from ebasis import *
 sys.path.insert(0, f"{ROOT}/sim/2026-12-25_run39_nm2_ranks"); sys.path.insert(0, f"{ROOT}/sim/2026-12-26_run40_nm3_a4")
 import nm2_engine as E39, nm2_token as T39, nm_cycle as NC, a4_packets as A4
 VU = T39.VU; M6 = E39.MODELS["Qwen3-0.6B"]; CFG = E39.CFGS["run9"]; SH = E39.shapes(M6); FCLK = 250e6
-BUD = {1: 2.6, 2: 3.1, 3: 3.35, 4: 3.5, 5: 3.6, 6: 3.65, 7: 3.7, 8: 3.7}; HBUD = {1: 1.5, 2: 1.8, 3: 2.0, 4: 2.1, 5: 2.15, 6: 2.2, 7: 2.25, 8: 2.25}
+BUD = {1: 2.7, 2: 3.2, 3: 3.4, 4: 3.5, 5: 3.6, 6: 3.65, 7: 3.7, 8: 3.7}; HBUD = {1: 1.5, 2: 1.8, 3: 2.0, 4: 2.1, 5: 2.15, 6: 2.2, 7: 2.25, 8: 2.25}
 
 def reads(bits, h, layout):
     """per group: [(run_start, bytes)] of the plane reads of one tile of h rows; a plane of a column = h/4 bytes"""

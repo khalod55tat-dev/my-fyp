@@ -1,0 +1,41 @@
+today: {1: 62.2, 8: 362.5} tok/s
+N 1 pair  K 1: pass 15.03 ms | K tokens at once 67 tok/s (K users) | prompt 78 tok/s | MB layers 151 head 31 | {'engine': 10.742, 'vu_elem': 0.166, 'attention': 1.88, 'fw': 0.004, 'head': 2.221, 'overlap_saved': 0.157}
+N 1 pair  K 4: pass 19.07 ms | K tokens at once 162 tok/s (K users) | prompt 252 tok/s | MB layers 196 head 42 | {'engine': 13.382, 'vu_elem': 0.574, 'attention': 1.88, 'fw': 0.004, 'head': 3.171, 'overlap_saved': 0.593}
+N 1 plane K 1: pass 14.87 ms | K tokens at once 67 tok/s (K users) | prompt 78 tok/s | MB layers 151 head 31 | {'engine': 10.672, 'vu_elem': 0.166, 'attention': 1.88, 'fw': 0.004, 'head': 2.132, 'overlap_saved': 0.157}
+N 1 plane K 2: pass 17.00 ms | K tokens at once 106 tok/s (K users) | prompt 138 tok/s | MB layers 180 head 36 | {'engine': 12.281, 'vu_elem': 0.302, 'attention': 1.88, 'fw': 0.004, 'head': 2.503, 'overlap_saved': 0.302}
+N 1 plane K 3: pass 18.00 ms | K tokens at once 138 tok/s (K users) | prompt 197 tok/s | MB layers 191 head 40 | {'engine': 12.872, 'vu_elem': 0.438, 'attention': 1.88, 'fw': 0.004, 'head': 2.759, 'overlap_saved': 0.448}
+N 1 plane K 4: pass 18.60 ms | K tokens at once 165 tok/s (K users) | prompt 255 tok/s | MB layers 196 head 42 | {'engine': 13.178, 'vu_elem': 0.574, 'attention': 1.88, 'fw': 0.004, 'head': 2.898, 'overlap_saved': 0.593}
+N 1 plane K 5: pass 19.13 ms | K tokens at once 188 tok/s (K users) | prompt 310 tok/s | MB layers 202 head 43 | {'engine': 13.479, 'vu_elem': 0.71, 'attention': 1.88, 'fw': 0.004, 'head': 2.979, 'overlap_saved': 0.738}
+N 1 plane K 6: pass 19.51 ms | K tokens at once 207 tok/s (K users) | prompt 365 tok/s | MB layers 204 head 44 | {'engine': 13.629, 'vu_elem': 0.847, 'attention': 1.88, 'fw': 0.004, 'head': 3.064, 'overlap_saved': 0.883}
+N 1 plane K 7: pass 19.91 ms | K tokens at once 224 tok/s (K users) | prompt 418 tok/s | MB layers 207 head 45 | {'engine': 13.787, 'vu_elem': 0.984, 'attention': 1.88, 'fw': 0.004, 'head': 3.148, 'overlap_saved': 1.028}
+N 1 plane K 8: pass 20.09 ms | K tokens at once 241 tok/s (K users) | prompt 474 tok/s | MB layers 207 head 45 | {'engine': 13.771, 'vu_elem': 1.121, 'attention': 1.88, 'fw': 0.004, 'head': 3.192, 'overlap_saved': 1.173}
+N 1 one user, lookup K 1 n1: 67.2 tok/s = 1.08 x today | summarise 67 rewrite 67 code_edit 67 code_new 67 extract 67 qa_text 67 explain 67 chat 67
+N 1 one user, lookup K 2 n1: 89.4 tok/s = 1.44 x today | summarise 92 rewrite 103 code_edit 101 code_new 76 extract 100 qa_text 95 explain 71 chat 80
+N 1 one user, lookup K 2 n2: 88.1 tok/s = 1.42 x today | summarise 91 rewrite 103 code_edit 102 code_new 75 extract 95 qa_text 93 explain 70 chat 79
+N 1 one user, lookup K 2 n3: 84.9 tok/s = 1.36 x today | summarise 88 rewrite 100 code_edit 97 code_new 72 extract 89 qa_text 90 explain 69 chat 76
+N 1 one user, lookup K 4 n1: 108.7 tok/s = 1.75 x today | summarise 115 rewrite 153 code_edit 137 code_new 82 extract 139 qa_text 121 explain 70 chat 88
+N 1 one user, lookup K 4 n2: 106.5 tok/s = 1.71 x today | summarise 114 rewrite 148 code_edit 141 code_new 80 extract 124 qa_text 119 explain 71 chat 87
+N 1 one user, lookup K 4 n3: 100.1 tok/s = 1.61 x today | summarise 106 rewrite 138 code_edit 133 code_new 74 extract 114 qa_text 111 explain 71 chat 81
+N 1 one user, lookup K 8 n1: 121.3 tok/s = 1.95 x today | summarise 131 rewrite 219 code_edit 174 code_new 82 extract 159 qa_text 143 explain 69 chat 92
+N 1 one user, lookup K 8 n2: 120.0 tok/s = 1.93 x today | summarise 134 rewrite 210 code_edit 181 code_new 80 extract 141 qa_text 143 explain 71 chat 93
+N 1 one user, lookup K 8 n3: 111.9 tok/s = 1.80 x today | summarise 126 rewrite 189 code_edit 170 code_new 75 extract 128 qa_text 133 explain 71 chat 84
+N 8 pair  K 1: pass 2.84 ms | K tokens at once 352 tok/s (K users) | prompt 396 tok/s | MB layers 163 head 31 | {'engine': 1.88, 'vu_elem': 0.323, 'attention': 0.25, 'fw': 0.004, 'head': 0.315, 'overlap_saved': 0.0, 'link': 0.052}
+N 8 pair  K 4: pass 4.41 ms | K tokens at once 775 tok/s (K users) | prompt 1029 tok/s | MB layers 208 head 43 | {'engine': 2.232, 'vu_elem': 1.166, 'attention': 0.25, 'fw': 0.004, 'head': 0.525, 'overlap_saved': 0.0, 'link': 0.176}
+N 8 plane K 1: pass 2.77 ms | K tokens at once 360 tok/s (K users) | prompt 405 tok/s | MB layers 161 head 31 | {'engine': 1.822, 'vu_elem': 0.323, 'attention': 0.25, 'fw': 0.004, 'head': 0.304, 'overlap_saved': 0.0, 'link': 0.052}
+N 8 plane K 2: pass 3.37 ms | K tokens at once 552 tok/s (K users) | prompt 669 tok/s | MB layers 188 head 37 | {'engine': 2.006, 'vu_elem': 0.604, 'attention': 0.25, 'fw': 0.004, 'head': 0.382, 'overlap_saved': 0.0, 'link': 0.093}
+N 8 plane K 3: pass 3.82 ms | K tokens at once 695 tok/s (K users) | prompt 889 tok/s | MB layers 198 head 41 | {'engine': 2.056, 'vu_elem': 0.885, 'attention': 0.25, 'fw': 0.004, 'head': 0.443, 'overlap_saved': 0.0, 'link': 0.135}
+N 8 plane K 4: pass 4.23 ms | K tokens at once 804 tok/s (K users) | prompt 1071 tok/s | MB layers 204 head 43 | {'engine': 2.079, 'vu_elem': 1.166, 'attention': 0.25, 'fw': 0.004, 'head': 0.49, 'overlap_saved': 0.0, 'link': 0.176}
+N 8 plane K 5: pass 4.62 ms | K tokens at once 890 tok/s (K users) | prompt 1224 tok/s | MB layers 208 head 44 | {'engine': 2.095, 'vu_elem': 1.448, 'attention': 0.25, 'fw': 0.004, 'head': 0.531, 'overlap_saved': 0.0, 'link': 0.217}
+N 8 plane K 6: pass 5.01 ms | K tokens at once 958 tok/s (K users) | prompt 1352 tok/s | MB layers 211 head 45 | {'engine': 2.111, 'vu_elem': 1.729, 'attention': 0.25, 'fw': 0.004, 'head': 0.572, 'overlap_saved': 0.0, 'link': 0.258}
+N 8 plane K 7: pass 5.40 ms | K tokens at once 1014 tok/s (K users) | prompt 1463 tok/s | MB layers 213 head 46 | {'engine': 2.121, 'vu_elem': 2.011, 'attention': 0.25, 'fw': 0.004, 'head': 0.613, 'overlap_saved': 0.0, 'link': 0.299}
+N 8 plane K 8: pass 5.78 ms | K tokens at once 1063 tok/s (K users) | prompt 1563 tok/s | MB layers 213 head 46 | {'engine': 2.121, 'vu_elem': 2.294, 'attention': 0.25, 'fw': 0.004, 'head': 0.649, 'overlap_saved': 0.0, 'link': 0.34}
+N 8 one user, lookup K 1 n1: 360.4 tok/s = 0.99 x today | summarise 360 rewrite 360 code_edit 360 code_new 360 extract 360 qa_text 360 explain 360 chat 360
+N 8 one user, lookup K 2 n1: 456.9 tok/s = 1.26 x today | summarise 466 rewrite 522 code_edit 512 code_new 394 extract 509 qa_text 481 explain 367 chat 411
+N 8 one user, lookup K 2 n2: 456.7 tok/s = 1.26 x today | summarise 466 rewrite 525 code_edit 520 code_new 393 extract 490 qa_text 479 explain 370 chat 416
+N 8 one user, lookup K 2 n3: 442.8 tok/s = 1.22 x today | summarise 456 rewrite 510 code_edit 500 code_new 381 extract 464 qa_text 467 explain 371 chat 403
+N 8 one user, lookup K 4 n1: 503.0 tok/s = 1.39 x today | summarise 510 rewrite 677 code_edit 618 code_new 389 extract 639 qa_text 548 explain 340 chat 416
+N 8 one user, lookup K 4 n2: 520.2 tok/s = 1.44 x today | summarise 541 rewrite 681 code_edit 659 code_new 405 extract 591 qa_text 568 explain 368 chat 441
+N 8 one user, lookup K 4 n3: 499.7 tok/s = 1.38 x today | summarise 516 rewrite 650 code_edit 634 code_new 388 extract 559 qa_text 544 explain 375 chat 419
+N 8 one user, lookup K 8 n1: 475.8 tok/s = 1.31 x today | summarise 475 rewrite 780 code_edit 655 code_new 335 extract 620 qa_text 528 explain 291 chat 379
+N 8 one user, lookup K 8 n2: 534.6 tok/s = 1.47 x today | summarise 555 rewrite 830 code_edit 746 code_new 379 extract 599 qa_text 603 explain 350 chat 443
+N 8 one user, lookup K 8 n3: 526.5 tok/s = 1.45 x today | summarise 568 rewrite 794 code_edit 731 code_new 378 extract 578 qa_text 600 explain 373 chat 415

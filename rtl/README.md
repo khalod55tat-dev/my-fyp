@@ -30,6 +30,19 @@ The two systems use the same engine, descriptors and scratchpad map. The board l
 
 `bs_pcpi.sv` decodes the custom instructions for `bs_soc`. `third_party/picorv32.v` is unchanged.
 
+## Shared-fetch engine, `rtl/sf/` (29 Dec 2026)
+
+The next engine: one weight read serves K tokens ([A5 draft](../docs/A5_Shared_Fetch_Draft.md)). `bsf_engine` takes the x of K tokens as a stream and returns K output vectors. It has no descriptor and no board layer yet.
+
+| File | Does |
+|---|---|
+| `bsf_frontend.sv` | joint score of the K tokens, histogram, one cut, planes per column (0 to 4) |
+| `bsf_planner.sv` | one run list per bit plane |
+| `bsf_lanes.sv` (x4) | K x 64 lanes, sums, drain; `LDSP = 1` puts the adders into DSP48E2 pairs |
+| `bsf_engine.sv` | wires them to `bs_replay #(.SF(1))` and K x `bs_reduce` |
+
+`SF = 1` in `bs_replay`, `bs_dispatch`, `bs_agu` and `bs_router` means one plane per run; the default 0 leaves them unchanged. Tests: `sim/2026-12-29_arch1_rtl/`.
+
 ## Board layer, `rtl/board/`
 
 | File | Does |
@@ -56,6 +69,9 @@ What a fault does: a bad descriptor never starts. A bus error, timeout or abort 
 | `bs_planner` | 1 795 | 904 | | 17 |
 | `bs_ctrl` | 1 250 | 907 | | 20 |
 | `bs_reduce` | 591 | 402 | 14 RAM32M16 | 14 |
+| `sf/bsf_lanes` K = 1 / 2 / 4 (each of 4) | 2 924 / 5 514 / 10 695 | 3 525 / 6 875 / 13 575 | 150 / 260 / 480 RAM32M16, 12 / 20 / 40 BRAM18 | |
+| `sf/bsf_frontend` K = 4 | 1 252 | 873 | 2 BRAM18 | 8 |
+| `sf/bsf_planner` | 1 361 | 1 416 | | 15 |
 | `bs_gumbel` (Run 28 value) | about 5 800 | | 4 BRAM36 | |
 | Board layer without `bs_core` | 2 942 | 2 978 | 49 RAM32M16, 16 BRAM36 | 13 |
 
@@ -65,6 +81,7 @@ The level count treats adders as LUT logic, so it is pessimistic where Vivado us
 
 - `bash scripts/lint.sh`: no Verilator warnings on `bs_kv260` and `bs_soc`.
 - `bash sim/2026-12-24_board_shell/run.sh quick`: engine + board layer, fast.
+- `bash sim/2026-12-29_arch1_rtl/sv/run.sh`: shared-fetch engine, Verilator, planted faults.
 - `PART=1..5 bash scripts/ci_sv.sh`: unit and system tests in Icarus, planted faults included.
 
 Rules that keep it that way: write memories in an `always_ff` block without reset, or they become flip-flops; keep the lint at zero; add a planted fault with every new check. The build log of Runs 19 to 36 is in [`docs/history/`](../docs/history/rtl_README_runs19-36.md).

@@ -10,5 +10,5 @@ for c in ../vectors/*/; do b=$(basename $c); b=${b%%_*}
 if [ "${1:-}" = real ]; then for c in ../../../work/arch1/vec/*/; do one k4 +CASE=$c; one k4 +CASE=$c $H; done; fi
 echo "positive: $n runs, $bad bad"; ff=0; fb=0
 neg() { bash build.sh f -GK=4 "$1" >/dev/null 2>&1; hit=0; for c in ../vectors/k4*/; do ./obj_f/tb +CASE=$c +TWICE 2>&1 | grep -q '^tb_sf.*FAIL' && hit=$((hit+1)); done; ff=$((ff+1)); echo "fault $1: caught by $hit cases" | tee -a ../$T; [ $hit -gt 0 ] || fb=$((fb+1)); }
-for i in 1 2 3 4; do neg -GFF=$i; done; for i in 1 2; do neg -GFP=$i; done; for i in 1 2 3 4 5; do neg -GFL=$i; done
+for i in 1 2 3 4; do neg -GFF=$i; done; for i in 1 2; do neg -GFP=$i; done; for i in 1 2 3 4 5 6; do neg -GFL=$i; done
 echo "faults: $ff planted, $fb missed"; echo "positive $n bad $bad; faults $ff missed $fb" >> ../$T; [ $bad = 0 ] && [ $fb = 0 ]

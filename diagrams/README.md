@@ -1,6 +1,6 @@
 # Diagrams
 
-The final version of each figure (45). `python3 tools/drawio/pack_final.py` packs them into a zip with a PDF album.
+The final version of each figure (49). `python3 tools/drawio/pack_final.py` packs them into a zip with a PDF album.
 When a new figure replaces an old one, update the lists in that script; it rewrites this page.
 
 ## 1. Near-memory architecture (current direction)
@@ -13,6 +13,7 @@ When a new figure replaces an old one, update the lists in that script; it rewri
 | Tile height in the RTL | [R41_1_Tile_Height_RTL_F6](daily/R41_1_Tile_Height_RTL_F6.png) |  |
 | Tile height in the KV260 board layer | [R43_1_Board_Layer_Tile_Height_F6](daily/R43_1_Board_Layer_Tile_Height_F6.png) |  |
 | Speed model calibrated against the RTL | [R42_1_Model_RTL_Calibration_F4](daily/R42_1_Model_RTL_Calibration_F4.png) |  |
+| Shared-fetch engine: one weight read for K tokens | [A5_1_Shared_Fetch_Engine_F6](daily/A5_1_Shared_Fetch_Engine_F6.png) | Draft architecture (A5), newest. |
 
 ## 2. System overview (main set)
 
@@ -40,6 +41,8 @@ When a new figure replaces an old one, update the lists in that script; it rewri
 | Update: one-adder lane pipeline | [R33_1_Review_Fixes_Lane_Pipeline_F6](daily/R33_1_Review_Fixes_Lane_Pipeline_F6.png) | Latest change to the lanes; read with the figure before it. |
 | Control and complete engine (bs_core) | [R22_1_Ctrl_Core_Top_F6](daily/R22_1_Ctrl_Core_Top_F6.png) |  |
 | Update: six corner-case fixes in bs_core | [R23_1_Astra_Port_Fixes_F6](daily/R23_1_Astra_Port_Fixes_F6.png) | Latest change to bs_core; read with the figure before it. |
+| fp16 Y writer at the reduce output | [R46_1_fp16_Y_Writer_F6](daily/R46_1_fp16_Y_Writer_F6.png) |  |
+| Update: a job no longer depends on the job before it | [R44_1_Job_State_Search_F4](daily/R44_1_Job_State_Search_F4.png) |  |
 
 ## 4. LM head
 
@@ -82,6 +85,7 @@ When a new figure replaces an old one, update the lists in that script; it rewri
 | Qwen3-0.6B: bits per layer | [R7_1_Qwen3_Layer_Plan_F3](daily/R7_1_Qwen3_Layer_Plan_F3.png) |  |
 | Verification kit | [R12_1_Verification_Harness_F6](daily/R12_1_Verification_Harness_F6.png) |  |
 | Formal checks | [R25_1_AQED_Formal_Loop_F4](daily/R25_1_AQED_Formal_Loop_F4.png) |  |
+| Formal check: nothing survives a start | [R45_1_Nothing_Survives_Start_F5](daily/R45_1_Nothing_Survives_Start_F5.png) |  |
 
 ## Replaced
 

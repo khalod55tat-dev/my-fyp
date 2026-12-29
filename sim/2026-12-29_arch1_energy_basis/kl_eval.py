@@ -4,6 +4,11 @@ from ebasis import *
 def parse(v):
     p = v.split(":"); return dict(name=v, kind=p[0], rule=p[1], B=float(p[2]) if len(p) > 2 else 0, sh="mu" in p, x=next((q for q in p if q in ("x8", "x9", "x10", "x12", "xt")), "x8"), g=dict(q.split("=") for q in p if "=" in q))
 def fetch(x, mu, wt, v, k, stat):
+    """"mix": the K tokens that share a fetch come from K different texts (parallel users): regroup, run, put back"""
+    if v.get("mix"):
+        n = v["mix"]; T = len(x) // n; i = np.arange(len(x)).reshape(n, T).T.ravel(); y = np.empty((len(x), wt["D"][2].shape[1]), F); y[i] = fetch(x[i], mu, wt, dict(v, mix=0), k, stat); return y
+    return fetch1(x, mu, wt, v, k, stat)
+def fetch1(x, mu, wt, v, k, stat):
     """one steered GEMV. wt: dict fp, old (w4, w8), D (prefix tables)"""
     B = float(v["g"].get(k, v["B"])); y0 = 0
     if v["sh"]: y0 = (mu @ wt["fp"])[None]; x = x - mu
@@ -56,4 +61,4 @@ def score(hs, vs, stat, tag, ids, names):
         print(f"{v['name']:34s} KL wiki {np.mean(wk):.3f} " + " ".join(f"{n} {r[n]['kl']:.3f}" for n in names if not n.startswith("wiki")) + f" | top-1 wiki {100 * np.mean([r[n]['top1'] for n in names if n.startswith('wiki')]):.1f} %  ppl {np.exp(np.mean([r[n]['nll'] for n in names if n.startswith('wiki')])):.1f} (FP {np.exp(np.mean([r[n]['fp_nll'] for n in names if n.startswith('wiki')])):.1f})", flush=True)
     p = f"{HERE}/{tag}"; old = json.load(open(p)) if os.path.exists(p) else {}; old.update(res); json.dump(old, open(p, "w"), indent=1)
 if __name__ == "__main__":
-    Q.load(f"{ROOT}/models/qwen3-0.6b"); ev, _ = texts(); names = list(ev); run([parse(v) for v in sys.argv[2:]], sys.argv[1], np.stack([ev[n] for n in names]), names)
+    Q.load(f"{ROOT}/models/qwen3-0.6b"); ev, _ = texts(); names = list(ev); mix = any("mix" in v for v in sys.argv[2:]); names = ["wiki0", "wiki2", "code0", "tech0"] if mix else names; vs = [parse(v) for v in sys.argv[2:]]; [v.update(mix=4 if "mix" in v["name"] else 0) for v in vs]; run(vs, sys.argv[1], np.stack([ev[n] for n in names]), names)

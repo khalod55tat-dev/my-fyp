@@ -10,7 +10,7 @@
 // Width: 128 columns x 255 x 255 = 8 323 200 < 2^23, so 24 b never overflow with XB = 9 (x in -255..255). 24 b also fits the TWO24 mode of a
 // DSP48E2: with LDSP = 1 the adders are written in pairs for (* use_dsp = "simd" *); the result is the same.
 // FAULT (verification only): 1 = sign ignored on R1, 2 = token 1 gets token 0's operand, 3 = s8 byte of the next row in the drain,
-//                            4 = P1 shifted like R0, 5 = partial y not cleared between tiles.
+//                            4 = P1 shifted like R0, 5 = partial y not cleared between tiles, 6 = drain read without the free cycle.
 `timescale 1ns/1ps
 module bsf_lanes #(
   parameter int K = 4, parameter int XB = 9, parameter int LDSP = 0, parameter int FAULT = 0
@@ -52,21 +52,27 @@ module bsf_lanes #(
   assign xr = xq[xcs];
 
   // ---------------- control pipeline: S1 (x bank) | SA (x, 3x) | SB (shifted operands) | SC (add; or digit) | SD (add with DSPs)
-  logic draining, dpend;
-  assign i_ready = !(i_gend && (draining || dpend));
-  wire fire = i_valid && i_ready;
   localparam int A = (LDSP != 0) ? 4 : 3;               // add / write stage: SC (LUT adders) or SD (DSP adders, digit stage before them)
+  logic draining, dpend, abank, dbank; logic [7:0] dc;
+  wire bub = draining && (dc[3:0] == 4'(16 - A)) && (dc[7:4] != dlast[7:4]) && (FAULT != 6);   // leaves the read port free A-1 cycles later
+  assign i_ready = !(i_gend && (draining || dpend)) && !(bub && !i_sc);
+  wire fire = i_valid && i_ready;
   logic [4:1] v, isc, ge; logic [127:0] d1, d2, d3, d4; logic [1:0] p1, p2; logic [3:0] b1, b2, b3, b4; logic [5:0] r1, r2, r3, r4; logic [11:0] t1, t2, t3, t4;
   always_ff @(posedge clk or negedge rst_n) if (!rst_n) v <= '0; else v <= start ? '0 : {v[3:1], fire};
   always_ff @(posedge clk) begin
     isc <= {isc[3:1], i_sc}; ge <= {ge[3:1], i_gend}; d1 <= i_data; d2 <= d1; d3 <= d2; d4 <= d3; p1 <= i_pt; p2 <= p1;
     b1 <= i_beat; b2 <= b1; b3 <= b2; b4 <= b3; r1 <= i_row[9:4]; r2 <= r1; r3 <= r2; r4 <= r3; t1 <= i_tau; t2 <= t1; t3 <= t2; t4 <= t3;
   end
-  logic abank, dbank; logic [15:0] fr [2]; logic [7:0] dc; logic [11:0] dtau; logic [1:0] yval; logic dfresh;
+  logic [15:0] fr [2]; logic [11:0] dtau; logic [1:0] yval; logic dfresh;
   wire [3:0] bA = (LDSP != 0) ? b4 : b3, bR = (LDSP != 0) ? b3 : b2; wire [5:0] rA = (LDSP != 0) ? r4 : r3;
   wire [127:0] dA = (LDSP != 0) ? d4 : d3; wire [11:0] tA = (LDSP != 0) ? t4 : t3;
-  wire swap = v[A] && ge[A], acw = v[A] && !isc[A], rbank = abank ^ swap;
-  wire [4:0] wadr = {abank, bA}, radr = {rbank, bR}; wire fresh = fr[rbank][bR];
+  wire [3:0] bF = (LDSP != 0) ? b2 : b1;
+  wire swap = v[A] && ge[A], acw = v[A] && !isc[A];
+  // One read port per accumulator memory: the drain takes a 64-row word every 16 cycles, word 0 in the swap cycle (a unit starts with >= 8 scale
+  // beats, so no digit beat is close behind a swap), the others in a cycle freed by "bub" (<= 15 cycles per unit).
+  wire dnext = draining && (dc[3:0] == 4'd15) && (dc[7:4] != dlast[7:4]);
+  wire [4:0] wadr = {abank, bA}, radr = swap ? {abank, 4'd0} : dnext ? {dbank, dc[7:4] + 4'd1} : {abank, bR};
+  logic fz; always_ff @(posedge clk) fz <= !fr[abank][bF];                            // the word to be read next is still empty
 
   // ---------------- s8 buffer: 4 banks, bank = 16-row word mod 4
   logic [127:0] s8q [4]; wire [4:0] dra = {dbank, dc[7:4]};
@@ -86,7 +92,7 @@ module bsf_lanes #(
       abank <= 1'b0; fr[0] <= '0; fr[1] <= '0; draining <= 1'b0; dpend <= 1'b0; dc <= '0; yval <= '0; ev <= '0; dd_valid <= 1'b0;
     end else begin
       if (fire && i_gend) dpend <= 1'b1;
-      if (acw) fr[abank][bA] <= 1'b1;
+      if (v[A-1] && !isc[A-1]) fr[abank][bR] <= 1'b1;    // set at the read, so a beat 2 cycles later sees it
       if (swap) begin                                // last beat of the unit is written this cycle
         abank <= ~abank; dbank <= abank; dtau <= tA; dpend <= 1'b0; draining <= 1'b1; dc <= '0;
         dfresh <= (FAULT == 5) ? 1'b0 : !yval[tA[0]]; yval[tA[0]] <= 1'b1;
@@ -108,8 +114,8 @@ module bsf_lanes #(
     wire signed [XB-1:0] x = xr[XB*XK +: XB];
     logic signed [XB+1:0] a1, a3; logic signed [OW-1:0] o1, o3; wire [1:0] sh = (FAULT == 4 && p2 == 2'd1) ? 2'd1 : ~p2;
     always_ff @(posedge clk) begin a1 <= (XB+2)'(x); a3 <= (XB+2)'(x) + ((XB+2)'(x) <<< 1); o1 <= OW'(a1) <<< {sh, 1'b0}; o3 <= OW'(a3) <<< {sh, 1'b0}; end
-    logic [L*AW-1:0] acc [0:31]; wire [L*AW-1:0] dw = acc[dra]; logic [L*AW-1:0] old, nxt;
-    always_ff @(posedge clk) if (!fresh) old <= '0; else old <= acc[radr];
+    logic [L*AW-1:0] acc [0:31]; wire [L*AW-1:0] rd = acc[radr]; logic [L*AW-1:0] old, nxt, dw;
+    always_ff @(posedge clk) begin if (fz) old <= '0; else old <= rd; if (swap || dnext) dw <= rd; end
     if (LDSP != 0) begin : g_dsp                             // digit stage in LUTs, then two 24-b lanes per DSP48E2 (old = its C register)
       logic [L*OW-1:0] op; logic [L-1:0] ng;
       for (gl = 0; gl < L; gl++) begin : g_l
@@ -122,28 +128,35 @@ module bsf_lanes #(
     end else begin : g_lut                                   // one LUT per bit: S = old ^ (sel ? 3x : x) ^ neg, DI = old
       wire [AW-1:0] w1 = AW'(o1), w3 = AW'(o3);
       for (gl = 0; gl < L; gl++) begin : g_p
-        wire [1:0] c = d3[2*gl +: 2]; wire neg = !c[1] && !(FAULT == 1 && p3r == 2'd3);
-        wire [AW:0] sm = {old[AW*gl +: AW], 1'b1} + {((c[1] == c[0]) ? w3 : w1) ^ {AW{neg}}, neg};
-        assign nxt[AW*gl +: AW] = sm[AW:1];
+        wire [1:0] c = (FAULT == 1 && p3r == 2'd3) ? {1'b1, d3[2*gl+1] == d3[2*gl]} : d3[2*gl +: 2];
+        bsf_muxadd #(.W(AW)) u (.old(old[AW*gl +: AW]), .w1, .w3, .c, .s(nxt[AW*gl +: AW]));
       end
     end
     always_ff @(posedge clk) if (acw) acc[wadr] <= nxt;
     for (gm = 0; gm < 4; gm++) begin : g_m
       logic signed [AW-1:0] w, wq; logic signed [AW+8:0] pr;
-      always_comb begin w = '0; for (int i = 0; i < 16; i++) if (dc[3:0] == 4'(i)) w = dw[AW*(16*gm + i) +: AW]; end   // 16:1, fixed offsets
+      logic [AW-1:0] wa [0:15];                              // 16:1 mux over fixed offsets
+      for (gp = 0; gp < 16; gp++) begin : g_w assign wa[gp] = dw[AW*(16*gm + gp) +: AW]; end
+      assign w = wa[dc[3:0]];
       always_ff @(posedge clk) begin wq <= frd ? w : '0; pr <= wq * $signed({1'b0, s8d[8*gm +: 8]}); end
-      logic [YW-1:0] yq [2];
+      logic [YW-1:0] yq [2]; wire [YW-1:0] ysum = YW'(pr) + (ef[2] ? '0 : yq[ep[2]]);        // one adder for both parities
       for (gp = 0; gp < 2; gp++) begin : g_par
         logic [YW-1:0] ym [0:255];
         always_ff @(posedge clk) begin
           yq[gp] <= ym[(ev[1] && ep[1] == 1'(gp)) ? ea1 : rr_addr];
-          if (ev[2] && ep[2] == 1'(gp)) ym[ea2] <= YW'(pr) + (ef[2] ? '0 : yq[gp]);
+          if (ev[2] && ep[2] == 1'(gp)) ym[ea2] <= ysum;
         end
       end
       assign rr_data[144*gk + 36*gm +: 36] = yval[rp] ? yq[rp] : '0;
     end
   end endgenerate
   assign busy = (v != '0) || draining || dpend || (ev != '0);
+endmodule
+
+// old + digit * x, digit c in {-3, -1, 1, 3} (w1 = x, w3 = 3x, both shifted): one LUT per bit in front of the carry chain (synth/muxadd_xcup.v is the hand mapping used for the estimate).
+module bsf_muxadd #(parameter int W = 24) (input logic [W-1:0] old, w1, w3, input logic [1:0] c, output logic [W-1:0] s);
+  wire [W:0] t = {old, 1'b1} + {((c[1] == c[0]) ? w3 : w1) ^ {W{!c[1]}}, !c[1]};
+  assign s = t[W:1];
 endmodule
 
 // Two independent 24-b adds with carry-in; in Vivado the attribute maps them to one DSP48E2 in TWO24 mode.

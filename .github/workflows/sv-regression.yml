@@ -1,5 +1,6 @@
-# Two jobs on every push that touches the RTL, the testbenches or the driver:
+# Three jobs on every push that touches the RTL, the testbenches or the driver:
 #   icarus     the golden-vector testbenches of Runs 8-36 in 5 parallel parts (Icarus Verilog), planted faults included
+#   shared-fetch  the K-token engine rtl/sf against its golden model, 12 planted faults (Verilator)
 #   verilator  lint without warnings, the KV260 board-layer bench, the C driver, a dry run of the Vivado scripts
 name: sv-regression
 on:
@@ -33,6 +34,16 @@ jobs:
         with:
           name: board_layer_results
           path: sim/2026-12-24_board_shell/results.txt
+  shared-fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    name: shared-fetch engine (Verilator)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator
+        run: python3 -m venv ~/v && ~/v/bin/pip install verilator==5.54.0 && echo "$HOME/v/bin" >> "$GITHUB_PATH"
+      - name: Golden vectors, hostile memory, planted faults
+        run: bash sim/2026-12-29_arch1_rtl/sv/run.sh
   icarus:
     runs-on: ubuntu-24.04
     timeout-minutes: 60

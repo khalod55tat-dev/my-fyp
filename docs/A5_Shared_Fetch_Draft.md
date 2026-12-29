@@ -1,0 +1,90 @@
+# BitSieve A5 draft: one weight read, K tokens
+
+**Status:** draft 0, 29 Dec 2026, chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys.
+
+![Shared-fetch engine](../diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
+
+## 1. Why
+- Reading weights takes about 87 % of a token on one DDR4 channel and 78 % with 8 units [sim]. Arithmetic beside the memory is cheap, the read is not.
+- One token's bytes are close to their floor. With everything we tried (§5), equal quality needs 2.6 to 2.7 bits per weight instead of 3.0, not less.
+- So the next factor has to come from using each read more than once.
+
+## 2. The idea
+A pass carries K tokens. They share **one column choice and one byte budget**, so every selected weight plane is read once and feeds K sets of lanes.
+
+A plain "skip or read" rule fails here, because the union of the columns that K tokens need approaches all columns. The precision ladder avoids that: a column that matters to only one token gets a few bits instead of all or nothing.
+
+1. **Score.** a_j = Σ over the K tokens of |x_jk| (9-bit x), sorted into half-octave bins.
+2. **One cut.** With cut c, a column in bin c … c+2 is read at 2 bits, c+3 … c+5 at 4, c+6 … c+9 at 6, from c+10 at 8, below c not at all. The steps follow from the error of each precision: every step up in |x| pays for two more bits. c is the lowest value that keeps the matrix within its budget; the planes left over go to the columns just below a step.
+3. **Weight code.** 8-bit offset binary, each bit a digit of ±1. The leading 2, 4 or 6 bits already decode to the middle of their interval, so a 2-bit read is useful. (The old 2-bit tier decoded to {0, ±5.5} and lost every comparison.)
+4. **Layout.** Inside a tile the planes lie region by region (P0 of all columns, then P1, R0, R1), so neighbouring columns form one burst.
+
+Where K tokens come from: prompt tokens; parallel users or answers; for one user, next tokens guessed by looking up the last words in the text so far (prompt lookup, no draft model) and checked in the same pass.
+
+## 3. Quality [meas, Qwen3-0.6B, held-out text, KL to full precision]
+| | bits per weight | wiki | code | notes |
+|---|---|---|---|---|
+| Today, one token | 3.0 | 0.206 | 0.201 | 0.176 |
+| Shared, K = 1 | 2.7 | 0.191 | 0.199 | 0.148 |
+| K = 2 | 3.2 | 0.190 | 0.215 | 0.156 |
+| **K = 4** | **3.5** | **0.178** | **0.185** | **0.159** |
+| K = 8 | 3.7 | 0.180 | 0.210 | 0.146 |
+| Today's rule with K = 4 | 3.5 | 0.360 | 0.314 | 0.267 |
+| Dense INT4 (any K) | 4.0 | 0.498 | 0.356 | 0.361 |
+
+**Four different texts in one pass** (parallel users) share less. On a slightly different set of windows (today 0.213 / 0.192 / 0.177), K = 4 at 3.5 b/w gives 0.204 / 0.233 / 0.180 and at 3.7 b/w 0.153 / 0.165 / 0.152. So parallel users get 3.6 b/w below.
+
+Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row and group). LM head screen at equal KL to the FP head: 1.5 b/w for K = 1 and 2.1 for K = 4 (today 2.0), then the best 512 rows per token at 8 bits. Three 512-token wiki windows, one code, one of technical notes: small samples, one small model.
+
+## 4. Speed [sim, Qwen3-0.6B, context 512, real activations]
+| | today | K = 4 | K = 8 |
+|---|---|---|---|
+| **One channel (KV260 class)** | | | |
+| Reading the prompt | 75 tok/s | 255 | 474 |
+| K users at once, total | 62 | 163 (3.6 b/w) | 241 (3.7 b/w; quality with 8 texts not measured) |
+| One user, guessed tokens, 16 outputs | 62 | 109 (70 … 153) | 121 (69 … 219) |
+| **8 units (A4)** | | | |
+| Reading the prompt | 419 | 1 071 | 1 563 |
+| One user, guessed tokens | 362 | 520 | 535 |
+
+- "Today, reading the prompt" is the same engine without the LM head, one token per pass.
+- One user: 8 everyday prompts, greedy and sampled; a guess needs one matching token on one channel, two with 8 units. Free writing gains 1.1x, rewriting a given text 2.5x. The guesses were replayed on full-precision outputs.
+- Assumed: K times the attention MACs on one KV stream (users: K separate KV streams), vector lanes unchanged. With 8 units the vector unit at the host becomes the limit (1.2 of 4.2 ms at K = 4).
+- The model is 0 to 6 % slower than the RTL on large matrices, 12 to 28 % on matrices with scattered columns (`model_vs_rtl.txt`), so it errs on the careful side.
+- Against dense INT4 that also shares its reads the byte saving shrinks with K (3.5 against 4.0 b/w at K = 4); the quality gap stays.
+
+## 5. What was tried and dropped [meas]
+- **Rotating the residual stream** to its principal axes (LaRoSA, RoShift). 90 % of a qkv output's energy moves from 753 columns to 183, but INT4 gets worse in that basis and the net gain on top of the ladder is 6 to 15 % error on qkv, about nothing on gate/up. Not worth one 1 024 x 1 024 transform per layer. It does pay in the LM head: 1.0 instead of 1.5 b/w for one transform per token (open item).
+- **Subtracting the mean activation.** 35 to 70 % of the input energy of qkv and gate/up is one constant vector, yet removing it does not change the KL once the ladder is used.
+- **Drafting with a lower budget of the same planes.** KL doubles for every half bit removed, so cheap drafts are poor and good drafts are not cheap.
+
+## 6. RTL (`rtl/sf/`, K and x width are parameters)
+| Block | Does | LUT [est] |
+|---|---|---|
+| `bsf_frontend` | joint score, histogram, scan, planes per column; x arrives once, as the vector unit writes it | 1 252 (K = 4), today 2 623 |
+| `bsf_planner` | one run list per plane | 1 361, today 1 798 |
+| `bs_replay` with `SF = 1` | existing dispatcher, address units, routers; one plane per run | about as today |
+| `bsf_lanes` (4 x) | K x 64 lanes, one adder per lane | 2 924 (K = 1), 5 514 (K = 2), 10 695 (K = 4), today 6 882 |
+| `bs_reduce` (K x) | unchanged | 595 each |
+
+- Tests: 71 runs bit-exact (10 synthetic cases, 12 cases from real Qwen3-0.6B matrices, friendly and hostile memory, two jobs in a row), 12 planted faults all caught, lint 0.
+- Optimised after it worked: the zero of a fresh sum became a register reset, so select, invert and add share one LUT per bit; the drain borrows the main read port 15 cycles per unit instead of a second copy of the memory. K = 1 lanes: 6 412 → 2 924 LUT, 232 → 150 LUTRAM cells.
+- 24-bit sums cannot overflow with 9-bit x, which also fits two lanes in one DSP48E2 (`LDSP = 1`: 8 902 LUT and 128 DSP per slice at K = 4).
+- **Fit on the KV260 [est]:** the engine at K = 2 is smaller than today's; at K = 4 about 51 000 LUT plus 17 000 as LUTRAM, which leaves little room for a vector unit in the 117 000 LUT. Vivado decides.
+- Limits: d_in ≤ 3 072, output sums of 36 bits (enough for budgets up to 5.8 b/w at d_in 4 096).
+
+## 7. Open, in this order
+1. Descriptor, controller and LM head (top-K, refine) for K tokens, then the board layer.
+2. Order the columns of each matrix by how often they are read. The permutation is free (it folds into the neighbouring matrices) and makes longer bursts, most of all for o and down.
+3. LM head in its own rotated basis.
+4. Hide the front-end: start reading the columns that are certain while the scan still runs (one cut makes this simple). Worth most with 8 units.
+5. Larger model: budgets and acceptance on Qwen3-4B or 8B, with Qwen3-0.6B as the draft model on the same engine.
+
+## 8. Related work
+- Union problem named but left open: [SpQt](https://arxiv.org/abs/2511.04477) (batches and speculative decoding as future work), [Polar Sparsity](https://arxiv.org/abs/2505.14884) (union of active neurons grows with the batch; uses head sparsity instead), [Vortex](https://arxiv.org/abs/2609.12208) (cross-token interference), [PowerInfer-2](https://arxiv.org/abs/2406.06282).
+- Tiers by activation size, one token at a time: [SpAx](https://arxiv.org/abs/2610.02598).
+- Speculative decoding at the memory, dense weights: [LP-Spec](https://arxiv.org/abs/2508.07227); others in [FOREST](https://arxiv.org/abs/2611.27701) §8. Sparse verification on GPUs: [2512.21911](https://arxiv.org/abs/2512.21911).
+- Rotation: [LaRoSA](https://arxiv.org/abs/2507.01299), [RoShift](https://arxiv.org/abs/2611.20549), [SliceGPT](https://arxiv.org/abs/2401.15024). Prompt lookup: [Saxena](https://github.com/apoorvumang/prompt-lookup-decoding).
+- What seems new here: one exact byte budget and one precision ladder shared by K tokens, chosen in hardware beside the memory. The searches of 29 Dec found no such design; a wider search is still needed before claiming it.
+
+Evidence: `sim/2026-12-29_arch1_energy_basis/` (study), `sim/2026-12-29_arch1_rtl/` (RTL), golden model `model/golden/bitsieve_sf.py`.

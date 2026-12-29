@@ -1,0 +1,12 @@
+l13_down_128_k1      RTL   3265  model     4184  model / RTL 1.282
+l13_down_128_k4      RTL   3681  model     4568  model / RTL 1.241
+l13_gu_6144_k1       RTL  33838  model    35872  model / RTL 1.060
+l13_gu_6144_k4       RTL  45107  model    45957  model / RTL 1.019
+l13_qkv_4096_k1      RTL  23114  model    24157  model / RTL 1.045
+l13_qkv_4096_k4      RTL  30629  model    31104  model / RTL 1.015
+l13_qkv_512_k1       RTL   3714  model     3856  model / RTL 1.038
+l13_qkv_512_k4       RTL   4643  model     4651  model / RTL 1.002
+l20_o_1024_k1        RTL  12031  model    14475  model / RTL 1.203
+l20_o_1024_k4        RTL  16037  model    18001  model / RTL 1.122
+l5_down_1024_k1      RTL  17565  model    18469  model / RTL 1.051
+l5_down_1024_k4      RTL  22792  model    23376  model / RTL 1.026

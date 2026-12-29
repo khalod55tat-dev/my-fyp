@@ -6,6 +6,8 @@ stays the implementation baseline for the RTL that exists; A4 lists what changes
 (`sim/2026-12-25_run38_nm_placement/`), 39 (`sim/2026-12-25_run39_nm2_ranks/`), 40 (`sim/2026-12-26_run40_nm3_a4/`).
 Labels as in A3: [sim], [meas], [est], [spec], [proposed].
 
+> **29 Dec 2026:** the engine inside each unit may be replaced by the shared-fetch engine (one read for K tokens), see [A5](A5_Shared_Fetch_Draft.md). Its numbers for 8 units use the packets of this document with K times the payload.
+
 ## 1. System model
 - One **host** (on the prototype: the KV260 PS plus a small VU in the PL; in general any SoC) and **N BitSieve units**,
   one per memory rank or DIMM. Each unit sits beside its rank (buffer-chip / rank-level near-memory processing, as RecNMP

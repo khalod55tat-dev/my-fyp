@@ -21,7 +21,8 @@ FINAL = [
   (D+'R40_1_A4_Host_Memory_Split_F6', 'A4 draft: host side, memory side and the packets between them', 'Draft architecture, not approved yet.'),
   (D+'R41_1_Tile_Height_RTL_F6', 'Tile height in the RTL', ''),
   (D+'R43_1_Board_Layer_Tile_Height_F6', 'Tile height in the KV260 board layer', ''),
-  (D+'R42_1_Model_RTL_Calibration_F4', 'Speed model calibrated against the RTL', '')]),
+  (D+'R42_1_Model_RTL_Calibration_F4', 'Speed model calibrated against the RTL', ''),
+  (D+'A5_1_Shared_Fetch_Engine_F6', 'Shared-fetch engine: one weight read for K tokens', 'Draft architecture (A5), newest.')]),
  ('2_System_Overview', 'System overview (main set)', [
   (S+'S1v2_SoC_KV260_F6', 'SoC on the KV260', 'Outdated labels: scratchpad is 64 KB (not 32), partial y is 36 b (not 32), 16 counters (not 9), 16 reads outstanding.'),
   (S+'S2v2_Storyboard_KV260_F1', 'What crosses the memory wall', 'Outdated: the LM head now uses the S2.0 screen with K = 512; the full token is 62.2 tok/s.'),
@@ -40,7 +41,9 @@ FINAL = [
   (D+'R21_1_RTL_Lanes_Drain_Reduce_F6', 'Lanes, scale drain and reduce', ''),
   (D+'R33_1_Review_Fixes_Lane_Pipeline_F6', 'Update: one-adder lane pipeline', 'Latest change to the lanes; read with the figure before it.'),
   (D+'R22_1_Ctrl_Core_Top_F6', 'Control and complete engine (bs_core)', ''),
-  (D+'R23_1_Astra_Port_Fixes_F6', 'Update: six corner-case fixes in bs_core', 'Latest change to bs_core; read with the figure before it.')]),
+  (D+'R23_1_Astra_Port_Fixes_F6', 'Update: six corner-case fixes in bs_core', 'Latest change to bs_core; read with the figure before it.'),
+  (D+'R46_1_fp16_Y_Writer_F6', 'fp16 Y writer at the reduce output', ''),
+  (D+'R44_1_Job_State_Search_F4', 'Update: a job no longer depends on the job before it', '')]),
  ('4_LM_Head', 'LM head', [
   (D+'R17_1_Head_Screen_Zoom_F2', 'Method: cheap screen, then exact refine', ''),
   (D+'R32_1_TwoPass_Head_One_Descriptor_F6', 'Complete two-pass head in one descriptor', ''),
@@ -66,7 +69,8 @@ FINAL = [
   (D+'R6_1_Qwen3_Layer_Stack_F3', 'Qwen3-0.6B: which matrices are sensitive', ''),
   (D+'R7_1_Qwen3_Layer_Plan_F3', 'Qwen3-0.6B: bits per layer', ''),
   (D+'R12_1_Verification_Harness_F6', 'Verification kit', ''),
-  (D+'R25_1_AQED_Formal_Loop_F4', 'Formal checks', '')]),
+  (D+'R25_1_AQED_Formal_Loop_F4', 'Formal checks', ''),
+  (D+'R45_1_Nothing_Survives_Start_F5', 'Formal check: nothing survives a start', '')]),
 ]
 REPLACED = [
  ('Fig1 to Fig7 (proposal, 28 Nov)', 'folder 2'), ('Arch1, Arch2, Ckt1 to Ckt5 (28 Nov)', 'folder 2'), ('S1 to S10, first version (5 Dec)', 'folder 2, version 2 of each'),
@@ -81,13 +85,13 @@ def main():
     shutil.rmtree(root, ignore_errors=True); os.makedirs(root)
     used = {os.path.basename(s) for _, _, l in FINAL for s, _, _ in l}; have = {os.path.basename(p)[:-4] for p in glob.glob(D+'*.png')+glob.glob(S+'*.png')}
     rep = have - used; named = {t.split()[0] for t, _ in REPLACED}
-    miss = [r for r in rep if re.match(r'(Z\d|[DR]\d+_\d)', r).group(1) not in {n.rstrip(',') for n in named}]
+    miss = [r for r in rep if re.match(r'(Z\d|[ADR]\d+_\d)', r).group(1) not in {n.rstrip(',') for n in named}]
     assert not (used - have) and not miss, (used - have, miss)              # every figure is either final or replaced
     pages = []
     for k, (fold, head, items) in enumerate(FINAL, 1):
         os.makedirs(f'{root}/{fold}')
         for i, (src, title, note) in enumerate(items, 1):
-            slug = re.sub(r'[^A-Za-z0-9]+', '_', title).strip('_'); code = re.match(r'(S\d+v2|Z\d|[DR]\d+_\d)', os.path.basename(src)).group(1)
+            slug = re.sub(r'[^A-Za-z0-9]+', '_', title).strip('_'); code = re.match(r'(S\d+v2|Z\d|[ADR]\d+_\d)', os.path.basename(src)).group(1)
             name = f'{k}-{i:02d}_{slug}_{code}'; shutil.copy(src+'.png', f'{root}/{fold}/{name}.png')
             if oxipng: oxipng.optimize(f'{root}/{fold}/{name}.png', level=2)      # lossless, same pixels
             if os.path.exists(src+'.drawio'): shutil.copy(src+'.drawio', f'{root}/{fold}/{name}.drawio')
