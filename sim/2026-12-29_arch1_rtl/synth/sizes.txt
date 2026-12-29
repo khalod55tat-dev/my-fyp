@@ -9,12 +9,8 @@ front-end K=2                      LUT   1063  FF    765  LUTRAM cells     1  BR
 front-end K=4                      LUT   1252  FF    873  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth -
 planner                            LUT   1361  FF   1416  LUTRAM cells     0  BRAM18    0  DSP   0  ADD2    0  depth -
 today: replay                      LUT   3243  FF   2385  LUTRAM cells   173  BRAM18    9  DSP   0  ADD2    0  depth -
-ERROR: Module `bs_replay' not found!
-awk: cannot open "/tmp/tmp.PDblLYkP2s/stat" (No such file or directory)
 reduce (one per token)             LUT    595  FF    402  LUTRAM cells    14  BRAM18    0  DSP   0  ADD2    0  depth -
-ERROR: Assert `modules_.count(module->name) == 0' failed in kernel/rtlil.cc:664.
-awk: cannot open "/tmp/tmp.71WByZ7Skc/stat" (No such file or directory)
 depth front-end K=4                LUT   1252  FF    873  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth length=8
 depth planner                      LUT   1361  FF   1416  LUTRAM cells     0  BRAM18    0  DSP   0  ADD2    0  depth length=15
-ERROR: Assert `modules_.count(module->name) == 0' failed in kernel/rtlil.cc:664.
-awk: cannot open "/tmp/tmp.AGUZnbf3GI/stat" (No such file or directory)
+replay, one plane per run          LUT   3964  FF   2536  LUTRAM cells   175  BRAM18   13  DSP   0  ADD2    0  depth -
+today: replay with ORD 1           LUT   3405  FF   2463  LUTRAM cells   175  BRAM18    9  DSP   0  ADD2    0  depth -

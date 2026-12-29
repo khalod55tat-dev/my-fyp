@@ -63,14 +63,14 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 |---|---|---|
 | `bsf_frontend` | joint score, histogram, scan, planes per column; x arrives once, as the vector unit writes it | 1 252 (K = 4), today 2 623 |
 | `bsf_planner` | one run list per plane | 1 361, today 1 798 |
-| `bs_replay` with `SF = 1` | existing dispatcher, address units, routers; one plane per run | about as today |
+| `bs_replay` with `SF = 1` | existing dispatcher, address units, routers; one plane per run | 3 964, today 3 405 |
 | `bsf_lanes` (4 x) | K x 64 lanes, one adder per lane | 2 924 (K = 1), 5 514 (K = 2), 10 695 (K = 4), today 6 882 |
 | `bs_reduce` (K x) | unchanged | 595 each |
 
 - Tests: 71 runs bit-exact (10 synthetic cases, 12 cases from real Qwen3-0.6B matrices, friendly and hostile memory, two jobs in a row), 12 planted faults all caught, lint 0.
 - Optimised after it worked: the zero of a fresh sum became a register reset, so select, invert and add share one LUT per bit; the drain borrows the main read port 15 cycles per unit instead of a second copy of the memory. K = 1 lanes: 6 412 → 2 924 LUT, 232 → 150 LUTRAM cells.
 - 24-bit sums cannot overflow with 9-bit x, which also fits two lanes in one DSP48E2 (`LDSP = 1`: 8 902 LUT and 128 DSP per slice at K = 4).
-- **Fit on the KV260 [est]:** the engine at K = 2 is smaller than today's; at K = 4 about 51 000 LUT plus 17 000 as LUTRAM, which leaves little room for a vector unit in the 117 000 LUT. Vivado decides.
+- **Fit on the KV260 [est]:** the engine at K = 2 is smaller than today's (about 30 000 against 36 000 LUT); at K = 4 about 52 000 LUT plus 17 000 as LUTRAM, which leaves little room for a vector unit in the 117 000 LUT. Vivado decides.
 - Limits: d_in ≤ 3 072, output sums of 36 bits (enough for budgets up to 5.8 b/w at d_in 4 096).
 
 ## 7. Open, in this order

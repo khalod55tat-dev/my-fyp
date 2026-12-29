@@ -28,6 +28,10 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 - Nothing has run in Vivado, Design Compiler or on a board. The VU has one RTL block (`rtl/bs_vu_norm.sv`, RMSNorm, Run 37); the rest of the VU has no RTL.
 - Numbers to quote: 62.2 tok/s at context 512 against 38.1 for dense INT4 [sim]. Always give the split: two-pass head 1.23x, column choice 1.33x. N3.0 KL 0.216 against 0.437 for INT4 [meas]. N3.0 stores 8 bits per weight.
 
+## One-time jobs for the next run
+
+- Copy the repo versions of `research/LOG.md` and `research/BACKLOG.md` to the project (`claude/fyp2/daily/`). They changed in the chat session of 29 Dec.
+
 ## Rules for the runs
 
 - A result that changes the design is edited into the affected A3 section and gets a dated line in §12, in the repo and in the project.
