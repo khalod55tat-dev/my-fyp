@@ -19,6 +19,7 @@
 module bs_router #(
   parameter int OUT   = 16,
   parameter int TW    = 38,
+  parameter int SF    = 0,          // 1 = one plane per run (rtl/sf): off = {plane, col * chunk beats + beat}
   parameter int FAULT = 0
 ) (
   input  logic          clk,
@@ -77,6 +78,14 @@ module bs_router #(
   wire   rfire  = rvalid && rready;
   assign r_done = rfire && rlast;
 
+  // SF = 1: a column of one plane is 16 >> hs beats; the plane bit sits at off[16]
+  logic [11:0] s_col; logic [3:0] s_beat;
+  always_comb case (hs)
+    2'd0: begin s_col = off[15:4]; s_beat = off[3:0]; end
+    2'd1: begin s_col = off[14:3]; s_beat = {1'b0, off[2:0]}; end
+    2'd2: begin s_col = off[13:2]; s_beat = {2'd0, off[1:0]}; end
+    default: begin s_col = off[12:1]; s_beat = {3'd0, off[0]}; end
+  endcase
   // the entry is valid only through cnt, so the memory needs no reset
   always_ff @(posedge clk) if (tq_push) q[wp] <= tq_tag;
 
@@ -93,9 +102,9 @@ module bs_router #(
       if (rfire) begin
         o_valid <= 1'b1; o_data <= rdata; o_tau <= h_tau; o_gend <= h_ue && lastb;
         o_kind  <= (h_reg == 2'd3) ? 2'd2 : (h_reg == 2'd0) ? 2'd0 : 2'd1;
-        o_pt    <= {h_reg == 2'd2, d_pl};
-        o_col   <= (h_reg == 2'd0) ? d_grp : d_col;
-        o_beat  <= d_beat;
+        o_pt    <= {h_reg == 2'd2, (SF != 0) ? off[16] : d_pl};
+        o_col   <= (h_reg == 2'd0) ? d_grp : (SF != 0) ? s_col : d_col;
+        o_beat  <= (SF != 0) ? s_beat : d_beat;
         o_row   <= {d_r16, 4'd0};
         if (rlast != lastb) err <= 1'b1;
         if (rlast) begin bi <= '0; rp <= rp + 1'b1; end else bi <= bi + 5'd1;

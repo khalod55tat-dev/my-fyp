@@ -22,6 +22,7 @@ module bs_replay #(
   parameter int AW       = 40,
   parameter int PF       = 0,      // Run 22: AGU next-entry prefetch (0 off, 1 prefetch, 2 prefetch + preload)
   parameter int ORD      = 0,      // Run 26: dispatch order (0 plan order, 1 largest unit first once the plan is complete)
+  parameter int SF       = 0,      // 1 = shared-fetch layout: one plane per run (rtl/sf); 0 = unchanged
   parameter int FAULT    = 0       // 1-3 AGU, 4 router, 5 dispatcher, 6 stream merge (verification only)
 ) (
   input  logic              clk,
@@ -73,7 +74,7 @@ module bs_replay #(
   output logic [S-1:0]      s_idle           // Run 22: slice has no unit in hand and nothing outstanding (SLICE_IDLE)
 );
   localparam int TW = 38;
-  localparam int PD = 4128;         // Run 23: Plan RAM depth (analytic worst plan)
+  localparam int PD = (SF != 0) ? 6168 : 4128;         // Run 23: Plan RAM depth (analytic worst plan)
   // ---------------- Plan RAM
   (* ram_style = "block" *) logic [31:0] pram [0:PD-1];
   logic [12:0] pwa;
@@ -120,7 +121,7 @@ module bs_replay #(
   logic [S-1:0] dreq, dgnt;
   logic [12:0]  g_first; logic [15:0] g_tau; logic [31:0] g_noff, g_scoff;
   logic dbusy, ddone, dall;
-  bs_dispatch #(.S(S), .ORD(ORD), .FAULT(FAULT)) u_disp (
+  bs_dispatch #(.S(S), .ORD(ORD), .SF(SF), .FAULT(FAULT)) u_disp (
     .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .hs, .plan_empty(p_empty), .pw_fire, .pw_word(p_word), .tiles_done,
     .req(dreq), .gnt(dgnt), .g_first, .g_tau, .g_noff, .g_scoff, .busy(dbusy), .done(ddone),
     .n_units, .plan_done(units_ok));
@@ -135,13 +136,13 @@ module bs_replay #(
   logic [1:0]   ro_kind [0:S-1];
   genvar gs;
   generate for (gs = 0; gs < S; gs++) begin : g_slice
-    bs_agu #(.SID(gs), .S(S), .OUT(OUT), .AW(AW), .TW(TW), .PF(PF), .FAULT(FAULT)) u_agu (
-      .clk, .rst_n, .start, .mode, .hs, .n0_base, .n1_base, .sc_base, .st_start, .st_nreads, .disp_done(dall),
+    bs_agu #(.SID(gs), .S(S), .OUT(OUT), .AW(AW), .TW(TW), .PF(PF), .SF(SF), .FAULT(FAULT)) u_agu (
+      .clk, .rst_n, .start, .mode, .hs, .d_in(d_in[12:0]), .n0_base, .n1_base, .sc_base, .st_start, .st_nreads, .disp_done(dall),
       .req(dreq[gs]), .gnt(dgnt[gs]), .g_first, .g_tau, .g_noff, .g_scoff,
       .pr_req(pr_req[gs]), .pr_addr(pr_addr[13*gs +: 13]), .pr_gnt(pr_gnt[gs]), .pr_rvalid(pr_rv[gs]), .pr_data,
       .arvalid(arvalid[gs]), .arready(arready[gs]), .araddr(araddr[AW*gs +: AW]), .arlen(arlen[8*gs +: 8]),
       .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]), .r_done(r_done[gs]), .idle(s_idle[gs]), .done(s_done[gs]));
-    bs_router #(.OUT(OUT), .TW(TW), .FAULT(FAULT)) u_rt (
+    bs_router #(.OUT(OUT), .TW(TW), .SF(SF), .FAULT(FAULT)) u_rt (
       .clk, .rst_n, .start, .hs, .tq_push(tq_push[gs]), .tq_tag(tq_tag[gs]), .tq_full(tq_full[gs]),
       .rvalid(rvalid[gs]), .rready(rready[gs]), .rdata(rdata[128*gs +: 128]), .rlast(rlast[gs]), .r_done(r_done[gs]),
       .o_valid(ro_valid[gs]), .o_ready(ro_ready[gs]), .o_kind(ro_kind[gs]), .o_data(o_data[128*gs +: 128]),

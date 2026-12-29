@@ -31,6 +31,7 @@ module bs_dispatch #(
   parameter int S     = 4,
   parameter int MAXU  = 32,       // units per matrix (d_in <= 4096 -> 32 groups)
   parameter int ORD   = 0,        // Run 26: 0 = plan order, 1 = largest unit first once the plan is complete
+  parameter int SF    = 0,        // 1 = plan runs hold one plane (rtl/sf): 16 beats per column
   parameter int FAULT = 0
 ) (
   input  logic              clk,
@@ -76,7 +77,7 @@ module bs_dispatch #(
   logic [15:0]   bv;
   logic          bok, pk_ok;
   logic [15:0]   eb;
-  assign eb = (pw_word[31:30] == 2'd0) ? 16'd64 : {3'd0, pw_word[17:10], 5'd0};
+  assign eb = (pw_word[31:30] == 2'd0) ? 16'd64 : (SF != 0) ? {4'd0, pw_word[17:10], 4'd0} : {3'd0, pw_word[17:10], 5'd0};
   logic          lpt;                    // grant from the scanner
   assign lpt = (ORD == 1) && pdone;
   logic [UW-1:0] gsel;

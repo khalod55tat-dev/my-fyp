@@ -1,0 +1,87 @@
+"""BitSieve shared-fetch golden model (A5 draft, 29 Dec 2026): one steered plane stream serves K tokens. Bit-exact target of rtl/sf/.
+
+Difference to bitsieve_a3.py (the K = 1, {8, 4, skip} engine):
+  weights   : 8-bit offset-binary code u = clip(floor(w / s), -128, 127) + 128 with s = max|w| / 128 per (row, 128-column group), stored as four
+              2-bit planes P0 = u[7:6], P1 = u[5:4], R0 = u[3:2], R1 = u[1:0]. Every bit is a +-1 digit, so any prefix of the planes decodes to
+              the midpoint of its interval: value = s/2 * sum over the planes read of digit(p) * 4^(3-p), digit = 2*(2*hi-1) + (2*lo-1) in {-3,-1,1,3}.
+  layout    : inside a tile the planes lie region by region: N0 = [P0 of all columns][P1 of all columns], N1 = [R0 ...][R1 ...]; a plane of a
+              column is h/4 bytes, so neighbouring columns of one plane are one burst. Scales (SC) as in A3 section 5.
+  front-end : score a_j = sum over the K tokens of |x_jk| (XB-bit signed x), half-octave bin b_j = 2e + m (0 if a = 0). One cut c per matrix:
+              a column in bin b gets 1 + (b >= c+3) + (b >= c+6) + (b >= c+10) planes if b >= c, else 0. c = lowest value whose total stays
+              within the budget (in planes); the planes left over go, in column order, to the columns one bin below a step.
+  y         : for each token k, y_ik = sum over groups s8_ig * sum over fetched columns x_jk * code_ij (integer), then * S_i/2 * s_xk (float).
+"""
+import numpy as np
+T, G, ALIGN = 1024, 128, 4096
+STEP = (0, 3, 6, 10); REG_SC, REG_N0, REG_N1 = 0, 1, 2
+
+def hw_scales(w):
+    """w (d_out, d_in): s8 (d_out, ng) uint8, S (d_out,) fp16, step s_hw = S * s8 >= max|w| / 128"""
+    d_out, d_in = w.shape; s = np.abs(w.reshape(d_out, d_in // G, G)).max(2).astype(np.float64) / 128; m = s.max(1); m[m == 0] = 1e-8; S = (m / 255).astype(np.float16); S[S == 0] = np.float16(6e-8)
+    s8 = np.clip(np.ceil(s / S.astype(np.float64)[:, None] - 1e-9), 1, 255).astype(np.uint8); return s8, S, S.astype(np.float64)[:, None] * s8
+def quantise(w, s_hw):
+    d_out, d_in = w.shape; return (np.clip(np.floor(w.reshape(d_out, -1, G) / s_hw[:, :, None]), -128, 127) + 128).reshape(d_out, d_in).astype(np.uint8)
+def planes_of(u): return [(u >> 6) & 3, (u >> 4) & 3, (u >> 2) & 3, u & 3]
+def digit(code): return 2 * (2 * (code.astype(np.int64) >> 1) - 1) + (2 * (code.astype(np.int64) & 1) - 1)
+
+def chunk(c): c = c.reshape(-1, 4).astype(np.uint8); return c[:, 0] | (c[:, 1] << 2) | (c[:, 2] << 4) | (c[:, 3] << 6)
+def _al(n): return (n + ALIGN - 1) // ALIGN * ALIGN
+def pack_image(u, s8, hs=0):
+    d_out, d = u.shape; h = T >> hs; nt = d_out // h; ng = d // G; assert d_out % h == 0; P = planes_of(u); cb = h // 4
+    reg = [np.zeros(nt * d * 2 * cb, np.uint8) for _ in range(2)]; sc = np.zeros(nt * ng * h, np.uint8)
+    for t in range(nt):
+        rows = slice(t * h, t * h + h)
+        for p in range(4): reg[p >> 1][(t * 2 + (p & 1)) * d * cb:(t * 2 + (p & 1) + 1) * d * cb] = chunk(P[p][rows].T.reshape(-1))
+        sc[t * ng * h:(t + 1) * ng * h] = s8[rows].T.reshape(-1)
+    b1 = _al(len(reg[0])); b2 = b1 + _al(len(reg[1])); img = np.zeros(_al(b2 + len(sc)), np.uint8); img[:len(reg[0])] = reg[0]; img[b1:b1 + len(reg[1])] = reg[1]; img[b2:b2 + len(sc)] = sc
+    return img, dict(N0_base=0, N1_base=b1, SC_base=b2, n_tiles=nt, d_in=d, hs=hs)
+
+def score(x): return np.abs(np.asarray(x, np.int64)).sum(0)                    # x (K, d)
+def log_bin(v):
+    v = np.asarray(v, np.int64); e = np.zeros_like(v)
+    for k in range(1, 20): e = np.where(v >> k > 0, k, e)
+    return np.where(v == 0, 0, 2 * e + np.where(e == 0, 1, (v >> np.maximum(e - 1, 0)) & 1))
+def front_end(x, budget, NB=22):
+    """returns bins, histogram, cut (NB = nothing fetched below a step), left, planes per column (0..4)"""
+    bn = log_bin(score(x)); H = np.bincount(bn, minlength=NB + 12); H[0] = 0; use, cut = 0, NB
+    for c in range(NB - 1, 0, -1):
+        n = use + sum(int(H[c + s]) for s in STEP)
+        if n > budget: break
+        use, cut = n, c
+    left = budget - use; pl = np.zeros(len(bn), np.int64); r = left
+    for j, b in enumerate(bn):
+        p = sum(b >= cut + s for s in STEP)
+        if b > 0 and any(b == cut + s - 1 for s in STEP) and r > 0: p += 1; r -= 1
+        pl[j] = p
+    return dict(bins=bn, hist=H[:NB], cut=cut, left=left, planes=pl)
+
+def plan(pl):
+    """entries (region, start column, columns, plane field 1 / 2 = first / second plane of the region, group_end, last)"""
+    ent = []
+    for g in range(len(pl) // G):
+        q = pl[g * G:(g + 1) * G]; ge = []
+        if (q > 0).any(): ge.append([REG_SC, g, 0, 3, 0, 0])
+        for p in range(4):
+            e = np.flatnonzero(np.diff(np.concatenate([[0], (q > p) * 1, [0]])))
+            ge += [[1 + (p >> 1), g * G + int(a), int(b - a), 1 + (p & 1), 0, 0] for a, b in zip(e[::2], e[1::2])]
+        if ge: ge[-1][4] = 1
+        ent += ge
+    if ent: ent[-1][5] = 1
+    return ent
+def plan_word(e): return (e[0] << 30) | (e[1] << 18) | (e[2] << 10) | (e[3] << 8) | (e[4] << 7) | (e[5] << 6)
+
+def reads(ent, lay):
+    """every AXI read of the matrix (address, beats), tile by tile: 256-B reads, cut at 4 KB"""
+    out = []; h = T >> lay["hs"]; cb = h // 4; d = lay["d_in"]
+    for t in range(lay["n_tiles"]):
+        for reg, sc, nc, pf, _, _ in ent:
+            if reg == REG_SC: a, n = lay["SC_base"] + (t * (d // G) + sc) * h, h
+            else: a, n = lay["N0_base" if reg == 1 else "N1_base"] + ((2 * t + pf - 1) * d + sc) * cb, nc * cb
+            while n > 0: k = min(256, n, ALIGN - a % ALIGN); out.append((a, k // 16)); a += k; n -= k
+    return out
+
+def y_int(u, s8, x, pl):
+    """integer outputs (K, d_out)"""
+    P = planes_of(u); code = sum(np.where(pl[None] > p, digit(P[p]) * 4 ** (3 - p), 0) for p in range(4)); d_out, d = u.shape; x = np.asarray(x, np.int64)
+    acc = np.einsum("igj,kgj->kig", code.reshape(d_out, d // G, G), x.reshape(len(x), d // G, G)); assert np.abs(acc).max() < 1 << 23, np.abs(acc).max()
+    y = (acc * s8.astype(np.int64)[None]).sum(2); assert np.abs(y).max() < 1 << 35; return y

@@ -14,6 +14,8 @@
 // Run 41 (2026-12-26): input hs (tile height h = 1024 >> hs): SC entry g*h, h B; N0/N1 entry col*h/2, ncols*h/2 B (shifts).
 // Run 45 (2026-12-28): tau cleared at start, so STREAM read tags (which never load tau) no longer carry the last
 // matrix's tile index (found by the two-copy "nothing survives a start" check; no cycle or result change).
+// SF (29 Dec 2026, shared-fetch engine rtl/sf): 1 = planes stored region by region, plan field [9:8] = plane of the region (1 / 2):
+// a run is ncols * (h/4) B at (tile base) + ((plane 2 ? d_in : 0) + col) * h/4; the tag offset carries {plane, col, beat}. 0 = unchanged.
 // FAULT (verification only): 1 = no 4 KB split, 2 = N1 entries use the N0 base, 3 = unit_end tag on the entry's
 // first read instead of its last.
 // Run 23 (Astra port 1): Plan RAM addresses 13 b (cur, pr_addr, g_first; depth 4 128).
@@ -29,6 +31,7 @@ module bs_agu #(
   parameter int AW    = 40,
   parameter int TW    = 38,         // tag width
   parameter int PF    = 0,          // Run 22: next-entry prefetch (0 off = adopted, 1 prefetch, 2 prefetch + preload)
+  parameter int SF    = 0,          // 1 = one plane per run (rtl/sf)
   parameter int FAULT = 0
 ) (
   input  logic           clk,
@@ -36,6 +39,7 @@ module bs_agu #(
   input  logic           start,
   input  logic [1:0]     mode,
   input  logic [1:0]     hs = 2'd0,     // Run 41: tile height h = 1024 >> hs
+  input  logic [12:0]    d_in = 13'd0,  // SF = 1 only: columns per plane region
   input  logic [31:0]    n0_base, n1_base, sc_base,
   input  logic [31:0]    st_start,       // STREAM: start offset (256-B aligned)
   input  logic [31:0]    st_nreads,      // STREAM: number of 256-B reads
@@ -72,6 +76,7 @@ module bs_agu #(
   logic [31:0] n0t, n1t, sct;             // tile bases of the current unit
   logic [31:0] a;                         // byte offset of the next read
   logic [21:0] ro;                        // offset inside the tile region
+  logic [21:0] eadr;                      // SF: byte offset of the run (eoff without SF)
   logic [31:0] bsel; logic [21:0] eoff;   // LOAD stage: selected tile base and entry offset
   logic [12:0] rem;                       // beats left in the entry
   logic [1:0]  reg_;
@@ -105,13 +110,19 @@ module bs_agu #(
   assign src_v   = pf_have || (pf_pend && pr_rvalid);   // pr_rvalid always follows a grant by exactly one cycle
   assign src_d   = pf_have ? pf_d : pr_data;
   // entry decode (shared by WAIT and the prefetch path)
-  logic [31:0] dec_in, dec_bsel; logic [21:0] dec_eoff; logic [12:0] dec_rem;
+  logic [31:0] dec_in, dec_bsel; logic [21:0] dec_eoff, dec_adr; logic [12:0] dec_rem;
   assign dec_in = (st == WAIT) ? pr_data : src_d;
   always_comb begin
     if (dec_in[31:30] == 2'd0) begin      // Run 41: SC block h B = 64 >> hs beats at g*h
       dec_bsel = sct; dec_eoff = {dec_in[29:18], 10'd0} >> hs; dec_rem = 13'd64 >> hs;
     end else begin                        // Run 41: column h/2 B, ncols * (32 >> hs) beats
       dec_bsel = (dec_in[31:30] == 2'd1) ? n0t : n1t; dec_eoff = {1'b0, dec_in[29:18], 9'd0} >> hs; dec_rem = {dec_in[17:10], 5'd0} >> hs;
+    end
+    dec_adr = dec_eoff;
+    if (SF != 0 && dec_in[31:30] != 2'd0) begin        // one plane: column h/4 B, ncols * (16 >> hs) beats
+      dec_eoff = ({2'd0, dec_in[29:18], 8'd0} >> hs) | {1'b0, dec_in[9], 20'd0};
+      dec_adr  = {1'b0, (dec_in[9] ? d_in : 13'd0) + {1'b0, dec_in[29:18]}, 8'd0} >> hs;
+      dec_rem  = {1'b0, dec_in[17:10], 4'd0} >> hs;
     end
   end
   // PF = 2: preload registers (next entry's byte offset, region offset, beats, region, group_end), formed from pf_d
@@ -130,7 +141,7 @@ module bs_agu #(
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-      st <= IDLE; bsel <= '0; eoff <= '0; len_r <= '0; last_r <= 1'b0; uend_r <= 1'b0; cur <= '0; tau <= '0; n0t <= '0; n1t <= '0; sct <= '0; a <= '0; ro <= '0; rem <= '0;
+      st <= IDLE; bsel <= '0; eoff <= '0; eadr <= '0; len_r <= '0; last_r <= 1'b0; uend_r <= 1'b0; cur <= '0; tau <= '0; n0t <= '0; n1t <= '0; sct <= '0; a <= '0; ro <= '0; rem <= '0;
       reg_ <= '0; gend <= 1'b0; outst <= '0; sk <= '0;
       pf_pend <= 1'b0; pf_have <= 1'b0; pf_d <= '0;
       pl_have <= 1'b0; pl_a <= '0; pl_ro <= '0; pl_rem <= '0; pl_reg <= '0; pl_gend <= 1'b0;
@@ -139,7 +150,7 @@ module bs_agu #(
       if (pf_want && pr_gnt) pf_pend <= 1'b1;
       if (pf_pend && pr_rvalid) begin pf_pend <= 1'b0; pf_have <= 1'b1; pf_d <= pr_data; end
       if (PF == 2 && pf_have && !pl_have && st != WAIT) begin
-        pl_a <= dec_bsel + {10'd0, dec_eoff}; pl_ro <= dec_eoff; pl_rem <= dec_rem;
+        pl_a <= dec_bsel + {10'd0, dec_adr}; pl_ro <= dec_eoff; pl_rem <= dec_rem;
         pl_reg <= pf_d[31:30]; pl_gend <= pf_d[7]; pl_have <= 1'b1;
       end
       // outstanding reads
@@ -160,11 +171,11 @@ module bs_agu #(
           FETCH: if (pr_gnt) st <= WAIT;
           WAIT: if (pr_rvalid) begin
                   // SC: eoff = {g, row block (ro[9:4]), 0}, 64 beats; N0 / N1: eoff = col*512, ncols * 32 beats
-                  reg_ <= pr_data[31:30]; gend <= pr_data[7]; bsel <= dec_bsel; eoff <= dec_eoff; rem <= dec_rem;
+                  reg_ <= pr_data[31:30]; gend <= pr_data[7]; bsel <= dec_bsel; eoff <= dec_eoff; eadr <= dec_adr; rem <= dec_rem;
                   pf_pend <= 1'b0; pf_have <= 1'b0;
                   st <= LOAD;
                 end
-          LOAD: begin a <= bsel + {10'd0, eoff}; ro <= eoff; st <= PREP; end   // Run 20: own cycle for the 32-b add
+          LOAD: begin a <= bsel + {10'd0, eadr}; ro <= eoff; st <= PREP; end   // Run 20: own cycle for the 32-b add
           PREP: begin
                   len_r <= len; last_r <= last_rd;
                   uend_r <= gend && ((FAULT == 3) ? !last_rd : last_rd);
@@ -180,7 +191,7 @@ module bs_agu #(
                          a <= pl_a; ro <= pl_ro; rem <= pl_rem; reg_ <= pl_reg; gend <= pl_gend;
                          pl_have <= 1'b0; pf_have <= 1'b0; pf_pend <= 1'b0; st <= PREP;
                        end else if (PF != 0 && src_v) begin             // prefetched: skip FETCH / WAIT
-                         reg_ <= src_d[31:30]; gend <= src_d[7]; bsel <= dec_bsel; eoff <= dec_eoff; rem <= dec_rem;
+                         reg_ <= src_d[31:30]; gend <= src_d[7]; bsel <= dec_bsel; eoff <= dec_eoff; eadr <= dec_adr; rem <= dec_rem;
                          pl_have <= 1'b0; pf_have <= 1'b0; pf_pend <= 1'b0; st <= LOAD;
                        end else if (PF != 0 && pf_want && pr_gnt) begin // prefetch granted this cycle: data next cycle
                          pf_pend <= 1'b0; st <= WAIT;

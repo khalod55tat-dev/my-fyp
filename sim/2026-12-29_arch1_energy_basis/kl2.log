@@ -1,0 +1,12 @@
+layer 6 218 s
+layer 13 433 s
+layer 20 647 s
+/home/claude/my-fyp/sim/2026-12-29_arch1_energy_basis/ebasis.py:45: RuntimeWarning: overflow encountered in exp
+  def silu_mul(gu): g, u = gu[:, :FF], gu[:, FF:]; return g / (1 + np.exp(-g)) * u
+layer 27 863 s
+own:lad:2.6:x12                    KL wiki 0.202 code0 0.225 tech0 0.165 | top-1 wiki 75.7 %  ppl 42.8 (FP 36.3)
+raw:lad:2.6:x12                    KL wiki 0.196 code0 0.220 tech0 0.164 | top-1 wiki 76.1 %  ppl 42.1 (FP 36.3)
+own:lad:3.1:x12:K=2                KL wiki 0.208 code0 0.204 tech0 0.176 | top-1 wiki 74.6 %  ppl 42.6 (FP 36.3)
+own:lad:3.5:x12:K=4                KL wiki 0.183 code0 0.196 tech0 0.151 | top-1 wiki 75.7 %  ppl 42.5 (FP 36.3)
+own:lad:3.7:x12:K=8                KL wiki 0.169 code0 0.197 tech0 0.152 | top-1 wiki 75.4 %  ppl 42.0 (FP 36.3)
+raw:old:3.5:K=4                    KL wiki 0.360 code0 0.314 tech0 0.267 | top-1 wiki 68.8 %  ppl 46.9 (FP 36.3)
