@@ -1,0 +1,13 @@
+2.qkv {'scales': 0.00773, 'read': 0.00668, 'average': 0.01108, 'only8': 0.00744, 'only4': 0.00964}
+2.o {'scales': 0.00956, 'read': 0.00772, 'average': 0.01184, 'only8': 0.00905, 'only4': 0.00986}
+2.gu {'scales': 0.00374, 'read': 0.0033, 'average': 0.00625, 'only8': 0.0036, 'only4': 0.00523}
+2.down {'scales': 0.01399, 'read': 0.01202, 'average': 0.01762, 'only8': 0.01332, 'only4': 0.01495}
+10.qkv {'scales': 0.00733, 'read': 0.00634, 'average': 0.01444, 'only8': 0.00705, 'only4': 0.0112}
+10.o {'scales': 0.01194, 'read': 0.01041, 'average': 0.01872, 'only8': 0.01152, 'only4': 0.01548}
+10.gu {'scales': 0.00723, 'read': 0.00636, 'average': 0.01139, 'only8': 0.00693, 'only4': 0.00948}
+10.down {'scales': 0.00994, 'read': 0.00883, 'average': 0.0155, 'only8': 0.00948, 'only4': 0.01354}
+18.qkv {'scales': 0.00622, 'read': 0.00546, 'average': 0.01211, 'only8': 0.00595, 'only4': 0.01007}
+18.o {'scales': 0.00905, 'read': 0.00767, 'average': 0.01521, 'only8': 0.00874, 'only4': 0.0128}
+18.gu {'scales': 0.00647, 'read': 0.00568, 'average': 0.01133, 'only8': 0.0062, 'only4': 0.00898}
+18.down {'scales': 0.00473, 'read': 0.00427, 'average': 0.01261, 'only8': 0.00454, 'only4': 0.0102}
+geometric mean against scales only: {'scales': '+0.0%', 'read': '-13.1%', 'average': '+65.9%', 'only8': '-4.2%', 'only4': '+37.7%'}

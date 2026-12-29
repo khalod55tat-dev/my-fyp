@@ -1,5 +1,33 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 47 · 2026-12-29 · PM · Hot-column order dropped, read-aware weight codes adopted (A5)
+
+**Model** (measured: Qwen3-0.6B, numpy, hardware formats, KL to full precision on 13 held-out 512-token windows, 8 of them new; calibration 40 wiki + 12 code windows; simulated: `speed.py` of the A5 study, Verilator bench of `rtl/sf` K = 4)
+- Decision (unattended): A5-1 first; it failed its 2 % rule in the model, so the run went on to the stored codes. Push check OK. INPUTS one-time job done (LOG and BACKLOG copied to the project). Tuesday: no digest.
+
+**Key numbers**
+- Column order [sim]: +0.2 / +0.1 % tok/s (N = 1, K = 1 / 4), +0.5 / +0.4 % (N = 8); one order per matrix ≤ 0.7 %; bound with a perfect order per read 5.7 / 2.5 / 15.1 / 5.3 %. Calibration mean explains 22 to 37 % of the variance of planes per column [meas]. KL 0.191 / 0.186 / 0.180 against 0.178 / 0.188 / 0.155 unsorted.
+- Groups by weight size: `down` output error -13 %, but KL worse (0.194 / 0.211 / 0.177) and 2.5 % slower: dropped.
+- **Read-aware scales + codes, K = 4, 3.5 b/w [meas]: mean KL 0.180 → 0.156, ratio 0.868 ± 0.033, better in 12 of 13 windows**; scales only 0.897 ± 0.024 (11 of 13); at 3.4 b/w 0.956 ± 0.031 (wiki 0.94, code 0.90, notes 1.06).
+- K = 1 at 2.6 b/w = 0.987 of 2.7; K = 2 at 3.1 = 0.896 of 3.2 (5 windows); four users 3.5 against 3.6 b/w: 0.166 / 0.152 / 0.155 against 0.184 / 0.163 / 0.163.
+- Ablation, 12 matrices [meas]: error passed on by read mix -13 %, plain average of 2 / 4 / 6 / 8 b +66 %, 8 b only -4 %, 4 b only +38 % output error against scales only.
+- Speed at equal KL [sim], ctx 512: N = 1 prompt 255 → 260, four users 163 → 165, one user 109 → 111 tok/s; N = 8 1 071 → 1 083, 797 → 804, 520 → 527. K = 3 budget interpolated.
+- RTL [sim]: 6 real matrices × old / new codes × 2 memories = 24 / 24 bit-exact; 3.4 b/w takes 0.2 to 5.2 % fewer cycles.
+
+**Findings**
+1. Which columns are hot depends on the token, so a fixed layout cannot make long bursts.
+2. A nested code must be rounded for its real reads; averaging the precisions equally makes it worse.
+3. The error of single matrices (-22 %) overstates the KL gain (-13 %).
+4. Our ±1 code at a flat 4 b/w gives KL 0.67 (plain INT4 0.50): not a fair INT4 baseline. A tuned INT4 is open (A5-12).
+
+**Design:** A5 §3, §4, §5, §7, §8. No RTL change.
+
+**New papers:** MatGPTQ (2602.03537), NestMSQ (2611.39201), Any-Rate (2611.34402), PermuQuant (2605.09503), Ripple (2410.19274), VLM in a Flash (2511.18692).
+
+**Next main item:** A5-2, whole token on the shared-fetch engine (token model first). New: A5-10, A5-11, A5-12.
+
+**Files:** `sim/2026-12-29_run47_column_order/`, `diagrams/daily/R47_1_Read_Aware_Codes_F4.*`, `tools/runs/r47_fig1.py`, `research/reports/2026-12-29_Run47_PM_report.md`, `reports/BitSieve_Run47_2026-12-29_PM.pdf`; A5, BACKLOG, INPUTS, README.
+
 ## Chat session · 2026-12-29 · A5 shared fetch (architecture step 1)
 
 **Asked by Khalid:** architecture before RTL detail; research, software model, RTL, RTL optimisation; more speed inside the near-memory scope.

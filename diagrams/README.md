@@ -1,6 +1,6 @@
 # Diagrams
 
-The final version of each figure (50). `python3 tools/drawio/pack_final.py` packs them into a zip with a PDF album.
+The final version of each figure (51). `python3 tools/drawio/pack_final.py` packs them into a zip with a PDF album.
 When a new figure replaces an old one, update the lists in that script; it rewrites this page.
 
 ## 1. Near-memory architecture (current direction)
@@ -14,6 +14,7 @@ When a new figure replaces an old one, update the lists in that script; it rewri
 | Tile height in the KV260 board layer | [R43_1_Board_Layer_Tile_Height_F6](daily/R43_1_Board_Layer_Tile_Height_F6.png) |  |
 | Speed model calibrated against the RTL | [R42_1_Model_RTL_Calibration_F4](daily/R42_1_Model_RTL_Calibration_F4.png) |  |
 | Shared-fetch engine: one weight read for K tokens | [A5_1_Shared_Fetch_Engine_F6](daily/A5_1_Shared_Fetch_Engine_F6.png) | Draft architecture (A5), newest. |
+| Weight codes rounded for the way they are read | [R47_1_Read_Aware_Codes_F4](daily/R47_1_Read_Aware_Codes_F4.png) | Offline step of A5, newest. |
 | Why four tokens need the precision ladder | [A5_2_Why_The_Ladder_F1](daily/A5_2_Why_The_Ladder_F1.png) | Real activations. |
 
 ## 2. System overview (main set)

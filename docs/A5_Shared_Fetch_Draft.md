@@ -32,6 +32,8 @@ Where K tokens come from: prompt tokens; parallel users or answers; for one user
 | Today's rule with K = 4 | 3.5 | 0.360 | 0.314 | 0.267 |
 | Dense INT4 (any K) | 4.0 | 0.498 | 0.356 | 0.361 |
 
+**Read-aware codes (Run 47, 29 Dec PM).** The table uses codes rounded as if all 8 bits were read. New offline step: measure for every column how much input energy arrives at each precision, then choose the scales and round the codes for that mix (GPTQ with the read mix as weights). Same planes, same scale format, no RTL change. Over 13 held-out windows at K = 4 and 3.5 b/w the KL falls by 13 % (0.180 → 0.156). At equal KL the budgets become **2.6 / 3.1 / 3.4 b/w for K = 1 / 2 / 4 and 3.5 for four users**. Weakest on project notes (+6 % KL at 3.4 b/w), a text kind missing from the calibration. `sim/2026-12-29_run47_column_order/`
+
 **Four different texts in one pass** (parallel users) share less. On a slightly different set of windows (today 0.213 / 0.192 / 0.177), K = 4 at 3.5 b/w gives 0.204 / 0.233 / 0.180 and at 3.7 b/w 0.153 / 0.165 / 0.152. So parallel users get 3.6 b/w below.
 
 Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row and group). LM head screen at equal KL to the FP head: 1.5 b/w for K = 1 and 2.1 for K = 4 (today 2.0), then the best 512 rows per token at 8 bits. Three 512-token wiki windows, one code, one of technical notes: small samples, one small model.
@@ -47,6 +49,7 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 | Reading the prompt | 419 | 1 071 | 1 563 |
 | One user, guessed tokens | 362 | 520 | 535 |
 
+- **With the read-aware codes (Run 47):** K = 4 on one channel 260 (prompt), 165 (four users), 111 (one user); 8 units 1 083 and 527.
 - "Today, reading the prompt" is the same engine without the LM head, one token per pass.
 - One user: 8 everyday prompts, greedy and sampled; a guess needs one matching token on one channel, two with 8 units. Free writing gains 1.1x, rewriting a given text 2.5x. The guesses were replayed on full-precision outputs.
 - Assumed: K times the attention MACs on one KV stream (users: K separate KV streams), vector lanes unchanged. With 8 units the vector unit at the host becomes the limit (1.2 of 4.2 ms at K = 4).
@@ -57,6 +60,8 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 - **Rotating the residual stream** to its principal axes (LaRoSA, RoShift). 90 % of a qkv output's energy moves from 753 columns to 183, but INT4 gets worse in that basis and the net gain on top of the ladder is 6 to 15 % error on qkv, about nothing on gate/up. Not worth one 1 024 x 1 024 transform per layer. It does pay in the LM head: 1.0 instead of 1.5 b/w for one transform per token (open item: the top token after the refine agreed in 96 % of 240 positions, against 99 % without rotation).
 - **Subtracting the mean activation.** 35 to 70 % of the input energy of qkv and gate/up is one constant vector, yet removing it does not change the KL once the ladder is used.
 - **Drafting with a lower budget of the same planes.** KL doubles for every half bit removed, so cheap drafts would be poor and good drafts not cheap. Judged from the KL alone; the acceptance was not measured.
+
+- **Ordering the columns by how often they are read (Run 47).** 0.1 to 0.5 % more speed. The calibration average explains only 22 to 37 % of the planes a column gets; the rest changes with the tokens. Even a perfect order for each read would give 2.5 % on one channel and 5.3 % with 8 units at K = 4 [sim].
 
 ## 6. RTL (`rtl/sf/`, K and x width are parameters)
 | Block | Does | LUT [est] |
@@ -74,7 +79,7 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 - Limits: d_in ≤ 3 072, output sums of 36 bits (enough for budgets up to 5.8 b/w at d_in 4 096).
 
 ## 7. Open, in this order
-1. Order the columns of each matrix by how often they are read. The permutation is free (it folds into the neighbouring matrices) and makes longer bursts, most of all for o and down.
+1. ~~Order the columns by how often they are read.~~ Dropped in Run 47, see §5.
 2. Descriptor, controller and LM head (top-K, refine) for K tokens, then the board layer.
 3. LM head in its own rotated basis.
 4. Hide the front-end: start reading the columns that are certain while the scan still runs (one cut makes this simple). Worth most with 8 units.
@@ -84,6 +89,7 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 - Union problem named but left open: [SpQt](https://arxiv.org/abs/2511.04477) (batches and speculative decoding as future work), [Polar Sparsity](https://arxiv.org/abs/2505.14884) (union of active neurons grows with the batch; uses head sparsity instead), [Vortex](https://arxiv.org/abs/2609.12208) (cross-token interference), [PowerInfer-2](https://arxiv.org/abs/2406.06282).
 - Tiers by activation size, one token at a time: [SpAx](https://arxiv.org/abs/2610.02598).
 - Speculative decoding at the memory, dense weights: [LP-Spec](https://arxiv.org/abs/2508.07227); others in [FOREST](https://arxiv.org/abs/2611.27701) §8. Sparse verification on GPUs: [2512.21911](https://arxiv.org/abs/2512.21911).
+- Nested weight codes with error compensation: [MatGPTQ](https://arxiv.org/abs/2602.03537) and [NestMSQ](https://arxiv.org/abs/2611.39201) treat all precisions alike; §3 weights them by the measured reads.
 - Rotation: [LaRoSA](https://arxiv.org/abs/2507.01299), [RoShift](https://arxiv.org/abs/2611.20549), [SliceGPT](https://arxiv.org/abs/2401.15024). Prompt lookup: [Saxena](https://github.com/apoorvumang/prompt-lookup-decoding).
 - What seems new here: one exact byte budget and one precision ladder shared by K tokens, chosen in hardware beside the memory. The searches of 29 Dec found no such design; a wider search is still needed before claiming it.
 

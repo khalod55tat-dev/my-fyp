@@ -1,0 +1,1 @@
+[["diagrams/daily/R47_1_Read_Aware_Codes_F4.png", "Figure R47.1 (format F4). Top: making the read-aware codes; the read shares are real (layer 13 qkv). Bottom: (a) column order, dropped [sim]; (b) KL against bits read, K = 4, first 5 windows [meas]; (c) speed at equal quality, one channel, context 512 [sim]."]]

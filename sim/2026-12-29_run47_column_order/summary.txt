@@ -1,0 +1,7 @@
+raw:3.5:4    mean KL 0.1796  ratio 1.000 (+- 0.000)  better in 0 of 13 | wiki 1.000 code 1.000 notes 1.000
+scale:3.5:4  mean KL 0.1612  ratio 0.897 (+- 0.024)  better in 11 of 13 | wiki 0.911 code 0.858 notes 0.902
+code:3.5:4   mean KL 0.1557  ratio 0.868 (+- 0.033)  better in 12 of 13 | wiki 0.849 code 0.825 notes 0.962
+code:3.4:4   mean KL 0.1717  ratio 0.956 (+- 0.031)  better in 8 of 13 | wiki 0.936 code 0.902 notes 1.064
+code:2.6:1 against raw:2.7:1 ratio 0.987 (5 windows)
+code:3.1:2 against raw:3.2:2 ratio 0.896 (5 windows)
+codes against scales only 0.968 better in 9

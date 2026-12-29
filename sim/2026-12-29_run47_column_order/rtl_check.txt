@@ -1,0 +1,24 @@
+l13_qkv_4096  today 3.5 b/w friendly  30627 cycles bit-exact  output error 0.0055
+l13_qkv_4096  today 3.5 b/w hostile   54596 cycles bit-exact  output error 0.0055
+l13_qkv_4096  codes 3.4 b/w friendly  30083 cycles bit-exact  output error 0.0050  cycles -1.8%
+l13_qkv_4096  codes 3.4 b/w hostile   54127 cycles bit-exact  output error 0.0050  cycles -0.9%
+l13_gu_6144  today 3.5 b/w friendly  45525 cycles bit-exact  output error 0.0105
+l13_gu_6144  today 3.5 b/w hostile   82022 cycles bit-exact  output error 0.0105
+l13_gu_6144  codes 3.4 b/w friendly  44403 cycles bit-exact  output error 0.0089  cycles -2.5%
+l13_gu_6144  codes 3.4 b/w hostile   79930 cycles bit-exact  output error 0.0089  cycles -2.6%
+l5_down_1024  today 3.5 b/w friendly  24182 cycles bit-exact  output error 0.0135
+l5_down_1024  today 3.5 b/w hostile   43084 cycles bit-exact  output error 0.0135
+l5_down_1024  codes 3.4 b/w friendly  23069 cycles bit-exact  output error 0.0121  cycles -4.6%
+l5_down_1024  codes 3.4 b/w hostile   40845 cycles bit-exact  output error 0.0121  cycles -5.2%
+l20_o_1024  today 3.5 b/w friendly  16755 cycles bit-exact  output error 0.0036
+l20_o_1024  today 3.5 b/w hostile   29440 cycles bit-exact  output error 0.0036
+l20_o_1024  codes 3.4 b/w friendly  16722 cycles bit-exact  output error 0.0035  cycles -0.2%
+l20_o_1024  codes 3.4 b/w hostile   29384 cycles bit-exact  output error 0.0035  cycles -0.2%
+l13_qkv_512   today 3.5 b/w friendly   4953 cycles bit-exact  output error 0.0042
+l13_qkv_512   today 3.5 b/w hostile    8726 cycles bit-exact  output error 0.0042
+l13_qkv_512   codes 3.4 b/w friendly   4785 cycles bit-exact  output error 0.0038  cycles -3.4%
+l13_qkv_512   codes 3.4 b/w hostile    8489 cycles bit-exact  output error 0.0038  cycles -2.7%
+l13_down_128   today 3.5 b/w friendly   4434 cycles bit-exact  output error 0.0099
+l13_down_128   today 3.5 b/w hostile    9036 cycles bit-exact  output error 0.0099
+l13_down_128   codes 3.4 b/w friendly   4366 cycles bit-exact  output error 0.0069  cycles -1.5%
+l13_down_128   codes 3.4 b/w hostile    8855 cycles bit-exact  output error 0.0069  cycles -2.0%

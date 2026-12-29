@@ -44,13 +44,13 @@ So the hardware cannot generate a token by itself yet. The next step is Vivado: 
 
 The column choice itself is worth **1.33x** (62.2 / 46.7). These numbers assume a vector unit that is not built and a DDR bandwidth that is not measured.
 
-**One read, several tokens** (new, [A5 draft](docs/A5_Shared_Fetch_Draft.md)). Four tokens share one column choice and one byte budget. This needs 3.5 bits per weight for all four together, at slightly better quality than 3.0 bits for one token today (KL 0.178 and 0.206 on WikiText) [meas].
+**One read, several tokens** (new, [A5 draft](docs/A5_Shared_Fetch_Draft.md)). Four tokens share one column choice and one byte budget. This needs 3.4 bits per weight for all four together, at slightly better quality than 3.0 bits for one token today (KL 0.176 and 0.206 on WikiText) [meas, [Run 47](research/reports/2026-12-29_Run47_PM_report.md)].
 
 | Qwen3-0.6B, one DDR4 channel, context 512 [sim] | today | 4 tokens per read |
 |---|---|---|
-| Reading the prompt | 75 tok/s | **255** |
-| Four users at once, total | 62 | **163** |
-| One user, next tokens guessed from the text so far | 62 | **109** on average (70 for free writing, 153 for rewriting a text) |
+| Reading the prompt | 75 tok/s | **260** |
+| Four users at once, total | 62 | **165** |
+| One user, next tokens guessed from the text so far | 62 | **111** on average (72 for free writing, 155 for rewriting a text) |
 
 ![Shared-fetch engine](diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 

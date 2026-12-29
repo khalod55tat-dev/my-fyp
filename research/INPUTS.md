@@ -18,7 +18,8 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 
 - `docs/A5_Shared_Fetch_Draft.md` is the current direction: one plane read serves K tokens; one cut, precision 0 / 2 / 4 / 6 / 8 bits per column; ±1-digit weight code. RTL in `rtl/sf/` (engine only: no descriptor, no LM head, no board layer), tests in `sim/2026-12-29_arch1_rtl/`, study in `sim/2026-12-29_arch1_energy_basis/`.
 - Numbers to quote [sim unless noted]: K = 4 at 3.5 b/w, KL 0.178 / 0.185 / 0.159 against 0.206 / 0.201 / 0.176 today [meas]; one channel, ctx 512: prompt 75 → 255 tok/s, four users 62 → 163 in total (3.6 b/w, because different texts share less), one user with text lookup 62 → 109 on average (70 to 153). Always say that the one-user gain depends on the text.
-- Dropped with reasons (A5 §5): rotating the residual stream, mean subtraction, low-budget self-drafts.
+- Run 47: read-aware codes (`readcode.py`) save another 0.1 b/w at equal KL: budgets 2.6 / 3.1 / 3.4 for K = 1 / 2 / 4, 3.5 for four users; 260 / 165 / 111 tok/s. The code files are in `work/run47/` (not in git, 25 min to rebuild).
+- Dropped with reasons (A5 §5): rotating the residual stream, mean subtraction, low-budget self-drafts, ordering columns by read frequency (Run 47).
 - Working data in `work/arch1/` is not in git; `calib.py`, `means.py` and `acts.py` rebuild it.
 
 ## State on 24 Dec 2026
@@ -28,12 +29,9 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 - Nothing has run in Vivado, Design Compiler or on a board. The VU has one RTL block (`rtl/bs_vu_norm.sv`, RMSNorm, Run 37); the rest of the VU has no RTL.
 - Numbers to quote: 62.2 tok/s at context 512 against 38.1 for dense INT4 [sim]. Always give the split: two-pass head 1.23x, column choice 1.33x. N3.0 KL 0.216 against 0.437 for INT4 [meas]. N3.0 stores 8 bits per weight.
 
-## One-time jobs for the next run
-
-- Copy the repo versions of `research/LOG.md` and `research/BACKLOG.md` to the project (`claude/fyp2/daily/`). They changed in the chat session of 29 Dec.
-
 ## Rules for the runs
 
+- Pin `tokenizers==0.23.3`: version 1.0 has no `Tokenizer.encode`. Judge quality by KL on many windows (`kl47.py`, `more`), not by the error of single matrices.
 - A result that changes the design is edited into the affected A3 section and gets a dated line in §12, in the repo and in the project.
 - **README, `rtl/README.md` and this file stay short.** Replace what is out of date instead of adding a status section per run. Details go into the study's own README and the run report.
 - New testbenches go into CI: Icarus ones into `scripts/ci_sv.sh` (parts 1 to 5, each well under 30 min), Verilator ones next to `sim/2026-12-24_board_shell/run.sh`.
