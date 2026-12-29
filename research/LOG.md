@@ -25,7 +25,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** Y16 in the board layer (bs_dcheck w0[7] / s_x / SS region, driver, bench) — new BACKLOG item; then the two-copy check for the remaining blocks (+ bs_ywr) and planner start ordering; HP read latency waits for the board.
 
-**Repo:** __COMMIT__
+**Repo:** pushed, commit ce319f7 (https://github.com/khalod55tat-dev/my-fyp/commit/ce319f7523385c11356d2284e439a69a34b6d4b4) and a LOG-mirror follow-up. No catch-up needed (Run 45 complete at e939e02 / b948d57).
 
 **Files** (repo khalod55tat-dev/my-fyp)
 - rtl: `rtl/bs_ywr.sv` (new), `rtl/bs_ctrl.sv`, `rtl/bs_core.sv`, `rtl/README.md`; model: `model/golden/bitsieve_a3.py` (Run-46 section)
