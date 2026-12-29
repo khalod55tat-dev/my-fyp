@@ -54,9 +54,9 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 - Against dense INT4 that also shares its reads the byte saving shrinks with K (3.5 against 4.0 b/w at K = 4); the quality gap stays.
 
 ## 5. What was tried and dropped [meas]
-- **Rotating the residual stream** to its principal axes (LaRoSA, RoShift). 90 % of a qkv output's energy moves from 753 columns to 183, but INT4 gets worse in that basis and the net gain on top of the ladder is 6 to 15 % error on qkv, about nothing on gate/up. Not worth one 1 024 x 1 024 transform per layer. It does pay in the LM head: 1.0 instead of 1.5 b/w for one transform per token (open item).
+- **Rotating the residual stream** to its principal axes (LaRoSA, RoShift). 90 % of a qkv output's energy moves from 753 columns to 183, but INT4 gets worse in that basis and the net gain on top of the ladder is 6 to 15 % error on qkv, about nothing on gate/up. Not worth one 1 024 x 1 024 transform per layer. It does pay in the LM head: 1.0 instead of 1.5 b/w for one transform per token (open item: the top token after the refine agreed in 96 % of 240 positions, against 99 % without rotation).
 - **Subtracting the mean activation.** 35 to 70 % of the input energy of qkv and gate/up is one constant vector, yet removing it does not change the KL once the ladder is used.
-- **Drafting with a lower budget of the same planes.** KL doubles for every half bit removed, so cheap drafts are poor and good drafts are not cheap.
+- **Drafting with a lower budget of the same planes.** KL doubles for every half bit removed, so cheap drafts would be poor and good drafts not cheap. Judged from the KL alone; the acceptance was not measured.
 
 ## 6. RTL (`rtl/sf/`, K and x width are parameters)
 | Block | Does | LUT [est] |
@@ -74,8 +74,8 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 - Limits: d_in ≤ 3 072, output sums of 36 bits (enough for budgets up to 5.8 b/w at d_in 4 096).
 
 ## 7. Open, in this order
-1. Descriptor, controller and LM head (top-K, refine) for K tokens, then the board layer.
-2. Order the columns of each matrix by how often they are read. The permutation is free (it folds into the neighbouring matrices) and makes longer bursts, most of all for o and down.
+1. Order the columns of each matrix by how often they are read. The permutation is free (it folds into the neighbouring matrices) and makes longer bursts, most of all for o and down.
+2. Descriptor, controller and LM head (top-K, refine) for K tokens, then the board layer.
 3. LM head in its own rotated basis.
 4. Hide the front-end: start reading the columns that are certain while the scan still runs (one cut makes this simple). Worth most with 8 units.
 5. Larger model: budgets and acceptance on Qwen3-4B or 8B, with Qwen3-0.6B as the draft model on the same engine.
