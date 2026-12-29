@@ -26,6 +26,8 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** A5-2, whole token on the shared-fetch engine (token model first). New: A5-10, A5-11, A5-12.
 
+**Repo:** pushed, commit fa9e481 (https://github.com/khalod55tat-dev/my-fyp/commit/fa9e481255a44215f04c3be43b375ebd02a68fcf).
+
 **Files:** `sim/2026-12-29_run47_column_order/`, `diagrams/daily/R47_1_Read_Aware_Codes_F4.*`, `tools/runs/r47_fig1.py`, `research/reports/2026-12-29_Run47_PM_report.md`, `reports/BitSieve_Run47_2026-12-29_PM.pdf`; A5, BACKLOG, INPUTS, README.
 
 ## Chat session · 2026-12-29 · A5 shared fetch (architecture step 1)
