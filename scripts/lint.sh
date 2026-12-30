@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verilator lint of the board top (bs_kv260), the RISC-V system (bs_soc) and the shared-fetch engine (rtl/sf, bsf_engine). Any warning is an error.
+# Verilator lint of the board top (bs_kv260), the RISC-V system (bs_soc) and the shared-fetch engine (rtl/sf, bsf_engine and the LM head bsf_head). Any warning is an error.
 # Switched off: style warnings only (unused signals / parameters, hidden names, blocking = in helper code).
 # PicoRV32 is third-party code and is not linted.   usage (repo root): bash scripts/lint.sh
 set -u
@@ -12,6 +12,8 @@ for t in bs_kv260 bs_soc; do
   o=$("$V" $OPT $X --top-module $t $F 2>&1); n=$(echo "$o" | grep '^%\(Warning\|Error\)' | grep -vc 'third_party/')
   echo "lint $t: $n warnings"; [ "$n" = 0 ] || { echo "$o" | grep '^%' | grep -v third_party | head -20; bad=1; }
 done
-o=$("$V" $OPT -Wno-SYNCASYNCNET --top-module bsf_engine rtl/sf/*.sv $CORE 2>&1); n=$(echo "$o" | grep -c '^%\(Warning\|Error\)')
-echo "lint bsf_engine: $n warnings"; [ "$n" = 0 ] || { echo "$o" | grep '^%' | head -20; bad=1; }
+for t in bsf_engine bsf_head; do
+  o=$("$V" $OPT -Wno-SYNCASYNCNET --top-module $t rtl/sf/*.sv $CORE 2>&1); n=$(echo "$o" | grep -c '^%\(Warning\|Error\)')
+  echo "lint $t: $n warnings"; [ "$n" = 0 ] || { echo "$o" | grep '^%' | head -20; bad=1; }
+done
 exit $bad

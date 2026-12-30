@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# run.sh [real]: K = 1, 2, 4 on the committed cases with friendly and hostile memory, then the planted faults.
+# real: also the Qwen3-0.6B head cases in work/run48/vec (python3 ../gen_vectors.py real first)
+cd "$(dirname "$0")"; bad=0; n=0; T=../sv_results.txt; : > $T
+for k in 1 2 4; do bash build.sh k$k -GK=$k >/dev/null 2>&1 || exit 1; done
+[ -d ../vectors/k4_c300_p64 ] || python3 ../gen_vectors.py small || exit 1
+one() { b=$1; shift; o=$(./obj_$b/tb "$@" 2>&1 | grep '^tb_head48'); n=$((n+1)); echo "$o" >> $T; case "$o" in *PASS) ;; *) bad=$((bad+1)); echo "UNEXPECTED: $o";; esac; }
+H="+PAR=40 +PRV=55 +LMIN=5 +LMAX=300 +PY=50"
+for c in ../vectors/*/; do b=$(basename $c); b=${b%%_*}
+  one $b +CASE=$c +TWICE; for s in 1 2 3; do one $b +CASE=$c +SEED=$s $H +TWICE; done
+done
+if [ "${1:-}" = real ]; then for c in ../../../work/run48/vec/*/; do one k4 +CASE=$c; one k4 +CASE=$c $H; done; fi
+echo "positive: $n runs, $bad bad"; ff=0; fb=0
+neg() { bash build.sh f -GK=4 "$1" >/dev/null 2>&1; hit=0; for c in ../vectors/k4*/; do ./obj_f/tb +CASE=$c +TWICE 2>&1 | grep -q '^tb_head48.*FAIL' && hit=$((hit+1)); done; ff=$((ff+1)); echo "fault $1: caught by $hit cases" | tee -a $T; [ $hit -gt 0 ] || fb=$((fb+1)); }
+neg -GFR=5; neg -GFR=12; for i in 1 2 3 4; do neg -GFS=$i; done
+echo "faults: $ff planted, $fb missed"; echo "positive $n bad $bad; faults $ff missed $fb" >> $T; [ $bad = 0 ] && [ $fb = 0 ]

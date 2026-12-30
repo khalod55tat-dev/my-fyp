@@ -17,3 +17,4 @@ sim/*/obj_*/
 sim/2026-12-24_board_shell/build_*.log
 sim/*/sv/obj_*/
 sim/*/sv/*.vvp
+sim/2026-12-30_run48_cluster_head/vectors/

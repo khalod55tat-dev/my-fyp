@@ -1,0 +1,51 @@
+tb_head48 K 1 faults 0/0 ../vectors/k1_c70/: 6214 cycles, job 2 at 1692, list complete 1793, first y 2979, 14760 beats, 2048 y values, 0 errors -> PASS
+tb_head48 K 1 faults 0/0 ../vectors/k1_c70/: 12500 cycles, job 2 at 3076, list complete 3177, first y 5479, 14760 beats, 2048 y values, 0 errors -> PASS
+tb_head48 K 1 faults 0/0 ../vectors/k1_c70/: 12329 cycles, job 2 at 2955, list complete 3056, first y 5327, 14760 beats, 2048 y values, 0 errors -> PASS
+tb_head48 K 1 faults 0/0 ../vectors/k1_c70/: 12541 cycles, job 2 at 2998, list complete 3099, first y 5504, 14760 beats, 2048 y values, 0 errors -> PASS
+tb_head48 K 2 faults 0/0 ../vectors/k2_c290_p64/: 25769 cycles, job 2 at 2097, list complete 2345, first y 3029, 30576 beats, 15360 y values, 0 errors -> PASS
+tb_head48 K 2 faults 0/0 ../vectors/k2_c290_p64/: 61603 cycles, job 2 at 3892, list complete 4140, first y 6005, 30576 beats, 15360 y values, 0 errors -> PASS
+tb_head48 K 2 faults 0/0 ../vectors/k2_c290_p64/: 61376 cycles, job 2 at 3796, list complete 4044, first y 5811, 30576 beats, 15360 y values, 0 errors -> PASS
+tb_head48 K 2 faults 0/0 ../vectors/k2_c290_p64/: 62065 cycles, job 2 at 3926, list complete 4174, first y 6017, 30576 beats, 15360 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_c200/: 8268 cycles, job 2 at 2347, list complete 2485, first y 3300, 16340 beats, 8192 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_c200/: 18395 cycles, job 2 at 4041, list complete 4179, first y 6057, 16340 beats, 8192 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_c200/: 18629 cycles, job 2 at 4047, list complete 4185, first y 5991, 16340 beats, 8192 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_c200/: 18587 cycles, job 2 at 4205, list complete 4343, first y 6173, 16340 beats, 8192 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_c300_p64/: 13962 cycles, job 2 at 2363, list complete 2575, first y 3180, 16100 beats, 17408 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_c300_p64/: 33865 cycles, job 2 at 4606, list complete 4818, first y 6477, 16100 beats, 17408 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_c300_p64/: 33542 cycles, job 2 at 4392, list complete 4604, first y 6231, 16100 beats, 17408 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_c300_p64/: 33594 cycles, job 2 at 4713, list complete 4925, first y 6598, 16100 beats, 17408 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_cap/: 3704 cycles, job 2 at 2190, list complete 2278, first y 3000, 2996 beats, 1536 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_cap/: 7068 cycles, job 2 at 3779, list complete 3867, first y 5483, 2996 beats, 1536 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_cap/: 7117 cycles, job 2 at 3809, list complete 3897, first y 5451, 2996 beats, 1536 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_cap/: 7277 cycles, job 2 at 3892, list complete 3980, first y 5701, 2996 beats, 1536 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_k3_c130/: 6355 cycles, job 2 at 1351, list complete 1494, first y 2208, 14608 beats, 7168 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_k3_c130/: 14222 cycles, job 2 at 2434, list complete 2577, first y 4199, 14608 beats, 7168 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_k3_c130/: 14432 cycles, job 2 at 2486, list complete 2629, first y 4248, 14608 beats, 7168 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_k3_c130/: 14385 cycles, job 2 at 2492, list complete 2635, first y 4278, 14608 beats, 7168 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_one/: 2063 cycles, job 2 at 1181, list complete 1266, first y 2030, 1144 beats, 512 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_one/: 4345 cycles, job 2 at 2378, list complete 2463, first y 4279, 1144 beats, 512 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_one/: 4300 cycles, job 2 at 2347, list complete 2432, first y 4240, 1144 beats, 512 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_one/: 4241 cycles, job 2 at 2188, list complete 2273, first y 4164, 1144 beats, 512 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_ties/: 10378 cycles, job 2 at 1950, list complete 2113, first y 2631, 9456 beats, 15360 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_ties/: 24421 cycles, job 2 at 3415, list complete 3578, first y 4966, 9456 beats, 15360 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_ties/: 24054 cycles, job 2 at 3316, list complete 3479, first y 4788, 9456 beats, 15360 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../vectors/k4_ties/: 25191 cycles, job 2 at 3564, list complete 3727, first y 5172, 9456 beats, 15360 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/code_k1/: 168518 cycles, job 2 at 8514, list complete 8929, first y 10804, 658304 beats, 102400 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/code_k1/: 336813 cycles, job 2 at 15591, list complete 16006, first y 19735, 658304 beats, 102400 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/code_k4/: 350807 cycles, job 2 at 11347, list complete 11818, first y 13684, 1378380 beats, 218112 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/code_k4/: 710003 cycles, job 2 at 21279, list complete 21750, first y 25665, 1378380 beats, 218112 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/notes_k4/: 364453 cycles, job 2 at 11762, list complete 12245, first y 13996, 1436652 beats, 227328 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/notes_k4/: 720441 cycles, job 2 at 21468, list complete 21951, first y 25486, 1436652 beats, 227328 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/wiki_k1/: 189484 cycles, job 2 at 6972, list complete 7380, first y 9242, 739380 beats, 116736 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/wiki_k1/: 387457 cycles, job 2 at 13559, list complete 13967, first y 17772, 739380 beats, 116736 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/wiki_k2/: 153194 cycles, job 2 at 10955, list complete 11361, first y 13238, 598924 beats, 91136 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/wiki_k2/: 309781 cycles, job 2 at 20390, list complete 20796, first y 24588, 598924 beats, 91136 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/wiki_k4/: 367722 cycles, job 2 at 11061, list complete 11533, first y 13313, 1445992 beats, 229376 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run48/vec/wiki_k4/: 738312 cycles, job 2 at 20541, list complete 21013, first y 24556, 1445992 beats, 229376 y values, 0 errors -> PASS
+fault -GFR=5: caught by 2 cases
+fault -GFR=12: caught by 6 cases
+fault -GFS=1: caught by 6 cases
+fault -GFS=2: caught by 3 cases
+fault -GFS=3: caught by 4 cases
+fault -GFS=4: caught by 1 cases
+positive 44 bad 0; faults 6 missed 0

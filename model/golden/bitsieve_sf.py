@@ -85,3 +85,24 @@ def y_int(u, s8, x, pl):
     P = planes_of(u); code = sum(np.where(pl[None] > p, digit(P[p]) * 4 ** (3 - p), 0) for p in range(4)); d_out, d = u.shape; x = np.asarray(x, np.int64)
     acc = np.einsum("igj,kgj->kig", code.reshape(d_out, d // G, G), x.reshape(len(x), d // G, G)); assert np.abs(acc).max() < 1 << 23, np.abs(acc).max()
     y = (acc * s8.astype(np.int64)[None]).sum(2); assert np.abs(y).max() < 1 << 35; return y
+
+# ---------------- LM head by word clusters (Run 48, 30 Dec 2026): rtl/sf/bsf_head.sv
+def tile_bins(yp, w, used, sh):
+    """yp (K, C) integer probe outputs, w (K,) 8-bit weights (s_xk relative to the largest), used (K,) bool -> distance bin of every tile, 0 = best tile of some token, 32 = far away"""
+    yp = np.asarray(yp, np.int64); g = np.minimum((yp.max(1, keepdims=True) - yp) >> sh, (1 << 24) - 1); return np.minimum((g * np.asarray(w, np.int64)[:, None]) >> 19, 32)[np.asarray(used, bool)].min(0)
+def tile_cut(bins, bmax, p_max):
+    """one cut: bins are added from 0 up to bmax while at most p_max tiles are chosen (bin 0 always); the list in the order of the reduce stage, at most p_max long"""
+    H = np.bincount(bins, minlength=33); n, cut = int(H[0]), 1
+    while cut <= bmax and n + H[cut] <= p_max: n += int(H[cut]); cut += 1
+    t = np.flatnonzero(bins < cut); return t[np.lexsort(((t >> 4) & 3, t & 15, t >> 6))][:p_max]
+def cut_setting(limit):
+    """distance limit in units of y_int x 255 -> (sh, bmax) with bmax in 16 .. 31 where possible"""
+    sh = max(0, int(np.ceil(np.log2(max(limit, 1) / (32 << 19))))); return sh, int(np.clip(round(limit / (1 << (19 + sh))) - 1, 0, 31))
+def token_weights(s):
+    """relative x scales of the K tokens as 8-bit numbers"""
+    s = np.asarray(s, np.float64); return np.clip(np.round(255 * s / s.max()), 1, 255).astype(np.int64)
+def list_reads(ent, lay, tiles):
+    """reads() for a list of tiles: list entry i is fetched from the addresses of tile tiles[i]"""
+    one = dict(lay, n_tiles=1); h = T >> lay["hs"]; d = lay["d_in"]; out = []
+    for t in tiles: out += reads(ent, dict(one, N0_base=lay["N0_base"] + t * d * h // 2, N1_base=lay["N1_base"] + t * d * h // 2, SC_base=lay["SC_base"] + t * d // G * h))
+    return out

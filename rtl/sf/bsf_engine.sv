@@ -7,13 +7,15 @@
 `timescale 1ns/1ps
 module bsf_engine #(
   parameter int K = 4, parameter int XB = 9, parameter int S = 4, parameter int OUT = 16, parameter int AW = 40, parameter int ORD = 1,
-  parameter int LDSP = 0, parameter int FF = 0, parameter int FP = 0, parameter int FL = 0     // planted faults: front-end, planner, lanes
+  parameter int LDSP = 0, parameter int TL = 0, parameter int FR = 0, parameter int FF = 0, parameter int FP = 0, parameter int FL = 0     // TL: tile list depth (log2). Planted faults: replay, front-end, planner, lanes
 ) (
   input  logic                clk, rst_n, start,
   input  logic [12:0]         d_in,
   input  logic [15:0]         n_tiles,
   input  logic [1:0]          hs,
   input  logic [14:0]         budget,                 // planes per matrix = floor(b/w * d_in / 2)
+  input  logic                tl_en = 1'b0, tl_clr = 1'b0, tl_we = 1'b0,   // Run 48: read the tiles of a list (bs_dispatch, TL > 0)
+  input  logic [11:0]         tl_wd = 12'd0,
   input  logic [31:0]         n0_base, n1_base, sc_base,
   input  logic                x_valid,
   output logic                x_ready,
@@ -41,7 +43,7 @@ module bsf_engine #(
 
   logic [S-1:0] o_valid, o_ready, o_gend, dd_valid, l_busy; logic [2*S-1:0] o_kind, o_pt; logic [128*S-1:0] o_data; logic [12*S-1:0] o_col, o_tau, dd_tau;
   logic [4*S-1:0] o_beat; logic [10*S-1:0] o_row; logic [5:0] n_units; logic units_ok, r_done; logic [15:0] tiles_done;
-  bs_replay #(.S(S), .OUT(OUT), .AW(AW), .ORD(ORD), .SF(1)) u_rep (.clk, .rst_n, .start, .mode(2'd1), .d_in({3'd0, d_in}), .n_tiles, .hs, .n0_base, .n1_base, .sc_base,
+  bs_replay #(.S(S), .OUT(OUT), .AW(AW), .ORD(ORD), .SF(1), .TL(TL), .FAULT(FR)) u_rep (.clk, .rst_n, .start, .mode(2'd1), .d_in({3'd0, d_in}), .n_tiles, .hs, .tl_en, .tl_clr, .tl_we, .tl_wd, .n0_base, .n1_base, .sc_base,
     .st_start(32'd0), .st_nreads(32'd0), .p_valid, .p_ready, .p_word, .p_empty, .tiles_done, .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
     .o_valid, .o_ready, .o_kind, .o_data, .o_pt, .o_col, .o_beat, .o_row, .o_tau, .o_gend, .v_valid(), .v_ready(1'b1), .v_data(), .done(r_done), .err, .pr_wait(), .n_units, .units_ok, .s_idle());
 

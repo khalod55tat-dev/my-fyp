@@ -23,6 +23,7 @@ module bs_replay #(
   parameter int PF       = 0,      // Run 22: AGU next-entry prefetch (0 off, 1 prefetch, 2 prefetch + preload)
   parameter int ORD      = 0,      // Run 26: dispatch order (0 plan order, 1 largest unit first once the plan is complete)
   parameter int SF       = 0,      // 1 = shared-fetch layout: one plane per run (rtl/sf); 0 = unchanged
+  parameter int TL       = 0,      // Run 48: log2 of the tile list depth (bs_dispatch), 0 = no list
   parameter int FAULT    = 0       // 1-3 AGU, 4 router, 5 dispatcher, 6 stream merge (verification only)
 ) (
   input  logic              clk,
@@ -32,6 +33,8 @@ module bs_replay #(
   input  logic [15:0]       d_in,
   input  logic [15:0]       n_tiles,
   input  logic [1:0]        hs = 2'd0,      // Run 41: tile height h = 1024 >> hs
+  input  logic              tl_en = 1'b0, tl_clr = 1'b0, tl_we = 1'b0,   // Run 48: tile list (TL > 0)
+  input  logic [11:0]       tl_wd = 12'd0,
   input  logic [31:0]       n0_base, n1_base, sc_base,
   input  logic [31:0]       st_start, st_nreads,
   // planner write stream (from bs_planner)
@@ -121,8 +124,8 @@ module bs_replay #(
   logic [S-1:0] dreq, dgnt;
   logic [12:0]  g_first; logic [15:0] g_tau; logic [31:0] g_noff, g_scoff;
   logic dbusy, ddone, dall;
-  bs_dispatch #(.S(S), .ORD(ORD), .SF(SF), .FAULT(FAULT)) u_disp (
-    .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .hs, .plan_empty(p_empty), .pw_fire, .pw_word(p_word), .tiles_done,
+  bs_dispatch #(.S(S), .ORD(ORD), .SF(SF), .TL(TL), .FAULT(FAULT)) u_disp (
+    .clk, .rst_n, .start(start && mode != 2'd2), .d_in, .n_tiles, .hs, .tl_en, .tl_clr, .tl_we, .tl_wd, .plan_empty(p_empty), .pw_fire, .pw_word(p_word), .tiles_done,
     .req(dreq), .gnt(dgnt), .g_first, .g_tau, .g_noff, .g_scoff, .busy(dbusy), .done(ddone),
     .n_units, .plan_done(units_ok));
   always_ff @(posedge clk or negedge rst_n)

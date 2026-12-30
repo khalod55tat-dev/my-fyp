@@ -1,0 +1,62 @@
+{
+"wiki_k4": {
+"beats": 1445992,
+"probe_beats": 41064,
+"reads": 134082,
+"tiles": 594,
+"P": 256,
+"read": 224,
+"sh": 9,
+"bmax": 20
+},
+"code_k4": {
+"beats": 1378380,
+"probe_beats": 42444,
+"reads": 130764,
+"tiles": 594,
+"P": 256,
+"read": 213,
+"sh": 9,
+"bmax": 17
+},
+"notes_k4": {
+"beats": 1436652,
+"probe_beats": 44268,
+"reads": 130599,
+"tiles": 594,
+"P": 256,
+"read": 222,
+"sh": 9,
+"bmax": 25
+},
+"wiki_k2": {
+"beats": 598924,
+"probe_beats": 40716,
+"reads": 57837,
+"tiles": 594,
+"P": 192,
+"read": 89,
+"sh": 9,
+"bmax": 28
+},
+"wiki_k1": {
+"beats": 739380,
+"probe_beats": 24372,
+"reads": 75219,
+"tiles": 594,
+"P": 128,
+"read": 114,
+"sh": 9,
+"bmax": 20
+},
+"code_k1": {
+"beats": 658304,
+"probe_beats": 31104,
+"reads": 65998,
+"tiles": 594,
+"P": 128,
+"read": 100,
+"sh": 9,
+"bmax": 28
+}
+}

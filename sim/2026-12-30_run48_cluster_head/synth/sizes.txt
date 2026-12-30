@@ -1,0 +1,7 @@
+first version, bins in flip-flops:
+tile choice K=4                    LUT  12201  FF  15321  LUTRAM cells     0  BRAM18   16  DSP  16  ADD2    0  depth -
+final:
+tile choice K=4                    LUT   4276  FF   3009  LUTRAM cells     0  BRAM18   17  DSP  16  ADD2    0  depth -
+tile choice K=1                    LUT   1548  FF   1209  LUTRAM cells     0  BRAM18    5  DSP   4  ADD2    0  depth -
+dispatcher, no list                LUT    496  FF    322  LUTRAM cells     3  BRAM18    0  DSP   0  ADD2    0  depth -
+dispatcher, list 512               LUT    654  FF    403  LUTRAM cells     3  BRAM18    1  DSP   1  ADD2    0  depth -

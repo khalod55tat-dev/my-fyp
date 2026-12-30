@@ -11,7 +11,7 @@ When a language model generates text one token at a time, every weight is read f
 
 *The target system. The status table below says which parts exist.*
 
-## Status, 29 December 2026
+## Status, 30 December 2026
 
 | Part | State |
 |---|---|
@@ -50,7 +50,9 @@ The column choice itself is worth **1.33x** (62.2 / 46.7). These numbers assume 
 |---|---|---|
 | Reading the prompt | 75 tok/s | **260** |
 | Four users at once, total | 62 | **165** |
-| One user, next tokens guessed from the text so far | 62 | **111** on average (72 for free writing, 155 for rewriting a text) |
+| One user, next tokens guessed from the text so far | 62 | **111** on average (72 for free writing, 155 for rewriting a text); 120 with the word-cluster LM head |
+
+The [word-cluster LM head](research/reports/2026-12-30_Run48_AM_report.md) (Run 48) reads 90 to 210 of the 594 word tiles per pass. It changes the top word at 0.1 to 0.2 % of the positions [meas] and is a draft option for one user.
 
 ![Shared-fetch engine](diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 
@@ -66,6 +68,7 @@ bash sim/2026-12-24_board_shell/run.sh quick
 
 # shared-fetch engine, planted faults included (about 5 min)
 bash sim/2026-12-29_arch1_rtl/sv/run.sh
+bash sim/2026-12-30_run48_cluster_head/sv/run.sh
 
 # golden-vector regression of the engine (Icarus Verilog), parts 1 to 5
 sudo apt-get install iverilog

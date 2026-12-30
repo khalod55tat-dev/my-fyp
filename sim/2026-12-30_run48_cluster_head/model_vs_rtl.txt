@@ -1,0 +1,6 @@
+code_k1    tiles read  100  RTL  168518 cycles  model    208203  model / RTL 1.235
+code_k4    tiles read  213  RTL  350807 cycles  model    413692  model / RTL 1.179
+notes_k4   tiles read  222  RTL  364453 cycles  model    425067  model / RTL 1.166
+wiki_k1    tiles read  114  RTL  189484 cycles  model    232469  model / RTL 1.227
+wiki_k2    tiles read   89  RTL  153194 cycles  model    184138  model / RTL 1.202
+wiki_k4    tiles read  224  RTL  367722 cycles  model    430607  model / RTL 1.171

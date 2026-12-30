@@ -12,7 +12,7 @@ fig_html = "".join(f'<div class="fig"><img src="{b64(os.path.join(ROOT, p))}"><p
 html = markdown.markdown(md, extensions=["tables"]).replace("<!-- FIGURES -->", '<h2>Figures</h2>' + fig_html)
 html = html.replace("<p><!-- FIGURES --></p>", '<h2>Figures</h2>' + fig_html)
 css = """@page{size:A4;margin:14mm 13mm} body{font-family:'Liberation Serif',serif;font-size:10.5pt;line-height:1.35;color:#111}
-h1{font-size:18pt;color:#0d4f6c;border-bottom:2px solid #1b8db6;padding-bottom:4px} h2{font-size:13.5pt;color:#0d4f6c;margin-top:16px}
+h1{font-size:18pt;color:#0d4f6c;border-bottom:2px solid #1b8db6;padding-bottom:4px} h2,h3{page-break-after:avoid} h2{font-size:13.5pt;color:#0d4f6c;margin-top:16px}
 h3{font-size:11.5pt;color:#a0526e} table{page-break-inside:avoid;border-collapse:collapse;font-size:8.6pt;margin:6px 0;width:100%} th,td{border:1px solid #bbb;padding:2px 4px}
 th{background:#e8f3f8} img.inl{max-width:100%;max-height:105mm;display:block;margin:6px auto} a{color:#1b8db6;word-break:break-all} code{font-size:9pt}
 .fig{page-break-before:always;text-align:center} .fig img{max-width:100%;max-height:230mm} .cap{font-size:10pt;text-align:left}"""

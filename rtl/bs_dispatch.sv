@@ -24,6 +24,10 @@
 // Run 41 (2026-12-26): input hs: tiles of h = 1024 >> hs rows, so the tile strides are d_in*h/2 (N0/N1) and d_in*h/8 (SC).
 // Run 42 (2026-12-27): the tile strides d_in*512 >> hs and d_in*8 >> hs are computed once at start into nstr / sstr
 // (registers), so the offset update is a plain 32-b add (Run 41 put the barrel shift in front of the add: 11 LUT levels [est]).
+// Run 48 (2026-12-30): parameter TL > 0 adds a tile list of 2^TL entries (LM head by word clusters, rtl/sf/bsf_head.sv). With tl_en the tiles are read in list
+// order: tile tau of the job is fetched from the addresses of tile tl[tau] (offset = tl[tau] * stride, one 12 x 13 multiplier), and it waits until that entry has
+// been written, so the front-end can run while the list is still being made. g_tau stays the list position. n_tiles is read live then: it may
+// drop from an upper limit to the final length when the list is complete (>= 1 tile). TL = 0: no list, unchanged. FAULT 12 = entry tau + 1.
 // FAULT (verification only): 5 = N0/N1 tile offset advances by d_in*256 instead of d_in*512.
 //                            11 = (ORD 1) the scanner ignores the taken mask (a unit is granted twice in a tile).
 `timescale 1ns/1ps
@@ -32,6 +36,7 @@ module bs_dispatch #(
   parameter int MAXU  = 32,       // units per matrix (d_in <= 4096 -> 32 groups)
   parameter int ORD   = 0,        // Run 26: 0 = plan order, 1 = largest unit first once the plan is complete
   parameter int SF    = 0,        // 1 = plan runs hold one plane (rtl/sf): 16 beats per column
+  parameter int TL    = 0,        // Run 48: log2 of the tile list depth, 0 = no list
   parameter int FAULT = 0
 ) (
   input  logic              clk,
@@ -40,6 +45,10 @@ module bs_dispatch #(
   input  logic [15:0]       d_in,
   input  logic [15:0]       n_tiles,
   input  logic [1:0]        hs = 2'd0,   // Run 41: tile height h = 1024 >> hs (tile strides d_in*h/2, d_in*h/8)
+  input  logic              tl_en = 1'b0, // Run 48: tiles in list order
+  input  logic              tl_clr = 1'b0,// empties the list (before the first write)
+  input  logic              tl_we = 1'b0, // appends tl_wd
+  input  logic [11:0]       tl_wd = 12'd0,
   // Plan RAM write snoop (the planner's write handshake)
   input  logic              plan_empty,  // Run 23: the planner finished without writing any entry
   input  logic              pw_fire,
@@ -101,7 +110,42 @@ module bs_dispatch #(
     if (pw_act && !uopen)     ut[nu[UI-1:0]] <= wcnt;
     if (pw_act && pw_word[7]) ub[nu[UI-1:0]] <= cb + eb;
   end
-  assign can  = active && (cu < nu) && (ctau < nt) && (ctau <= tiles_done + 16'd1) && (!lpt || pk_ok);
+  // Run 48: tile list. nx_* = offsets of the next tile, formed in three steps (read, multiply, shift) while the current tile is dispatched
+  logic        c_ok;                      // offsets of the current tile are valid
+  logic        nx_ok;
+  logic [31:0] nx_n, nx_s;
+  logic        adv;                       // last unit of a tile granted
+  assign adv = can && any && pdone && (cu + 1'b1 == nu);
+  generate if (TL > 0) begin : g_tl
+    logic [11:0] tl [0:(1 << TL)-1];
+    logic [TL:0] wn, fi; logic [1:0] ph; logic [11:0] id; logic [24:0] pr; logic en;
+    always_ff @(posedge clk) begin
+      if (tl_we) tl[wn[TL-1:0]] <= tl_wd;
+      id <= tl[fi[TL-1:0] + TL'(FAULT == 12)]; pr <= id * d_in[12:0];
+    end
+    wire take = en && !c_ok && nx_ok;
+    always_ff @(posedge clk or negedge rst_n) begin
+      if (!rst_n) begin wn <= '0; fi <= '0; ph <= '0; en <= 1'b0; nx_ok <= 1'b0; c_ok <= 1'b0; nx_n <= '0; nx_s <= '0; end
+      else begin
+        if (tl_clr) wn <= '0; else if (tl_we) wn <= wn + 1'b1;
+        if (start) begin fi <= '0; ph <= '0; en <= tl_en; nx_ok <= 1'b0; c_ok <= !tl_en; end
+        else if (en) begin
+          if (take) begin c_ok <= 1'b1; nx_ok <= 1'b0; fi <= fi + 1'b1; ph <= '0; end
+          else if (!nx_ok) begin
+            if (ph != 2'd0 || fi < wn) ph <= ph + 2'd1;              // 0 -> 1 list read, 1 -> 2 multiply, 2 -> 0 result
+            if (ph == 2'd2) begin nx_ok <= 1'b1; nx_n <= {pr[22:0], 9'd0} >> hs; nx_s <= {4'd0, pr, 3'd0} >> hs; ph <= 2'd0; end
+          end
+          if (adv) c_ok <= 1'b0;
+        end
+      end
+    end
+  end else begin : g_no
+    assign c_ok = 1'b1; assign nx_ok = 1'b0; assign nx_n = '0; assign nx_s = '0;
+  end endgenerate
+  wire tl_take = (TL > 0) && !c_ok && nx_ok;
+  wire [15:0] ntl = (TL > 0 && tl_en) ? n_tiles : nt;
+  wire        tl_end = (TL > 0) && tl_en && !c_ok && (ctau == ntl);   // the list turned out to end here
+  assign can  = active && c_ok && (cu < nu) && (ctau < ntl) && (ctau <= tiles_done + 16'd1) && (!lpt || pk_ok);
   assign busy = active;
   assign n_units = 6'(nu);
   assign plan_done = pdone;
@@ -137,6 +181,8 @@ module bs_dispatch #(
             sidx <= sidx + 1'b1;
           end else if (!pk_ok) begin pk_ok <= bok; pk_i <= bi; end
         end
+        if (tl_end) begin active <= 1'b0; done <= 1'b1; end
+        if (tl_take) begin noff <= nx_n; scoff <= nx_s; end          // Run 48
         // ---- grant
         if (can && any) begin
           gnt <= pick; g_first <= ut[gsel[UI-1:0]]; g_tau <= ctau; g_noff <= noff; g_scoff <= scoff;
@@ -146,7 +192,7 @@ module bs_dispatch #(
             cu <= '0; ctau <= ctau + 16'd1; taken <= '0;
             noff  <= noff + nstr;
             scoff <= scoff + sstr;
-            if (ctau + 16'd1 == nt) begin active <= 1'b0; done <= 1'b1; end
+            if (ctau + 16'd1 == ntl) begin active <= 1'b0; done <= 1'b1; end
           end else cu <= cu + 1'b1;
         end
       end

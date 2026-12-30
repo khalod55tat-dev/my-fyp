@@ -1,5 +1,35 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 48 · 2026-12-30 · AM · LM head by word clusters: fewer rows read, draft option (A5)
+
+**Model** (measured: Qwen3-0.6B, numpy, hardware formats; head inputs from the quantised engine (A5 codes, K = 4, 3.5 b/w); 13 held-out windows, 3 224 positions; calibration 40 wiki + 12 code windows; simulated: Run-39 engine model + Run-11 token model, Verilator bench of `rtl/sf/bsf_head.sv`)
+- Decision (unattended): A5-2 split. The LM head is the part of the whole token with a speed gain, so it came first (A5-2a); trackers, re-read, descriptor and controller are A5-2b. `add_repo` was not available in the session; the repo was already cloned and the push works. Wednesday: no digest.
+- Rule before the test: drop below +5 % on one channel at equal quality, or above 1 % changed words. Result +7.9 % by words, +4.6 % at equal KL [est]: kept as a draft option, not the default.
+
+**Key numbers**
+- Right tile missing after 64 of 594 tiles [meas, 1 token, 2 145 positions]: clusters by direction + mean 8.1 %, by expected logit difference + mean 1.0 %, + fitted probe 0.23 %.
+- Whole head [meas]: tiles read 90 / 146 / 210 (K = 1 / 2 / 4); top word changed 0.19 / 0.16 / 0.09 %; KL to the FP model 0.231 / 0.223 / 0.217 against 0.199; sampler distance 0.021 / 0.020 / 0.020 against 0.019. Four texts: 309 tiles, 0.14 %, KL 0.223 against 0.200.
+- Head time, one channel [sim]: 2.13 / 2.52 / 2.91 → 0.81 / 1.23 / 1.69 ms; bytes 31 / 37 / 44 → 10 / 16 / 23 MB.
+- One user with lookup [sim]: N = 1 110.9 → 119.6 (equal KL 116.0), N = 8 527 → 556 (543). One token per pass 68.8 → 75.8 (72.0). Four users 165 → 168 (164).
+- RTL [sim]: 44 / 44 runs bit-exact (6 real heads x 2 memories), 6 / 6 faults; list complete 410 to 470 cycles after job 2 starts (first version with bs_topk 4 400); real K = 4 pass 351 k to 368 k cycles; model / RTL 1.17 to 1.24.
+- Yosys [est]: tile choice K = 4 12 201 → 4 276 LUT, 3 009 FF, 17 BRAM18, 16 DSP; dispatcher 496 → 654 LUT + 1 DSP with the list.
+
+**Findings**
+1. Clusters must follow the logits the model really produces, not the direction of the word vectors; a fitted probe then beats the tile mean by a factor of 4.
+2. The remaining KL comes from rare misses, mostly in code and notes windows.
+3. Four different texts need half of all tiles: no gain.
+4. Dropped: probes trained with a softmax loss (no gain at equal tiles), tiles of 128 rows (fewer misses per row, 25 % more cycles).
+
+**Design:** A5 §3 to §8. New `rtl/sf/bsf_tilesel.sv`, `rtl/sf/bsf_head.sv`; `bs_dispatch` / `bs_replay` / `bsf_engine` parameter TL (tile list, default 0 = as before). CI: shared-fetch job runs the new bench.
+
+**New papers:** FlashHead (2603.14591), vector index head (2608.27460), CSV-Decode (2511.21702), learned cluster routing (2404.11731), HiDRA (ICLR 2026 workshop), Weights That Stay (2611.00506).
+
+**Next main item:** A5-13, fewer misses in the word-cluster head; then A5-2b.
+
+**Repo:** COMMITLINE
+
+**Files:** `sim/2026-12-30_run48_cluster_head/`, `diagrams/daily/R48_1_Word_Cluster_Head_F1.*`, `tools/runs/r48_fig1.py`, `research/reports/2026-12-30_Run48_AM_report.md`, `reports/BitSieve_Run48_2026-12-30_AM.pdf`; A5, BACKLOG, INPUTS, README.
+
 ## Run 47 · 2026-12-29 · PM · Hot-column order dropped, read-aware weight codes adopted (A5)
 
 **Model** (measured: Qwen3-0.6B, numpy, hardware formats, KL to full precision on 13 held-out 512-token windows, 8 of them new; calibration 40 wiki + 12 code windows; simulated: `speed.py` of the A5 study, Verilator bench of `rtl/sf` K = 4)

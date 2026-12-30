@@ -39,9 +39,11 @@ The next engine: one weight read serves K tokens ([A5 draft](../docs/A5_Shared_F
 | `bsf_frontend.sv` | joint score of the K tokens, histogram, one cut, planes per column (0 to 4) |
 | `bsf_planner.sv` | one run list per bit plane |
 | `bsf_lanes.sv` (x4) | K x 64 lanes, sums, drain; `LDSP = 1` puts the adders into DSP48E2 pairs |
-| `bsf_engine.sv` | wires them to `bs_replay #(.SF(1))` and K x `bs_reduce` |
+| `bsf_engine.sv` | wires them to `bs_replay #(.SF(1))` and K x `bs_reduce`; `TL > 0` adds a tile list to the dispatcher |
+| `bsf_tilesel.sv` | word-cluster LM head: distance of every tile, histogram, one cut, tile list |
+| `bsf_head.sv` | runs the engine twice: probe matrix, then the listed tiles (Run 48) |
 
-`SF = 1` in `bs_replay`, `bs_dispatch`, `bs_agu` and `bs_router` means one plane per run; the default 0 leaves them unchanged. Tests: `sim/2026-12-29_arch1_rtl/`.
+`SF = 1` in `bs_replay`, `bs_dispatch`, `bs_agu` and `bs_router` means one plane per run; the default 0 leaves them unchanged. Tests: `sim/2026-12-29_arch1_rtl/`, head `sim/2026-12-30_run48_cluster_head/`.
 
 ## Board layer, `rtl/board/`
 
@@ -72,6 +74,7 @@ What a fault does: a bad descriptor never starts. A bus error, timeout or abort 
 | `sf/bsf_lanes` K = 1 / 2 / 4 (each of 4) | 2 924 / 5 514 / 10 695 (3 570 / 6 807 / 13 278 without the hand-mapped adder) | 3 525 / 6 875 / 13 575 | 150 / 260 / 480 RAM32M16, 12 / 20 / 40 BRAM18 | |
 | `sf/bsf_frontend` K = 4 | 1 252 | 873 | 2 BRAM18 | 8 |
 | `sf/bsf_planner` | 1 361 | 1 416 | | 15 |
+| `sf/bsf_tilesel` K = 4 (16 DSP48E2) | 4 276 | 3 009 | 17 BRAM18 | |
 | `bs_gumbel` (Run 28 value) | about 5 800 | | 4 BRAM36 | |
 | Board layer without `bs_core` | 2 942 | 2 978 | 49 RAM32M16, 16 BRAM36 | 13 |
 
