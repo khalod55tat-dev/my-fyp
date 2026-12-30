@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** A5-13, fewer misses in the word-cluster head; then A5-2b.
 
-**Repo:** COMMITLINE
+**Repo:** pushed, commit ac93063 (https://github.com/khalod55tat-dev/my-fyp/commit/ac93063f111f21c8cf2fa9e27aee060d78ad1bf2).
 
 **Files:** `sim/2026-12-30_run48_cluster_head/`, `diagrams/daily/R48_1_Word_Cluster_Head_F1.*`, `tools/runs/r48_fig1.py`, `research/reports/2026-12-30_Run48_AM_report.md`, `reports/BitSieve_Run48_2026-12-30_AM.pdf`; A5, BACKLOG, INPUTS, README.
 
