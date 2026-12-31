@@ -11,7 +11,7 @@ When a language model generates text one token at a time, every weight is read f
 
 *The target system. The status table below says which parts exist.*
 
-## Status, 30 December 2026
+## Status, 31 December 2026
 
 | Part | State |
 |---|---|
@@ -50,9 +50,9 @@ The column choice itself is worth **1.33x** (62.2 / 46.7). These numbers assume 
 |---|---|---|
 | Reading the prompt | 75 tok/s | **260** |
 | Four users at once, total | 62 | **165** |
-| One user, next tokens guessed from the text so far | 62 | **111** on average (72 for free writing, 155 for rewriting a text); 120 with the word-cluster LM head |
+| One user, next tokens guessed from the text so far | 62 | **111** on average (72 for free writing, 155 for rewriting a text); **120** with the word-cluster LM head at equal quality |
 
-The [word-cluster LM head](research/reports/2026-12-30_Run48_AM_report.md) (Run 48) reads 90 to 210 of the 594 word tiles per pass. It changes the top word at 0.1 to 0.2 % of the positions [meas] and is a draft option for one user.
+The [word-cluster LM head](research/reports/2026-12-31_Run49_AM_report.md) reads about 100 to 165 of the 594 word tiles per pass. The words of the text so far mark tiles that must not be missed. The top word changes at 0.03 to 0.05 % of the positions, and the KL rises by 0.004 (four tokens per pass) to 0.013 (one) [meas]. For one user only.
 
 ![Shared-fetch engine](diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 

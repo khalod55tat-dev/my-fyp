@@ -87,9 +87,12 @@ def y_int(u, s8, x, pl):
     y = (acc * s8.astype(np.int64)[None]).sum(2); assert np.abs(y).max() < 1 << 35; return y
 
 # ---------------- LM head by word clusters (Run 48, 30 Dec 2026): rtl/sf/bsf_head.sv
-def tile_bins(yp, w, used, sh):
-    """yp (K, C) integer probe outputs, w (K,) 8-bit weights (s_xk relative to the largest), used (K,) bool -> distance bin of every tile, 0 = best tile of some token, 32 = far away"""
-    yp = np.asarray(yp, np.int64); g = np.minimum((yp.max(1, keepdims=True) - yp) >> sh, (1 << 24) - 1); return np.minimum((g * np.asarray(w, np.int64)[:, None]) >> 19, 32)[np.asarray(used, bool)].min(0)
+def tile_bins(yp, w, used, sh, flags=None, bonus=0):
+    """yp (K, C) integer probe outputs, w (K,) 8-bit weights (s_xk relative to the largest), used (K,) bool -> distance bin of every tile, 0 = best tile of some token, 32 = far away.
+    flags (C,) bool (Run 49): tiles that hold a word of the text so far; they get bonus bins off, not below 0"""
+    yp = np.asarray(yp, np.int64); g = np.minimum((yp.max(1, keepdims=True) - yp) >> sh, (1 << 24) - 1); b = ((g * np.asarray(w, np.int64)[:, None]) >> 19)[np.asarray(used, bool)].min(0)
+    if flags is not None: b = np.where(np.asarray(flags, bool), np.maximum(b - bonus, 0), b)
+    return np.minimum(b, 32)
 def tile_cut(bins, bmax, p_max):
     """one cut: bins are added from 0 up to bmax while at most p_max tiles are chosen (bin 0 always); the list in the order of the reduce stage, at most p_max long"""
     H = np.bincount(bins, minlength=33); n, cut = int(H[0]), 1

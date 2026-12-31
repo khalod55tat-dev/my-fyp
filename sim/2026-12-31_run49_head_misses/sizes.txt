@@ -1,0 +1,2 @@
+tile choice with flags K=4         LUT   4462  FF   3105  LUTRAM cells    64  BRAM18   17  DSP  16  ADD2    0  depth -
+tile choice with flags K=1         LUT   1706  FF   1305  LUTRAM cells    64  BRAM18    5  DSP   4  ADD2    0  depth -

@@ -1,6 +1,6 @@
 # BitSieve A5 draft: one weight read, K tokens
 
-**Status:** draft 0, 29 Dec 2026, chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys. Explained step by step, with a worked example: [A5_Shared_Fetch_Explained.pdf](A5_Shared_Fetch_Explained.pdf).
+**Status:** draft 0, 29 Dec 2026 (LM head updated 31 Dec, Run 49), chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys. Explained step by step, with a worked example: [A5_Shared_Fetch_Explained.pdf](A5_Shared_Fetch_Explained.pdf).
 
 ![Shared-fetch engine](../diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 
@@ -38,11 +38,19 @@ Where K tokens come from: prompt tokens; parallel users or answers; for one user
 
 Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row and group). LM head screen at equal KL to the FP head: 1.5 b/w for K = 1 and 2.1 for K = 4 (today 2.0), then the best 512 rows per token at 8 bits. Three 512-token wiki windows, one code, one of technical notes: small samples, one small model.
 
-**LM head by word clusters (Run 48, 30 Dec AM), draft option for one user.** The 151 936 word rows are stored in 594 tiles of 256 rows; words with similar logits share a tile. One probe row per tile (8 bits, 0.6 MB in total) is fitted on calibration text to predict the tile's best word. A pass multiplies the probe matrix first, chooses the tiles near the best tile of any of its tokens (distance limit 12 logit units, at most 128 / 192 / 256 tiles for K = 1 / 2 / 4), reads only those at 3 b/w, and then the best 512 rows per token at 8 bits.
-- Bytes per pass 31 → 10 MB (K = 1) and 44 → 23 MB (K = 4) [sim].
-- The top word differs from the full 8-bit head at 0.19 / 0.16 / 0.09 % of 3 224 positions (K = 1 / 2 / 4) [meas]. At the model card's sampling setting the distance to the exact sampler is 0.020 against 0.019.
-- The KL over the whole vocabulary rises from 0.199 to 0.231 / 0.223 / 0.217. Most of the loss sits in the code and notes windows, where the right word was now and then in an unread tile.
-- Not for four different users (309 tiles needed, 2 % gain) and not for Gumbel sampling over the full vocabulary: the shared screen of all rows stays for those. `sim/2026-12-30_run48_cluster_head/`
+**LM head by word clusters (Runs 48 and 49), for one user.** The 151 936 word rows are stored in 594 tiles of 256 rows; words with similar logits share a tile. One probe row per tile (8 bits, 0.6 MB in total) is fitted on calibration text to predict the tile's best word. A pass multiplies the probe matrix first, chooses the tiles near the best tile of any of its tokens, reads only those at 3 b/w, and then the best 512 rows per token at 8 bits.
+
+**Hints from the text (Run 49, 31 Dec).** Two small tables in DRAM, no weight read: word → its tile (2 bytes) and word → the 8 tiles that most often follow it (16 bytes, one beat). The tiles of all words of the text stay marked; the following tiles of the pass's words are marked for one pass. A marked tile counts as 4 logit units closer. Distance limit 12 units for K = 1 and 10 for K = 2 and 4; at most 128 / 192 / 256 tiles. Clusters and probes now come from wiki, code and notes text.
+
+| [meas] 13 windows, 6 396 positions | tiles K = 1 / 2 / 4 | top word changed | KL (all rows: 0.192 / 0.193 / 0.192) |
+|---|---|---|---|
+| Run 48 | 89 / 144 / 207 | 0.17 / 0.14 / 0.11 % | 0.221 / 0.220 / 0.212 |
+| **Run 49** | **99 / 118 / 165** | **0.05 / 0.03 / 0.03 %** | **0.205 / 0.203 / 0.196** |
+
+- **The Run-48 head alone is not usable:** at one token per pass it missed the end-of-answer word in 34 of 35 cases, so answers would not stop. With the marks: 0 of 35 (the chat prompt contains the word, so its tile is always marked).
+- On 16 real answers the top word changes 1 time in 3 598 at K = 1 (Run 48: 17) and 1 in 3 588 at K = 4 (5).
+- Bytes per pass 31 → 11 MB (K = 1), 44 → 19 MB (K = 4) [sim].
+- Open: texts longer than about 950 tokens (more marks), four different users, the full follow table (made only for the 5 716 words of the tests). Not for Gumbel sampling over the full vocabulary: the shared screen of all rows stays for that and for different users. `sim/2026-12-31_run49_head_misses/`
 
 ## 4. Speed [sim, Qwen3-0.6B, context 512, real activations]
 | | today | K = 4 | K = 8 |
@@ -56,7 +64,7 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 | One user, guessed tokens | 362 | 520 | 535 |
 
 - **With the read-aware codes (Run 47):** K = 4 on one channel 260 (prompt), 165 (four users), 111 (one user); 8 units 1 083 and 527.
-- **With the word-cluster head (Run 48):** one user 111 → 120 on one channel and 527 → 556 with 8 units; one token per pass 69 → 76. If the layers must also pay back the extra KL (0.12 b/w more at K = 4, 0.2 at K = 1 [est]): 116 and 543.
+- **With the word-cluster head (Run 49):** one user 111 → 121 on one channel and 527 → 559 with 8 units; one token per pass 69 → 75. If the layers also pay back the extra KL (0.02 b/w more at K = 4, 0.08 at K = 1 [est]): **120 and 554** (Run 48: 116 and 545).
 - "Today, reading the prompt" is the same engine without the LM head, one token per pass.
 - One user: 8 everyday prompts, greedy and sampled; a guess needs one matching token on one channel, two with 8 units. Free writing gains 1.1x, rewriting a given text 2.5x. The guesses were replayed on full-precision outputs.
 - Assumed: K times the attention MACs on one KV stream (users: K separate KV streams), vector lanes unchanged. With 8 units the vector unit at the host becomes the limit (1.2 of 4.2 ms at K = 4).
@@ -71,6 +79,8 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 - **Ordering the columns by how often they are read (Run 47).** 0.1 to 0.5 % more speed. The calibration average explains only 22 to 37 % of the planes a column gets; the rest changes with the tokens. Even a perfect order for each read would give 2.5 % on one channel and 5.3 % with 8 units at K = 4 [sim].
 
 - **Word clusters by direction with the tile mean as probe (Run 48),** the choice of FlashHead: with 64 of 594 tiles the right word is missing at 8 % of the positions; clusters by logit distance 1.0 %, with fitted probes 0.23 %. Probes trained with a softmax loss gave nothing more.
+- **More for the head (Run 49):** two probe rows per tile, chats in the probe fit, and marking the tiles that held a likely word in earlier passes: no fewer misses at equal tiles than the marks of §3.
+- **Several guesses for the next word in one pass (Run 49):** text lookup with 2 or 3 different continuations gives 1.81 to 1.87 tokens per pass against 1.89 with one, because the pass is only 4 wide [sim].
 
 ## 6. RTL (`rtl/sf/`, K and x width are parameters)
 | Block | Does | LUT [est] |
@@ -80,10 +90,10 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 | `bs_replay` with `SF = 1` | existing dispatcher, address units, routers; one plane per run | 3 964, today 3 405 |
 | `bsf_lanes` (4 x) | K x 64 lanes, one adder per lane | 2 924 (K = 1), 5 514 (K = 2), 10 695 (K = 4), today 6 882 |
 | `bs_reduce` (K x) | unchanged | 595 each |
-| `bsf_tilesel`, `bsf_head` (Run 48) | word-cluster LM head: probe matrix, one cut over the tile distances, tile list for the dispatcher | 4 276 and 16 DSP (K = 4), dispatcher +158 and 1 DSP |
+| `bsf_tilesel`, `bsf_head` (Runs 48, 49) | word-cluster LM head: probe matrix, marks from the text, one cut over the tile distances, tile list for the dispatcher | 4 462 and 16 DSP (K = 4), dispatcher +158 and 1 DSP |
 
 - Tests: 71 runs bit-exact (10 synthetic cases, 12 cases from real Qwen3-0.6B matrices, friendly and hostile memory, two jobs in a row), 12 planted faults all caught, lint 0.
-- Word-cluster head (Run 48): 44 runs bit-exact, 12 of them with the whole real probe matrix and the real head tiles; 6 planted faults caught. The tile list is ready 410 to 470 cycles after the second job starts, before the front-end is done.
+- Word-cluster head (Run 49): 60 runs bit-exact, 12 of them with the whole real probe matrix and the real head tiles; 10 planted faults caught. The tile list is ready 410 to 470 cycles after the second job starts, before the front-end is done.
 - Optimised after it worked: the zero of a fresh sum became a register reset, so select, invert and add share one LUT per bit; the drain borrows the main read port 15 cycles per unit instead of a second copy of the memory. K = 1 lanes: 6 412 → 2 924 LUT, 232 → 150 LUTRAM cells. The lane sizes assume the hand mapping in `synth/muxadd_xcup.v` (proven equal); as Yosys maps the adder by itself they are 3 570 / 6 807 / 13 278 LUT for K = 1 / 2 / 4.
 - 24-bit sums cannot overflow with 9-bit x, which also fits two lanes in one DSP48E2 (`LDSP = 1`: 8 902 LUT and 128 DSP per slice at K = 4).
 - **Fit on the KV260 [est]:** the engine at K = 2 is no larger than today's (30 000 to 35 000 against 36 000 LUT); at K = 4 about 52 000 to 62 000 LUT plus 17 000 as LUTRAM, which leaves little room for a vector unit in the 117 000 LUT. Vivado decides.
@@ -91,7 +101,7 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 
 ## 7. Open, in this order
 1. ~~Order the columns by how often they are read.~~ Dropped in Run 47, see §5.
-2. ~~LM head tile choice~~ (Run 48). Open: K top-K trackers and the re-read of rows for K tokens, descriptor and controller, then the board layer. Lower the misses of the word clusters first (tiles of the guessed words, more varied calibration text).
+2. ~~LM head tile choice~~ (Run 48). Open: K top-K trackers and the re-read of rows for K tokens, descriptor and controller, then the board layer. Misses of the word clusters: solved in Run 49 for texts up to about 950 tokens.
 3. LM head in its own rotated basis.
 4. Hide the front-end: start reading the columns that are certain while the scan still runs (one cut makes this simple). Worth most with 8 units.
 5. Larger model: budgets and acceptance on Qwen3-4B or 8B, with Qwen3-0.6B as the draft model on the same engine.
@@ -102,6 +112,8 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 - Speculative decoding at the memory, dense weights: [LP-Spec](https://arxiv.org/abs/2508.07227); others in [FOREST](https://arxiv.org/abs/2611.27701) §8. Sparse verification on GPUs: [2512.21911](https://arxiv.org/abs/2512.21911).
 - Nested weight codes with error compensation: [MatGPTQ](https://arxiv.org/abs/2602.03537) and [NestMSQ](https://arxiv.org/abs/2611.39201) treat all precisions alike; §3 weights them by the measured reads.
 - LM head by clusters: [FlashHead](https://arxiv.org/abs/2603.14591) (equal-sized clusters, multi-probe, on GPUs), [vector index](https://arxiv.org/abs/2608.27460) (graph search on CPUs), [CSV-Decode](https://arxiv.org/abs/2511.21702) (bounds per cluster). Learned cluster routing for retrieval: [2404.11731](https://arxiv.org/abs/2404.11731).
+- Word lists from the text: [NanoSpec](https://arxiv.org/abs/2605.26444) (words of the context and recent candidates as the whole vocabulary of a small draft model) and [DynaSpec](https://arxiv.org/abs/2510.13847) (clusters chosen by a router, also for the draft head only). Here the text only moves tiles closer, in the head of the main model. [Optimist](https://arxiv.org/abs/2405.12207): spread of a cluster in its score.
+- One read for a batch, private caches: [Duet](https://arxiv.org/abs/2612.35933) names the same split on a systolic array.
 - Rotation: [LaRoSA](https://arxiv.org/abs/2507.01299), [RoShift](https://arxiv.org/abs/2611.20549), [SliceGPT](https://arxiv.org/abs/2401.15024). Prompt lookup: [Saxena](https://github.com/apoorvumang/prompt-lookup-decoding).
 - What seems new here: one exact byte budget and one precision ladder shared by K tokens, chosen in hardware beside the memory. The searches of 29 Dec found no such design; a wider search is still needed before claiming it.
 

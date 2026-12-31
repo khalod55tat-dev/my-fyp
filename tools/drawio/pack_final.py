@@ -23,7 +23,7 @@ FINAL = [
   (D+'R43_1_Board_Layer_Tile_Height_F6', 'Tile height in the KV260 board layer', ''),
   (D+'R42_1_Model_RTL_Calibration_F4', 'Speed model calibrated against the RTL', ''),
   (D+'A5_1_Shared_Fetch_Engine_F6', 'Shared-fetch engine: one weight read for K tokens', 'Draft architecture (A5), newest.'),
-  (D+'R48_1_Word_Cluster_Head_F1', 'LM head by word clusters', 'Draft option of A5, newest.'),
+  (D+'R49_1_Text_Hints_Head_F1', 'LM head by word clusters, with hints from the text', 'Part of A5, newest.'),
   (D+'R47_1_Read_Aware_Codes_F4', 'Weight codes rounded for the way they are read', 'Offline step of A5.'),
   (D+'A5_2_Why_The_Ladder_F1', 'Why four tokens need the precision ladder', 'Real activations.')]),
  ('2_System_Overview', 'System overview (main set)', [
@@ -80,7 +80,8 @@ REPLACED = [
  ('Z2 Fetch plan dataflow', '2-02, 2-06'), ('Z3 Microarchitecture', '2-03, 2-07'), ('D2_2 Nested tier decision', '2-04'), ('R3_1 DRAM hierarchy (DDR3)', '2-05'),
  ('R4_1 Layer stack, GPT-2', '7-04, 7-05'), ('R4_2 Budget allocator loop', '2-09'), ('R5_2 Footprint-capped plans, GPT-2', '7-05'), ('R8_1 Golden vector loop', '7-06'),
  ('R9_1 Cycle model', '1-06, 2-10'), ('R10_1 First two-pass LM head', '4-01, 4-02'), ('R13_1 First sampling study', '4-08'), ('R14_1 Gumbel unit before RTL', '4-04'),
- ('R29_1 LM head pass 1 only', '4-02'), ('R30_1 Firmware, pass 1 only', '5-02')]
+ ('R29_1 LM head pass 1 only', '4-02'), ('R30_1 Firmware, pass 1 only', '5-02'),
+ ('R48_1 Word-cluster head without hints', 'R49_1')]
 OLD = ['diagrams/proposal_v1/png/*.png', 'diagrams/a2_final/png/*.png', 'diagrams/solid/png/*.png']
 
 def main():

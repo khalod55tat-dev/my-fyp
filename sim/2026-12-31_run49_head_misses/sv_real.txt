@@ -1,0 +1,12 @@
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/code_k1/: 211530 cycles, job 2 at 8523, list complete 8942, first y 10818, 827648 beats, 130048 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/code_k1/: 423342 cycles, job 2 at 15674, list complete 16093, first y 19724, 827648 beats, 130048 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/code_k4/: 263428 cycles, job 2 at 11354, list complete 11798, first y 13712, 1033420 beats, 161792 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/code_k4/: 532128 cycles, job 2 at 21365, list complete 21809, first y 25760, 1033420 beats, 161792 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/notes_k4/: 308929 cycles, job 2 at 11753, list complete 12204, first y 13979, 1217132 beats, 191488 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/notes_k4/: 610540 cycles, job 2 at 21368, list complete 21819, first y 25345, 1217132 beats, 191488 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/wiki_k1/: 207103 cycles, job 2 at 6998, list complete 7419, first y 9272, 808372 beats, 128000 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/wiki_k1/: 423986 cycles, job 2 at 13501, list complete 13922, first y 17600, 808372 beats, 128000 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/wiki_k2/: 70485 cycles, job 2 at 10931, list complete 11297, first y 13223, 272780 beats, 37888 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/wiki_k2/: 140928 cycles, job 2 at 20414, list complete 20780, first y 24536, 272780 beats, 37888 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/wiki_k4/: 369333 cycles, job 2 at 11073, list complete 11562, first y 13340, 1452264 beats, 230400 y values, 0 errors -> PASS
+tb_head48 K 4 faults 0/0 ../../../work/run49/vec/wiki_k4/: 741986 cycles, job 2 at 20498, list complete 20987, first y 24638, 1452264 beats, 230400 y values, 0 errors -> PASS

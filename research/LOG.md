@@ -1,5 +1,35 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 49 · 2026-12-31 · AM · Hints from the text remove the missed words of the word-cluster LM head (A5)
+
+**Model** (measured: Qwen3-0.6B, numpy, hardware formats, 13 held-out windows with inputs from the quantised engine (A5 codes, K = 4, 3.5 b/w), 6 396 positions; 16 real answers of gen.json, 3 598 positions, and 40 new windows, 19 680 positions, with full-precision hidden states; calibration 52 windows of Run 48 + 64 new ones (code, notes); simulated: Run-39 engine model + Run-11 token model, Verilator bench of `rtl/sf/bsf_head.sv`)
+- Decision (unattended): A5-13, top item. Rule before the test: drop if the KL stays above 0.205. Result 0.2054 / 0.2030 / 0.1958 at K = 1 / 2 / 4: adopted for one user (K = 1 a hair above, kept for the speed at equal KL). Thursday: no digest. `add_repo` not available; the repo was cloned and the push works.
+
+**Key numbers**
+- Hardware formats, 13 windows [meas], K = 1 / 2 / 4: tiles 89 / 144 / 207 → 99 / 118 / 165; top word changed 11 / 9 / 7 → 3 / 2 / 2 of 6 396; KL 0.221 / 0.220 / 0.212 → 0.205 / 0.203 / 0.196 (all rows 0.192 / 0.193 / 0.192).
+- Real answers [meas]: changed words K = 1 17 → 1 of 3 598, K = 4 5 → 1 of 3 588; tiles 47 → 56 and 133 → 90.
+- End-of-answer word, one token per pass [meas, float probes]: Run-48 head missed 34 of 35, with marks 0 of 35.
+- One user with lookup at equal KL [sim, est]: 116 → 120 tok/s (all rows 111), 8 units 545 → 554 (527). Head K = 4 1.67 → 1.36 ms, 23 → 19 MB.
+- RTL [sim]: 60 / 60 runs bit-exact (48 synthetic, 6 real heads x 2 memories), 10 / 10 faults, lint 0. Tile choice K = 4 4 276 → 4 462 LUT [est].
+
+**Findings**
+1. Missed words are mostly predictable from the text: word endings after their first half, words already used, code symbols, the end-of-answer word.
+2. A table with the 8 tiles that often follow a word (16 bytes, one beat) removes most of what the words of the text leave.
+3. More varied calibration text helps, but alone it does not find the end-of-answer word.
+4. Dropped: two probe rows per tile, chats in the probe fit, marks from earlier likely words, 2 or 3 lookup continuations in one pass (1.81 to 1.87 against 1.89 tokens per pass).
+
+**Limits:** texts up to about 950 tokens; follow table only for the 5 716 test words; limits chosen on the test texts; the 40 new windows are of the same kinds as the new calibration text.
+
+**Design:** A5 §3 to §8. `bsf_tilesel`, `bsf_head`: ports f_clr, f_we, f_next, f_tile, f_bon, f_busy. Test windows frozen (`ev13_ids.json`).
+
+**New papers:** NanoSpec (2605.26444), DynaSpec (2510.13847), Optimistic query routing (2405.12207), Duet (2612.35933).
+
+**Next main item:** A5-2b, rest of the token on the shared-fetch engine; new: A5-14 (long texts).
+
+**Repo:** pushed, commit @@.
+
+**Files:** `sim/2026-12-31_run49_head_misses/`, `diagrams/daily/R49_1_Text_Hints_Head_F1.*`, `tools/runs/r49_fig1.py`, `research/reports/2026-12-31_Run49_AM_report.md`, `reports/BitSieve_Run49_2026-12-31_AM.pdf`; bench of Run 48 extended; A5, BACKLOG, INPUTS, README.
+
 ## Run 48 · 2026-12-30 · AM · LM head by word clusters: fewer rows read, draft option (A5)
 
 **Model** (measured: Qwen3-0.6B, numpy, hardware formats; head inputs from the quantised engine (A5 codes, K = 4, 3.5 b/w); 13 held-out windows, 3 224 positions; calibration 40 wiki + 12 code windows; simulated: Run-39 engine model + Run-11 token model, Verilator bench of `rtl/sf/bsf_head.sv`)

@@ -5,6 +5,8 @@
 //   job 2 : only the P listed tiles, K tokens, planes within the budget  --> y (y_tau = list position; the tile number is on l_tile when the list is written)
 // Job 2 starts as soon as job 1 has ended: its front-end and planner run while the list is being made; the dispatcher waits for list entries and
 // learns the length of the list when it is complete.
+// Run 49: f_we marks tiles that the text makes likely: those of its words (stay marked until f_clr), and with f_next those that often follow the words of this
+// pass (marked for one pass). The tile choice gives them f_bon bins off.
 // The x of the K tokens is streamed once per job (x_ready).
 `timescale 1ns/1ps
 module bsf_head #(
@@ -18,6 +20,7 @@ module bsf_head #(
   input  logic [11:0]         n_cl,                    // tiles in the head = rows of the probe matrix
   input  logic [11:0]         p_max,                   // most tiles read (<= 2^LP)
   input  logic [3:0]          c_sh, input logic [4:0] c_bmax,   // distance limit: bins 0 .. c_bmax of width 2^(19 + c_sh) / w
+  input  logic                f_clr, f_we, f_next, input logic [10:0] f_tile, input logic [5:0] f_bon, output logic f_busy,   // Run 49: marked tiles get f_bon bins off
   input  logic [15:0]         p_tiles, input logic [1:0] p_hs, input logic [31:0] p_n0, p_n1, p_sc,          // probe matrix
   input  logic [1:0]          hs, input logic [14:0] budget, input logic [31:0] n0_base, n1_base, sc_base,   // head
   input  logic                x_valid,
@@ -63,5 +66,5 @@ module bsf_head #(
     .budget(ph2 ? budget : {d_in, 2'b00}), .tl_en(ph2), .tl_clr(st == START1), .tl_we(l_valid), .tl_wd(l_tile), .n0_base(ph2 ? n0_base : p_n0), .n1_base(ph2 ? n1_base : p_n1), .sc_base(ph2 ? sc_base : p_sc),
     .x_valid, .x_ready, .x_data, .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast, .y_valid(yv), .y_ready(ph2 ? y_ready : 1'b1), .y_tau, .y_row, .y_data, .busy(e_busy), .done(e_done), .err);
   assign y_valid = yv && ph2;
-  bsf_tilesel #(.K(K), .FAULT(FS)) u_s (.clk, .rst_n, .start(st == START1), .n_beats(nb[9:0]), .n_cl, .used, .w, .sh(c_sh), .bmax(c_bmax), .p_max, .y_valid(yv && !ph2), .y_data, .l_valid, .l_tile, .n_list, .l_done);
+  bsf_tilesel #(.K(K), .FAULT(FS)) u_s (.clk, .rst_n, .start(st == START1), .n_beats(nb[9:0]), .n_cl, .used, .w, .sh(c_sh), .bmax(c_bmax), .p_max, .f_clr, .f_we, .f_next, .f_tile, .f_bon, .f_busy, .y_valid(yv && !ph2), .y_data, .l_valid, .l_tile, .n_list, .l_done);
 endmodule
