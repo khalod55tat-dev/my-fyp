@@ -99,7 +99,8 @@ wire [16*K*37-1:0] results;
 wire e_v,e_end,started,written,write_bad;wire [7:0] e_a;
 wire [3:0] port_ready,ask,gnt;
 wire [4:0] g;wire g_tile,g_last,g_empty;
-wire [4:0] pg=windex>>(K==1?3:K==2?4:5);
+wire [9:0] pgw=windex>>(K==1?3:K==2?4:5);
+wire [4:0] pg=pgw[4:0];
 reg any;integer w;
 always @* begin any=ctl[1];for(w=0;w<16;w=w+1)any=any|(wvalues[12*w+9+:3]!=0);end
 bs_deal deal(.clk(clk),.rstn(rstn),.go(go),.dyn(dyn),.two(two),.put(put),.pg(pg),.any(any),.groups(xgroups),.all_in(sel_done),
