@@ -4,7 +4,8 @@
 module bs_slice #(parameter int K = 1, OUT = 8)(
   input  logic         clk, rstn,
   input  logic [1:0]   d10, n10,                    // columns / 1024, records / 1024
-  input  logic         a5, input logic [31:0] base,
+  input  logic         a5, input logic [1:0] ctl,           // ctl: 0 steered, 1 all planes of used columns, 2 everything
+  input  logic [31:0]  base,
   input  logic         xwe, input logic [9:0] xi, input logic [191:0] xv, 
   output logic         ask, input logic gnt, input logic [4:0] g, input logic g_tile, g_last, g_empty,
   output logic         rq_v, output logic [31:0] rq_a, input logic rq_r,
@@ -32,7 +33,8 @@ module bs_slice #(parameter int K = 1, OUT = 8)(
   always_comb begin
     for (int c = 0; c < C; c++) begin
       need1[c] = 0;
-      for (int k = 0; k < K; k++) need1[c] |= s1_q[12*(c*K+k)+9+:3] > {1'b0, s1_p};
+      // The two controls read more but compute the same: x stays 0 for a plane that was not chosen.
+      for (int k = 0; k < K; k++) need1[c] |= ctl[1] || s1_q[12*(c*K+k)+9+:3] > (ctl[0] ? 3'd0 : {1'b0, s1_p});
     end
     pick = '0;
     for (int c = C - 1; c >= 0; c--) if (need[c]) pick = LC'(c);

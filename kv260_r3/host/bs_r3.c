@@ -31,6 +31,15 @@ static void drop_lines(const void *p, size_t n) { (void)p; (void)n; }
 static uint64_t now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC_RAW, &t); return t.tv_sec * 1000000000ULL + t.tv_nsec; }
 
 void bs_barrier(void) { BARRIER(); }
+// Weights of format 0 hold m + 8 with m = -7..7, so a 4-bit code of 0 is damage. R2 checks this while it reads; R3 reads the two
+// halves at different times, so the image is checked once, when it is loaded. Returns the number of bad weights.
+long bs_check_d4(const uint8_t *im, int d, int rows) {
+    long bad = 0; size_t P = (size_t)d * 256;
+    for (int t = 0; t < rows / 1024; t++) for (size_t i = 0; i < P; i++) {
+        unsigned v = im[2 * t * P + i] | im[(2 * t + 1) * P + i]; v |= v >> 1; bad += 4 - __builtin_popcount(v & 0x55);
+    }
+    return bad;
+}
 // n (multiple of 8) signed 9-bit values, lowest bit first: 8 values -> 9 bytes
 void bs_pack9(void *restrict out, const int16_t *restrict x, int n) {
     uint8_t *p = out;

@@ -18,8 +18,9 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 
 - Khalid ran his ChatGPT-built design (BS37 / R2, K = 1) on the KV260: Qwen3-0.6B layer 27 `down`, one token, nine cases, all bit-exact. Core 908 µs at 50 MHz, 472 µs at 100 MHz; with the host 1 122 and 687 µs; ARM kernel 867 µs (1 thread), 339 µs (4 threads) [meas]. Vivado 2025.2 closes 100 MHz with +0.583 ns; system 41 754 LUT. Power has only an estimate.
 - **`kv260_r3/`** is a faster drop-in core for that design (same registers, images, x9 and y37): 47 201 → 3 946 cycles at 100 MHz, 12.0x [sim]. It has not been through Vivado or on the board. Read its README first; the reasons for every choice are in `kv260_r3/docs/BitSieve_R3_Engineering_Report.pdf`. In the nine board cases the bit budget never binds (mostly zero activations), so do not quote them as a test of the budget.
+- **R3 revision 2 is merged with Khalid's R3P** (his own redesign, 2.0x to 2.7x over R2 at board latency; R3 is 3.8x to 6.1x faster still). In real QKV and O matrices the bit budget binds: A5 2.7 steered is 1.41x faster than INT4 on the same hardware [sim]. R3 has run-time read controls (register 0x90) to measure this on the board. Accuracy still has to be shown next to it.
 - **HP read latency on the board, fitted from the 18 measured medians: 16 PL cycles + 140 ns** (23 cycles at 50 MHz, 30 at 100; replay error ≤ 0.8 %). Use it in place of the assumed latency in the models.
-- Host overhead is 213 µs per job in his Python script. 109 µs of it are cache flushes of a buffer that is not cached. `kv260_r3/host/` has a C path, about 20 µs [est].
+- Host overhead is 213 µs per job in his Python script. 109 µs of it are two cache-sync calls for a buffer that is not cached (52 µs per call, whatever the size). `kv260_r3/host/` has a C path, about 20 µs [est].
 - `kv260_r3/sim/` needs his R2 archive (weights inside, not in git), so the runs cannot rebuild its cases. Do not change its RTL without them.
 - Useful next for the runs, model first: x and y over several ports, starting the next matrix's x while y leaves, fp16 y (Run 46) in R3, then A5's read-aware codes on this format.
 

@@ -1,5 +1,7 @@
 # R3 build for the KV260: the reset-corrected R2 script with the R3 name, clocks up to 300 MHz and a timing-driven strategy.
+#   vivado -mode batch -source vivado/build_r3.tcl -tclargs route 1 100     (timing and size only, no bitstream)
 #   vivado -mode batch -source vivado/build_r3.tcl -tclargs bit 1 100
+# The route stage and the run, clock and status checks come from Khalid's R3P route.tcl.
 # Not run by the author of this folder (no Vivado there). It keeps R2's checks: it exports nothing if setup or hold fails.
 set root [file normalize [file join [file dirname [info script]] ..]]
 set stage [lindex $argv 0]
@@ -10,8 +12,8 @@ set mhz [lindex $argv 2]
 if {$mhz eq ""} { set mhz 50 }
 set jobs [lindex $argv 3]
 if {$jobs eq ""} { set jobs 4 }
-if {$stage ni {project synth bit} || $k ni {1 2 4} || ![string is integer -strict $mhz] || $mhz<25 || $mhz>300 || ![string is integer -strict $jobs] || $jobs<1} {
- error "Arguments: project|synth|bit 1|2|4 MHz(25..300) jobs"
+if {$stage ni {project synth route bit} || $k ni {1 2 4} || ![string is integer -strict $mhz] || $mhz<25 || $mhz>300 || ![string is integer -strict $jobs] || $jobs<1} {
+ error "Arguments: project|synth|route|bit 1|2|4 MHz(25..300) jobs"
 }
 set boardlist [lsort -dictionary [get_board_parts -quiet xilinx.com:kv260_som:part0:*]]
 if {![llength $boardlist]} { error "Install the AMD Kria KV260 SOM board files. Check get_board_parts *kv260* before retrying." }
@@ -123,13 +125,16 @@ update_compile_order -fileset sources_1
 write_bd_tcl -force [file join $out system_bd.tcl]
 puts "Design ready: $work/$name.xpr"
 if {$stage eq "project"} {return}
+set actual [get_property CONFIG.PSU__CRL_APB__PL0_REF_CTRL__ACT_FREQMHZ $ps]
+if {![string is double -strict $actual] || abs($actual-$mhz)>0.1} {error "PS clock is $actual MHz, asked for $mhz. Pick a clock the PS can make."}
 proc run_checked {id args} {
  global jobs
  launch_runs $id -jobs $jobs {*}$args
- wait_on_run $id
- if {[get_property PROGRESS [get_runs $id]] ne "100%" || [regexp -nocase {error|failed} [get_property STATUS [get_runs $id]]]} {error "Failed: $id"}
+ if {[llength [info commands ::wait_on_runs]]} {wait_on_runs $id} else {wait_on_run $id}
+ set run [get_runs $id]; set status [get_property STATUS $run]
+ if {![regexp -nocase {(synth_design|route_design|post_route_phys_opt_design|write_bitstream) Complete} $status] ||
+     [get_property -quiet NEEDS_REFRESH $run] in {1 true TRUE}} {error "Check $id: $status"}
 }
-# Build out-of-context IP first, including the module reference.
 set ooc [get_runs -quiet -filter {IS_SYNTHESIS == 1 && NAME != "synth_1"}]
 if {[llength $ooc]} {
  launch_runs $ooc -jobs $jobs
@@ -147,20 +152,26 @@ open_run synth_1
 report_utilization -hierarchical -file [file join $out utilization_synth.rpt]
 if {$stage eq "synth"} {return}
 close_design
-run_checked impl_1 -to_step write_bitstream
+if {$stage eq "route"} {run_checked impl_1 -to_step [expr {$mhz>100 ? "post_route_phys_opt_design" : "route_design"}]} else {run_checked impl_1 -to_step write_bitstream}
 open_run impl_1
 if {![llength [get_clocks -quiet *]]} {error "No clocks reported. Verify PS PL0."}
-report_timing_summary -delay_type min_max -report_unconstrained -file [file join $out timing.rpt]
+report_timing_summary -delay_type min_max -report_unconstrained -max_paths 100 -nworst 1 -file [file join $out timing.rpt]
 report_utilization -hierarchical -file [file join $out utilization_route.rpt]
+report_methodology -file [file join $out methodology.rpt]
+report_route_status -file [file join $out route.rpt]
 report_drc -file [file join $out drc.rpt]
 report_clock_utilization -file [file join $out clocks.rpt]
 report_power -file [file join $out estimated_power.rpt]
 check_timing -verbose -file [file join $out check_timing.rpt]
+set ck [get_clocks -quiet clk_pl_0]
+if {[llength $ck]!=1 || abs([get_property PERIOD $ck]-1000.0/$actual)>0.02} {error "clk_pl_0 is missing or has the wrong period."}
 foreach crit {-setup -hold} {
  set paths [get_timing_paths $crit -max_paths 1]
  if {![llength $paths] || [get_property SLACK $paths]<0} {error "Missing paths or negative $crit slack. No release exported."}
 }
 if {[llength [get_drc_violations -quiet -filter {SEVERITY == "Error"}]]} {error "DRC errors. Review drc.rpt."}
+foreach crit {-setup -hold} {puts "R3 $crit slack [get_property SLACK [get_timing_paths $crit -max_paths 1]] ns at $actual MHz"}
+if {$stage eq "route"} {puts "Routed. Reports in $out. No bitstream written."; return}
 set hwh [glob -nocomplain [file join $work $name.gen sources_1 bd system hw_handoff system.hwh]]
 if {[llength $hwh]!=1} {error "system.hwh is missing. Check the BD output products."}
 set bit [file join $work $name.runs impl_1 system_wrapper.bit]

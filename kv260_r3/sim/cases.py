@@ -76,6 +76,19 @@ for tag, src, q, fmt in (("plainD4", "escape4", 4, 0), ("plain27", "pool27", 27,
         write(n, 3072, 1024, q, fmt, raw, z2["x"], z2["depth"], z2["y"], k)
         names["k2" if k == 2 else "k4"].append(n)
 
+# 2b) real QKV (1,024 in, 2,048 out) and O (2,048 in, 1,024 out) matrices of the archive, unpacked as in R3P's sim/matrices.py
+names["shapes"] = []
+for mat in ("qkv", "o"):
+    z = np.load(R2 / "tests/sources" / (mat + ".npz")); xv, mem = z["x"].astype("i8"), z["mem"]; d = len(xv); r = 2097152 // d
+    pt = ((mem[:d * r].reshape(2, -1, d, 2, 256, 1) >> np.arange(0, 8, 2)) & 3).reshape(2, -1, d, 2, 1024)
+    hi, lo = (4 * pt[:, :, :, 0] + pt[:, :, :, 1]).transpose(0, 1, 3, 2).reshape(2, r, d)
+    m = np.where(hi & 8, -(hi & 7), hi).astype(int); u = (128 + m * 16 + ((lo ^ 8) - 8)).astype("u1")
+    sc = mem[d * r:].reshape(-1, d // 128, 1024).transpose(0, 2, 1).reshape(r, -1)
+    for q in (4, 27, 33):
+        w = m if q == 4 else u; dep, y = oracle(w, sc, xv[None], q); n = f"{mat}_{q}"
+        write(n, d, r, q, 0 if q == 4 else 2, image(w, sc, 0 if q == 4 else 2), xv[None], dep, y, 1); names["shapes"].append(n)
+        print(n, "non-zero x", int((xv != 0).sum()), "of", d, "planes", int(dep.sum()), "budget", q * d // 20 if q > 4 else "-", "bits/weight %.2f" % (2 * dep.sum() / d))
+
 # 3) edge cases: all shapes, budgets that do bind, ties, extreme sums, empty groups
 rng = np.random.default_rng(37)
 for t in range(24):

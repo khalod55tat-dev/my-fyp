@@ -70,3 +70,17 @@ f, a = plt.subplots(figsize=(7.4, 1.75)); it = [("cache flush", 109, O), ("comma
 for n, v, c in it:
     a.barh(1, v, .6, left=left, color=c, edgecolor="white", lw=1.5); a.text(left + v / 2, 1.42, f"{n}\n{v}" if v > 10 else f"{n}\n{v}", ha="center", va="bottom", fontsize=10); left += v
 a.barh(0, 20, .6, color=INK); a.text(24, 0, "about 20 expected, not measured", va="center"); a.set_yticks([1, 0], ["bs37_fast.py", "C host path"]); a.set(xlim=(0, 222), ylim=(-.45, 2.2), xlabel="host time outside the core, per job (µs)"); a.tick_params(axis="y", length=0); save(f, "c7_host")
+# 8 three designs   9 what steering saves
+C = json.load(open(H / "compare.json")); names = list(C["R2"]); down, big = names[:9], names[9:]; g = lambda k, l: gm(C[k][n][0] for n in l)
+f, ax = plt.subplots(1, 2, figsize=(7.4, 2.3), gridspec_kw=dict(wspace=.28))
+for a, l, t in zip(ax, (down, big), ("down matrix, mostly zero x (9 cases)", "QKV and O, dense x (6 cases)")):
+    v = [g(k, l) for k in ("R2", "R3P", "R3")]; a.barh([2, 1, 0], v, .66, color=[G, B, O]); [a.text(x + max(v) * .02, y, f"{x:,.0f}", va="center") for x, y in zip(v, (2, 1, 0))]
+    a.set_yticks([2, 1, 0], ["R2", "R3P", "R3"]); a.set_xlim(0, max(v) * 1.24); a.set_title(t, loc="left", fontsize=10.5, fontweight="bold"); a.tick_params(axis="y", length=0); a.set_xticks([]); a.spines["bottom"].set_visible(False); a.set_xlabel("cycles per matrix")
+save(f, "c8_three_designs")
+f, ax = plt.subplots(1, 2, figsize=(7.4, 2.9), gridspec_kw=dict(wspace=.12), sharey=True)
+s = lambda l, q: [n for n in l if ("D4" in n or n.endswith("_4") if q == 4 else str(q) in n)]
+lab = ["INT4, read everything", "INT4, skip zero inputs", "A5 3.3, steered", "A5 2.7, steered"]
+for a, l, t in zip(ax, (down, big), ("down matrix, mostly zero x", "QKV and O, dense x")):
+    v = [g("R3_everything", s(l, 4)), g("R3", s(l, 4)), g("R3", s(l, 33)), g("R3", s(l, 27))]; y = [3, 2, 1, 0]; a.barh(y, v, .66, color=[G, "#9aa3ab", O, O]); print(t, [round(x) for x in v], [round(v[0] / x, 2) for x in v], [round(v[1] / x, 2) for x in v])
+    [a.text(x + max(v) * .02, yy, f"{x:,.0f}", va="center") for x, yy in zip(v, y)]; a.set_yticks(y, lab); a.set_xlim(0, max(v) * 1.26); a.set_title(t, loc="left", fontsize=10.5, fontweight="bold"); a.tick_params(axis="y", length=0); a.set_xticks([]); a.spines["bottom"].set_visible(False); a.set_xlabel("cycles per matrix")
+save(f, "c9_steering")

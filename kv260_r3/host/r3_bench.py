@@ -10,6 +10,11 @@ Host paths (all on resident weights, 9 board cases, every answer compared bit fo
   nosync  the same without flush / invalidate (the buffer is write-combined, so there is nothing to flush)
   c_wc    C path, y read from the write-combined buffer
   c       C path, y in a small cacheable buffer
+  --shapes DIR   also run the real QKV and O matrices (DIR holds qkv.npz and o.npz, in BitSieve_R3P/tests/sources), with the ARM kernel.
+                 These are the cases in which the 2.7 / 3.3 bit budget really binds.
+  With --r3, every case also runs with two read controls (register 0x90): all planes of the used columns, and everything.
+  The answers are the same, so the difference is what activation steering saves.
+
 old and nosync take packed x bytes and return packed y bytes. c_wc and c take int16 x and return int64 y, as the ARM kernel does.
 """
 import argparse, csv, ctypes as ct, json, os, random, struct, subprocess, sys, threading, time
@@ -21,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--bit", type=Path); ap.add_argument("--r3", action="store_true", help="the bitstream is R3 (has registers 0x74 to 0x90)")
 ap.add_argument("--dyn", type=int, default=1, help="R3 only: 1 = groups go to the first free port, 0 = R2's fixed map")
-ap.add_argument("--reps", type=int, default=20); ap.add_argument("--selftest", action="store_true")
+ap.add_argument("--shapes", type=Path); ap.add_argument("--reps", type=int, default=20); ap.add_argument("--selftest", action="store_true")
 A = ap.parse_args()
 sys.path.insert(0, os.getcwd())
 import bs37_balance as bal                                  # noqa: E402  (checks the kit's hashes, adds host/ to the path)
@@ -35,6 +40,75 @@ CPU = json.loads((HERE / "cpu_us.json").read_text())
 def need(ok, why):
     if not ok:
         raise RuntimeError(why)
+
+
+def arm_lib():
+    so = Path("/tmp") / f"libbs_arm_{os.getpid()}.so"; cpu = ["-mcpu=native"] if os.uname().machine == "aarch64" else []
+    subprocess.run(["gcc", "-O3", *cpu, "-fopenmp", "-shared", "-fPIC", "-o", str(so), str(HERE / "bs_arm.c")], check=True)
+    lib = ct.CDLL(str(so)); so.unlink(); lib.bs_arm.restype = ct.c_uint64
+    lib.bs_arm.argtypes = [ct.c_void_p] * 3 + [ct.c_int] * 4 + [ct.c_void_p] * 2; return lib
+
+
+def shape_cases(folder):
+    from images import image, oracle, pack, result
+    out = []
+    for mat in ("qkv", "o"):
+        z = np.load(folder / f"{mat}.npz"); x, mem = z["x"].astype("i8"), z["mem"]; d = len(x); r = 2097152 // d
+        pt = ((mem[:d * r].reshape(2, -1, d, 2, 256, 1) >> np.arange(0, 8, 2)) & 3).reshape(2, -1, d, 2, 1024)
+        hi, lo = (4 * pt[:, :, :, 0] + pt[:, :, :, 1]).transpose(0, 1, 3, 2).reshape(2, r, d)
+        m = np.where(hi & 8, -(hi & 7), hi).astype(int); u = (128 + m * 16 + ((lo ^ 8) - 8)).astype("u1")
+        sc = mem[d * r:].reshape(-1, d // 128, 1024).transpose(0, 2, 1).reshape(r, -1)
+        for q in (4, 27, 33):
+            w = m if q == 4 else u; dep, y = oracle(w, sc, x[None], q)
+            out.append(dict(name=f"{mat}_{q}", d=d, r=r, q=q, fmt=0 if q == 4 else 2, image=image(w, sc, 0 if q == 4 else 2), x9=pack(x, 9), y37=result(y),
+                            x16=x.astype(np.int16), y=y[0].astype(np.int64), depth=dep[0], w=np.ascontiguousarray((w + (8 if q == 4 else 0)).T.astype(np.uint8)),
+                            sc=np.ascontiguousarray(sc.T.astype(np.uint8))))
+    return out
+
+
+def wanted_bytes(c, ctl):
+    d = c["depth"].reshape(-1, 128); full = 2 if c["fmt"] == 0 else 4
+    planes = {0: d.sum(1), 1: full * (d > 0).sum(1), 2: np.full(len(d), full * 128)}[ctl]
+    return int(c["r"] // 1024 * (256 * planes.sum() + 1024 * (planes > 0).sum()) + c["d"] * 9 // 8)
+
+
+def drive_more(mm, regs, buf, ybuf, mhz, cases, reps, r3, dyn, epoch_job):
+    """C path for any shape; the read controls when the bitstream is R3; the ARM kernel for the same input."""
+    lib, arm = build(), arm_lib(); base = int(buf.device_address); yb = int(ybuf.device_address); epoch, job = epoch_job; out = []
+    at = lambda b, off=0: b.__array_interface__["data"][0] + off
+    xt = np.zeros(512, np.uint64); t5 = np.zeros(5, np.uint64); mm.write(68, yb)
+    for c in cases:
+        n = len(c["image"]); need(n <= X, "image too large"); buf[:n] = np.frombuffer(c["image"], np.uint8); lib.bs_barrier()
+        need(c["fmt"] != 0 or lib.bs_check_d4(at(np.frombuffer(c["image"], np.uint8)), c["d"], c["r"]) == 0, "damaged D4 weights")
+        epoch += 1; job += 1; cmd = np.frombuffer(descriptor(job, epoch, base, n, c["d"], c["r"], c["fmt"], 1, c["q"]), np.uint32).copy()
+        buf[X:X + len(c["x9"])] = np.frombuffer(c["x9"], np.uint8); lib.bs_barrier()
+        for i, v in enumerate(cmd): mm.write(32 + 4 * i, int(v))
+        mm.write(4, 1); end = time.monotonic() + 10
+        while mm.read(8) & 15 != 10: need(not mm.read(8) & 4 and time.monotonic() < end, "load job failed: reset the board")
+        mm.write(4, 4); y = np.zeros(c["r"], np.int64); yt = np.zeros(1200, np.uint64); dep = np.zeros(c["d"], np.uint8)
+        for rep in range(reps + 1):
+            for ctl in ((0, 1, 2) if r3 else (0,)):
+                if r3: mm.write(144, dyn | ctl << 1)
+                job += 1; y[:] = -1
+                r = lib.bs_run(at(regs), at(cmd), job, at(c["x16"]), c["d"], at(buf, X), at(xt), at(ybuf), at(yt), at(y), c["r"] // 1024, 1, 1, at(t5))
+                need(r == 0, f"engine error {r:#x}: reset the board"); need(np.array_equal(y, c["y"]), f"wrong answer {c['name']} control {ctl}")
+                got = mm.read(84) * 16; need(got == wanted_bytes(c, ctl), f"{c['name']} control {ctl}: read {got} bytes"); cyc = mm.read(28); mm.write(4, 4)
+                if rep: out.append(dict(case=c["name"], control=ctl, rep=rep, cycles=cyc, core_us=cyc / mhz, host_us=float(t5[4]) / 1e3, read_B=got))
+            for th in (1, 4):
+                ns = arm.bs_arm(at(c["w"]), at(c["sc"]), at(c["x16"]), c["d"], c["r"], c["q"], th, at(y), at(dep))
+                need(np.array_equal(y, c["y"]) and np.array_equal(dep, c["depth"]), "ARM kernel differs")
+                if rep: out.append(dict(case=c["name"], control=f"arm{th}", rep=rep, cycles=0, core_us=0.0, host_us=ns / 1e3, read_B=0))
+        print(c["name"], "exact", flush=True)
+    if r3: mm.write(144, dyn)
+    return out
+
+
+def report_more(rows):
+    med = lambda n, c, k: median([r[k] for r in rows if r["case"] == n and r["control"] == c] or [float("nan")])
+    print("\nSteering on the board: the same answer with three ways of reading, and the ARM (us, host included)")
+    print("case            read kB: steered  used cols  everything |  steered  used cols  everything |   1 ARM   4 ARM")
+    for n in dict.fromkeys(r["case"] for r in rows):
+        print(f"{n:16}" + "".join(f"{med(n, c, 'read_B') / 1e3:12.0f}" for c in (0, 1, 2)) + "  |" + "".join(f"{med(n, c, 'host_us'):10.1f}" for c in (0, 1, 2)) + "  |" + "".join(f"{med(n, c, 'host_us'):8.0f}" for c in ("arm1", "arm4")))
 
 
 def build():
@@ -114,7 +188,7 @@ def drive(mm, regs, buf, ybuf, mhz, jobs, reps, r3, dyn):
                                             **{k: v for k, v in zip(("t_cut", "t_first", "t_drain", "n_wait", "n_push", "n_quiet"), extra)}))
         print(case, "all answers exact", flush=True)
     x_wc.release(); y_wc.release()
-    return out
+    return out, (epoch, job)
 
 
 def report(rows, mhz):
@@ -133,14 +207,27 @@ class Fake(np.ndarray):
     def invalidate(self): pass
 
 
+def down_cases(jobs):
+    from images import select
+    out = []
+    for n in CASES:
+        _, _, _, q, fmt, im, x9, y37, _ = jobs[n]; x = field(x9, 9); dep = select(x[None], q)[0]
+        w = np.zeros((3072, 1024), np.uint8); p = 2 if q == 4 else 4; b = np.frombuffer(im, np.uint8)
+        for i, v in enumerate(b[:p * 3072 * 256].reshape(p, 3072, 256)):
+            w = (w << 2) | ((v[np.arange(3072) ^ (0 if q == 4 else (0, 128, 64, 0)[i]), :, None] >> np.arange(0, 8, 2, dtype=np.uint8)) & 3).reshape(3072, 1024)
+        out.append(dict(name=n, d=3072, r=1024, q=q, fmt=fmt, image=im, x9=x9, y37=y37, x16=x.astype(np.int16), y=rows_of(y37), depth=dep, w=w, sc=b[p * 3072 * 256:].copy()))
+    return out
+
+
 def selftest(jobs):
     """A thread plays the engine: it reads the descriptor and x, and writes the stored answer."""
-    raw = [np.zeros(SIZE + 4096, np.uint8), np.zeros(12288, np.uint8), np.zeros(1024, np.uint32)]
+    raw = [np.zeros(SIZE + 4096, np.uint8), np.zeros(16384 + 4096, np.uint8), np.zeros(1024, np.uint32)]
     off = [-(r.ctypes.data) % 4096 for r in raw]
-    buf = raw[0][off[0]:off[0] + SIZE].view(Fake); ybuf = raw[1][off[1]:off[1] + 8192].view(Fake); regs = raw[2]
+    buf = raw[0][off[0]:off[0] + SIZE].view(Fake); ybuf = raw[1][off[1]:off[1] + 16384].view(Fake); regs = raw[2]
     buf.device_address, ybuf.device_address = 0x10000000, 0x20000000
     regs[0], regs[4] = 0x37335342, 1; stop = []
-    by = {jobs[n][6]: jobs[n][7] for n in CASES}
+    more = down_cases(jobs) + (shape_cases(A.shapes) if A.shapes else [])
+    by = {(c["x9"], c["q"]): c for c in more}
 
     def engine():
         while not stop:
@@ -148,9 +235,10 @@ def selftest(jobs):
                 regs[1] = 0; w = [int(v) for v in regs[8:16]]; raw_ = struct.pack("<8I", *w)
                 import zlib
                 assert zlib.crc32(raw_[:28]) == w[7] and w[1] > int(regs[5]), "bad descriptor"
-                regs[5], regs[6] = w[1], w[2]; y = np.frombuffer(by[bytes(buf[X:X + 3456])], np.uint8); ya = int(regs[17])
-                if ya >= 0x20000000: ybuf[ya - 0x20000000:ya - 0x20000000 + 4736] = y
-                else: buf[ya - 0x10000000:ya - 0x10000000 + 4736] = y
+                regs[5], regs[6] = w[1], w[2]; c = by[bytes(buf[X:X + (w[5] & 65535) * 9 // 8]), w[6] >> 16]; y = np.frombuffer(c["y37"], np.uint8); ya = int(regs[17])
+                regs[21] = wanted_bytes(c, int(regs[36]) >> 1) // 16
+                if ya >= 0x20000000: ybuf[ya - 0x20000000:ya - 0x20000000 + len(y)] = y
+                else: buf[ya - 0x10000000:ya - 0x10000000 + len(y)] = y
                 regs[7] = 4000; regs[2] = 10
             elif regs[1] == 4: regs[1] = 0; regs[2] = 8
             else: time.sleep(0)
@@ -164,10 +252,10 @@ def selftest(jobs):
             if a == 4 and v != 4: regs[2] = 1
     # the C path writes the launch register itself, so clear 'held' before every launch
     t = threading.Thread(target=engine, daemon=True); t.start()
-    rows = drive(MM(), regs, buf, ybuf, 100.0, jobs, 2, True, 1); stop.append(1)
+    mm = MM(); rows, ej = drive(mm, regs, buf, ybuf, 100.0, jobs, 2, True, 1); rows2 = drive_more(mm, regs, buf, ybuf, 100.0, more, 1, True, 1, ej); stop.append(1)
     import contextlib, io
-    with contextlib.redirect_stdout(io.StringIO()): report(rows, 100.0)      # the times mean nothing here
-    print("SELFTEST PASS", len(rows), "jobs (fake engine, no times)")
+    with contextlib.redirect_stdout(io.StringIO()): report(rows, 100.0); report_more(rows2)      # the times mean nothing here
+    print("SELFTEST PASS", len(rows) + len(rows2), "jobs (fake engine, no times)")
 
 
 def main():
@@ -182,12 +270,16 @@ def main():
     need(any(int(v.get("phys_addr", -1)) == CSR for v in ol.ip_dict.values()), "engine not at 0xA0000000 in the .hwh")
     ol.download(); mhz = float(Clocks.fclk0_mhz); mm = MMIO(CSR, 4096); print("PL clock", mhz, "MHz")
     if A.r3: need(mm.read(116) >> 16 == 0x5233, "this is not an R3 bitstream")
-    with allocate(shape=(SIZE,), dtype=np.uint8) as buf, allocate(shape=(8192,), dtype=np.uint8, cacheable=1) as ybuf:
-        rows = drive(mm, mm.array, buf, ybuf, mhz, jobs, A.reps, A.r3, A.dyn)
+    with allocate(shape=(SIZE,), dtype=np.uint8) as buf, allocate(shape=(16384,), dtype=np.uint8, cacheable=1) as ybuf:
+        rows, ej = drive(mm, mm.array, buf, ybuf, mhz, jobs, A.reps, A.r3, A.dyn); report(rows, mhz)
+        more = down_cases(jobs) + (shape_cases(A.shapes) if A.shapes else [])
+        rows2 = drive_more(mm, mm.array, buf, ybuf, mhz, more, A.reps, A.r3, A.dyn, ej)
     name = time.strftime(f"r3_bench_{'r3' if A.r3 else 'r2'}_{mhz:.0f}MHz_%Y%m%d_%H%M%S.csv")
     with open(name, "x", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-    report(rows, mhz); print("saved", name)
+    with open(name.replace("r3_bench", "r3_steering"), "x", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows2[0])); w.writeheader(); w.writerows(rows2)
+    report_more(rows2); print("saved", name, "and", name.replace("r3_bench", "r3_steering"))
 
 
 if __name__ == "__main__":

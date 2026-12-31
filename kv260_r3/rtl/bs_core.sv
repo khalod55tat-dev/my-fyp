@@ -20,6 +20,7 @@ reg [31:0] xbase,ybase,lo,hi,timeout_cfg;
 reg [31:0] job,epoch,cycles,err,writes;
 reg [129:0] tag;
 reg committed,fresh,go,reset_counts,dyn;
+reg [1:0] ctl;
 reg [4:0] byte_no;
 reg [31:0] crc;
 wire busy=state!=IDLE&&state!=HELD&&state!=ERROR;
@@ -66,7 +67,7 @@ always @(posedge clk)begin
  if(!rstn)begin
   hold_a<=0;hold_w<=0;ax_bvalid<=0;ax_bresp<=0;
   for(h=0;h<8;h=h+1)cmd[h]<=0;
-  xbase<=0;ybase<=0;lo<=0;hi<=0;timeout_cfg<=32'd100000000;dyn<=0;
+  xbase<=0;ybase<=0;lo<=0;hi<=0;timeout_cfg<=32'd100000000;dyn<=0;ctl<=0;
  end else begin
   if(ax_awvalid&&ax_awready)begin wa<=ax_awaddr;hold_a<=1;end
   if(ax_wvalid&&ax_wready)begin wd<=ax_wdata;ws<=ax_wstrb;hold_w<=1;end
@@ -82,7 +83,7 @@ always @(posedge clk)begin
     12'h048:lo<=update(lo);
     12'h04c:hi<=update(hi);
     12'h050:timeout_cfg<=update(timeout_cfg);
-    12'h090:dyn<=ws[0]?wd[0]:dyn;
+    12'h090:if(wd[31:3]!=0||wd[2:1]==3||ws!=15)ax_bresp<=2;else begin dyn<=wd[0];ctl<=wd[2:1];end
     default:ax_bresp<=2;
    endcase
   end
@@ -100,7 +101,7 @@ wire [3:0] port_ready,ask,gnt;
 wire [4:0] g;wire g_tile,g_last,g_empty;
 wire [4:0] pg=windex>>(K==1?3:K==2?4:5);
 reg any;integer w;
-always @* begin any=0;for(w=0;w<16;w=w+1)any=any|(wvalues[12*w+9+:3]!=0);end
+always @* begin any=ctl[1];for(w=0;w<16;w=w+1)any=any|(wvalues[12*w+9+:3]!=0);end
 bs_deal deal(.clk(clk),.rstn(rstn),.go(go),.dyn(dyn),.two(two),.put(put),.pg(pg),.any(any),.groups(xgroups),.all_in(sel_done),
  .ask(ask),.gnt(gnt),.g(g),.g_tile(g_tile),.g_last(g_last),.g_empty(g_empty));
 assign trace_en=put;
@@ -118,7 +119,7 @@ generate for(genvar p=0;p<4;p=p+1)begin:port
   .araddr(araddr[40*p+:40]),.arlen(arlen[8*p+:8]),.arvalid(arvalid[p]),.arready(arready[p]),
   .rdata(rdata[p*128+:128]),.rvalid(rvalid[p]),.rlast(rlast[p]),.rresp(rresp[2*p+:2]),.rready(rready[p]),
   .beats(beats[p]),.bursts(bursts[p]),.waiting(waiting[p]),.idle(quiet[p]));
- bs_slice #(.K(K),.OUT(OUT)) slice(.clk(clk),.rstn(rstn),.d10(d[11:10]),.n10(nr[11:10]),.a5(fmt[1]),.base(base),
+ bs_slice #(.K(K),.OUT(OUT)) slice(.clk(clk),.rstn(rstn),.d10(d[11:10]),.n10(nr[11:10]),.a5(fmt[1]),.ctl(ctl),.base(base),
   .xwe(put),.xi(windex),.xv(wvalues),.ask(ask[p]),.gnt(gnt[p]),.g(g),.g_tile(g_tile),.g_last(g_last),.g_empty(g_empty),
   .rq_v(request),.rq_a(pa),.rq_r(port_ready[p]&&!own),.b_v(v[p]&&!own),.b_d(dat[p*128+:128]),.b_r(take),
   .last_ready(last_ready[p]),.e_v(e_v),.e_end(e_end),.e_a(e_a),.e_dv(e_dv[p]),.e_d(results[p*4*K*37+:4*K*37]));
@@ -209,14 +210,14 @@ always @(posedge clk)begin
     92:ax_rdata<=0;
     96:ax_rdata<=writes;
     100,104,108,112:ax_rdata<=beats[(ax_araddr-100)>>2];
-    116:ax_rdata<={16'h5233,OUT[7:0],8'd1};   // "R3", bursts in flight, revision
+    116:ax_rdata<={16'h5233,OUT[7:0],8'd2};   // "R3", bursts in flight, revision
     120:ax_rdata<=t_cut;
     124:ax_rdata<=t_first;
     128:ax_rdata<=t_drain;
     132:ax_rdata<=n_wait;
     136:ax_rdata<=n_push;
     140:ax_rdata<=n_quiet;
-    144:ax_rdata<={31'd0,dyn};
+    144:ax_rdata<={29'd0,ctl,dyn};
     default:begin
      if(ax_araddr>=32&&ax_araddr<=60&&ax_araddr[1:0]==0)ax_rdata<=cmd[ax_araddr[4:2]];
      else begin ax_rresp<=2;ax_rdata<=0;end

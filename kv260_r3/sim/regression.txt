@@ -1,55 +1,69 @@
 == LAT=30 BLAT=30
-K=1 dyn=0: 48 of 48 pass
-K=1 dyn=1: 48 of 48 pass
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
 K=2 dyn=0: 19 of 19 pass
 K=2 dyn=1: 19 of 19 pass
 K=4 dyn=0: 25 of 25 pass
 K=4 dyn=1: 25 of 25 pass
 == STALL=25
-K=1 dyn=0: 48 of 48 pass
-K=1 dyn=1: 48 of 48 pass
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
 K=2 dyn=0: 19 of 19 pass
 K=2 dyn=1: 19 of 19 pass
 K=4 dyn=0: 25 of 25 pass
 K=4 dyn=1: 25 of 25 pass
 == STALL=60 LAT=7 SEED=5
-K=1 dyn=0: 48 of 48 pass
-K=1 dyn=1: 48 of 48 pass
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
 K=2 dyn=0: 19 of 19 pass
 K=2 dyn=1: 19 of 19 pass
 K=4 dyn=0: 25 of 25 pass
 K=4 dyn=1: 25 of 25 pass
 == STALL=10 LAT=80 BLAT=90 SEED=77
-K=1 dyn=0: 48 of 48 pass
-K=1 dyn=1: 48 of 48 pass
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
 K=2 dyn=0: 19 of 19 pass
 K=2 dyn=1: 19 of 19 pass
 K=4 dyn=0: 25 of 25 pass
 K=4 dyn=1: 25 of 25 pass
 == DDR=1.7 LAT=51 BLAT=51
-K=1 dyn=0: 48 of 48 pass
-K=1 dyn=1: 48 of 48 pass
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
 K=2 dyn=0: 19 of 19 pass
 K=2 dyn=1: 19 of 19 pass
 K=4 dyn=0: 25 of 25 pass
 K=4 dyn=1: 25 of 25 pass
 == AFI=1 LAT=12
-K=1 dyn=0: 48 of 48 pass
-K=1 dyn=1: 48 of 48 pass
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
 K=2 dyn=0: 19 of 19 pass
 K=2 dyn=1: 19 of 19 pass
 K=4 dyn=0: 25 of 25 pass
 K=4 dyn=1: 25 of 25 pass
 == AFI=3 STALL=40 SEED=1234 OFF=3968 AWSLOW=30
-K=1 dyn=0: 48 of 48 pass
-K=1 dyn=1: 48 of 48 pass
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
 K=2 dyn=0: 19 of 19 pass
 K=2 dyn=1: 19 of 19 pass
 K=4 dyn=0: 25 of 25 pass
 K=4 dyn=1: 25 of 25 pass
 == LAT=44 OFF=128 AWSLOW=100
-K=1 dyn=0: 48 of 48 pass
-K=1 dyn=1: 48 of 48 pass
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
+K=2 dyn=0: 19 of 19 pass
+K=2 dyn=1: 19 of 19 pass
+K=4 dyn=0: 25 of 25 pass
+K=4 dyn=1: 25 of 25 pass
+== CTL=1 LAT=30 STALL=15
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
+K=2 dyn=0: 19 of 19 pass
+K=2 dyn=1: 19 of 19 pass
+K=4 dyn=0: 25 of 25 pass
+K=4 dyn=1: 25 of 25 pass
+== CTL=2 LAT=30 STALL=15
+K=1 dyn=0: 54 of 54 pass
+K=1 dyn=1: 54 of 54 pass
 K=2 dyn=0: 19 of 19 pass
 K=2 dyn=1: 19 of 19 pass
 K=4 dyn=0: 25 of 25 pass

@@ -4,6 +4,7 @@
 //   LAT=  read latency in cycles (AR accepted to first R beat)     BLAT= write response latency
 //   DDR=  shared DDR rate in 16-byte beats per cycle (0 = no limit) AFI=  bursts one port accepts at a time
 //   OFF=  byte offset of x and y (multiple of 128)              AWSLOW= accept a write address 1 cycle in n
+//   DYN=  1 dynamic group map                                  CTL= read control: 1 all planes of used columns, 2 everything
 //   STALL= percent of cycles in which a channel stalls             SEED=
 #include "Vbs_core.h"
 #if defined(R2_PROBE)||defined(R3_PROBE)
@@ -108,7 +109,7 @@ struct Bench{
   if(inject!="unowned"){for(int i=0;i<8;i++)wr(32+4*i,cmd[i]);wr(64,xb);wr(68,inject=="overlap"?xb:yb);wr(72,0x400000);wr(76,0x1200000);
    wr(80,inject=="watchdog"?100:6000000);
    #ifdef R3
-   wr(144,envi("DYN",1));
+   wr(144,envi("DYN",1)|envi("CTL",0)<<1);
    #endif
    wr(4,reuse||inject=="noimage"?2:1);wr(32,0,2);}
   u status;while(true){status=rd(8);if(status&6){if(status&2)CHECK(bs.empty()&&aws.empty());break;}for(int i=0;i<7;i++)tick();}
@@ -123,7 +124,8 @@ struct Bench{
   CHECK((status&15)==10&&err==0&&rd(20)==cmd[1]&&rd(24)==cmd[2]);
   if(actual!=y){if(getenv("DUMP")){ofstream f(getenv("DUMP"),ios::binary);f.write((char*)actual.data(),actual.size());f.write((char*)y.data(),y.size());}u i=0;while(y[i]==actual[i])i++;cerr<<name<<": first wrong byte "<<i<<" got "<<u(actual[i])<<" want "<<u(y[i])<<endl;throw runtime_error("output mismatch");}
   CHECK(got==y.size()&&rd(96)*16==got&&rd(84)*16==reads);
-  if(inject.empty())CHECK(sel==(cmd[5]&65535)); CHECK(reads==sz[3]);
+  if(inject.empty())CHECK(sel==(cmd[5]&65535)); if(!envi("CTL",0))CHECK(reads==sz[3]); else {u D=cmd[5]&65535,T=(cmd[5]>>16)/1024,P=(cmd[6]&2)?4:2,e=x.size();   // controls: the same y from more bytes
+   for(u g=0;g<D;g+=128){u n=0;for(u c=g;c<g+128;c++){u m=0;for(int k=0;k<LANES;k++)m|=tr[2*(LANES*c+k)+1]>>1;n+=envi("CTL",0)==2||m;}if(n)e+=T*(1024+256*P*n);} CHECK(reads==e);}
   cout<<"JOB,"<<name<<","<<LANES<<","<<reuse<<","<<rd(28)<<","<<reads<<","<<rd(88)<<","<<rd(100)*16<<","<<rd(104)*16<<","<<rd(108)*16<<","<<rd(112)*16<<","<<maxout;
   #ifdef R3
   for(int a=120;a<=140;a+=4)cout<<","<<rd(a);
