@@ -20,12 +20,14 @@ When a language model generates text one token at a time, every weight is read f
 | LM head (screen, top-K, Gumbel noise, INT8 refine) | RTL, real 151 936-row head bit-exact in simulation |
 | RISC-V control (PicoRV32, custom instructions, C firmware) | RTL, runs real layers in simulation |
 | KV260 board layer (AXI-Lite, bus protection, C driver, Vivado scripts) | RTL and scripts, simulated only |
-| Vivado timing and area | **not run yet** |
-| Board run, measured bandwidth, power | **not done yet** |
+| Board run of the separate R2 design (one matrix, one token) | **measured**: 472 µs at 100 MHz without the host, 687 µs with it; ARM with 4 threads 339 µs |
+| [`kv260_r3/`](kv260_r3/): faster core for that design | RTL, bit-exact in simulation; 12x fewer cycles [sim]. Vivado and board runs pending |
+| Vivado timing and area of the blocks in `rtl/` | **not run yet** |
+| Measured power | **not done yet** |
 | Vector unit (attention, norms, softmax, KV cache) | number formats and golden model only, **no RTL** |
 | ASIC flow | script for single blocks, not run |
 
-So the hardware cannot generate a token by itself yet. The next step is Vivado: [`fpga/README.md`](fpga/README.md).
+So the hardware cannot generate a token by itself yet. The next step is R3 in Vivado and on the board: [`kv260_r3/README.md`](kv260_r3/README.md).
 
 ## Main results
 

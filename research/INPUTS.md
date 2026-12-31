@@ -14,6 +14,15 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 - **5 Dec 2026: how the runs work.** Simulation is Claude Code work in the repo (`sim/`). Diagrams follow the reference formats F1 to F6 (`STYLE_GUIDE_ZAFRI.md`).
 - Do not change the thesis title or the near-memory framing. Report findings about it; Khalid and Dr Arnidza decide.
 
+## State on 31 Dec 2026: first board results, and R3
+
+- Khalid ran his ChatGPT-built design (BS37 / R2, K = 1) on the KV260: Qwen3-0.6B layer 27 `down`, one token, nine cases, all bit-exact. Core 908 µs at 50 MHz, 472 µs at 100 MHz; with the host 1 122 and 687 µs; ARM kernel 867 µs (1 thread), 339 µs (4 threads) [meas]. Vivado 2025.2 closes 100 MHz with +0.583 ns; system 41 754 LUT. Power has only an estimate.
+- **`kv260_r3/`** is a faster drop-in core for that design (same registers, images, x9 and y37): 47 201 → 3 946 cycles at 100 MHz, 12.0x [sim]. It has not been through Vivado or on the board. Read its README first.
+- **HP read latency on the board, fitted from the 18 measured medians: 16 PL cycles + 140 ns** (23 cycles at 50 MHz, 30 at 100; replay error ≤ 0.8 %). Use it in place of the assumed latency in the models.
+- Host overhead is 213 µs per job in his Python script. 109 µs of it are cache flushes of a buffer that is not cached. `kv260_r3/host/` has a C path, about 20 µs [est].
+- `kv260_r3/sim/` needs his R2 archive (weights inside, not in git), so the runs cannot rebuild its cases. Do not change its RTL without them.
+- Useful next for the runs, model first: x and y over several ports, starting the next matrix's x while y leaves, fp16 y (Run 46) in R3, then A5's read-aware codes on this format.
+
 ## State on 29 Dec 2026: shared fetch (A5 draft)
 
 - `docs/A5_Shared_Fetch_Draft.md` is the current direction: one plane read serves K tokens; one cut, precision 0 / 2 / 4 / 6 / 8 bits per column; ±1-digit weight code. RTL in `rtl/sf/` (engine only: no descriptor, no LM head, no board layer), tests in `sim/2026-12-29_arch1_rtl/`, study in `sim/2026-12-29_arch1_energy_basis/`.
@@ -28,7 +37,7 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 
 - RTL blocks 1 to 11 are done in `rtl/` (overview: `rtl/README.md`), `bs_soc` runs firmware, and `rtl/board/` is new: `bs_core` behind AXI-Lite for the first board run, with bus guards, DDR base address, C driver (`sw/`) and Vivado scripts (`fpga/`).
 - Near-memory: NM1 placement study done (Run 38, `sim/2026-12-25_run38_nm_placement/`): one unit per channel gains only when the link is slower than the DDR (≈ 16 GB/s) or ≥ ≈ 1 µs RTT; attention must be memory side. NM2 done (Run 39, `sim/2026-12-25_run39_nm2_ranks/`): one unit per rank / DIMM with row slices gives 5.5× (Qwen3-0.6B) to 7.2× (Qwen3-8B, proxy activations) at 8 units [sim]; needs a tile height h < 1 024 in the RTL. NM3 done (Run 40, `sim/2026-12-26_run40_nm3_a4/`): A4 draft `docs/A4_BitSieve_NearMemory_Draft.md` (units apply the final scale and send fp16, run attention for their head-aligned qkv rows and SiLU·mul for paired gate / up rows; the host keeps norms, residual, q8 and the token pick; link 3.39 → 0.67 MB per token [sim]). Tile height h in the RTL done (Run 41, `sim/2026-12-26_run41_tile_height/`: w6[27:26], bit-exact at h 1 024–128 [sim]); Run 42 checked the engine model against that RTL (≤ 0.5 %) and found 16 outstanding reads enough for the NM2 table [sim]. Run 43 put hs into the board layer (`bs_dcheck`, driver `bs_desc_height`, BUILD bit 18; 69 / 69 Run-41 jobs bit-exact through bs_shell + bs_core [sim], `sim/2026-12-27_run43_board_hs/`), so a KV260 bitstream can run a rank unit's row slice. Run 44 made cycle counts independent of earlier jobs (bs_dispatch's round-robin pointer now restarts every job; `sim/2026-12-28_run44_job_state/`), so the board-bench cycle budget is exact. Run 45 checked formally (two copies, `sim/2026-12-28_run45_formal_start/`) that no control register survives a start; it found `bs_agu`'s tile register in STREAM read tags (fixed, no result change). Run 46 added the fp16 Y writer (`rtl/bs_ywr.sv`, w0.y16_en[7], `sim/2026-12-29_run46_y16_writer/`): the unit applies the final scale and returns fp16 rows (S_i from an SS region after SC, s_x after x); bit-exact on synthetic and real cases, +11 cycles per matrix [sim]; real Qwen3-0.6B outputs peak at 5 803, 11× below the fp16 limit [meas]. Next: Y16 in the board layer, toolflow per-unit packing, NM4 link emulator; HP read latency on the board.
-- Nothing has run in Vivado, Design Compiler or on a board. The VU has one RTL block (`rtl/bs_vu_norm.sv`, RMSNorm, Run 37); the rest of the VU has no RTL.
+- Nothing from `rtl/` has run in Vivado, Design Compiler or on a board (his own R2 design has, see 31 Dec). The VU has one RTL block (`rtl/bs_vu_norm.sv`, RMSNorm, Run 37); the rest of the VU has no RTL.
 - Numbers to quote: 62.2 tok/s at context 512 against 38.1 for dense INT4 [sim]. Always give the split: two-pass head 1.23x, column choice 1.33x. N3.0 KL 0.216 against 0.437 for INT4 [meas]. N3.0 stores 8 bits per weight.
 
 ## Rules for the runs
@@ -52,8 +61,8 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 
 0. **(29 Dec) Is the shared-fetch engine the thesis engine?** It changes the claim from "fewer bytes for one token" to "one read for K tokens at a fixed budget". Decide with Dr Arnidza; until then A3 and A5 stand side by side.
 
-1. **Vivado, the most useful input of all.** Follow `fpga/README.md` step 1 (`bs_lanes`, `bs_planner`, `bs_refine`, then `bs_kv260`; if possible also `bs_vu_norm`, whose fp32 adders are the VU's area question) and push `work/vivado/ooc.csv` with the reports, or paste the error.
-2. The exact Vivado version, and whether the KV260 came with an SD card.
+1. **(31 Dec) R3 on the board:** the four steps under "What to run" in `kv260_r3/README.md`; push the CSV files and Vivado reports.
+1b. **Vivado for the blocks in `rtl/`.** Follow `fpga/README.md` step 1 (`bs_lanes`, `bs_planner`, `bs_refine`, then `bs_kv260`; if possible also `bs_vu_norm`, whose fp32 adders are the VU's area question) and push `work/vivado/ooc.csv` with the reports, or paste the error.
 3. **Speed table for the thesis:** use the split 1.23x / 1.33x instead of the single 1.63x? Decide with Dr Arnidza.
 4. **What "near-memory" means in this thesis.** Proposal: one BitSieve unit per memory rank or DIMM, with the KV260 as a prototype of one unit. Decide with Dr Arnidza. (Run 39: this gives 5.5–7.2× at 8 units in simulation, but assumes a rank-level NMP DIMM in which each unit has its rank's data path to itself, as in RecNMP; please confirm that this hardware model is acceptable. Run 41 / 42: at tile height 128 with single-column runs, 16 outstanding reads per port cost 8–14 % on one matrix at 500–600 ns latency, but ≤ 1.5 % on the N = 8 token [sim], so 32 are not required.)
 5. The full WikiText-2 raw test split as a release asset.

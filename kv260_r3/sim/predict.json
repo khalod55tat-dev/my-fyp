@@ -1,0 +1,142 @@
+{
+ "fit": {
+  "50": 23,
+  "100": 30
+ },
+ "r2_board": {
+  "50": {
+   "plainD4_x1_base": 60014.0,
+   "plainD4_x2_base": 37624.5,
+   "plainD4_x3_base": 38395.5,
+   "plain27_x1_map": 52899.0,
+   "plain27_x2_map": 42395.0,
+   "plain27_x3_map": 40514.0,
+   "plain33_x1_map": 55201.5,
+   "plain33_x2_map": 43263.5,
+   "plain33_x3_map": 43422.5
+  },
+  "100": {
+   "plainD4_x1_base": 63515.0,
+   "plainD4_x2_base": 39446.5,
+   "plainD4_x3_base": 40264.0,
+   "plain27_x1_map": 54839.0,
+   "plain27_x2_map": 43858.0,
+   "plain27_x3_map": 41773.5,
+   "plain33_x1_map": 57239.0,
+   "plain33_x2_map": 44678.0,
+   "plain33_x3_map": 44865.0
+  }
+ },
+ "r3": {
+  "50_0": {
+   "plainD4_x1_base": 7451,
+   "plainD4_x2_base": 4131,
+   "plainD4_x3_base": 4218,
+   "plain27_x1_map": 4209,
+   "plain27_x2_map": 3244,
+   "plain27_x3_map": 3126,
+   "plain33_x1_map": 4417,
+   "plain33_x2_map": 3365,
+   "plain33_x3_map": 3400
+  },
+  "50_1": {
+   "plainD4_x1_base": 7279,
+   "plainD4_x2_base": 3834,
+   "plainD4_x3_base": 4111,
+   "plain27_x1_map": 4199,
+   "plain27_x2_map": 3145,
+   "plain27_x3_map": 3092,
+   "plain33_x1_map": 4306,
+   "plain33_x2_map": 3271,
+   "plain33_x3_map": 3351
+  },
+  "100_0": {
+   "plainD4_x1_base": 7473,
+   "plainD4_x2_base": 4153,
+   "plainD4_x3_base": 4240,
+   "plain27_x1_map": 4231,
+   "plain27_x2_map": 3266,
+   "plain27_x3_map": 3148,
+   "plain33_x1_map": 4439,
+   "plain33_x2_map": 3387,
+   "plain33_x3_map": 3422
+  },
+  "100_1": {
+   "plainD4_x1_base": 7299,
+   "plainD4_x2_base": 3854,
+   "plainD4_x3_base": 4131,
+   "plain27_x1_map": 4219,
+   "plain27_x2_map": 3165,
+   "plain27_x3_map": 3112,
+   "plain33_x1_map": 4326,
+   "plain33_x2_map": 3291,
+   "plain33_x3_map": 3371
+  },
+  "150_0": {
+   "plainD4_x1_base": 7495,
+   "plainD4_x2_base": 4175,
+   "plainD4_x3_base": 4262,
+   "plain27_x1_map": 4253,
+   "plain27_x2_map": 3288,
+   "plain27_x3_map": 3170,
+   "plain33_x1_map": 4461,
+   "plain33_x2_map": 3409,
+   "plain33_x3_map": 3444
+  },
+  "150_1": {
+   "plainD4_x1_base": 7321,
+   "plainD4_x2_base": 3876,
+   "plainD4_x3_base": 4153,
+   "plain27_x1_map": 4241,
+   "plain27_x2_map": 3187,
+   "plain27_x3_map": 3129,
+   "plain33_x1_map": 4348,
+   "plain33_x2_map": 3313,
+   "plain33_x3_map": 3393
+  },
+  "200_0": {
+   "plainD4_x1_base": 7509,
+   "plainD4_x2_base": 4189,
+   "plainD4_x3_base": 4276,
+   "plain27_x1_map": 4275,
+   "plain27_x2_map": 3310,
+   "plain27_x3_map": 3192,
+   "plain33_x1_map": 4483,
+   "plain33_x2_map": 3431,
+   "plain33_x3_map": 3466
+  },
+  "200_1": {
+   "plainD4_x1_base": 7341,
+   "plainD4_x2_base": 3896,
+   "plainD4_x3_base": 4173,
+   "plain27_x1_map": 4261,
+   "plain27_x2_map": 3207,
+   "plain27_x3_map": 3149,
+   "plain33_x1_map": 4368,
+   "plain33_x2_map": 3333,
+   "plain33_x3_map": 3413
+  },
+  "250_0": {
+   "plainD4_x1_base": 8604,
+   "plainD4_x2_base": 4677,
+   "plainD4_x3_base": 4763,
+   "plain27_x1_map": 4858,
+   "plain27_x2_map": 3687,
+   "plain27_x3_map": 3595,
+   "plain33_x1_map": 5100,
+   "plain33_x2_map": 3841,
+   "plain33_x3_map": 3885
+  },
+  "250_1": {
+   "plainD4_x1_base": 8516,
+   "plainD4_x2_base": 4466,
+   "plainD4_x3_base": 4799,
+   "plain27_x1_map": 4883,
+   "plain27_x2_map": 3626,
+   "plain27_x3_map": 3547,
+   "plain33_x1_map": 5009,
+   "plain33_x2_map": 3737,
+   "plain33_x3_map": 3844
+  }
+ }
+}
