@@ -6,7 +6,7 @@
 //   OFF=  byte offset of x and y (multiple of 128)              AWSLOW= accept a write address 1 cycle in n
 //   STALL= percent of cycles in which a channel stalls             SEED=
 #include "Vbs_core.h"
-#ifdef R2_PROBE
+#if defined(R2_PROBE)||defined(R3_PROBE)
 #include "Vbs_core___024root.h"
 #endif
 #include "verilated.h"
@@ -84,6 +84,18 @@ struct Bench{
    sel+=C;}
   #ifdef R2_PROBE
   {auto*r=t.rootp;int s=r->bs_core__DOT__state;cst[s&15]++;if(s==4){st[r->bs_core__DOT__port__BRA__0__KET____DOT__slice__DOT__state&15]++;st[r->bs_core__DOT__port__BRA__1__KET____DOT__slice__DOT__state&15]++;st[r->bs_core__DOT__port__BRA__2__KET____DOT__slice__DOT__state&15]++;st[r->bs_core__DOT__port__BRA__3__KET____DOT__slice__DOT__state&15]++;}}
+  #endif
+  // TRACE=<file>: one line per cycle, port by port, for docs/figures.py
+  #if defined(R2_PROBE)||defined(R3_PROBE)
+  {static FILE*f=getenv("TRACE")?fopen(getenv("TRACE"),"w"):nullptr; if(f){auto*r=t.rootp;
+   fprintf(f,"%llu %d %d",(unsigned long long)cycle,(int)r->bs_core__DOT__state,int(t.wvalid&&t.wready));
+   #ifdef R2_PROBE
+   #define P(p) fprintf(f," %d,%d",(int)r->bs_core__DOT__port__BRA__##p##__KET____DOT__slice__DOT__state,int((t.rvalid&t.rready)>>p&1));
+   #else
+   #define Q(p,n) (int)r->bs_core__DOT__port__BRA__##p##__KET____DOT__slice__DOT__##n
+   #define P(p) fprintf(f," %d,%d,%d,%d",int((t.rvalid&t.rready)>>p&1),Q(p,take)?1+Q(p,t_t):0,Q(p,own_run),Q(p,fb));
+   #endif
+   P(0)P(1)P(2)P(3) fprintf(f,"\n");}}
   #endif
   t.clk=1;t.eval();t.clk=0;t.eval();
  }

@@ -2,6 +2,8 @@
 
 A faster core for the board design BS37 / R2 K1. Same pins, registers, image files (plain D4 and plain A5), x9 input and y37 output, so today's vectors and scripts still apply. R2's register bank and command checks are reused; the data path is new. 31 Dec 2026.
 
+**Full explanation with every design decision: [`docs/BitSieve_R3_Engineering_Report.pdf`](docs/BitSieve_R3_Engineering_Report.pdf).**
+
 **Status:** simulated only. R3 has not been through Vivado or on the board. R2 numbers marked [meas] are from the board capture of 31 Dec; R3 numbers are [sim] with a DDR latency fitted to that capture; host times of the new path are [est].
 
 ## Result
@@ -89,8 +91,14 @@ Yosys, K = 1: 45k to 51k LUT, 27.9k FF, 66 BRAM18, 34 DSP. The same tool says 63
 ```
 python3 sim/cases.py <BitSieve_KV260_R2> <cases>
 sim/build.sh r3 1 <obj_r3k1>;  LAT=30 BLAT=30 <obj_r3k1>/bench <cases> plain27_x2_map
+PROBE=1 sim/build.sh r3 1 <obj>;  TRACE=r3.tr <obj>/bench ...        # cycle trace for docs/charts.py (saved ones in docs/traces/)
+python3 sim/ablation.py <cases> <obj_r3k1> <work>                    # one design choice removed at a time
 sim/all.sh <cases> <obj_r3>;  sim/faults.sh <cases> <work>;  sim/driver_test.sh <obj_r3k1> 1 <cases> plain27_x2_map
 ```
+
+`docs/diagrams.py` needs `tools/drawio` from the `my-fyp` repository.
+
+**Note on the nine board cases:** their activations are mostly zero, so the 2.7 / 3.3 bit budget never binds. Synthetic cases where it does: R3 is 7.5x to 11.9x faster than R2 [sim].
 
 ## Next gains, not built
 

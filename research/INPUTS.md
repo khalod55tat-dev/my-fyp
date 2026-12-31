@@ -17,7 +17,7 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 ## State on 31 Dec 2026: first board results, and R3
 
 - Khalid ran his ChatGPT-built design (BS37 / R2, K = 1) on the KV260: Qwen3-0.6B layer 27 `down`, one token, nine cases, all bit-exact. Core 908 µs at 50 MHz, 472 µs at 100 MHz; with the host 1 122 and 687 µs; ARM kernel 867 µs (1 thread), 339 µs (4 threads) [meas]. Vivado 2025.2 closes 100 MHz with +0.583 ns; system 41 754 LUT. Power has only an estimate.
-- **`kv260_r3/`** is a faster drop-in core for that design (same registers, images, x9 and y37): 47 201 → 3 946 cycles at 100 MHz, 12.0x [sim]. It has not been through Vivado or on the board. Read its README first.
+- **`kv260_r3/`** is a faster drop-in core for that design (same registers, images, x9 and y37): 47 201 → 3 946 cycles at 100 MHz, 12.0x [sim]. It has not been through Vivado or on the board. Read its README first; the reasons for every choice are in `kv260_r3/docs/BitSieve_R3_Engineering_Report.pdf`. In the nine board cases the bit budget never binds (mostly zero activations), so do not quote them as a test of the budget.
 - **HP read latency on the board, fitted from the 18 measured medians: 16 PL cycles + 140 ns** (23 cycles at 50 MHz, 30 at 100; replay error ≤ 0.8 %). Use it in place of the assumed latency in the models.
 - Host overhead is 213 µs per job in his Python script. 109 µs of it are cache flushes of a buffer that is not cached. `kv260_r3/host/` has a C path, about 20 µs [est].
 - `kv260_r3/sim/` needs his R2 archive (weights inside, not in git), so the runs cannot rebuild its cases. Do not change its RTL without them.
