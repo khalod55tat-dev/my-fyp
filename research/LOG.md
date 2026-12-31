@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** A5-2b, rest of the token on the shared-fetch engine; new: A5-14 (long texts).
 
-**Repo:** pushed, commit @@.
+**Repo:** pushed, commit 0bc98f1 (https://github.com/khalod55tat-dev/my-fyp/commit/0bc98f1d3770c2d9bc987252dc5ac4d9596da10b).
 
 **Files:** `sim/2026-12-31_run49_head_misses/`, `diagrams/daily/R49_1_Text_Hints_Head_F1.*`, `tools/runs/r49_fig1.py`, `research/reports/2026-12-31_Run49_AM_report.md`, `reports/BitSieve_Run49_2026-12-31_AM.pdf`; bench of Run 48 extended; A5, BACKLOG, INPUTS, README.
 
