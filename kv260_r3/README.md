@@ -75,7 +75,7 @@ K = 2 and 4 are build options (`-tclargs bit 4 100`), as in R2. Four tokens in o
 
 ## Size
 
-Yosys, K = 1: 45k to 51k LUT, 27.9k FF, 66 BRAM18, 34 DSP. The same tool says 63k LUT for R2, where Vivado reports 37.7k (its FF and BRAM counts agree with Vivado), so expect R3 at roughly R2's size. The K26 has 117k LUT.
+Yosys, K = 1: 45k to 51k LUT, 27.9k FF, 66 BRAM18, 34 DSP. The same tool says 63k LUT for R2, where Vivado reports 37.7k (its FF and BRAM counts agree with Vivado), so expect R3 at roughly R2's size. The K26 has 117k LUT. With the same correction K = 2 needs about 50k to 55k LUT, and K = 4 about 85k to 100k, which may not route: try K = 2 first.
 
 ## Checks
 
