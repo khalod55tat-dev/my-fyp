@@ -23,7 +23,8 @@ FINAL = [
   (D+'R43_1_Board_Layer_Tile_Height_F6', 'Tile height in the KV260 board layer', ''),
   (D+'R42_1_Model_RTL_Calibration_F4', 'Speed model calibrated against the RTL', ''),
   (D+'A5_1_Shared_Fetch_Engine_F6', 'Shared-fetch engine: one weight read for K tokens', 'Draft architecture (A5), newest.'),
-  (D+'R49_1_Text_Hints_Head_F1', 'LM head by word clusters, with hints from the text', 'Part of A5, newest.'),
+  (D+'R49_1_Text_Hints_Head_F1', 'LM head by word clusters, with hints from the text', 'Part of A5.'),
+  (D+'R50_1_Guess_Weights_F1', 'Guessed words count less in the shared read', 'Part of A5, newest.'),
   (D+'R47_1_Read_Aware_Codes_F4', 'Weight codes rounded for the way they are read', 'Offline step of A5.'),
   (D+'A5_2_Why_The_Ladder_F1', 'Why four tokens need the precision ladder', 'Real activations.')]),
  ('2_System_Overview', 'System overview (main set)', [

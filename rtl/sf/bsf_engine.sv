@@ -17,6 +17,7 @@ module bsf_engine #(
   input  logic                tl_en = 1'b0, tl_clr = 1'b0, tl_we = 1'b0,   // Run 48: read the tiles of a list (bs_dispatch, TL > 0)
   input  logic [11:0]         tl_wd = 12'd0,
   input  logic [31:0]         n0_base, n1_base, sc_base,
+  input  logic [2*K-1:0]      x_sh = '0,              // Run 50: weight of each token in the column choice, as a right shift (0 = full)
   input  logic                x_valid,
   output logic                x_ready,
   input  logic [4*K*XB-1:0]   x_data,
@@ -37,7 +38,7 @@ module bsf_engine #(
 );
   logic t_valid, t_ready, t_last, p_valid, p_ready, p_empty; logic [11:0] t_data; logic [31:0] p_word; logic f_busy, p_busy;
   logic [4:0] cut; logic [14:0] left;
-  bsf_frontend #(.K(K), .XB(XB), .FAULT(FF)) u_fe (.clk, .rst_n, .start, .d_in, .budget, .x_valid, .x_ready, .x_data, .t_valid, .t_ready, .t_data, .t_last,
+  bsf_frontend #(.K(K), .XB(XB), .FAULT(FF)) u_fe (.clk, .rst_n, .start, .d_in, .budget, .x_sh, .x_valid, .x_ready, .x_data, .t_valid, .t_ready, .t_data, .t_last,
     .cut, .left, .scan_valid(), .busy(f_busy));
   bsf_planner #(.FAULT(FP)) u_pl (.clk, .rst_n, .start, .t_valid, .t_ready, .t_data, .t_last, .p_valid, .p_ready, .p_word, .busy(p_busy), .done(), .empty(p_empty));
 

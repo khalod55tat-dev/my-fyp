@@ -1,6 +1,6 @@
 # Three jobs on every push that touches the RTL, the testbenches or the driver:
 #   icarus     the golden-vector testbenches of Runs 8-36 in 5 parallel parts (Icarus Verilog), planted faults included
-#   shared-fetch  the K-token engine rtl/sf and its LM head against the golden model, 18 planted faults (Verilator)
+#   shared-fetch  the K-token engine rtl/sf and its LM head against the golden model, 23 planted faults (Verilator)
 #   verilator  lint without warnings, the KV260 board-layer bench, the C driver, a dry run of the Vivado scripts
 name: sv-regression
 on:

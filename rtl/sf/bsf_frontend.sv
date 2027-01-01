@@ -6,9 +6,10 @@
 //           (the four steps of the precision ladder); it stops before the budget would be passed
 //   emit  : planes per column = (b >= c) + (b >= c+3) + (b >= c+6) + (b >= c+10); the planes left over go, in column order, to the
 //           columns one bin below a step. CPC columns per cycle, valid / ready.
+// Run 50 (1 Jan 2027): x_sh = right shift of each token's |x| in the score, so that a guessed token that is rarely used counts less (its x in the lanes is unchanged).
 // Bit-exact target: model/golden/bitsieve_sf.py front_end().
 // FAULT (verification only): 1 = scan uses < instead of <=, 2 = left-over counter never decrements, 3 = second token left out of the score,
-//                            4 = step 6 taken as 7.
+//                            4 = step 6 taken as 7, 5 = shift of the last token ignored.
 `timescale 1ns/1ps
 module bsf_frontend #(
   parameter int K = 4, parameter int XB = 9, parameter int CPC = 4, parameter int DMAX = 4096, parameter int FAULT = 0,
@@ -19,6 +20,7 @@ module bsf_frontend #(
   input  logic                 clk, rst_n, start,
   input  logic [CW-1:0]        d_in,              // multiple of 128
   input  logic [PW-1:0]        budget,            // planes per matrix row set (= b/w * d_in / 2)
+  input  logic [2*K-1:0]       x_sh = '0,         // stable while x is loaded
   input  logic                 x_valid,
   output logic                 x_ready,
   input  logic [CPC*K*XB-1:0]  x_data,            // column c, token k at [XB*(K*c + k) +: XB]
@@ -36,7 +38,7 @@ module bsf_frontend #(
   st_t st;
   logic [AW-1:0] nw, wa, ra; logic [PW-1:0] bud;
 
-  // ---------------- load pipeline: abs | sum | bin | match counts | histogram
+  // ---------------- load pipeline: abs, shift | sum | bin | match counts | histogram
   wire fire = x_valid && x_ready;
   assign x_ready = (st == LOAD);
   logic [4:0] v;                                   // stage valids
@@ -47,7 +49,10 @@ module bsf_frontend #(
     for (int e = 0; e < SB; e++) if (a[e]) log_bin = 5'(2 * e) + ((e == 0) ? 5'd1 : 5'(a[(e == 0) ? 0 : e - 1]));
   endfunction
   always_ff @(posedge clk) begin
-    for (int i = 0; i < CPC * K; i++) ab[XB*i +: XB] <= x_data[XB*i + XB-1] ? (~x_data[XB*i +: XB] + 1'b1) : x_data[XB*i +: XB];
+    for (int c = 0; c < CPC; c++) for (int k = 0; k < K; k++) begin
+      logic [XB-1:0] a; a = x_data[XB*(K*c + k) +: XB]; a = a[XB-1] ? (~a + 1'b1) : a;
+      ab[XB*(K*c + k) +: XB] <= a >> ((FAULT == 5 && k == K-1) ? 2'd0 : x_sh[2*k +: 2]);
+    end
     for (int c = 0; c < CPC; c++) begin
       logic [SB-1:0] s; s = '0;
       for (int k = 0; k < K; k++) if (!(FAULT == 3 && k == 1)) s = s + SB'(ab[XB*(K*c + k) +: XB]);

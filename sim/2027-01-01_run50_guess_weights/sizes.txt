@@ -1,0 +1,7 @@
+front-end K=2, + max, 1st try              LUT   1227  FF    842  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth length=8
+front-end K=4, + max, 1st try              LUT   1708  FF    954  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth length=13
+front-end K=1, + max (dropped)              LUT   1055  FF    839  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth length=8
+front-end K=2, + max (dropped)              LUT   1283  FF    919  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth length=8
+front-end K=4, + max (dropped)              LUT   1693  FF   1107  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth length=8
+front-end K=2, shift (used)        LUT   1170  FF    765  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth length=8
+front-end K=4, shift (used)        LUT   1478  FF    873  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth length=8

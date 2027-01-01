@@ -1,0 +1,25 @@
+pass rows 2840 used 1806 prompt rows 2090
+1.qkv 46 s
+1.o 68 s
+1.gu 129 s
+1.down 163 s
+15.qkv 238 s
+15.o 260 s
+15.gu 320 s
+15.down 353 s
+/home/claude/my-fyp/sim/2027-01-01_run50_guess_weights/../2026-12-29_arch1_energy_basis/ebasis.py:45: RuntimeWarning: overflow encountered in exp
+  def silu_mul(gu): g, u = gu[:, :FF], gu[:, FF:]; return g / (1 + np.exp(-g)) * u
+26.qkv 421 s
+26.o 443 s
+26.gu 504 s
+26.down 537 s
+equal       error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [1.0, 1.0, 1.0, 1.0, 1.0] | budget for equal error [3.4, 3.4, 3.4, 3.4, 3.4]
+rms         error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [0.99, 1.0, 1.0, 1.0, 1.0] | budget for equal error [3.4, 3.4, 3.4, 3.4, 3.4]
+l2          error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [0.94, 0.95, 0.95, 0.95, 0.95] | budget for equal error [3.35, 3.35, 3.36, 3.36, 3.36]
+1           error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [0.89, 0.98, 1.02, 1.01, 1.04] | budget for equal error [3.3, 3.38, 3.4, 3.4, 3.4]
+1122        error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [0.89, 1.05, 1.13, 1.13, 1.2] | budget for equal error [3.3, 3.4, 3.4, 3.4, 3.4]
+2           error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [0.93, 1.12, 1.22, 1.21, 1.29] | budget for equal error [3.33, 3.4, 3.4, 3.4, 3.4]
+first only  error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [2.58, 3.92, 4.32, 4.34, 4.82] | budget for equal error [3.4, 3.4, 3.4, 3.4, 3.4]
+rms 1       error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [0.88, 0.97, 1.0, 1.0, 1.03] | budget for equal error [3.29, 3.37, 3.4, 3.4, 3.4]
+l2 1        error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [0.84, 0.94, 0.99, 0.99, 1.02] | budget for equal error [3.25, 3.35, 3.39, 3.39, 3.4]
+l2 2        error at 3.4 b/w against equal vote, match 1/2/3-4/5-8/9+: [0.91, 1.15, 1.24, 1.23, 1.31] | budget for equal error [3.32, 3.4, 3.4, 3.4, 3.4]

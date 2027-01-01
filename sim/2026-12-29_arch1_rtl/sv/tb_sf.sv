@@ -5,12 +5,12 @@
 module tb_sf #(parameter int K = 4, parameter int XB = 9, parameter int LDSP = 0, parameter int FF = 0, parameter int FP = 0, parameter int FL = 0);
   localparam int S = 4, MEMW = 1 << 20, QD = 32;
   logic clk = 0, rst_n = 0, start = 0; always #2 clk = ~clk;
-  logic [127:0] mem [0:MEMW-1]; logic [31:0] cfg [0:11], eplan [0:8191]; logic [4*K*XB-1:0] xm [0:1023]; logic [35:0] ey [0:8*8192-1];
+  logic [127:0] mem [0:MEMW-1]; logic [31:0] cfg [0:12], eplan [0:8191]; logic [4*K*XB-1:0] xm [0:1023]; logic [35:0] ey [0:8*8192-1];
   logic x_valid = 0, x_ready, y_valid, y_ready = 0, busy, done, err; logic [4*K*XB-1:0] x_data = '0;
   logic [S-1:0] arvalid, arready = 0, rvalid = 0, rready, rlast = 0; logic [S*40-1:0] araddr; logic [S*8-1:0] arlen; logic [S*128-1:0] rdata = 0;
   logic [15:0] y_tau; logic [9:0] y_row; logic [K*144-1:0] y_data;
   bsf_engine #(.K(K), .XB(XB), .LDSP(LDSP), .FF(FF), .FP(FP), .FL(FL)) dut (.clk, .rst_n, .start, .d_in(cfg[0][12:0]), .n_tiles(cfg[1][15:0]), .hs(cfg[2][1:0]), .budget(cfg[3][14:0]),
-    .n0_base(cfg[4]), .n1_base(cfg[5]), .sc_base(cfg[6]), .x_valid, .x_ready, .x_data, .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
+    .n0_base(cfg[4]), .n1_base(cfg[5]), .sc_base(cfg[6]), .x_sh(cfg[12][2*K-1:0]), .x_valid, .x_ready, .x_data, .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rlast,
     .y_valid, .y_ready, .y_tau, .y_row, .y_data, .busy, .done, .err);
   int qa [S][QD], qn [S][QD], qt [S][QD], hd [S], tl [S], bt [S];
   int cyc, bad, np, nb, nr, ny, seed, par, prv, lmin, lmax, py, xi, first_ar, jobs, t_done, idle_beats; string dir;
@@ -54,7 +54,7 @@ module tb_sf #(parameter int K = 4, parameter int XB = 9, parameter int LDSP = 0
   end endtask
   initial begin
     void'($value$plusargs("CASE=%s", dir)); seed = arg("SEED=%d", 1); par = arg("PAR=%d", 100); prv = arg("PRV=%d", 100); lmin = arg("LMIN=%d", 60); lmax = arg("LMAX=%d", 90); py = arg("PY=%d", 100);
-    $readmemh({dir, "/cfg.hex"}, cfg); $readmemh({dir, "/x.hex"}, xm); $readmemh({dir, "/ddr.hex"}, mem); if (cfg[7] != 0) $readmemh({dir, "/plan.hex"}, eplan); $readmemh({dir, "/y.hex"}, ey);
+    cfg[12] = 0; $readmemh({dir, "/cfg.hex"}, cfg); $readmemh({dir, "/x.hex"}, xm); $readmemh({dir, "/ddr.hex"}, mem); if (cfg[7] != 0) $readmemh({dir, "/plan.hex"}, eplan); $readmemh({dir, "/y.hex"}, ey);
     repeat (4) @(negedge clk); rst_n = 1; bad = 0; jobs = $test$plusargs("TWICE") ? 2 : 1;
     for (int j = 0; j < jobs; j++) job();
     $display("tb_sf K %0d LDSP %0d faults %0d/%0d/%0d %s: %0d cycles, first read %0d, %0d beats, %0d y values, %0d errors -> %s", K, LDSP, FF, FP, FL, dir, t_done, first_ar, nb, ny, bad, (bad == 0) ? "PASS" : "FAIL"); $finish;

@@ -11,7 +11,7 @@ When a language model generates text one token at a time, every weight is read f
 
 *The target system. The status table below says which parts exist.*
 
-## Status, 31 December 2026
+## Status, 1 January 2027
 
 | Part | State |
 |---|---|
@@ -52,9 +52,11 @@ The column choice itself is worth **1.33x** (62.2 / 46.7). These numbers assume 
 |---|---|---|
 | Reading the prompt | 75 tok/s | **260** |
 | Four users at once, total | 62 | **165** |
-| One user, next tokens guessed from the text so far | 62 | **111** on average (72 for free writing, 155 for rewriting a text); **120** with the word-cluster LM head at equal quality |
+| One user, next tokens guessed from the text so far | 62 | **111** on average (72 for free writing, 155 for rewriting a text); **128** with the word-cluster LM head and the budget for guess passes, at today's quality |
 
 The [word-cluster LM head](research/reports/2026-12-31_Run49_AM_report.md) reads about 100 to 165 of the 594 word tiles per pass. The words of the text so far mark tiles that must not be missed. The top word changes at 0.03 to 0.05 % of the positions, and the KL rises by 0.004 (four tokens per pass) to 0.013 (one) [meas]. For one user only.
+
+In a pass with guesses, wrong guesses are thrown away. So such a pass needs 3.0 instead of 3.4 bits per weight, and guesses that are probably wrong count half in the column choice ([Run 50](research/reports/2027-01-01_Run50_AM_report.md)). KL per word on 16 real answers: 0.077, today's engine 0.078 [meas].
 
 ![Shared-fetch engine](diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 

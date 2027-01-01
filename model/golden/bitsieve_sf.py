@@ -36,14 +36,16 @@ def pack_image(u, s8, hs=0):
     b1 = _al(len(reg[0])); b2 = b1 + _al(len(reg[1])); img = np.zeros(_al(b2 + len(sc)), np.uint8); img[:len(reg[0])] = reg[0]; img[b1:b1 + len(reg[1])] = reg[1]; img[b2:b2 + len(sc)] = sc
     return img, dict(N0_base=0, N1_base=b1, SC_base=b2, n_tiles=nt, d_in=d, hs=hs)
 
-def score(x): return np.abs(np.asarray(x, np.int64)).sum(0)                    # x (K, d)
+def score(x, sh=None):
+    """joint score, x (K, d). Run 50: sh (K,) = right shift of every token's |x| (0..3), so that a guessed token counts less than a certain one"""
+    a = np.abs(np.asarray(x, np.int64)); return (a if sh is None else a >> np.asarray(sh, np.int64)[:, None]).sum(0)
 def log_bin(v):
     v = np.asarray(v, np.int64); e = np.zeros_like(v)
     for k in range(1, 20): e = np.where(v >> k > 0, k, e)
     return np.where(v == 0, 0, 2 * e + np.where(e == 0, 1, (v >> np.maximum(e - 1, 0)) & 1))
-def front_end(x, budget, NB=22):
+def front_end(x, budget, NB=22, sh=None):
     """returns bins, histogram, cut (NB = nothing fetched below a step), left, planes per column (0..4)"""
-    bn = log_bin(score(x)); H = np.bincount(bn, minlength=NB + 12); H[0] = 0; use, cut = 0, NB
+    bn = log_bin(score(x, sh)); H = np.bincount(bn, minlength=NB + 12); H[0] = 0; use, cut = 0, NB
     for c in range(NB - 1, 0, -1):
         n = use + sum(int(H[c + s]) for s in STEP)
         if n > budget: break

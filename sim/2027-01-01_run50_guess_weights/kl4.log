@@ -1,0 +1,13 @@
+sampled K 1 prompt rows 2090 pass rows 1776 used 1776
+layer 6 130 s
+layer 13 265 s
+layer 20 402 s
+/home/claude/my-fyp/sim/2027-01-01_run50_guess_weights/../2026-12-29_arch1_energy_basis/ebasis.py:45: RuntimeWarning: overflow encountered in exp
+  def silu_mul(gu): g, u = gu[:, :FF], gu[:, FF:]; return g / (1 + np.exp(-g)) * u
+layer 27 526 s
+/home/claude/my-fyp/sim/2027-01-01_run50_guess_weights/flow50.py:94: RuntimeWarning: Mean of empty slice
+  kl, t1 = R[v.name]; bw = float((v.B[f.wid[st] > 1] if f.K > 1 else v.B).mean()); r = dict(kl=float(kl.mean()), top1=float(t1.mean()), bpw_guess=bw, by_answer=[float(kl[sq == i].mean()) for i in range(len(f.S))], by_class={str(q): [float(kl[c == q].mean()), int((c == q).sum())] for q in range(-1, 5) if (c == q).any()}, by_slot=[[float(kl[(c >= 0) & (sl == q)].mean()), int(((c >= 0) & (sl == q)).sum())] for q in range(f.K)]); res[v.name] = r
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+one26                      b/w in guess passes 2.60 | KL per output token 0.0803 top-1 92.7 % | guess passes by match  | by slot nan
+today                      b/w in guess passes 3.00 | KL per output token 0.0851 top-1 93.0 % | guess passes by match  | by slot nan

@@ -36,7 +36,7 @@ The next engine: one weight read serves K tokens ([A5 draft](../docs/A5_Shared_F
 
 | File | Does |
 |---|---|
-| `bsf_frontend.sv` | joint score of the K tokens, histogram, one cut, planes per column (0 to 4) |
+| `bsf_frontend.sv` | joint score of the K tokens (`x_sh`: shift per token, guesses count less, Run 50), histogram, one cut, planes per column (0 to 4) |
 | `bsf_planner.sv` | one run list per bit plane |
 | `bsf_lanes.sv` (x4) | K x 64 lanes, sums, drain; `LDSP = 1` puts the adders into DSP48E2 pairs |
 | `bsf_engine.sv` | wires them to `bs_replay #(.SF(1))` and K x `bs_reduce`; `TL > 0` adds a tile list to the dispatcher |
@@ -72,7 +72,7 @@ What a fault does: a bad descriptor never starts. A bus error, timeout or abort 
 | `bs_ctrl` | 1 250 | 907 | | 20 |
 | `bs_reduce` | 591 | 402 | 14 RAM32M16 | 14 |
 | `sf/bsf_lanes` K = 1 / 2 / 4 (each of 4) | 2 924 / 5 514 / 10 695 (3 570 / 6 807 / 13 278 without the hand-mapped adder) | 3 525 / 6 875 / 13 575 | 150 / 260 / 480 RAM32M16, 12 / 20 / 40 BRAM18 | |
-| `sf/bsf_frontend` K = 4 | 1 252 | 873 | 2 BRAM18 | 8 |
+| `sf/bsf_frontend` K = 4 | 1 478 | 873 | 2 BRAM18 | 8 |
 | `sf/bsf_planner` | 1 361 | 1 416 | | 15 |
 | `sf/bsf_tilesel` K = 4 (16 DSP48E2) | 4 462 | 3 105 | 17 BRAM18, 64 LUTRAM cells | |
 | `bs_gumbel` (Run 28 value) | about 5 800 | | 4 BRAM36 | |

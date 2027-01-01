@@ -15,6 +15,7 @@ All simulation and modelling work runs here, in the repo. It is code-first and r
 
 | Folder | Study |
 |---|---|
+| `2027-01-01_run50_guess_weights/` | Run 50: **guess passes of one user**: exact replay of real answers with wrong guesses, 3.0 instead of 3.4 b/w, shift per token in the column choice; 120 → 128 tok/s [sim] |
 | `2026-12-25_run38_nm_placement/` | Run 38: **near-memory placement (NM1)**: the same engine at the memory side vs the host side of a host link; RTL in Verilator with a link model on the R channel (672 jobs + real LM head bit-exact) and the token model on real Qwen3 plans; crossover = the DDR sustained rate, attention must be memory side |
 | `2026-12-25_run39_nm2_ranks/` | Run 39: **NM2, one unit per rank / DIMM**: rows of every matrix sliced over N = 1–8 units (cycle-level engine with tile height h), Ramulator 2.1 check of short slices, token model with a shared host link; Qwen3-0.6B 62 → 341 tok/s at N = 8, Qwen3-8B 5.4 → 38.9 [sim, proxy act.] |
 | `2026-12-24_board_shell/` | **KV260 board layer in Verilator**, driven by the real C driver: matrices, LM head and STREAM bit-exact, bus faults, 20 M random descriptors, 9 planted faults. Start here for fast simulation: the real LM head takes about 6 s |

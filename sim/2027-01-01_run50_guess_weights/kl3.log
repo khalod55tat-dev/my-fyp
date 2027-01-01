@@ -1,0 +1,11 @@
+sampled K 4 prompt rows 2090 pass rows 2917 used 1776
+layer 6 195 s
+layer 13 416 s
+layer 20 742 s
+/home/claude/my-fyp/sim/2027-01-01_run50_guess_weights/../2026-12-29_arch1_energy_basis/ebasis.py:45: RuntimeWarning: overflow encountered in exp
+  def silu_mul(gu): g, u = gu[:, :FF], gu[:, FF:]; return g / (1 + np.exp(-g)) * u
+layer 27 984 s
+base                       b/w in guess passes 3.40 | KL per output token 0.0699 top-1 93.2 % | guess passes by match 0.092 0.086 0.026 0.024 0.019 | by slot 0.080 0.051 0.016 0.034
+base30                     b/w in guess passes 3.00 | KL per output token 0.0907 top-1 92.3 % | guess passes by match 0.122 0.099 0.049 0.035 0.026 | by slot 0.109 0.067 0.019 0.044
+w30                        b/w in guess passes 3.00 | KL per output token 0.0835 top-1 93.1 % | guess passes by match 0.104 0.103 0.038 0.041 0.028 | by slot 0.094 0.068 0.026 0.044
+cls                        b/w in guess passes 2.99 | KL per output token 0.0836 top-1 92.2 % | guess passes by match 0.095 0.103 0.053 0.044 0.047 | by slot 0.087 0.088 0.029 0.050

@@ -1,5 +1,34 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 50 · 2027-01-01 · AM · Guessed words count less in the shared read; budget for guess passes (A5)
+
+**Model** (measured: Qwen3-0.6B, numpy, hardware formats, read-aware codes; exact replay of the 16 real answers of gen.json cut into text-lookup passes, wrong guesses included, KL on the 3 582 used tokens; head, norms and attention in float; simulated: Run-39 engine model + Run-11 token model, Verilator bench of `rtl/sf`)
+- Decision (unattended): new item A5-15 before A5-2b, because the head is only about 8 % of a pass after Run 49 and the layers are the rest. Rule before the test: drop below +3 % at equal quality. Friday: no digest. `add_repo` not available; the repo was cloned and the push works. INPUTS: no one-time job.
+
+**Key numbers**
+- Guesses used after a one-word match (half of the guess passes) [meas]: 29 / 19 / 14 %; after 9 or more words 91 / 84 / 80 %.
+- KL per token [meas]: today's engine 0.0785, A5 one token per pass 0.0756; guess passes 3.4 b/w 0.0646, 3.0 b/w 0.0824, **3.0 b/w with guesses at half weight 0.0769**. Paired: shift against none 0.933 ± 0.034 (97 % of resamples), against today 0.980 ± 0.059.
+- One user with lookup [sim]: 120 → **128 tok/s** (plain sum at the same KL, 3.11 b/w: 126); 8 units 555 → 566. Layer weights 94 → 86 MB per token.
+- RTL [sim]: 97 / 97 runs bit-exact, 13 / 13 faults; head bench 48 / 48 runs, 10 / 10 faults; lint 0. Front-end K = 4 1 252 → 1 478 LUT, 8 levels, no extra cycle [est].
+
+**Findings**
+1. Most of the gain (4.5 of 6.2 %) is a corrected budget: 3.4 b/w was tuned on text where all four tokens count.
+2. The shift alone gives 1.7 %, below the 3 % rule; kept because it costs 226 LUT and no cycles.
+3. KL per token is about 0.14 without a match and 0.02 to 0.03 after a long one, but a saved bit costs about the same in every class.
+4. Dropped: largest + half of the rest as score (2 % less matrix error, KL 0.985 ± 0.039; built in RTL, removed), budgets per match length, choice by the certain token only.
+
+**Limits:** one small model, 16 answers; 1 % of the tokens hold 22 % of the KL; the 8-unit passes (two matching words) not measured separately.
+
+**Design:** A5 §2 to §6, §8. `bsf_frontend`, `bsf_engine`: input x_sh (2 bits per token).
+
+**New papers:** sparse verification (2512.21911), CORE-DRAFT (2612.06332), QSpec (2410.11305), greedy decoding across precisions (2609.26621).
+
+**Next main item:** A5-16, fewer bits while reading the prompt; then A5-2b. New: A5-16, A5-17.
+
+**Repo:** pushed, commit @@.
+
+**Files:** `sim/2027-01-01_run50_guess_weights/`, `diagrams/daily/R50_1_Guess_Weights_F1.*`, `tools/runs/r50_fig1.py`, `research/reports/2027-01-01_Run50_AM_report.md`, `reports/BitSieve_Run50_2027-01-01_AM.pdf`; bench of 29 Dec extended; A5, BACKLOG, INPUTS, README.
+
 ## Run 49 · 2026-12-31 · AM · Hints from the text remove the missed words of the word-cluster LM head (A5)
 
 **Model** (measured: Qwen3-0.6B, numpy, hardware formats, 13 held-out windows with inputs from the quantised engine (A5 codes, K = 4, 3.5 b/w), 6 396 positions; 16 real answers of gen.json, 3 598 positions, and 40 new windows, 19 680 positions, with full-precision hidden states; calibration 52 windows of Run 48 + 64 new ones (code, notes); simulated: Run-39 engine model + Run-11 token model, Verilator bench of `rtl/sf/bsf_head.sv`)
