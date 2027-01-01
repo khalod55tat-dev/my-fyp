@@ -1,0 +1,42 @@
+down, first job
+  INT4, everything read              25796 cycles    1563 KiB  2.7 is 5.29x, 3.3 is 5.29x faster  port use 97 %
+  INT4, zeros skipped                 6219 cycles     330 KiB  2.7 is 1.27x, 3.3 is 1.27x faster  port use 85 %
+  2.7, all planes of used columns    11136 cycles     629 KiB  2.7 is 2.28x, 3.3 is 2.28x faster  port use 90 %
+  2.7 steered                         4878 cycles     244 KiB  2.7 is 1.00x, 3.3 is 1.00x faster  port use 80 %
+  3.3, all planes of used columns    11136 cycles     629 KiB  2.7 is 2.28x, 3.3 is 2.28x faster  port use 90 %
+  3.3 steered                         4878 cycles     244 KiB  2.7 is 1.00x, 3.3 is 1.00x faster  port use 80 %
+qkv, first job
+  INT4, everything read              17457 cycles    1041 KiB  2.7 is 1.35x, 3.3 is 1.16x faster  port use 95 %
+  INT4, zeros skipped                16313 cycles     966 KiB  2.7 is 1.26x, 3.3 is 1.08x faster  port use 95 %
+  2.7, all planes of used columns    27983 cycles    1650 KiB  2.7 is 2.16x, 3.3 is 1.85x faster  port use 94 %
+  2.7 steered                        12956 cycles     708 KiB  2.7 is 1.00x, 3.3 is 0.86x faster  port use 87 %
+  3.3, all planes of used columns    29913 cycles    1799 KiB  2.7 is 2.31x, 3.3 is 1.98x faster  port use 96 %
+  3.3 steered                        15100 cycles     862 KiB  2.7 is 1.17x, 3.3 is 1.00x faster  port use 91 %
+o, first job
+  INT4, everything read              17402 cycles    1042 KiB  2.7 is 1.34x, 3.3 is 1.11x faster  port use 96 %
+  INT4, zeros skipped                16966 cycles    1006 KiB  2.7 is 1.31x, 3.3 is 1.08x faster  port use 95 %
+  2.7, all planes of used columns    28002 cycles    1598 KiB  2.7 is 2.16x, 3.3 is 1.78x faster  port use 91 %
+  2.7 steered                        12993 cycles     709 KiB  2.7 is 1.00x, 3.3 is 0.83x faster  port use 87 %
+  3.3, all planes of used columns    30109 cycles    1756 KiB  2.7 is 2.32x, 3.3 is 1.91x faster  port use 93 %
+  3.3 steered                        15729 cycles     863 KiB  2.7 is 1.21x, 3.3 is 1.00x faster  port use 88 %
+down, repeated (median of jobs 4-9)
+  INT4, everything read              25414 cycles    1539 KiB  2.7 is 5.48x, 3.3 is 5.48x faster  port use 97 %
+  INT4, zeros skipped                 5959 cycles     303 KiB  2.7 is 1.28x, 3.3 is 1.28x faster  port use 81 %
+  2.7, all planes of used columns    10717 cycles     601 KiB  2.7 is 2.31x, 3.3 is 2.31x faster  port use 90 %
+  2.7 steered                         4640 cycles     221 KiB  2.7 is 1.00x, 3.3 is 1.00x faster  port use 76 %
+  3.3, all planes of used columns    10717 cycles     601 KiB  2.7 is 2.31x, 3.3 is 2.31x faster  port use 90 %
+  3.3 steered                         4640 cycles     221 KiB  2.7 is 1.00x, 3.3 is 1.00x faster  port use 76 %
+qkv, repeated (median of jobs 4-9)
+  INT4, everything read              17203 cycles    1025 KiB  2.7 is 1.35x, 3.3 is 1.16x faster  port use 95 %
+  INT4, zeros skipped                16059 cycles     950 KiB  2.7 is 1.26x, 3.3 is 1.08x faster  port use 95 %
+  2.7, all planes of used columns    27729 cycles    1634 KiB  2.7 is 2.18x, 3.3 is 1.87x faster  port use 94 %
+  2.7 steered                        12702 cycles     692 KiB  2.7 is 1.00x, 3.3 is 0.86x faster  port use 87 %
+  3.3, all planes of used columns    29659 cycles    1783 KiB  2.7 is 2.34x, 3.3 is 2.00x faster  port use 96 %
+  3.3 steered                        14846 cycles     846 KiB  2.7 is 1.17x, 3.3 is 1.00x faster  port use 91 %
+o, repeated (median of jobs 4-9)
+  INT4, everything read              17148 cycles    1026 KiB  2.7 is 1.35x, 3.3 is 1.11x faster  port use 96 %
+  INT4, zeros skipped                16712 cycles     990 KiB  2.7 is 1.31x, 3.3 is 1.08x faster  port use 95 %
+  2.7, all planes of used columns    27727 cycles    1582 KiB  2.7 is 2.18x, 3.3 is 1.79x faster  port use 91 %
+  2.7 steered                        12738 cycles     693 KiB  2.7 is 1.00x, 3.3 is 0.82x faster  port use 87 %
+  3.3, all planes of used columns    29855 cycles    1740 KiB  2.7 is 2.34x, 3.3 is 1.93x faster  port use 93 %
+  3.3 steered                        15475 cycles     847 KiB  2.7 is 1.21x, 3.3 is 1.00x faster  port use 88 %

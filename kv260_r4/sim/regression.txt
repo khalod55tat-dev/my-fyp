@@ -1,0 +1,48 @@
+LAT=30 BLAT=30 MODE=7 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=7 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=7 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=5 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=5 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=5 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=1 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=1 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=1 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=0 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=0 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 MODE=0 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=7 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=7 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=7 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=5 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=5 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=5 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=1 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=1 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=1 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=0 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=0 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=0 MODE=0 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=7 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=7 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=7 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=5 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=5 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=5 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=1 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=1 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=1 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=0 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=0 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=80 STALL=40 SEED=5 MODE=0 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=7 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=7 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=7 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=5 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=5 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=5 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=1 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=1 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=1 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=0 CTL=0: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=0 CTL=1: 80 of 80 runs bit-exact in depths, bytes and y
+LAT=30 BLAT=30 DDR=2.5 OFF=128 MODE=0 CTL=2: 80 of 80 runs bit-exact in depths, bytes and y

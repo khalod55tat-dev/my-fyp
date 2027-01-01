@@ -1,0 +1,5 @@
+extra planes are computed too: found in control 1 2
+control 1 ignored: found in control 1
+control 2 skips empty columns: found in control 2
+control 2 skips empty groups: found in control 2
+control bits swapped: found in control 1 2

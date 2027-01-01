@@ -28,9 +28,10 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 
 - **Defence: Monday 11 January 2027.** Measurements stop Thu 7 Jan, 6 pm; slides Fri 8, rehearsal Sat 9, mock defence Sun 10. His plan: keep the 150 MHz result; Sat 2 / Sun 3 a packed INT4 reference reader and its simulation; Mon 4 the matched board run; Tue 5 all planes against selective planes, scale reuse, energy if possible; Wed 6 contingency. 200 MHz (R4D) only if it closes, 250 MHz optional. Software quality on at least 4 096 held-out predictions (702 so far).
 - **R4C K1, mode 7, 150.079 MHz, final run** (`BitSieve_R4C_150MHz_Final.pdf`, `bs37_bound_20270101_103014`; quote these, not the earlier 66.57 µs). Layer 27 `down`, 3 inputs x 3 formats, all exact [meas]: core **26.41 µs**, full request **59.97 µs**, ARM 847.67 µs (1 thread) and 323.16 µs (4 threads): **14.1x and 5.39x** (3.6x to 7.7x per case).
-- By format, core / request [meas]: D4 32.79 / 66.81, 2.7 bits 23.31 / 56.32, 3.3 bits 24.09 / 57.31 µs. So 2.7 bits against the INT4 format on the same hardware: **1.41x core, 1.19x request**. In R3, D4 skips zero activations; the R3 simulation gave 1.41x too. Assumes R4C does the same (not confirmed).
+- By format, core / request [meas]: D4 32.79 / 66.81, 2.7 bits 23.31 / 56.32, 3.3 bits 24.09 / 57.31 µs. So 2.7 bits against the INT4 format on the same hardware: **1.41x core, 1.19x request**. D4 skips zero activations (checked in the R4C RTL), so this is steering against a zero-skipping INT4; the R3 simulation gave 1.41x too.
 - Size [Vivado]: 29 476 LUT, 28 137 FF, 65 BRAM, 32 DSP; setup slack +0.713 ns, hold +0.011 ns.
-- Limits: one matrix with mostly zero activations; 2.7 and 3.3 bits take the same core time on x2, so the budget hardly matters there. For QKV and O, R3 simulates 1.36x (2.7 bits) and 1.11x (3.3 bits) over zero-skipping INT4. Not in this repo: R4C RTL, CSV files, Vivado reports.
+- Limits: one matrix with mostly zero activations; 2.7 and 3.3 bits take the same core time on x2, so the budget hardly matters there. For QKV and O, R3 simulates 1.36x (2.7 bits) and 1.11x (3.3 bits) over zero-skipping INT4. Not in this repo: CSV files, Vivado reports.
+- **`kv260_r4/`**: his R4C RTL plus read controls (R4M, register 0x90 bits 4:3), which R4C had dropped; for his tests of Mon 4 and Tue 5 Jan. Simulated only. Read its README before touching the RTL. Synthetic and real test cases no longer need his R2 archive (`kv260_r4/sim/fmt.py`).
 
 ## State on 29 Dec 2026: shared fetch (A5 draft)
 
