@@ -22,7 +22,7 @@ When a language model generates text one token at a time, every weight is read f
 | KV260 board layer (AXI-Lite, bus protection, C driver, Vivado scripts) | RTL and scripts, simulated only |
 | Board run of the separate R2 design (one matrix, one token) | **measured**: 472 µs at 100 MHz without the host, 687 µs with it; ARM with 4 threads 339 µs |
 | [`kv260_r3/`](kv260_r3/): faster core for that design | RTL, bit-exact in simulation; 12x fewer cycles [sim]. Vivado and board runs pending |
-| Board run of Khalid's R4C design (same matrix, 150 MHz, 1 Jan 2027) | **measured**: core 26.45 µs, 66.57 µs with the host; ARM with 4 threads 320 µs (4.8x) |
+| Board run of Khalid's R4C design (same matrix, 150 MHz, 1 Jan 2027) | **measured**: core 26.41 µs, 59.97 µs for the full request; ARM with 4 threads 323 µs (5.4x) |
 | Vivado timing and area of the blocks in `rtl/` | **not run yet** |
 | Measured power | **not done yet** |
 | Vector unit (attention, norms, softmax, KV cache) | number formats and golden model only, **no RTL** |

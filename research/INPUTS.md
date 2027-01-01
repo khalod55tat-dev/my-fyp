@@ -24,12 +24,13 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 - `kv260_r3/sim/` needs his R2 archive (weights inside, not in git), so the runs cannot rebuild its cases. Do not change its RTL without them.
 - Useful next for the runs, model first: x and y over several ports, starting the next matrix's x while y leaves, fp16 y (Run 46) in R3, then A5's read-aware codes on this format.
 
-## Board result from Khalid, 1 Jan 2027: R4C with Block64
+## Final board result and defence plan from Khalid, 1 Jan 2027
 
-- Source: his one-page lab record (`BitSieve_R4C_Block64.pdf`, run `bs37_codec_20270101_102400`). The raw CSV files and the R4C RTL are not in this repo; how R4C differs from `kv260_r3/` is not recorded here.
-- Layer 27 `down` type job, 3 072 x 1 024, one token, nine cases (3 inputs x 3 formats), 150 MHz, all results exact [meas]: core **26.45 µs** (R3 was simulated at 26.5), host **66.57 µs**, ARM 834 µs (1 thread) and 320 µs (4 threads): **12.5x and 4.8x**. Block64 is a faster pack / unpack on the host (73.29 → 66.57 µs).
-- About 40 of 66.6 µs are outside the core: sync 9.67, unpack 6.80, pack 5.78, the rest command, wait and uninstrumented time.
-- Steering on the board in these cases, host time: D4 73.5, 2.7 bits 63.2, 3.3 bits 63.5 µs (geometric means, recomputed). Here the bit budget hardly binds; QKV and O are the cases that test it.
+- **Defence: Monday 11 January 2027.** Measurements stop Thu 7 Jan, 6 pm; slides Fri 8, rehearsal Sat 9, mock defence Sun 10. His plan: keep the 150 MHz result; Sat 2 / Sun 3 a packed INT4 reference reader and its simulation; Mon 4 the matched board run; Tue 5 all planes against selective planes, scale reuse, energy if possible; Wed 6 contingency. 200 MHz (R4D) only if it closes, 250 MHz optional. Software quality on at least 4 096 held-out predictions (702 so far).
+- **R4C K1, mode 7, 150.079 MHz, final run** (`BitSieve_R4C_150MHz_Final.pdf`, `bs37_bound_20270101_103014`; quote these, not the earlier 66.57 µs). Layer 27 `down`, 3 inputs x 3 formats, all exact [meas]: core **26.41 µs**, full request **59.97 µs**, ARM 847.67 µs (1 thread) and 323.16 µs (4 threads): **14.1x and 5.39x** (3.6x to 7.7x per case).
+- By format, core / request [meas]: D4 32.79 / 66.81, 2.7 bits 23.31 / 56.32, 3.3 bits 24.09 / 57.31 µs. So 2.7 bits against the INT4 format on the same hardware: **1.41x core, 1.19x request**. In R3, D4 skips zero activations; the R3 simulation gave 1.41x too. Assumes R4C does the same (not confirmed).
+- Size [Vivado]: 29 476 LUT, 28 137 FF, 65 BRAM, 32 DSP; setup slack +0.713 ns, hold +0.011 ns.
+- Limits: one matrix with mostly zero activations; 2.7 and 3.3 bits take the same core time on x2, so the budget hardly matters there. For QKV and O, R3 simulates 1.36x (2.7 bits) and 1.11x (3.3 bits) over zero-skipping INT4. Not in this repo: R4C RTL, CSV files, Vivado reports.
 
 ## State on 29 Dec 2026: shared fetch (A5 draft)
 
