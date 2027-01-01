@@ -1,0 +1,23 @@
+layer 27 qkv  tiles 0..3 3.4 b/w friendly  29806 cycles 113408 beats bit-exact  model 29877
+layer 27 qkv  tiles 0..3 3.4 b/w hostile   53397 cycles 113408 beats bit-exact  model 29877
+layer 27 qkv  tiles 2..3 3.4 b/w friendly  15497 cycles  56704 beats bit-exact  model 15323
+layer 27 qkv  tiles 2..3 3.4 b/w hostile   27649 cycles  56704 beats bit-exact  model 15323
+layer 27 qkv  tiles 2..3 2.0 b/w friendly   9617 cycles  33792 beats bit-exact  model 9627
+layer 27 qkv  tiles 2..3 2.0 b/w hostile   16784 cycles  33792 beats bit-exact  model 9627
+layer 24 qkv  tiles 2..3 3.0 b/w friendly  13943 cycles  50176 beats bit-exact  model 14144
+layer 24 qkv  tiles 2..3 3.0 b/w hostile   24782 cycles  50176 beats bit-exact  model 14144
+layer 21 qkv  tiles 2..3 2.6 b/w friendly  12405 cycles  43616 beats bit-exact  model 12200
+layer 21 qkv  tiles 2..3 2.6 b/w hostile   21833 cycles  43616 beats bit-exact  model 12200
+layer 13 qkv  tiles 2..3 2.6 b/w friendly  12673 cycles  43616 beats bit-exact  model 12730
+layer 13 qkv  tiles 2..3 2.6 b/w hostile   22547 cycles  43616 beats bit-exact  model 12730
+layer 24 gu   tiles 0..5 2.2 b/w friendly  29255 cycles 111168 beats bit-exact  model 30036
+layer 24 gu   tiles 0..5 2.2 b/w hostile   52291 cycles 111168 beats bit-exact  model 30036
+layer 26 down tiles 0..0 2.0 b/w friendly  14820 cycles  50688 beats bit-exact  model 14809
+layer 26 down tiles 0..0 2.0 b/w hostile   26055 cycles  50688 beats bit-exact  model 14809
+layer  0 qkv  tiles 0..3 4.8 b/w friendly  41212 cycles 159296 beats bit-exact  model 41144
+layer  0 qkv  tiles 0..3 4.8 b/w hostile   74183 cycles 159296 beats bit-exact  model 41144
+layer  0 down tiles 0..0 4.8 b/w friendly  31932 cycles 119488 beats bit-exact  model 31231
+layer  0 down tiles 0..0 4.8 b/w hostile   57002 cycles 119488 beats bit-exact  model 31231
+layer 27 map  tiles 0..0 3.4 b/w friendly   9047 cycles  28352 beats bit-exact  model 8847
+layer 27 map  tiles 0..0 3.4 b/w hostile   16046 cycles  28352 beats bit-exact  model 8847
+22 / 22 runs bit-exact (two jobs each)

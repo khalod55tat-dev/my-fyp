@@ -52,13 +52,15 @@ The column choice itself is worth **1.33x** (62.2 / 46.7). These numbers assume 
 
 | Qwen3-0.6B, one DDR4 channel, context 512 [sim] | today | 4 tokens per read |
 |---|---|---|
-| Reading the prompt | 75 tok/s | **260** |
+| Reading the prompt | 75 tok/s | **309** |
 | Four users at once, total | 62 | **165** |
 | One user, next tokens guessed from the text so far | 62 | **111** on average (72 for free writing, 155 for rewriting a text); **128** with the word-cluster LM head and the budget for guess passes, at today's quality |
 
 The [word-cluster LM head](research/reports/2026-12-31_Run49_AM_report.md) reads about 100 to 165 of the 594 word tiles per pass. The words of the text so far mark tiles that must not be missed. The top word changes at 0.03 to 0.05 % of the positions, and the KL rises by 0.004 (four tokens per pass) to 0.013 (one) [meas]. For one user only.
 
 In a pass with guesses, wrong guesses are thrown away. So such a pass needs 3.0 instead of 3.4 bits per weight, and guesses that are probably wrong count half in the column choice ([Run 50](research/reports/2027-01-01_Run50_AM_report.md)). KL per word on 16 real answers: 0.077, today's engine 0.078 [meas].
+
+While the prompt is read, the early layers get more bits (4.6) than the late ones (2.2), and from layer 21 on only K and V are computed: 261 → 309 tok/s at the same or lower KL of the answer, on prompts up to 690 tokens ([Run 51](research/reports/2027-01-01_Run51_PM_report.md)).
 
 ![Shared-fetch engine](diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 

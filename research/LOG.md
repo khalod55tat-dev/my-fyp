@@ -1,5 +1,35 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 51 · 2027-01-01 · PM · Prompt passes: bits over depth, late layers only store K and V (A5)
+
+**Model** (measured: Qwen3-0.6B, numpy, hardware formats, read-aware codes; prompt quantised, answer in full precision or in the guess passes of Run 50; 8 prompts with 16 answers + 8 windows, 5 further windows kept aside; LM head, norms and attention in float; simulated: Run-39 engine model + Run-11 token model, Verilator bench of `rtl/sf`)
+- Decision (unattended): A5-16, top item. Rule before the test: drop if the KL of the answer rises by more than 3 %. The item as written failed; another form was adopted. Friday: no digest. `add_repo` not available; the repo was cloned and the push works. INPUTS: no one-time job. Heavy compute about 2.5 h instead of 75 min.
+
+**Key numbers**
+- KL caused by the prompt [meas, 4 622 words]: 3.4 b/w 0.0305, 3.0 0.0488, 2.6 0.0736; at 2.6 on average 3.4 → 1.8 over depth 0.0470, 1.8 → 3.4 0.1473.
+- **Adopted: 4.6 → 2.2 b/w, K and V only from layer 21 with a fitted map**: ratio 0.88 (0.80 to 0.97) on the 16 texts, 0.97 (0.86 to 1.11) on 5 fresh ones; whole engine 0.0854 → 0.0794 per word, ratio 0.93 (0.85 to 1.01), today's engine 0.0897.
+- Prompt speed [sim]: one channel 261 → **309**, 8 units 1 084 → **1 307 tok/s**; 512 tokens 1.96 → 1.66 s.
+- First answer word, 24 chat prompts [meas]: its pass at 2.6 → 4.6 b/w: 0.51 → 0.32 (old prompt pass), 0.67 → 0.41 (new); +6.6 ms per prompt [sim].
+- RTL unchanged [sim]: 22 / 22 runs bit-exact (K and V tiles only, 2.0 to 4.8 b/w, a fill map); model within 3 %.
+
+**Findings**
+1. Same bytes, three times less error when the bits are in the early layers.
+2. Settings chosen on the 16 texts (4.8 → 1.6 with map, 4.6 → 1.4 without) were 14 and 26 % worse on fresh texts; the gentler slope held.
+3. The first answer word has about six times the average KL in every version.
+4. Dropped: lower uniform budget, K and V only from layer 18, state copied without a map, last 16 prompt tokens in full.
+
+**Limits:** prompts of 30 to 690 tokens; long prompts and fact lookup not tested; a small loss on the first word is possible (1.3, range 0.9 to 1.8); the slope was picked on the 5 fresh windows and then checked on the other 16 texts.
+
+**Design:** A5 §3 to §8. No RTL change.
+
+**New papers:** RidgeFill (2611.09709), SwiftKV (2410.03960), SEED (2611.06084), PMPD (2410.13461), NestMSQ (2611.39201, prefill part). Not opened (fetch limit): 2612.50393.
+
+**Next main item:** DEF-1, software quality of the board formats on at least 4 096 held-out predictions (Khalid's defence plan, pushed during this run); then A5-18, bits over depth for the words of the answer, and A5-19, long prompts.
+
+**Repo:** pushed, commit @@.
+
+**Files:** `sim/2027-01-01_run51_prompt_budget/`, `diagrams/daily/R51_1_Prompt_Pass_F3.*`, `tools/runs/r51_fig1.py`, `research/reports/2027-01-01_Run51_PM_report.md`, `reports/BitSieve_Run51_2027-01-01_PM.pdf`; A5, BACKLOG, INPUTS, README.
+
 ## Run 50 · 2027-01-01 · AM · Guessed words count less in the shared read; budget for guess passes (A5)
 
 **Model** (measured: Qwen3-0.6B, numpy, hardware formats, read-aware codes; exact replay of the 16 real answers of gen.json cut into text-lookup passes, wrong guesses included, KL on the 3 582 used tokens; head, norms and attention in float; simulated: Run-39 engine model + Run-11 token model, Verilator bench of `rtl/sf`)

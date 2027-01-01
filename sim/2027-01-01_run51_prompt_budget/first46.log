@@ -1,0 +1,8 @@
+layer 6 2 branches 77 s
+layer 13 2 branches 149 s
+layer 20 2 branches 218 s
+/home/claude/my-fyp/sim/2027-01-01_run50_guess_weights/../2026-12-29_arch1_energy_basis/ebasis.py:45: RuntimeWarning: overflow encountered in exp
+  def silu_mul(gu): g, u = gu[:, :FF], gu[:, FF:]; return g / (1 + np.exp(-g)) * u
+layer 27 2 branches 265 s
+first word at 4.6 b/w  b34    KL 0.315 (old 8: 0.468, new 16: 0.239) median 0.160 ratio 1.00 [1.00, 1.00] other top word 7 / 24
+first word at 4.6 b/w  k21q   KL 0.409 (old 8: 0.751, new 16: 0.238) median 0.152 ratio 1.30 [0.92, 1.75] other top word 7 / 24

@@ -1,6 +1,6 @@
 # BitSieve A5 draft: one weight read, K tokens
 
-**Status:** draft 0, 29 Dec 2026 (LM head updated 31 Dec, Run 49; guess passes 1 Jan 2027, Run 50), chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys. Explained step by step, with a worked example: [A5_Shared_Fetch_Explained.pdf](A5_Shared_Fetch_Explained.pdf).
+**Status:** draft 0, 29 Dec 2026 (LM head updated 31 Dec, Run 49; guess passes and prompt passes 1 Jan 2027, Runs 50 and 51), chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys. Explained step by step, with a worked example: [A5_Shared_Fetch_Explained.pdf](A5_Shared_Fetch_Explained.pdf).
 
 ![Shared-fetch engine](../diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 
@@ -50,6 +50,20 @@ Rows from K = 1 on use the hardware number formats (9-bit x, 8-bit scale per row
 
 So guess passes use **3.0 b/w** (2.7 / 2.9 for passes of 2 / 3 tokens, scaled, not measured alone) and one shift per token. Prompt reading and parallel users keep their budgets, because there every token counts. `sim/2027-01-01_run50_guess_weights/`
 
+**Prompt passes (Run 51, 1 Jan 2027).** A prompt word gives no output; only its K and V are used later. Fewer bits in every layer fails: the error that the prompt causes in the answer grows by 60 % at 3.0 b/w. The place of the bits decides: at 2.6 b/w on average, 3.4 → 1.8 from first to last layer gives 0.047, the reverse 0.147. Adopted:
+- budget falling in a straight line from **4.6 b/w in layer 0 to 2.2 in layer 27**;
+- **from layer 21 on only the K and V rows are read.** Their input in layers 22 to 27 comes from the state entering layer 21 through a linear map (fitted once on calibration text, stored as a weight matrix, 3.4 b/w, about 1 MB per layer);
+- the first 4 prompt words run every layer at 3.4 b/w or more;
+- the last prompt word, which gives the first word of the answer, runs alone at **4.6** instead of 2.6 b/w (KL of that word 0.51 → 0.41 on 24 chat prompts).
+
+| [meas] KL | 3.4 b/w in every layer | new prompt pass |
+|---|---|---|
+| prompt error only, 16 texts | 0.0305 | 0.0269 |
+| prompt error only, 5 fresh texts | 0.0348 | 0.0338 |
+| whole engine, 16 real answers | 0.0854 | 0.0794 |
+
+Prompts of 30 to 690 words; long prompts and fact lookup are not tested. `sim/2027-01-01_run51_prompt_budget/`
+
 **LM head by word clusters (Runs 48 and 49), for one user.** The 151 936 word rows are stored in 594 tiles of 256 rows; words with similar logits share a tile. One probe row per tile (8 bits, 0.6 MB in total) is fitted on calibration text to predict the tile's best word. A pass multiplies the probe matrix first, chooses the tiles near the best tile of any of its tokens, reads only those at 3 b/w, and then the best 512 rows per token at 8 bits.
 
 **Hints from the text (Run 49, 31 Dec).** Two small tables in DRAM, no weight read: word → its tile (2 bytes) and word → the 8 tiles that most often follow it (16 bytes, one beat). The tiles of all words of the text stay marked; the following tiles of the pass's words are marked for one pass. A marked tile counts as 4 logit units closer. Distance limit 12 units for K = 1 and 10 for K = 2 and 4; at most 128 / 192 / 256 tiles. Clusters and probes now come from wiki, code and notes text.
@@ -78,6 +92,7 @@ So guess passes use **3.0 b/w** (2.7 / 2.9 for passes of 2 / 3 tokens, scaled, n
 - **With the read-aware codes (Run 47):** K = 4 on one channel 260 (prompt), 165 (four users), 111 (one user); 8 units 1 083 and 527.
 - **With the word-cluster head (Run 49):** one user 111 → 121 on one channel and 527 → 559 with 8 units; one token per pass 69 → 75. If the layers also pay back the extra KL (0.02 b/w more at K = 4, 0.08 at K = 1 [est]): **120 and 554** (Run 48: 116 and 545).
 - **With the budget for guess passes (Run 50):** one user **128** on one channel and **566** with 8 units. About 4.5 of the 6.2 % come from the corrected budget, 1.7 % from the shift.
+- **With the new prompt passes (Run 51):** reading the prompt **309** on one channel and **1 307** with 8 units (261 and 1 084 before).
 - "Today, reading the prompt" is the same engine without the LM head, one token per pass.
 - One user: 8 everyday prompts, greedy and sampled; a guess needs one matching token on one channel, two with 8 units. Free writing gains 1.1x, rewriting a given text 2.5x. The guesses were replayed on full-precision outputs.
 - Assumed: K times the attention MACs on one KV stream (users: K separate KV streams), vector lanes unchanged. With 8 units the vector unit at the host becomes the limit (1.2 of 4.2 ms at K = 4).
@@ -95,6 +110,7 @@ So guess passes use **3.0 b/w** (2.7 / 2.9 for passes of 2 / 3 tokens, scaled, n
 - **More for the head (Run 49):** two probe rows per tile, chats in the probe fit, and marking the tiles that held a likely word in earlier passes: no fewer misses at equal tiles than the marks of §3.
 - **Several guesses for the next word in one pass (Run 49):** text lookup with 2 or 3 different continuations gives 1.81 to 1.87 tokens per pass against 1.89 with one, because the pass is only 4 wide [sim].
 
+- **Cheaper prompt passes that failed (Run 51):** fewer bits in every layer; K and V only from layer 18 on (error 2.3 times larger); copying the state without a map (1.3 times); slopes that end below 2 b/w (fine on the selection texts, 14 to 34 % worse on fresh ones); the last 16 prompt words in full (no gain).
 - **Other score rules (Run 50):** the largest |x| plus half of the rest (2 % less error in single matrices, no KL gain); budgets per match length (same KL as one budget); choosing the columns with the certain token only (error of used guesses 2.6 to 4.8 times larger).
 
 ## 6. RTL (`rtl/sf/`, K and x width are parameters)
@@ -108,6 +124,7 @@ So guess passes use **3.0 b/w** (2.7 / 2.9 for passes of 2 / 3 tokens, scaled, n
 | `bsf_tilesel`, `bsf_head` (Runs 48, 49) | word-cluster LM head: probe matrix, marks from the text, one cut over the tile distances, tile list for the dispatcher | 4 462 and 16 DSP (K = 4), dispatcher +158 and 1 DSP |
 
 - Tests: 97 runs bit-exact (13 synthetic cases, 18 cases from real Qwen3-0.6B matrices, friendly and hostile memory, two jobs in a row), 13 planted faults all caught, lint 0.
+- Prompt passes (Run 51): no RTL change. K and V rows are the same image with other base addresses and 2 tiles; 22 runs with budgets from 2.0 to 4.8 b/w and a fill map bit-exact.
 - Word-cluster head (Run 49): 60 runs bit-exact, 12 of them with the whole real probe matrix and the real head tiles; 10 planted faults caught. The tile list is ready 410 to 470 cycles after the second job starts, before the front-end is done.
 - Optimised after it worked: the zero of a fresh sum became a register reset, so select, invert and add share one LUT per bit; the drain borrows the main read port 15 cycles per unit instead of a second copy of the memory. K = 1 lanes: 6 412 → 2 924 LUT, 232 → 150 LUTRAM cells. The lane sizes assume the hand mapping in `synth/muxadd_xcup.v` (proven equal); as Yosys maps the adder by itself they are 3 570 / 6 807 / 13 278 LUT for K = 1 / 2 / 4.
 - 24-bit sums cannot overflow with 9-bit x, which also fits two lanes in one DSP48E2 (`LDSP = 1`: 8 902 LUT and 128 DSP per slice at K = 4).
@@ -127,6 +144,7 @@ So guess passes use **3.0 b/w** (2.7 / 2.9 for passes of 2 / 3 tokens, scaled, n
 - Speculative decoding at the memory, dense weights: [LP-Spec](https://arxiv.org/abs/2508.07227); others in [FOREST](https://arxiv.org/abs/2611.27701) §8. Sparse verification on GPUs: [2512.21911](https://arxiv.org/abs/2512.21911).
 - Nested weight codes with error compensation: [MatGPTQ](https://arxiv.org/abs/2602.03537) and [NestMSQ](https://arxiv.org/abs/2611.39201) treat all precisions alike; §3 weights them by the measured reads.
 - Checking guesses with less work: [sparse verification](https://arxiv.org/abs/2512.21911) picks attention blocks with the certain token only; [CORE-DRAFT](https://arxiv.org/abs/2612.06332) chooses the number of guesses from their chance, at fixed precision. Here the chance of a guess sets its weight in the shared column choice.
+- Prompt passes: [SwiftKV](https://arxiv.org/abs/2410.03960), [RidgeFill](https://arxiv.org/abs/2611.09709) (source of the map) and [SEED](https://arxiv.org/abs/2611.06084) skip late layers, at fixed precision. [PMPD](https://arxiv.org/abs/2410.13461) and [NestMSQ](https://arxiv.org/abs/2611.39201) give the prompt more bits than the answer, the same in every layer.
 - LM head by clusters: [FlashHead](https://arxiv.org/abs/2603.14591) (equal-sized clusters, multi-probe, on GPUs), [vector index](https://arxiv.org/abs/2608.27460) (graph search on CPUs), [CSV-Decode](https://arxiv.org/abs/2511.21702) (bounds per cluster). Learned cluster routing for retrieval: [2404.11731](https://arxiv.org/abs/2404.11731).
 - Word lists from the text: [NanoSpec](https://arxiv.org/abs/2605.26444) (words of the context and recent candidates as the whole vocabulary of a small draft model) and [DynaSpec](https://arxiv.org/abs/2510.13847) (clusters chosen by a router, also for the draft head only). Here the text only moves tiles closer, in the head of the main model. [Optimist](https://arxiv.org/abs/2405.12207): spread of a cluster in its score.
 - One read for a batch, private caches: [Duet](https://arxiv.org/abs/2612.35933) names the same split on a systolic array.

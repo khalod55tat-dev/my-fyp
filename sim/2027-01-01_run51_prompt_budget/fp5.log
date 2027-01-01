@@ -1,0 +1,11 @@
+fp new prompt rows 1920 answer rows 640 used 640
+layer 6 3 branches 84 s
+layer 13 3 branches 173 s
+layer 20 3 branches 267 s
+/home/claude/my-fyp/sim/2027-01-01_run50_guess_weights/../2026-12-29_arch1_energy_basis/ebasis.py:45: RuntimeWarning: overflow encountered in exp
+  def silu_mul(gu): g, u = gu[:, :FF], gu[:, FF:]; return g / (1 + np.exp(-g)) * u
+layer 27 4 branches 327 s
+g21q           KL answers 0.00000 windows 0.03639 changed words 79 / 640 | wiki2 0.030 wiki0+ 0.031 wiki1+ 0.050 wiki3+ 0.022 tech0+ 0.048
+k21q           KL answers 0.00000 windows 0.03377 changed words 66 / 640 | wiki2 0.030 wiki0+ 0.031 wiki1+ 0.040 wiki3+ 0.021 tech0+ 0.047
+k24q           KL answers 0.00000 windows 0.03416 changed words 72 / 640 | wiki2 0.027 wiki0+ 0.030 wiki1+ 0.053 wiki3+ 0.020 tech0+ 0.041
+rg21q          KL answers 0.00000 windows 0.03888 changed words 67 / 640 | wiki2 0.037 wiki0+ 0.041 wiki1+ 0.047 wiki3+ 0.024 tech0+ 0.046
