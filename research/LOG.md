@@ -25,7 +25,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** A5-16, fewer bits while reading the prompt; then A5-2b. New: A5-16, A5-17.
 
-**Repo:** pushed, commit @@.
+**Repo:** pushed, commit 2dc278a (https://github.com/khalod55tat-dev/my-fyp/commit/2dc278aee6ae8e60f54cffc29866b7d2ebd09e7d).
 
 **Files:** `sim/2027-01-01_run50_guess_weights/`, `diagrams/daily/R50_1_Guess_Weights_F1.*`, `tools/runs/r50_fig1.py`, `research/reports/2027-01-01_Run50_AM_report.md`, `reports/BitSieve_Run50_2027-01-01_AM.pdf`; bench of 29 Dec extended; A5, BACKLOG, INPUTS, README.
 
