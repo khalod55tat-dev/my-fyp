@@ -24,6 +24,13 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 - `kv260_r3/sim/` needs his R2 archive (weights inside, not in git), so the runs cannot rebuild its cases. Do not change its RTL without them.
 - Useful next for the runs, model first: x and y over several ports, starting the next matrix's x while y leaves, fp16 y (Run 46) in R3, then A5's read-aware codes on this format.
 
+## Board result from Khalid, 1 Jan 2027: R4C with Block64
+
+- Source: his one-page lab record (`BitSieve_R4C_Block64.pdf`, run `bs37_codec_20270101_102400`). The raw CSV files and the R4C RTL are not in this repo; how R4C differs from `kv260_r3/` is not recorded here.
+- Layer 27 `down` type job, 3 072 x 1 024, one token, nine cases (3 inputs x 3 formats), 150 MHz, all results exact [meas]: core **26.45 µs** (R3 was simulated at 26.5), host **66.57 µs**, ARM 834 µs (1 thread) and 320 µs (4 threads): **12.5x and 4.8x**. Block64 is a faster pack / unpack on the host (73.29 → 66.57 µs).
+- About 40 of 66.6 µs are outside the core: sync 9.67, unpack 6.80, pack 5.78, the rest command, wait and uninstrumented time.
+- Steering on the board in these cases, host time: D4 73.5, 2.7 bits 63.2, 3.3 bits 63.5 µs (geometric means, recomputed). Here the bit budget hardly binds; QKV and O are the cases that test it.
+
 ## State on 29 Dec 2026: shared fetch (A5 draft)
 
 - `docs/A5_Shared_Fetch_Draft.md` is the current direction: one plane read serves K tokens; one cut, precision 0 / 2 / 4 / 6 / 8 bits per column; ±1-digit weight code. RTL in `rtl/sf/` (engine only: no descriptor, no LM head, no board layer), tests in `sim/2026-12-29_arch1_rtl/`, study in `sim/2026-12-29_arch1_energy_basis/`.
