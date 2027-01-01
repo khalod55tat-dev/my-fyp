@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** DEF-1, software quality of the board formats on at least 4 096 held-out predictions (Khalid's defence plan, pushed during this run); then A5-18, bits over depth for the words of the answer, and A5-19, long prompts.
 
-**Repo:** pushed, commit @@.
+**Repo:** pushed, commit d5aeac4 (https://github.com/khalod55tat-dev/my-fyp/commit/d5aeac41429118221f772de71918ce28c48c5a38).
 
 **Files:** `sim/2027-01-01_run51_prompt_budget/`, `diagrams/daily/R51_1_Prompt_Pass_F3.*`, `tools/runs/r51_fig1.py`, `research/reports/2027-01-01_Run51_PM_report.md`, `reports/BitSieve_Run51_2027-01-01_PM.pdf`; A5, BACKLOG, INPUTS, README.
 
