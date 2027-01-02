@@ -17,3 +17,5 @@ today: replay with ORD 1           LUT   3405  FF   2463  LUTRAM cells   175  BR
 lanes K=1, no hand mapping         LUT   3570  FF   3525  LUTRAM cells   150  BRAM18   12  DSP   4  ADD2    0  depth -
 lanes K=2, no hand mapping         LUT   6807  FF   6875  LUTRAM cells   260  BRAM18   20  DSP   8  ADD2    0  depth -
 lanes K=4, no hand mapping         LUT  13278  FF  13575  LUTRAM cells   480  BRAM18   40  DSP  16  ADD2    0  depth -
+bsf_fixplan                        LUT     50  FF     20  LUTRAM cells     0  BRAM18    0  DSP   0  ADD2    0  depth length=3
+front-end K=4 (Run 53)             LUT   1500  FF    874  LUTRAM cells     1  BRAM18    2  DSP   0  ADD2    0  depth length=8

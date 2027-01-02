@@ -4,6 +4,7 @@
 //   load  : |x| per token -> score = sum over the K tokens -> half-octave bin -> bin RAM and histogram (one beat per cycle)
 //   scan  : cut c goes down from the top bin, one bin per cycle; planes(c) = planes(c+1) + H[c] + H[c+3] + H[c+6] + H[c+10]
 //           (the four steps of the precision ladder); it stops before the budget would be passed
+//   st2 = 1 (Run 53, for passes of 2 to 4 tokens): the 4-bit step sits at c+2 instead of c+3.
 //   emit  : planes per column = (b >= c) + (b >= c+3) + (b >= c+6) + (b >= c+10); the planes left over go, in column order, to the
 //           columns one bin below a step. CPC columns per cycle, valid / ready.
 // Run 50 (1 Jan 2027): x_sh = right shift of each token's |x| in the score, so that a guessed token that is rarely used counts less (its x in the lanes is unchanged).
@@ -26,6 +27,7 @@ module bsf_frontend #(
   input  logic [CPC*K*XB-1:0]  x_data,            // column c, token k at [XB*(K*c + k) +: XB]
   output logic                 t_valid,
   input  logic                 t_ready,
+  input  logic                 st2 = 1'b0,       // static during a matrix
   output logic [3*CPC-1:0]     t_data,            // planes of column c in [3c +: 3] (0..4)
   output logic                 t_last,
   output logic [4:0]           cut,
@@ -118,14 +120,14 @@ module bsf_frontend #(
           for (int b = 0; b < S3; b++) X[b] <= '0;
         end
         SCAN: begin
-          D <= PW'(H[NB-1]) + PW'(X[S1-1]) + PW'(X[S2-1]) + PW'(X[S3-1]); c_d <= c_i; dv <= (c_i != 0); c_i <= c_i - 5'(c_i != 0);
+          D <= PW'(H[NB-1]) + PW'(st2 ? X[S1-2] : X[S1-1]) + PW'(X[S2-1]) + PW'(X[S3-1]); c_d <= c_i; dv <= (c_i != 0); c_i <= c_i - 5'(c_i != 0);
           for (int b = 1; b < NB; b++) H[b] <= H[b-1];
           H[0] <= '0; X[0] <= H[NB-1]; for (int b = 1; b < S3; b++) X[b] <= X[b-1];
           if (dv && !stop) begin if (fits) begin U <= un[PW-1:0]; cut <= c_d; end else stop <= 1'b1; end
           if (stop || (!dv && c_i == 0)) begin
             st <= EMIT; left <= bud - U; lc <= bud - U; scan_valid <= 1'b1; rall <= 1'b0; ra <= '0;
-            th[0] <= cut; th[1] <= cut + 5'(S1); th[2] <= cut + 5'(S2); th[3] <= cut + 5'(S3);
-            up[0] <= cut - 5'd1; up[1] <= cut + 5'(S1 - 1); up[2] <= cut + 5'(S2 - 1); up[3] <= cut + 5'(S3 - 1);
+            th[0] <= cut; th[1] <= cut + 5'(S1) - 5'(st2); th[2] <= cut + 5'(S2); th[3] <= cut + 5'(S3);
+            up[0] <= cut - 5'd1; up[1] <= cut + 5'(S1 - 1) - 5'(st2); up[2] <= cut + 5'(S2 - 1); up[3] <= cut + 5'(S3 - 1);
           end
         end
         EMIT: begin

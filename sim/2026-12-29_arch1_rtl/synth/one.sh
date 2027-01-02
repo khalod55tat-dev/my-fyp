@@ -4,7 +4,7 @@
 # bsf_add2 (two 24-b adds meant for one DSP48E2 in TWO24 mode) is a black box here and counted as ADD2.
 set -u; H=$(cd "$(dirname "$0")" && pwd); R=$H/../../../rtl; T=$1; G=$2; C=${3:-}; O=$(mktemp -d)
 sed '/^\/\/ old + digit/,$d' $R/sf/bsf_lanes.sv > $O/lanes.sv; echo '(* blackbox *) module bsf_add2 (input logic [47:0] a, b, input logic [1:0] ci, output logic [47:0] s); endmodule' >> $O/lanes.sv
-S="$R/sf/bsf_frontend.sv $R/sf/bsf_planner.sv $O/lanes.sv $R/sf/bsf_engine.sv $R/sf/bsf_tilesel.sv $R/sf/bsf_head.sv $R/bs_replay.sv $R/bs_dispatch.sv $R/bs_agu.sv $R/bs_router.sv $R/bs_stream_merge.sv $R/bs_reduce.sv $R/bs_lanes.sv $R/bs_frontend.sv $R/bs_planner.sv"
+S="$R/sf/bsf_frontend.sv $R/sf/bsf_planner.sv $R/sf/bsf_fixplan.sv $O/lanes.sv $R/sf/bsf_engine.sv $R/sf/bsf_tilesel.sv $R/sf/bsf_head.sv $R/bs_replay.sv $R/bs_dispatch.sv $R/bs_agu.sv $R/bs_router.sv $R/bs_stream_merge.sv $R/bs_reduce.sv $R/bs_lanes.sv $R/bs_frontend.sv $R/bs_planner.sv"
 P=$(echo "$C" | sed "s/-set/-chparam/g"); X="synth_xilinx -family xcup -top $T -flatten"
 yosys -q -p "read_verilog -sv $S $H/muxadd_xcup.v; hierarchy -top $T $P; $X -run :coarse; techmap -map +/cmp2lut.v -map +/cmp2lcu.v -D LUT_WIDTH=6; alumacc; opt; memory -nomap; opt_clean; $X -run map_memory:; tee -q -o $O/stat stat" > $O/log 2>&1 || tail -3 $O/log
 D=-; [ -n "${NODEPTH:-}" ] || D=$(BEHF=$O/b.sv; sed -n '/^module bsf_muxadd/,/^endmodule/p' $R/sf/bsf_lanes.sv > $BEHF; yosys -p "read_verilog -sv $S $BEHF; hierarchy -top $T $P; synth -flatten -noshare -top $T -run begin:fine; opt -full; memory_map; opt; techmap; opt; abc -lut 6; opt_clean; ltp -noff" 2>/dev/null | grep -o 'length=[0-9]*' | tail -1)

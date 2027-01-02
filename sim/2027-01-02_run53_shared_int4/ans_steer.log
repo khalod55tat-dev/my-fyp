@@ -1,0 +1,10 @@
+layer 3 1 branches 152 s
+layer 7 1 branches 264 s
+layer 11 1 branches 370 s
+layer 15 1 branches 463 s
+layer 19 1 branches 530 s
+layer 23 1 branches 596 s
+/home/claude/my-fyp/sim/2026-12-29_arch1_energy_basis/ebasis.py:45: RuntimeWarning: overflow encountered in exp
+  def silu_mul(gu): g, u = gu[:, :FF], gu[:, FF:]; return g / (1 + np.exp(-g)) * u
+layer 27 1 branches 659 s
+steer {'kl': 0.09038952738046646, 'changed': 256, 'n': 3598}

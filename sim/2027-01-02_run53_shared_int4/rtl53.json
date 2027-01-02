@@ -1,0 +1,254 @@
+[
+{
+"case": "13.qkv",
+"fmt": "dense 4",
+"cycles": 34091,
+"first": 41,
+"beats": 133120,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 61841,
+"model": 33906.29805726581,
+"x_load": 32
+},
+{
+"case": "13.qkv",
+"fmt": "steered 3.0",
+"cycles": 26728,
+"first": 381,
+"beats": 100352,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 47955,
+"model": 27237.27824685223,
+"x_load": 256
+},
+{
+"case": "13.qkv",
+"fmt": "steered 3.7",
+"cycles": 32393,
+"first": 380,
+"beats": 123264,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 58090,
+"model": 32590.89013323237,
+"x_load": 256
+},
+{
+"case": "2.qkv",
+"fmt": "dense 4",
+"cycles": 34091,
+"first": 41,
+"beats": 133120,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 61841,
+"model": 33906.29805726581,
+"x_load": 32
+},
+{
+"case": "2.qkv",
+"fmt": "steered 3.0",
+"cycles": 26282,
+"first": 364,
+"beats": 100352,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 47139,
+"model": 26623.263540079355,
+"x_load": 256
+},
+{
+"case": "2.qkv",
+"fmt": "steered 3.7",
+"cycles": 32097,
+"first": 363,
+"beats": 123264,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 57584,
+"model": 32035.498945753763,
+"x_load": 256
+},
+{
+"case": "13.gu",
+"fmt": "dense 4",
+"cycles": 50779,
+"first": 41,
+"beats": 199680,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 91973,
+"model": 50546.29805726581,
+"x_load": 32
+},
+{
+"case": "13.gu",
+"fmt": "steered 3.0",
+"cycles": 38987,
+"first": 374,
+"beats": 150528,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 69985,
+"model": 40223.48508231849,
+"x_load": 256
+},
+{
+"case": "13.gu",
+"fmt": "steered 3.7",
+"cycles": 47764,
+"first": 380,
+"beats": 184896,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 86122,
+"model": 48122.261351712135,
+"x_load": 256
+},
+{
+"case": "5.down",
+"fmt": "dense 4",
+"cycles": 25747,
+"first": 41,
+"beats": 99840,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 46531,
+"model": 25586.29805726581,
+"x_load": 32
+},
+{
+"case": "5.down",
+"fmt": "steered 3.0",
+"cycles": 20514,
+"first": 886,
+"beats": 75264,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 36323,
+"model": 20386.63473265726,
+"x_load": 768
+},
+{
+"case": "5.down",
+"fmt": "steered 3.7",
+"cycles": 24786,
+"first": 894,
+"beats": 92464,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 44050,
+"model": 24361.531176698958,
+"x_load": 768
+},
+{
+"case": "24.down",
+"fmt": "dense 4",
+"cycles": 25747,
+"first": 41,
+"beats": 99840,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 46531,
+"model": 25586.29805726581,
+"x_load": 32
+},
+{
+"case": "24.down",
+"fmt": "steered 3.0",
+"cycles": 20952,
+"first": 914,
+"beats": 75264,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 36893,
+"model": 20958.924317653986,
+"x_load": 768
+},
+{
+"case": "24.down",
+"fmt": "steered 3.7",
+"cycles": 25918,
+"first": 908,
+"beats": 92464,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 46317,
+"model": 25362.27095393612,
+"x_load": 768
+},
+{
+"case": "20.o",
+"fmt": "dense 4",
+"cycles": 17403,
+"first": 41,
+"beats": 66560,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 31348,
+"model": 17266.29805726581,
+"x_load": 32
+},
+{
+"case": "20.o",
+"fmt": "steered 3.0",
+"cycles": 14945,
+"first": 625,
+"beats": 50176,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 26408,
+"model": 15323.536927022034,
+"x_load": 512
+},
+{
+"case": "20.o",
+"fmt": "steered 3.7",
+"cycles": 17830,
+"first": 625,
+"beats": 61632,
+"ok": [
+"PASS",
+"PASS"
+],
+"hostile": 30607,
+"model": 18141.25645073407,
+"x_load": 512
+}
+]

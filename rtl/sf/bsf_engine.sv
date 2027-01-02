@@ -2,6 +2,7 @@
 //
 //   x words --> bsf_frontend (joint score, one cut) --> bsf_planner (one run list per plane) --> bs_replay #(SF=1) (S AXI read ports)
 //           \-> x RAM of every slice                   --> S x bsf_lanes (K x 64 lanes) --> K x bs_reduce --> y of token k, 4 rows per beat
+// dense = 1 (Run 53): every column at 4 bits, read list from bsf_fixplan, front-end and planner stay idle; the budget is ignored.
 // Tokens that are not used in a pass get x = 0: they then change neither the score nor the budget.
 // The K reduce units see the same events, so their handshakes are identical; token 0 drives the shared signals.
 `timescale 1ns/1ps
@@ -17,6 +18,8 @@ module bsf_engine #(
   input  logic                tl_en = 1'b0, tl_clr = 1'b0, tl_we = 1'b0,   // Run 48: read the tiles of a list (bs_dispatch, TL > 0)
   input  logic [11:0]         tl_wd = 12'd0,
   input  logic [31:0]         n0_base, n1_base, sc_base,
+  input  logic                dense = 1'b0,           // Run 53: 1 = no column choice, all columns at 4 bits (static during a matrix)
+  input  logic                st2 = 1'b0,            // Run 53: 4-bit step of the ladder one bin lower (2 to 4 tokens)
   input  logic [2*K-1:0]      x_sh = '0,              // Run 50: weight of each token in the column choice, as a right shift (0 = full)
   input  logic                x_valid,
   output logic                x_ready,
@@ -38,9 +41,12 @@ module bsf_engine #(
 );
   logic t_valid, t_ready, t_last, p_valid, p_ready, p_empty; logic [11:0] t_data; logic [31:0] p_word; logic f_busy, p_busy;
   logic [4:0] cut; logic [14:0] left;
-  bsf_frontend #(.K(K), .XB(XB), .FAULT(FF)) u_fe (.clk, .rst_n, .start, .d_in, .budget, .x_sh, .x_valid, .x_ready, .x_data, .t_valid, .t_ready, .t_data, .t_last,
+  logic s_xr, f_xr, s_pv, f_pv, x_busy; logic [31:0] s_pw, f_pw;
+  assign x_ready = dense ? f_xr : s_xr; assign p_valid = dense ? f_pv : s_pv; assign p_word = dense ? f_pw : s_pw;
+  bsf_fixplan #(.FAULT(FP == 3 ? 1 : 0)) u_fix (.clk, .rst_n, .start(start && dense), .d_in, .x_valid, .x_ready(f_xr), .p_valid(f_pv), .p_ready, .p_word(f_pw), .busy(x_busy));
+  bsf_frontend #(.K(K), .XB(XB), .FAULT(FF)) u_fe (.clk, .rst_n, .start(start && !dense), .d_in, .budget, .st2, .x_sh, .x_valid(x_valid && !dense), .x_ready(s_xr), .x_data, .t_valid, .t_ready, .t_data, .t_last,
     .cut, .left, .scan_valid(), .busy(f_busy));
-  bsf_planner #(.FAULT(FP)) u_pl (.clk, .rst_n, .start, .t_valid, .t_ready, .t_data, .t_last, .p_valid, .p_ready, .p_word, .busy(p_busy), .done(), .empty(p_empty));
+  bsf_planner #(.FAULT(FP)) u_pl (.clk, .rst_n, .start(start && !dense), .t_valid, .t_ready, .t_data, .t_last, .p_valid(s_pv), .p_ready(p_ready && !dense), .p_word(s_pw), .busy(p_busy), .done(), .empty(p_empty));
 
   logic [S-1:0] o_valid, o_ready, o_gend, dd_valid, l_busy; logic [2*S-1:0] o_kind, o_pt; logic [128*S-1:0] o_data; logic [12*S-1:0] o_col, o_tau, dd_tau;
   logic [4*S-1:0] o_beat; logic [10*S-1:0] o_row; logic [5:0] n_units; logic units_ok, r_done; logic [15:0] tiles_done;
@@ -65,5 +71,5 @@ module bsf_engine #(
   end endgenerate
   assign tiles_done = td[15:0]; assign y_valid = yv[0]; assign y_tau = yt[15:0]; assign y_row = yr[9:0];
   logic act; always_ff @(posedge clk or negedge rst_n) if (!rst_n) act <= 1'b0; else if (start) act <= 1'b1; else if (done) act <= 1'b0;
-  assign done = act && !start && r_done && rdn[0] && (l_busy == '0) && !f_busy && !p_busy; assign busy = act;
+  assign done = act && !start && r_done && rdn[0] && (l_busy == '0) && !f_busy && !p_busy && !x_busy; assign busy = act;
 endmodule

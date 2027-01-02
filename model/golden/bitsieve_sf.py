@@ -13,7 +13,7 @@ Difference to bitsieve_a3.py (the K = 1, {8, 4, skip} engine):
 """
 import numpy as np
 T, G, ALIGN = 1024, 128, 4096
-STEP = (0, 3, 6, 10); REG_SC, REG_N0, REG_N1 = 0, 1, 2
+STEP = (0, 3, 6, 10); NEAR = (0, 2, 6, 10); REG_SC, REG_N0, REG_N1 = 0, 1, 2
 
 def hw_scales(w):
     """w (d_out, d_in): s8 (d_out, ng) uint8, S (d_out,) fp16, step s_hw = S * s8 >= max|w| / 128"""
@@ -43,8 +43,8 @@ def log_bin(v):
     v = np.asarray(v, np.int64); e = np.zeros_like(v)
     for k in range(1, 20): e = np.where(v >> k > 0, k, e)
     return np.where(v == 0, 0, 2 * e + np.where(e == 0, 1, (v >> np.maximum(e - 1, 0)) & 1))
-def front_end(x, budget, NB=22, sh=None):
-    """returns bins, histogram, cut (NB = nothing fetched below a step), left, planes per column (0..4)"""
+def front_end(x, budget, NB=22, sh=None, STEP=STEP):
+    """STEP = NEAR (Run 53) for passes of 2 to 4 tokens. Returns bins, histogram, cut (NB = nothing fetched below a step), left, planes per column (0..4)"""
     bn = log_bin(score(x, sh)); H = np.bincount(bn, minlength=NB + 12); H[0] = 0; use, cut = 0, NB
     for c in range(NB - 1, 0, -1):
         n = use + sum(int(H[c + s]) for s in STEP)
@@ -111,3 +111,10 @@ def list_reads(ent, lay, tiles):
     one = dict(lay, n_tiles=1); h = T >> lay["hs"]; d = lay["d_in"]; out = []
     for t in tiles: out += reads(ent, dict(one, N0_base=lay["N0_base"] + t * d * h // 2, N1_base=lay["N1_base"] + t * d * h // 2, SC_base=lay["SC_base"] + t * d // G * h))
     return out
+
+# ---------------- dense 4-bit read on the same engine (Run 53, 2 Jan 2027): bsf_engine input dense, rtl/sf/bsf_fixplan.sv. Image, reads() and y_int() as above with 2 planes for every column
+def plan_dense(d):
+    """the same three entries for every group: scales, P0 and P1 of all 128 columns. plan() gives the same list when every column has 2 planes"""
+    ent = []
+    for g in range(d // G): ent += [[REG_SC, g, 0, 3, 0, 0], [REG_N0, g * G, G, 1, 0, 0], [REG_N0, g * G, G, 2, 1, 0]]
+    ent[-1][5] = 1; return ent

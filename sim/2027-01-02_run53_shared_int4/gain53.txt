@@ -1,0 +1,10 @@
+N 1 one word per pass      steered 3.00 b/w    68.3 tok/s | dense 4 b/w    58.1 | +17.5%
+N 1 two words              steered 3.44 b/w   122.8 tok/s | dense 4 b/w   114.3 | +7.4%
+N 1 four words, prompt     steered 3.70 b/w   245.7 tok/s | dense 4 b/w   238.4 | +3.0%
+N 1 four users             steered 3.77 b/w   159.6 tok/s | dense 4 b/w   157.9 | +1.1%
+N 1 one user, guesses      steered 2.9 to 3.3 b/w   120.4 tok/s | dense 4 b/w   106.1 | +13.5%
+N 8 one word per pass      steered 3.00 b/w   364.1 tok/s | dense 4 b/w   373.6 | -2.6%
+N 8 two words              steered 3.44 b/w   615.6 tok/s | dense 4 b/w   654.6 | -6.0%
+N 8 four words, prompt     steered 3.70 b/w  1061.4 tok/s | dense 4 b/w  1129.3 | -6.0%
+N 8 four users             steered 3.77 b/w   793.7 tok/s | dense 4 b/w   836.0 | -5.1%
+N 8 one user, guesses      steered 2.9 to 3.3 b/w   547.3 tok/s | dense 4 b/w   557.8 | -1.9%

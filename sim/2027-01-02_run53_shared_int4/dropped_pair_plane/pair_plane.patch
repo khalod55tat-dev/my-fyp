@@ -1,0 +1,202 @@
+diff --git a/model/golden/bitsieve_sf.py b/model/golden/bitsieve_sf.py
+index c86843a..de6650f 100644
+--- a/model/golden/bitsieve_sf.py
++++ b/model/golden/bitsieve_sf.py
+@@ -111,3 +111,24 @@ def list_reads(ent, lay, tiles):
+     one = dict(lay, n_tiles=1); h = T >> lay["hs"]; d = lay["d_in"]; out = []
+     for t in tiles: out += reads(ent, dict(one, N0_base=lay["N0_base"] + t * d * h // 2, N1_base=lay["N1_base"] + t * d * h // 2, SC_base=lay["SC_base"] + t * d // G * h))
+     return out
++
++# ---------------- fixed precision for shared reads (Run 53, 2 Jan 2027): bsf_engine input fix = 2, 3 or 4 bits for every column, no column choice
++def pack_fixed(u, s8, bits, hs=0):
++    """u: the 8-bit offset code; only its leading `bits` bits are kept. Same regions as pack_image. bits = 3: the second plane of N0 is a pair plane: bit 5 of columns
++    2p (hi) and 2p + 1 (lo) share one 2-bit digit, so it has d / 2 columns; the rest of its place stays empty (never read)"""
++    d_out, d = u.shape; h = T >> hs; nt = d_out // h; ng = d // G; cb = h // 4; n0 = np.zeros(nt * d * 2 * cb, np.uint8); sc = np.zeros(nt * ng * h, np.uint8); b5 = (u >> 5) & 1
++    for t in range(nt):
++        r = slice(t * h, t * h + h); o = t * 2 * d * cb; n0[o:o + d * cb] = chunk(((u >> 6) & 3)[r].T.reshape(-1))
++        if bits == 4: n0[o + d * cb:o + 2 * d * cb] = chunk(((u >> 4) & 3)[r].T.reshape(-1))
++        if bits == 3: n0[o + d * cb:o + d * cb + d // 2 * cb] = chunk((b5[r, 0::2] * 2 + b5[r, 1::2]).T.reshape(-1))
++        sc[t * ng * h:(t + 1) * ng * h] = s8[r].T.reshape(-1)
++    b2 = _al(len(n0)); img = np.zeros(_al(b2 + len(sc)), np.uint8); img[:len(n0)] = n0; img[b2:b2 + len(sc)] = sc; return img, dict(N0_base=0, N1_base=0, SC_base=b2, n_tiles=nt, d_in=d, hs=hs)
++def plan_fixed(d, bits):
++    """the same three entries for every group: scales, plane 0 of 128 columns, then plane 1 of 128 columns or of 64 column pairs"""
++    ent = []
++    for g in range(d // G): ent += [[REG_SC, g, 0, 3, 0, 0], [REG_N0, g * G, G, 1, 0, 0]] + ([[REG_N0, g * G, G, 2, 0, 0]] if bits == 4 else [[REG_N0, g * G // 2, G // 2, 2, 0, 0]] if bits == 3 else []); ent[-1][4] = 1
++    ent[-1][5] = 1; return ent
++def y_fixed(u, s8, x, bits):
++    """integer outputs (K, d_out), in the units of y_int: the code is the middle of the interval that the leading bits leave"""
++    k = 8 - bits; code = (((u.astype(np.int64) >> k) * 2 + 1) << k) - 256; d_out, d = u.shape; x = np.asarray(x, np.int64); acc = np.einsum("igj,kgj->kig", code.reshape(d_out, d // G, G), x.reshape(len(x), d // G, G)); assert np.abs(acc).max() < 1 << 23
++    return (acc * s8.astype(np.int64)[None]).sum(2)
+diff --git a/rtl/sf/bsf_engine.sv b/rtl/sf/bsf_engine.sv
+index 541c182..b877bcf 100644
+--- a/rtl/sf/bsf_engine.sv
++++ b/rtl/sf/bsf_engine.sv
+@@ -2,6 +2,7 @@
+ //
+ //   x words --> bsf_frontend (joint score, one cut) --> bsf_planner (one run list per plane) --> bs_replay #(SF=1) (S AXI read ports)
+ //           \-> x RAM of every slice                   --> S x bsf_lanes (K x 64 lanes) --> K x bs_reduce --> y of token k, 4 rows per beat
++// fix = 2, 3 or 4 (Run 53): every column at that many bits, read list from bsf_fixplan, front-end and planner stay idle; 0 = steered.
+ // Tokens that are not used in a pass get x = 0: they then change neither the score nor the budget.
+ // The K reduce units see the same events, so their handshakes are identical; token 0 drives the shared signals.
+ `timescale 1ns/1ps
+@@ -17,6 +18,7 @@ module bsf_engine #(
+   input  logic                tl_en = 1'b0, tl_clr = 1'b0, tl_we = 1'b0,   // Run 48: read the tiles of a list (bs_dispatch, TL > 0)
+   input  logic [11:0]         tl_wd = 12'd0,
+   input  logic [31:0]         n0_base, n1_base, sc_base,
++  input  logic [2:0]          fix = 3'd0,             // Run 53: fixed bits per weight (2, 3, 4), 0 = column choice with a budget
+   input  logic [2*K-1:0]      x_sh = '0,              // Run 50: weight of each token in the column choice, as a right shift (0 = full)
+   input  logic                x_valid,
+   output logic                x_ready,
+@@ -38,9 +40,12 @@ module bsf_engine #(
+ );
+   logic t_valid, t_ready, t_last, p_valid, p_ready, p_empty; logic [11:0] t_data; logic [31:0] p_word; logic f_busy, p_busy;
+   logic [4:0] cut; logic [14:0] left;
+-  bsf_frontend #(.K(K), .XB(XB), .FAULT(FF)) u_fe (.clk, .rst_n, .start, .d_in, .budget, .x_sh, .x_valid, .x_ready, .x_data, .t_valid, .t_ready, .t_data, .t_last,
++  wire isf = (fix != 3'd0); logic s_xr, f_xr, s_pv, f_pv, x_busy; logic [31:0] s_pw, f_pw;
++  assign x_ready = isf ? f_xr : s_xr; assign p_valid = isf ? f_pv : s_pv; assign p_word = isf ? f_pw : s_pw;
++  bsf_fixplan #(.FAULT(FP == 3 ? 1 : 0)) u_fix (.clk, .rst_n, .start(start && isf), .fix, .d_in, .x_valid, .x_ready(f_xr), .p_valid(f_pv), .p_ready, .p_word(f_pw), .busy(x_busy));
++  bsf_frontend #(.K(K), .XB(XB), .FAULT(FF)) u_fe (.clk, .rst_n, .start(start && !isf), .d_in, .budget, .x_sh, .x_valid(x_valid && !isf), .x_ready(s_xr), .x_data, .t_valid, .t_ready, .t_data, .t_last,
+     .cut, .left, .scan_valid(), .busy(f_busy));
+-  bsf_planner #(.FAULT(FP)) u_pl (.clk, .rst_n, .start, .t_valid, .t_ready, .t_data, .t_last, .p_valid, .p_ready, .p_word, .busy(p_busy), .done(), .empty(p_empty));
++  bsf_planner #(.FAULT(FP)) u_pl (.clk, .rst_n, .start(start && !isf), .t_valid, .t_ready, .t_data, .t_last, .p_valid(s_pv), .p_ready(p_ready && !isf), .p_word(s_pw), .busy(p_busy), .done(), .empty(p_empty));
+ 
+   logic [S-1:0] o_valid, o_ready, o_gend, dd_valid, l_busy; logic [2*S-1:0] o_kind, o_pt; logic [128*S-1:0] o_data; logic [12*S-1:0] o_col, o_tau, dd_tau;
+   logic [4*S-1:0] o_beat; logic [10*S-1:0] o_row; logic [5:0] n_units; logic units_ok, r_done; logic [15:0] tiles_done;
+@@ -52,7 +57,7 @@ module bsf_engine #(
+   logic [K-1:0] ren, rpar, rclr, yv, rdn; logic [8*K-1:0] radr; logic [S*K*144-1:0] rrd; logic [16*K-1:0] yt, td; logic [10*K-1:0] yr;
+   genvar g, k;
+   generate for (g = 0; g < S; g++) begin : g_s
+-    bsf_lanes #(.K(K), .XB(XB), .LDSP(LDSP), .FAULT(FL)) u_l (.clk, .rst_n, .start, .hs, .x_we(x_valid && x_ready), .x_wa(xwa), .x_wd(x_data),
++    bsf_lanes #(.K(K), .XB(XB), .LDSP(LDSP), .FAULT(FL)) u_l (.clk, .rst_n, .start, .hs, .pair(fix == 3'd3), .x_we(x_valid && x_ready), .x_wa(xwa), .x_wd(x_data),
+       .i_valid(o_valid[g]), .i_ready(o_ready[g]), .i_sc(o_kind[2*g +: 2] == 2'd0), .i_data(o_data[128*g +: 128]), .i_pt(o_pt[2*g +: 2]), .i_col(o_col[12*g +: 12]),
+       .i_beat(o_beat[4*g +: 4]), .i_row(o_row[10*g +: 10]), .i_tau(o_tau[12*g +: 12]), .i_gend(o_gend[g]), .dd_valid(dd_valid[g]), .dd_tau(dd_tau[12*g +: 12]),
+       .rr_par(rpar[0]), .rr_addr(radr[7:0]), .rr_data(rrd[K*144*g +: K*144]), .rr_en(ren[0]), .rr_clr(rclr[0]), .busy(l_busy[g]));
+@@ -65,5 +70,5 @@ module bsf_engine #(
+   end endgenerate
+   assign tiles_done = td[15:0]; assign y_valid = yv[0]; assign y_tau = yt[15:0]; assign y_row = yr[9:0];
+   logic act; always_ff @(posedge clk or negedge rst_n) if (!rst_n) act <= 1'b0; else if (start) act <= 1'b1; else if (done) act <= 1'b0;
+-  assign done = act && !start && r_done && rdn[0] && (l_busy == '0) && !f_busy && !p_busy; assign busy = act;
++  assign done = act && !start && r_done && rdn[0] && (l_busy == '0) && !f_busy && !p_busy && !x_busy; assign busy = act;
+ endmodule
+diff --git a/rtl/sf/bsf_fixplan.sv b/rtl/sf/bsf_fixplan.sv
+new file mode 100644
+index 0000000..4786a8e
+--- /dev/null
++++ b/rtl/sf/bsf_fixplan.sv
+@@ -0,0 +1,29 @@
++// bsf_fixplan.sv -- read list for a fixed precision, no column choice (Run 53, 2 Jan 2027).
++// Every group of 128 columns gets the same entries: its scales, plane P0 of all columns, and plane 2 of N0:
++//   fix = 2: nothing more | fix = 4: P1 of all columns | fix = 3: the pair plane, one bit of two neighbouring columns per digit, so 64 "columns".
++// A group is released as soon as its 128 columns of x are in the lane memories, so reading starts 32 cycles after the first x word, not after all of x.
++// Entry format as in bsf_planner.sv. Bit-exact target: model/golden/bitsieve_sf.py plan_fixed(). FAULT: 1 = pair plane addressed like a full plane.
++`timescale 1ns/1ps
++module bsf_fixplan #(parameter int FAULT = 0) (
++  input  logic clk, rst_n, start,                // start only when fix != 0
++  input  logic [2:0]  fix,                       // bits per weight: 2, 3 or 4
++  input  logic [12:0] d_in,
++  input  logic x_valid, output logic x_ready,    // x words of 4 columns on their way into the lanes
++  output logic p_valid, input logic p_ready, output logic [31:0] p_word, output logic busy
++);
++  logic act; logic [10:0] nx; logic [5:0] g; logic [1:0] e;                          // words of x seen, group, entry of the group
++  wire [5:0] gl = d_in[12:7] - 6'd1; wire pair = (fix == 3'd3), two = (fix != 3'd2);
++  wire [1:0] el = two ? 2'd2 : 2'd1; wire xok = nx[10:5] > g, last = (e == el);
++  assign x_ready = act && (nx != d_in[12:2]); assign busy = act;
++  assign p_valid = act && xok;
++  wire [11:0] col = (pair && e == 2'd2 && FAULT != 1) ? {1'b0, g[4:0], 6'd0} : {g[4:0], 7'd0};
++  assign p_word = (e == 2'd0) ? {2'd0, 6'd0, g, 8'd0, 2'd3, 8'd0} : {2'd1, col, (pair && e == 2'd2) ? 8'd64 : 8'd128, e, last, last && g == gl, 6'd0};
++  always_ff @(posedge clk or negedge rst_n) begin
++    if (!rst_n) begin act <= 1'b0; nx <= '0; g <= '0; e <= '0; end
++    else if (start) begin act <= 1'b1; nx <= '0; g <= '0; e <= '0; end
++    else begin
++      if (x_valid && x_ready) nx <= nx + 11'd1;
++      if (p_valid && p_ready) begin if (last) begin e <= '0; g <= g + 6'd1; if (g == gl) act <= 1'b0; end else e <= e + 2'd1; end
++    end
++  end
++endmodule
+diff --git a/rtl/sf/bsf_lanes.sv b/rtl/sf/bsf_lanes.sv
+index 041447c..f885d2e 100644
+--- a/rtl/sf/bsf_lanes.sv
++++ b/rtl/sf/bsf_lanes.sv
+@@ -10,13 +10,17 @@
+ // Width: 128 columns x 255 x 255 = 8 323 200 < 2^23, so 24 b never overflow with XB = 9 (x in -255..255). 24 b also fits the TWO24 mode of a
+ // DSP48E2: with LDSP = 1 the adders are written in pairs for (* use_dsp = "simd" *); the result is the same.
+ // FAULT (verification only): 1 = sign ignored on R1, 2 = token 1 gets token 0's operand, 3 = s8 byte of the next row in the drain,
+-//                            4 = P1 shifted like R0, 5 = partial y not cleared between tiles, 6 = drain read without the free cycle.
++//                            4 = P1 shifted like R0, 5 = partial y not cleared between tiles, 6 = drain read without the free cycle,
++//                            7 = pair plane: the two columns exchanged, 8 = pair plane with the weight of P1's low bit.
++// Pair plane (Run 53, input pair, for 3 bits per weight): a digit of plane 1 holds bit 5 of columns 2c (hi) and 2c + 1 (lo). +-a +-b = the same select and
++// invert as +-2x +-x, so only the two operands change (a + b and a - b in place of 3x and x, weight 2^5) and a lane stays as it is.
+ `timescale 1ns/1ps
+ module bsf_lanes #(
+   parameter int K = 4, parameter int XB = 9, parameter int LDSP = 0, parameter int FAULT = 0
+ ) (
+   input  logic              clk, rst_n, start,
+   input  logic [1:0]        hs,                    // tile height h = 1024 >> hs
++  input  logic              pair = 1'b0,           // plane 1 is the pair plane (static during a matrix)
+   input  logic              x_we,                  // 4 columns x K tokens per write, column c token k at [XB*(K*c + k) +: XB]
+   input  logic [9:0]        x_wa,
+   input  logic [4*K*XB-1:0] x_wd,
+@@ -42,14 +46,15 @@ module bsf_lanes #(
+   wire [7:0] dlast = 8'd255 >> hs;
+ 
+   // ---------------- x RAM: 4 banks (column mod 4) of 1024 x K tokens, registered read
+-  logic [K*XB-1:0] xq [4], xr; logic [1:0] xcs;
++  logic [K*XB-1:0] xq [4], xr, xr2; logic [1:0] xcs; logic pr1, pr2;
++  wire ipr = pair && !i_sc && (i_pt == 2'd1); wire [9:0] xra = ipr ? i_col[10:1] : i_col[11:2];
+   genvar gb, gk, gl, gm, gp;
+   generate for (gb = 0; gb < 4; gb++) begin : g_x
+     (* ram_style = "block" *) logic [K*XB-1:0] m [0:1023];
+-    always_ff @(posedge clk) begin if (x_we) m[x_wa] <= x_wd[K*XB*gb +: K*XB]; xq[gb] <= m[i_col[11:2]]; end
++    always_ff @(posedge clk) begin if (x_we) m[x_wa] <= x_wd[K*XB*gb +: K*XB]; xq[gb] <= m[xra]; end
+   end endgenerate
+-  always_ff @(posedge clk) xcs <= i_col[1:0];
+-  assign xr = xq[xcs];
++  always_ff @(posedge clk) begin xcs <= ipr ? {i_col[0], 1'(FAULT == 7)} : i_col[1:0]; pr1 <= ipr; pr2 <= pr1 && (FAULT != 8); end
++  assign xr = xq[xcs]; assign xr2 = xq[{xcs[1], !xcs[0]}];
+ 
+   // ---------------- control pipeline: S1 (x bank) | SA (x, 3x) | SB (shifted operands) | SC (add; or digit) | SD (add with DSPs)
+   localparam int A = (LDSP != 0) ? 4 : 3;               // add / write stage: SC (LUT adders) or SD (DSP adders, digit stage before them)
+@@ -111,9 +116,10 @@ module bsf_lanes #(
+   // ---------------- K token datapaths
+   generate for (gk = 0; gk < K; gk++) begin : g_tok
+     localparam int XK = (FAULT == 2 && gk == 1) ? 0 : gk;
+-    wire signed [XB-1:0] x = xr[XB*XK +: XB];
++    wire signed [XB-1:0] x = xr[XB*XK +: XB], xb = xr2[XB*XK +: XB];
++    wire signed [XB+1:0] oa = pr1 ? (XB+2)'(x) : ((XB+2)'(x) <<< 1), ob = pr1 ? (XB+2)'(xb) : (XB+2)'(x);      // 2x and x, or two columns
+     logic signed [XB+1:0] a1, a3; logic signed [OW-1:0] o1, o3; wire [1:0] sh = (FAULT == 4 && p2 == 2'd1) ? 2'd1 : ~p2;
+-    always_ff @(posedge clk) begin a1 <= (XB+2)'(x); a3 <= (XB+2)'(x) + ((XB+2)'(x) <<< 1); o1 <= OW'(a1) <<< {sh, 1'b0}; o3 <= OW'(a3) <<< {sh, 1'b0}; end
++    always_ff @(posedge clk) begin a1 <= oa - ob; a3 <= oa + ob; o1 <= OW'(a1) <<< {sh, pr2}; o3 <= OW'(a3) <<< {sh, pr2}; end
+     logic [L*AW-1:0] acc [0:31]; wire [L*AW-1:0] rd = acc[radr]; logic [L*AW-1:0] old, nxt, dw;
+     always_ff @(posedge clk) begin if (fz) old <= '0; else old <= rd; if (swap || dnext) dw <= rd; end
+     if (LDSP != 0) begin : g_dsp                             // digit stage in LUTs, then two 24-b lanes per DSP48E2 (old = its C register)
+diff --git a/sim/2026-12-29_arch1_rtl/gen_vectors.py b/sim/2026-12-29_arch1_rtl/gen_vectors.py
+index 43ab22f..92c0c00 100644
+--- a/sim/2026-12-29_arch1_rtl/gen_vectors.py
++++ b/sim/2026-12-29_arch1_rtl/gen_vectors.py
+@@ -3,11 +3,12 @@ usage: python3 gen_vectors.py small            synthetic corner cases -> vectors
+        python3 gen_vectors.py real             Qwen3-0.6B matrices and activations -> ../../work/arch1/vec (needs weights and work/arch1/acts.npz)"""
+ import os, sys, numpy as np
+ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(f"{HERE}/../.."); sys.path.insert(0, f"{ROOT}/model/golden"); import bitsieve_sf as S
+-def write(out, u, s8, x, K, XB, budget, hs, sh=None):
+-    """x (k <= K, d): unused tokens are zero. sh: shift of each token in the joint score (Run 50), 13th word of cfg.hex"""
++def write(out, u, s8, x, K, XB, budget, hs, sh=None, fix=0):
++    """x (k <= K, d): unused tokens are zero. sh: shift of each token in the joint score (Run 50), 13th word of cfg.hex. fix = 2, 3, 4: fixed bits per weight (Run 53), 14th word"""
+     os.makedirs(out, exist_ok=True); d_out, d = u.shape; X = np.zeros((K, d), np.int64); X[:len(x)] = x; img, lay = S.pack_image(u, s8, hs); fe = S.front_end(X, budget, 2 * (XB + int(np.log2(K))), sh); ent = S.plan(fe["planes"]); y = S.y_int(u, s8, X, fe["planes"])
++    if fix: img, lay = S.pack_fixed(u, s8, fix, hs); ent = S.plan_fixed(d, fix); y = S.y_fixed(u, s8, X, fix); fe = dict(cut=0, left=0, planes=np.full(d, fix / 2)); sh = sh or [0]
+     h = lambda v, n: f"{int(v) & ((1 << 4 * n) - 1):0{n}x}"; rd = S.reads(ent, lay)
+-    open(f"{out}/cfg.hex", "w").write("\n".join(h(v, 8) for v in (d, lay["n_tiles"], hs, budget, lay["N0_base"], lay["N1_base"], lay["SC_base"], len(ent), sum(n for _, n in rd), len(rd), fe["cut"], fe["left"], *([sum(v << 2 * k for k, v in enumerate(sh))] if sh else []))) + "\n")
++    open(f"{out}/cfg.hex", "w").write("\n".join(h(v, 8) for v in (d, lay["n_tiles"], hs, budget, lay["N0_base"], lay["N1_base"], lay["SC_base"], len(ent), sum(n for _, n in rd), len(rd), fe["cut"], fe["left"], *([sum(v << 2 * k for k, v in enumerate(sh))] if sh else []), *([fix] if fix else []))) + "\n")
+     nw = (4 * K * XB + 3) // 4; ws = []
+     for j in range(0, d, 4):
+         w = 0
+@@ -29,6 +30,10 @@ def small():
+         if nm == "k4_dense8": u[:64] = 255; s8[:64] = 255; x[0] = 255; x[1] = -255                     # largest accumulator values
+         if nm == "k1_steps": x[0] = np.array([255, 32, 11, 4, 1, 0, 0, 181][:8] * (d // 8)); x[0, 1::2] *= -1   # many equal bins: the left-over rule decides
+         out[nm] = write(f"{HERE}/vectors/{nm}", u, s8, x, K, 9, int(bw * d) // 2, hs, sh or None); print(nm, out[nm])
++    for nm, K, k, d, d_out, hs, fix in (("k4_fix3", 4, 4, 384, 512, 1, 3), ("k4_fix3_max", 4, 4, 128, 256, 2, 3), ("k4_fix3_h128", 4, 3, 256, 384, 3, 3), ("k4_fix4", 4, 4, 256, 512, 2, 4), ("k4_fix2", 4, 4, 256, 256, 2, 2), ("k1_fix3", 1, 1, 256, 1024, 0, 3), ("k2_fix3", 2, 2, 512, 256, 2, 3)):
++        u, s8 = mat(d_out, d); x = act(k, d, 9, 1)
++        if nm == "k4_fix3_max": u[:64] = 255; u[64:128] = 0; s8[:128] = 255; x[0] = 255; x[1] = -255; x[2, ::2] = 255; x[2, 1::2] = -255
++        out[nm] = write(f"{HERE}/vectors/{nm}", u, s8, x, K, 9, 0, hs, None, fix); print(nm, out[nm])
+ def real():
+     sys.path.insert(0, f"{ROOT}/sim/2026-12-29_arch1_energy_basis"); import ebasis as E; E.Q.load(f"{ROOT}/models/qwen3-0.6b"); A = np.load(f"{ROOT}/work/arch1/acts.npz")
+     for l, g, rows, hs in ((13, "qkv", 4096, 0), (13, "gu", 6144, 0), (5, "down", 1024, 0), (20, "o", 1024, 0), (13, "qkv", 512, 1), (13, "down", 128, 3)):

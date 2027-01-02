@@ -1,0 +1,50 @@
+[
+[
+"diagrams/daily/R42_1_Model_RTL_Calibration_F4.png",
+"<b>Week 5 figure 1.</b> Run 42, format F4. Speed model checked against the RTL."
+],
+[
+"diagrams/daily/R43_1_Board_Layer_Tile_Height_F6.png",
+"<b>Week 5 figure 2.</b> Run 43, format F6. Tile height in the board layer."
+],
+[
+"diagrams/daily/R44_1_Job_State_Search_F4.png",
+"<b>Week 5 figure 3.</b> Run 44, format F4. Why a job depended on the job before it."
+],
+[
+"diagrams/daily/R45_1_Nothing_Survives_Start_F5.png",
+"<b>Week 5 figure 4.</b> Run 45, format F5. Formal check that nothing survives a start."
+],
+[
+"diagrams/daily/R46_1_fp16_Y_Writer_F6.png",
+"<b>Week 5 figure 5.</b> Run 46, format F6. fp16 output writer."
+],
+[
+"diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png",
+"<b>Week 5 figure 6.</b> 29 December, format F6. Shared-fetch engine. Its INT4 numbers are for plain codes."
+],
+[
+"diagrams/daily/R47_1_Read_Aware_Codes_F4.png",
+"<b>Week 5 figure 7.</b> Run 47, format F4. Weight codes rounded for the way they are read."
+],
+[
+"diagrams/daily/R49_1_Text_Hints_Head_F1.png",
+"<b>Week 5 figure 8.</b> Run 49, format F1. Output layer with hints from the text (replaces the figure of Run 48)."
+],
+[
+"diagrams/daily/R50_1_Guess_Weights_F1.png",
+"<b>Week 5 figure 9.</b> Run 50, format F1. Guessed words count less."
+],
+[
+"diagrams/daily/R51_1_Prompt_Pass_F3.png",
+"<b>Week 5 figure 10.</b> Run 51, format F3. Bits per layer while the prompt is read."
+],
+[
+"diagrams/daily/R52_1_board_quality.png",
+"<b>Week 5 figure 11.</b> Run 52, chart. Quality and speed of the board formats."
+],
+[
+"diagrams/daily/R53_1_Steered_Or_Dense_F6.png",
+"<b>Week 5 figure 12.</b> Run 53, format F6. Column choice or dense 4-bit read."
+]
+]

@@ -1,0 +1,46 @@
+layer 0 197 s
+layer 1 383 s
+layer 2 511 s
+layer 3 625 s
+layer 4 750 s
+layer 5 866 s
+layer 6 978 s
+layer 7 1091 s
+layer 8 1204 s
+layer 9 1317 s
+layer 10 1435 s
+layer 11 1545 s
+layer 12 1660 s
+layer 13 1784 s
+layer 14 1909 s
+layer 15 2027 s
+layer 16 2146 s
+layer 17 2278 s
+layer 18 2409 s
+layer 19 2525 s
+layer 20 2654 s
+layer 21 2763 s
+layer 22 2870 s
+layer 23 2991 s
+layer 24 3109 s
+layer 25 3219 s
+/home/claude/my-fyp/sim/2026-12-29_arch1_energy_basis/ebasis.py:45: RuntimeWarning: overflow encountered in exp
+  def silu_mul(gu): g, u = gu[:, :FF], gu[:, FF:]; return g / (1 + np.exp(-g)) * u
+layer 26 3331 s
+layer 27 3438 s
+fp      KL 0.0000  same top word 100.0 %  next word right 52.5 %  perplexity 13.03
+i4      KL 0.0986  same top word 87.0 %  next word right 51.7 %  perplexity 13.72
+d4      KL 0.0959  same top word 87.4 %  next word right 51.2 %  perplexity 13.82
+d3      KL 0.3234  same top word 77.1 %  next word right 49.0 %  perplexity 16.31
+s4:3.0  KL 0.2477  same top word 79.0 %  next word right 49.9 %  perplexity 15.21
+s4:3.4  KL 0.1434  same top word 83.6 %  next word right 51.2 %  perplexity 13.94
+s4:4.0  KL 0.0676  same top word 88.7 %  next word right 51.9 %  perplexity 13.37
+m4:3.4  KL 0.1617  same top word 82.6 %  next word right 50.4 %  perplexity 14.45
+s2:3.0  KL 0.1657  same top word 83.2 %  next word right 51.1 %  perplexity 14.20
+x4:3.0  KL 0.2467  same top word 79.5 %  next word right 50.0 %  perplexity 15.01
+x4:2.6  KL 0.2832  same top word 78.0 %  next word right 49.9 %  perplexity 15.33
+w4:3.0  KL 0.2683  same top word 79.0 %  next word right 49.9 %  perplexity 15.46
+x2:2.6  KL 0.2539  same top word 79.2 %  next word right 49.9 %  perplexity 15.07
+x1:2.6  KL 0.2317  same top word 80.5 %  next word right 50.2 %  perplexity 15.00
+y4:3.4  KL 0.0928  same top word 87.0 %  next word right 51.4 %  perplexity 13.56
+4064 s

@@ -1,6 +1,6 @@
 # BitSieve A5 draft: one weight read, K tokens
 
-**Status:** draft 0, 29 Dec 2026 (LM head updated 31 Dec, Run 49; guess passes and prompt passes 1 Jan 2027, Runs 50 and 51; **INT4 baseline corrected 2 Jan, Run 52, see §3**), chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys. Explained step by step, with a worked example: [A5_Shared_Fetch_Explained.pdf](A5_Shared_Fetch_Explained.pdf).
+**Status:** draft 0, 29 Dec 2026 (LM head updated 31 Dec, Run 49; guess passes and prompt passes 1 Jan 2027, Runs 50 and 51; **INT4 baseline corrected 2 Jan, Runs 52 and 53, see §3 and §4**), chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys. Explained step by step, with a worked example: [A5_Shared_Fetch_Explained.pdf](A5_Shared_Fetch_Explained.pdf).
 
 ![Shared-fetch engine](../diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 
@@ -15,7 +15,7 @@ A pass carries K tokens. They share **one column choice and one byte budget**, s
 A plain "skip or read" rule fails here, because the union of the columns that K tokens need approaches all columns. The precision ladder avoids that: a column that matters to only one token gets a few bits instead of all or nothing.
 
 1. **Score.** a_j = Σ over the K tokens of |x_jk| (9-bit x), sorted into half-octave bins. Since Run 50 each token has a shift: a guess that is probably wrong counts half (§3).
-2. **One cut.** With cut c, a column in bin c … c+2 is read at 2 bits, c+3 … c+5 at 4, c+6 … c+9 at 6, from c+10 at 8, below c not at all. The steps follow from the error of each precision: every step up in |x| pays for two more bits. c is the lowest value that keeps the matrix within its budget; the planes left over go to the columns just below a step.
+2. **One cut.** (Since Run 53, for passes of 2 to 4 tokens, 4 bits start at bin c+2 instead of c+3: KL 9 % lower at 3.7 b/w.) With cut c, a column in bin c … c+2 is read at 2 bits, c+3 … c+5 at 4, c+6 … c+9 at 6, from c+10 at 8, below c not at all. The steps follow from the error of each precision: every step up in |x| pays for two more bits. c is the lowest value that keeps the matrix within its budget; the planes left over go to the columns just below a step.
 3. **Weight code.** 8-bit offset binary, each bit a digit of ±1. The leading 2, 4 or 6 bits already decode to the middle of their interval, so a 2-bit read is useful. (The old 2-bit tier decoded to {0, ±5.5} and lost every comparison.)
 4. **Layout.** Inside a tile the planes lie region by region (P0 of all columns, then P1, R0, R1), so neighbouring columns form one burst.
 
@@ -34,7 +34,18 @@ Where K tokens come from: prompt tokens; parallel users or answers; for one user
 
 **Read-aware codes (Run 47, 29 Dec PM).** The table uses codes rounded as if all 8 bits were read. New offline step: measure for every column how much input energy arrives at each precision, then choose the scales and round the codes for that mix (GPTQ with the read mix as weights). Same planes, same scale format, no RTL change. Over 13 held-out windows at K = 4 and 3.5 b/w the KL falls by 13 % (0.180 → 0.156). At equal KL the budgets become **2.6 / 3.1 / 3.4 b/w for K = 1 / 2 / 4 and 3.5 for four users**. Weakest on project notes (+6 % KL at 3.4 b/w), a text kind missing from the calibration. `sim/2026-12-29_run47_column_order/`
 
-**The INT4 row above is a weak baseline (Run 52, 2 Jan 2027).** It uses plain rounding. INT4 with tuned codes, and the first word of the text exact, has KL 0.124 on five of the older windows (plain 0.419); K = 4 had 0.159 at 3.5 b/w and 0.174 at 3.4 there (Run 47, a separate run). For one token per pass, both sides tuned, on 24 fresh windows: 2.7 b/w 0.131, **3.0 b/w 0.095**, 3.3 b/w 0.070, INT4 0.101. So steering saves about a quarter of the bits at K = 1, and at K = 4 possibly nothing at equal quality. To be measured side by side (A5-20). The gain from sharing a read does not depend on this, but an INT4 engine could share its reads too. Calibration must include the first words of each text: Run 47 left them out. `sim/2027-01-02_run52_board_quality/`
+**The INT4 row above is a weak baseline (Run 52, 2 Jan 2027).** It uses plain rounding. INT4 with tuned codes, and the first word of the text exact, has KL 0.124 on five of the older windows (plain 0.419); K = 4 had 0.159 at 3.5 b/w and 0.174 at 3.4 there (Run 47, a separate run). For one token per pass, both sides tuned, on 24 fresh windows: 2.7 b/w 0.131, **3.0 b/w 0.095**, 3.3 b/w 0.070, INT4 0.101. So steering saves about a quarter of the bits at K = 1. The gain from sharing a read does not depend on this: an INT4 engine could share its reads too. Calibration must include the first words of each text: Run 47 left them out. `sim/2027-01-02_run52_board_quality/`
+
+**Side by side at K = 2 and 4 (Run 53, 2 Jan 2027).** All formats tuned the same way, first word exact, 24 fresh windows. The dense opponent has 16 levels without a zero, 5 % less KL than INT4 with 15 levels.
+
+| [meas] KL | 3.0 b/w | 3.4 | 3.7 | 4.0 |
+|---|---|---|---|---|
+| Steered, K = 4 | 0.238 | 0.139 | **0.092** | 0.066 |
+| Steered, K = 4, four different texts | | 0.153 | | |
+| Steered, K = 2 | 0.159 | 0.097 | | |
+| Dense (any K) | 0.309 | | | **0.092** |
+
+Equal quality with dense 4 bits: **3.0 b/w at K = 1, 3.4 at K = 2, 3.7 at K = 4**, about 3.8 for four texts [est]. On the 16 real answers with guesses, every budget of Run 50 plus 0.3 b/w equals dense 4 bits (KL 0.060 and 0.062). `sim/2027-01-02_run53_shared_int4/`
 
 **Four different texts in one pass** (parallel users) share less. On a slightly different set of windows (today 0.213 / 0.192 / 0.177), K = 4 at 3.5 b/w gives 0.204 / 0.233 / 0.180 and at 3.7 b/w 0.153 / 0.165 / 0.152. So parallel users get 3.6 b/w below.
 
@@ -99,7 +110,17 @@ Prompts of 30 to 690 words; long prompts and fact lookup are not tested. `sim/20
 - One user: 8 everyday prompts, greedy and sampled; a guess needs one matching token on one channel, two with 8 units. Free writing gains 1.1x, rewriting a given text 2.5x. The guesses were replayed on full-precision outputs.
 - Assumed: K times the attention MACs on one KV stream (users: K separate KV streams), vector lanes unchanged. With 8 units the vector unit at the host becomes the limit (1.2 of 4.2 ms at K = 4).
 - The model is 0 to 6 % slower than the RTL on large matrices, 12 to 28 % on matrices with scattered columns (`model_vs_rtl.txt`), so it errs on the careful side.
-- Against dense INT4 that also shares its reads the byte saving shrinks with K (3.5 against 4.0 b/w at K = 4). The quality gap holds against plain INT4 only; a tuned INT4 is probably better than K = 4 at 3.5 b/w (Run 52, §3).
+- **Against a tuned dense 4-bit read that shares its reads too, at equal quality (Run 53) [meas KL, sim speed]:**
+
+| tok/s, steered / dense | one channel | 8 units |
+|---|---|---|
+| One token per pass | 68 / 58, **+18 %** | 364 / 374, -3 % |
+| One user, guessed tokens | 120 / 106, **+14 %** | 547 / 558, -2 % |
+| Two tokens | 123 / 114, +7 % | 616 / 655, -6 % |
+| Reading the prompt | 246 / 238, +3 % | 1 061 / 1 129, -6 % |
+| Four users | 160 / 158, +1 % | 794 / 836, -5 % |
+
+The faster settings above (128, 309, 165 tok/s) have a higher KL than a tuned INT4. With 8 units a column plane is only 32 bytes, half a burst, and the choice waits for all of x.
 
 ## 5. What was tried and dropped [meas]
 - **Rotating the residual stream** to its principal axes (LaRoSA, RoShift). 90 % of a qkv output's energy moves from 753 columns to 183, but INT4 gets worse in that basis and the net gain on top of the ladder is 6 to 15 % error on qkv, about nothing on gate/up. Not worth one 1 024 x 1 024 transform per layer. It does pay in the LM head: 1.0 instead of 1.5 b/w for one transform per token (open item: the top token after the refine agreed in 96 % of 240 positions, against 99 % without rotation).
@@ -108,6 +129,7 @@ Prompts of 30 to 690 words; long prompts and fact lookup are not tested. `sim/20
 
 - **Ordering the columns by how often they are read (Run 47).** 0.1 to 0.5 % more speed. The calibration average explains only 22 to 37 % of the planes a column gets; the rest changes with the tokens. Even a perfect order for each read would give 2.5 % on one channel and 5.3 % with 8 units at K = 4 [sim].
 
+- **Dense 3 bits for shared reads (Run 53),** alone or for qkv and gate/up with steering for o and down. 30 % less error than steering in single qkv and gate/up matrices, but 30 % more KL in the whole model, and the mix had twice the KL on real answers. The RTL (a plane that pairs two columns) was bit-exact and is removed; patch in the study folder. Also dropped: INT4 with optional finer planes.
 - **Word clusters by direction with the tile mean as probe (Run 48),** the choice of FlashHead: with 64 of 594 tiles the right word is missing at 8 % of the positions; clusters by logit distance 1.0 %, with fitted probes 0.23 %. Probes trained with a softmax loss gave nothing more.
 - **More for the head (Run 49):** two probe rows per tile, chats in the probe fit, and marking the tiles that held a likely word in earlier passes: no fewer misses at equal tiles than the marks of §3.
 - **Several guesses for the next word in one pass (Run 49):** text lookup with 2 or 3 different continuations gives 1.81 to 1.87 tokens per pass against 1.89 with one, because the pass is only 4 wide [sim].
@@ -123,6 +145,7 @@ Prompts of 30 to 690 words; long prompts and fact lookup are not tested. `sim/20
 | `bs_replay` with `SF = 1` | existing dispatcher, address units, routers; one plane per run | 3 964, today 3 405 |
 | `bsf_lanes` (4 x) | K x 64 lanes, one adder per lane | 2 924 (K = 1), 5 514 (K = 2), 10 695 (K = 4), today 6 882 |
 | `bs_reduce` (K x) | unchanged | 595 each |
+| `bsf_fixplan` (Run 53) | input `dense`: every column at 4 bits, a counter makes the read list, front-end and planner idle, first read after 128 columns of x | 50 |
 | `bsf_tilesel`, `bsf_head` (Runs 48, 49) | word-cluster LM head: probe matrix, marks from the text, one cut over the tile distances, tile list for the dispatcher | 4 462 and 16 DSP (K = 4), dispatcher +158 and 1 DSP |
 
 - Tests: 97 runs bit-exact (13 synthetic cases, 18 cases from real Qwen3-0.6B matrices, friendly and hostile memory, two jobs in a row), 13 planted faults all caught, lint 0.
@@ -134,7 +157,7 @@ Prompts of 30 to 690 words; long prompts and fact lookup are not tested. `sim/20
 - Limits: d_in ≤ 3 072, output sums of 36 bits (enough for budgets up to 5.8 b/w at d_in 4 096).
 
 ## 7. Open, in this order
-0. **Steering against a tuned INT4 at K = 2 and 4** (A5-20), before any more work on this engine.
+0. ~~Steering against a tuned INT4 at K = 2 and 4~~ Done in Run 53. Next: make steering pay with 8 units (join neighbouring columns into full bursts, read before the scan ends); otherwise use dense reads there.
 1. ~~Order the columns by how often they are read.~~ Dropped in Run 47, see §5.
 2. ~~LM head tile choice~~ (Run 48). Open: K top-K trackers and the re-read of rows for K tokens, descriptor and controller, then the board layer. Misses of the word clusters: solved in Run 49 for texts up to about 950 tokens.
 3. LM head in its own rotated basis.
@@ -151,6 +174,7 @@ Prompts of 30 to 690 words; long prompts and fact lookup are not tested. `sim/20
 - LM head by clusters: [FlashHead](https://arxiv.org/abs/2603.14591) (equal-sized clusters, multi-probe, on GPUs), [vector index](https://arxiv.org/abs/2608.27460) (graph search on CPUs), [CSV-Decode](https://arxiv.org/abs/2511.21702) (bounds per cluster). Learned cluster routing for retrieval: [2404.11731](https://arxiv.org/abs/2404.11731).
 - Word lists from the text: [NanoSpec](https://arxiv.org/abs/2605.26444) (words of the context and recent candidates as the whole vocabulary of a small draft model) and [DynaSpec](https://arxiv.org/abs/2510.13847) (clusters chosen by a router, also for the draft head only). Here the text only moves tiles closer, in the head of the main model. [Optimist](https://arxiv.org/abs/2405.12207): spread of a cluster in its score.
 - One read for a batch, private caches: [Duet](https://arxiv.org/abs/2612.35933) names the same split on a systolic array.
+- Union of the columns of a batch, measured on GPUs: [2609.33889](https://arxiv.org/abs/2609.33889) (52 % of the weights for one sequence, 92 % for four). Precision by token instead of by column: [Mixture-of-Quants](https://arxiv.org/abs/2612.23031). Fixed bits per column: [CMPQ](https://arxiv.org/abs/2410.13056).
 - Rotation: [LaRoSA](https://arxiv.org/abs/2507.01299), [RoShift](https://arxiv.org/abs/2611.20549), [SliceGPT](https://arxiv.org/abs/2401.15024). Prompt lookup: [Saxena](https://github.com/apoorvumang/prompt-lookup-decoding).
 - What seems new here: one exact byte budget and one precision ladder shared by K tokens, chosen in hardware beside the memory. The searches of 29 Dec found no such design; a wider search is still needed before claiming it.
 

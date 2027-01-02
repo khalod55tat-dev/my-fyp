@@ -1,5 +1,35 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 53 · 2027-01-02 · PM · Steered or dense reads when several words share one (A5-20)
+
+**Model** (measured: Qwen3-0.6B, numpy, 9-bit x, all 112 layer matrices, every format tuned with one method and text, first word exact, LM head, norms and softmax in float; 24 frozen windows of Run 52, 11 880 predictions, and the 16 real answers with guess passes, 3 598 words; simulated: Run-39 engine model + Run-11 token model, Verilator bench of `rtl/sf`)
+- Decision (unattended): A5-20, top item. Rule before the test: below 5 % use steering only for K = 1 and 2. Result: 3 % (prompt) and 1 % (four users) at K = 4, but 14 % for one user with guesses, so both modes stay. Saturday PM: Week 5 digest. `add_repo` not available; the repo was cloned and the push works. INPUTS: no one-time job. Heavy compute about 2.5 h instead of 75 min.
+
+**Key numbers**
+- KL [meas]: INT4 15 levels 0.097, dense 4 bits with 16 levels 0.092, dense 3 bits 0.309; steered K = 4 at 3.0 / 3.4 / 3.7 / 4.0 b/w 0.238 / 0.139 / 0.092 / 0.066, K = 2 at 3.0 / 3.4 0.159 / 0.097, four texts at 3.4 0.153.
+- Equal quality with dense 4 bits: 3.0 / 3.4 / 3.7 b/w at K = 1 / 2 / 4. Real answers: budgets of Run 50 + 0.3 b/w, KL 0.060 against 0.062, ratio 0.97 (0.90 to 1.06).
+- **Speed at equal quality, steered against dense [sim]:** one channel +18 % (one word per pass), **+14 % (one user with guesses, 120 against 106 tok/s)**, +7 % (K = 2), +3 % (prompt), +1 % (four users); 8 units -3 / -2 / -6 / -6 / -5 %.
+- Ladder steps 0, 2, 6, 10 for K > 1: KL x0.91 (0.88 to 0.94), lower in 20 of 24 windows.
+- RTL [sim]: 129 / 129 runs bit-exact, 14 / 14 faults, 36 / 36 runs on six real matrices with today's codes, head bench 48 / 48, lint 0. Dense mode +50 LUT, front-end K = 4 1 478 → 1 500 LUT [est].
+
+**Findings**
+1. Sharing a read helps a tuned INT4 as much; the column choice adds 14 to 18 % for one user on one channel and little for prompts and several users.
+2. With 8 units a column plane is half a burst and the choice waits for all of x: 5 % fewer bytes, 12 % more engine time.
+3. Single matrices gave the wrong sign for dense 3-bit codes (30 % less error in qkv and gate/up, 30 % more KL).
+4. Dropped: dense 3 bits, its mix with steering (KL 0.173 against 0.090 on real answers), dense 4 bits mixed with steering, INT4 with optional finer planes, fixed bits per column. The RTL for 3 bits was built before the whole-model result and removed again.
+
+**Limits:** one small model, 512-word windows, 16 answers from 8 prompts; two weight files for best quality in both modes; budget for four users moved along the curve [est]; K = 1 from Run 52; sloped prompt budgets not repeated.
+
+**Design:** A5 §2 to §8. `bsf_engine`: inputs `dense` and `st2`, new `bsf_fixplan`.
+
+**New papers:** activation and KV sparsity (2609.33889), Mixture-of-Quants (2612.23031), CMPQ (2410.13056), SharQ (2606.26587), DepthQuant (2612.36908), Platinum (2511.21910). Not opened (fetch limit): 2612.43237.
+
+**Next main item:** A5-10, steering that pays with 8 units. New: A5-23, A5-24, A5-25.
+
+**Repo:** pushed, commit @@C@@
+
+**Files:** `sim/2027-01-02_run53_shared_int4/`, `diagrams/daily/R53_1_Steered_Or_Dense_F6.*`, `tools/runs/r53_fig1.py`, `research/reports/2027-01-02_Run53_PM_report.md`, `reports/BitSieve_Run53_2027-01-02_PM.pdf`, `research/reports/BitSieve_Week5_Digest.md`, `reports/BitSieve_Week5_Digest.pdf`; bench of 29 Dec extended; A5, BACKLOG, INPUTS, README.
+
 ## Run 52 · 2027-01-02 · AM · DEF-1: quality of the board formats, and a fair INT4
 
 **Model** (measured: Qwen3-0.6B, numpy, number formats of R4C / R4M with K = 1, all 112 layer matrices, LM head, norms and softmax in float; 24 fresh windows, 11 880 predictions, 90 % range from resampling windows; simulated: Verilator bench of `kv260_r4`, mode 7, latency 30, 4 matrix types x 5 layers x 3 tokens)

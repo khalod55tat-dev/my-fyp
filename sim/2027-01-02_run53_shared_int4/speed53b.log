@@ -1,0 +1,6 @@
+N 1 steered 3.7            K 1 prompt 62 users 55 205 MB 14.05 ms | K 2 prompt 124 users 98 207 MB 13.89 ms | K 4 prompt 246 users 161 207 MB 13.76 ms | K 8 prompt 476 users 241 207 MB 13.69 ms | lookup 108.5 / 113.4
+N 1 mixed 4 / 3.4          K 1 prompt 63 users 55 211 MB 13.93 ms | K 2 prompt 124 users 97 212 MB 13.94 ms | K 4 prompt 244 users 160 213 MB 13.91 ms | K 8 prompt 471 users 240 213 MB 13.87 ms | lookup 108.1 / 112.7
+N 1 mixed 4 / 3.0          K 1 prompt 64 users 56 205 MB 13.50 ms | K 2 prompt 127 users 99 205 MB 13.49 ms | K 4 prompt 250 users 163 205 MB 13.46 ms | K 8 prompt 484 users 243 205 MB 13.42 ms | lookup 111.0 / 114.8
+N 8 steered 3.7            K 1 prompt 345 users 312 214 MB 2.25 ms | K 2 prompt 634 users 528 214 MB 2.17 ms | K 4 prompt 1061 users 798 213 MB 2.11 ms | K 8 prompt 1580 users 1071 212 MB 2.06 ms | lookup 507.3 / 535.0
+N 8 mixed 4 / 3.4          K 1 prompt 357 users 322 220 MB 2.15 ms | K 2 prompt 649 users 538 219 MB 2.10 ms | K 4 prompt 1075 users 806 219 MB 2.07 ms | K 8 prompt 1590 users 1076 218 MB 2.03 ms | lookup 519.1 / 538.1
+N 8 mixed 4 / 3.0          K 1 prompt 365 users 328 214 MB 2.09 ms | K 2 prompt 659 users 545 213 MB 2.05 ms | K 4 prompt 1087 users 813 212 MB 2.02 ms | K 8 prompt 1603 users 1082 211 MB 1.99 ms | lookup 527.5 / 540.9

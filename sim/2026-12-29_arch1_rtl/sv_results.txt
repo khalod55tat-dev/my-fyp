@@ -2,6 +2,10 @@ tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_d256/: 3662 cycles, first read 207, 
 tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_d256/: 6375 cycles, first read 209, 5440 beats, 1024 y values, 0 errors -> PASS
 tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_d256/: 6370 cycles, first read 209, 5440 beats, 1024 y values, 0 errors -> PASS
 tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_d256/: 6433 cycles, first read 208, 5440 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_int4/: 4836 cycles, first read 41, 8320 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_int4/: 8629 cycles, first read 41, 8320 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_int4/: 8703 cycles, first read 44, 8320 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_int4/: 8764 cycles, first read 41, 8320 beats, 1024 y values, 0 errors -> PASS
 tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_steps/: 1639 cycles, first read 241, 3120 beats, 256 y values, 0 errors -> PASS
 tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_steps/: 2876 cycles, first read 241, 3120 beats, 256 y values, 0 errors -> PASS
 tb_sf K 1 LDSP 0 faults 0/0/0 ../vectors/k1_steps/: 2884 cycles, first read 242, 3120 beats, 256 y values, 0 errors -> PASS
@@ -14,6 +18,14 @@ tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_guess/: 1403 cycles, first read 245,
 tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_guess/: 2567 cycles, first read 245, 2196 beats, 512 y values, 0 errors -> PASS
 tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_guess/: 2471 cycles, first read 247, 2196 beats, 512 y values, 0 errors -> PASS
 tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_guess/: 2599 cycles, first read 245, 2196 beats, 512 y values, 0 errors -> PASS
+tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_int4/: 1388 cycles, first read 41, 4160 beats, 512 y values, 0 errors -> PASS
+tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_int4/: 2509 cycles, first read 41, 4160 beats, 512 y values, 0 errors -> PASS
+tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_int4/: 2540 cycles, first read 48, 4160 beats, 512 y values, 0 errors -> PASS
+tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_int4/: 2497 cycles, first read 45, 4160 beats, 512 y values, 0 errors -> PASS
+tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_near/: 1473 cycles, first read 239, 2656 beats, 512 y values, 0 errors -> PASS
+tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_near/: 2706 cycles, first read 241, 2656 beats, 512 y values, 0 errors -> PASS
+tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_near/: 2613 cycles, first read 243, 2656 beats, 512 y values, 0 errors -> PASS
+tb_sf K 2 LDSP 0 faults 0/0/0 ../vectors/k2_near/: 2787 cycles, first read 239, 2656 beats, 512 y values, 0 errors -> PASS
 tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_d256/: 4529 cycles, first read 205, 7296 beats, 4096 y values, 0 errors -> PASS
 tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_d256/: 8065 cycles, first read 205, 7296 beats, 4096 y values, 0 errors -> PASS
 tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_d256/: 7920 cycles, first read 206, 7296 beats, 4096 y values, 0 errors -> PASS
@@ -44,6 +56,26 @@ tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_h128_3t/: 3861 cycles, first read 22
 tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_h128_3t/: 3634 cycles, first read 224, 2352 beats, 1536 y values, 0 errors -> PASS
 tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_h128_3t/: 3806 cycles, first read 223, 2352 beats, 1536 y values, 0 errors -> PASS
 tb_sf K 4 LDSP 1 faults 0/0/0 ../vectors/k4_h128_3t/: 3611 cycles, first read 221, 2352 beats, 1536 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_int4/: 2535 cycles, first read 41, 6240 beats, 2048 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_int4/: 4446 cycles, first read 44, 6240 beats, 2048 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_int4/: 4488 cycles, first read 41, 6240 beats, 2048 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_int4/: 4559 cycles, first read 42, 6240 beats, 2048 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 1 faults 0/0/0 ../vectors/k4_int4/: 4533 cycles, first read 44, 6240 beats, 2048 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_int4_h128/: 1433 cycles, first read 41, 3120 beats, 1536 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_int4_h128/: 2644 cycles, first read 43, 3120 beats, 1536 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_int4_h128/: 2677 cycles, first read 42, 3120 beats, 1536 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_int4_h128/: 2755 cycles, first read 43, 3120 beats, 1536 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 1 faults 0/0/0 ../vectors/k4_int4_h128/: 2649 cycles, first read 44, 3120 beats, 1536 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_near/: 1618 cycles, first read 277, 3852 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_near/: 2874 cycles, first read 278, 3852 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_near/: 2864 cycles, first read 277, 3852 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_near/: 3017 cycles, first read 277, 3852 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 1 faults 0/0/0 ../vectors/k4_near/: 2887 cycles, first read 279, 3852 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_near34/: 1502 cycles, first read 246, 2656 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_near34/: 2740 cycles, first read 247, 2656 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_near34/: 2706 cycles, first read 247, 2656 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_near34/: 2750 cycles, first read 247, 2656 beats, 1024 y values, 0 errors -> PASS
+tb_sf K 4 LDSP 1 faults 0/0/0 ../vectors/k4_near34/: 2882 cycles, first read 248, 2656 beats, 1024 y values, 0 errors -> PASS
 tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_only1/: 3577 cycles, first read 215, 5440 beats, 4096 y values, 0 errors -> PASS
 tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_only1/: 6368 cycles, first read 217, 5440 beats, 4096 y values, 0 errors -> PASS
 tb_sf K 4 LDSP 0 faults 0/0/0 ../vectors/k4_only1/: 6180 cycles, first read 216, 5440 beats, 4096 y values, 0 errors -> PASS
@@ -96,16 +128,17 @@ tb_sf K 4 LDSP 0 faults 0/0/0 ../../../work/arch1/vec/l5_down_1024_k4/: 43084 cy
 tb_sf K 4 LDSP 0 faults 0/0/0 ../../../work/arch1/vec/l5_down_1024_k4_guess/: 20679 cycles, first read 897, 75264 beats, 4096 y values, 0 errors -> PASS
 tb_sf K 4 LDSP 0 faults 0/0/0 ../../../work/arch1/vec/l5_down_1024_k4_guess/: 36829 cycles, first read 899, 75264 beats, 4096 y values, 0 errors -> PASS
 fault -GFF=1: caught by 1 cases
-fault -GFF=2: caught by 7 cases
-fault -GFF=3: caught by 6 cases
-fault -GFF=4: caught by 6 cases
+fault -GFF=2: caught by 9 cases
+fault -GFF=3: caught by 8 cases
+fault -GFF=4: caught by 8 cases
 fault -GFF=5: caught by 2 cases
-fault -GFP=1: caught by 7 cases
-fault -GFP=2: caught by 8 cases
-fault -GFL=1: caught by 7 cases
-fault -GFL=2: caught by 8 cases
-fault -GFL=3: caught by 7 cases
-fault -GFL=4: caught by 8 cases
-fault -GFL=5: caught by 8 cases
+fault -GFP=1: caught by 9 cases
+fault -GFP=2: caught by 10 cases
+fault -GFP=3: caught by 2 cases
+fault -GFL=1: caught by 9 cases
+fault -GFL=2: caught by 12 cases
+fault -GFL=3: caught by 11 cases
+fault -GFL=4: caught by 12 cases
+fault -GFL=5: caught by 12 cases
 fault -GFL=6: caught by 1 cases
-positive 97 bad 0; faults 13 missed 0
+positive 129 bad 0; faults 14 missed 0
