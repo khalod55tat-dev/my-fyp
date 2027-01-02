@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** A5-20, steering against a tuned INT4 at K = 2 and 4. New: A5-20, A5-21, A5-22.
 
-**Repo:** pushed, commit @@COMMIT@@.
+**Repo:** pushed, commit 1ebfff9 (https://github.com/khalod55tat-dev/my-fyp/commit/1ebfff9e6732426ad94d584f3a6e6453a309865d).
 
 **Files:** `sim/2027-01-02_run52_board_quality/`, `diagrams/daily/R52_1_board_quality.png`, `research/reports/2027-01-02_Run52_AM_report.md`, `reports/BitSieve_Run52_2027-01-02_AM.pdf`; README, A5, BACKLOG, INPUTS, `kv260_r4/README.md`.
 
