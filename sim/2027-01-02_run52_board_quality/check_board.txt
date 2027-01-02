@@ -1,0 +1,16 @@
+0.qkv    q  4  depths equal True  bits per weight 3.913  largest y difference 4.6e-07 of max |y|  ok
+0.qkv    q 27  depths equal True  bits per weight 2.699  largest y difference 7.1e-08 of max |y|  ok
+0.qkv    q 33  depths equal True  bits per weight 3.299  largest y difference 1.4e-07 of max |y|  ok
+13.o     q  4  depths equal True  bits per weight 3.867  largest y difference 1.3e-07 of max |y|  ok
+13.o     q 27  depths equal True  bits per weight 2.699  largest y difference 6.2e-08 of max |y|  ok
+13.o     q 33  depths equal True  bits per weight 3.300  largest y difference 9.0e-08 of max |y|  ok
+13.gu    q  4  depths equal True  bits per weight 3.785  largest y difference 5.6e-07 of max |y|  ok
+13.gu    q 27  depths equal True  bits per weight 2.699  largest y difference 1.6e-07 of max |y|  ok
+13.gu    q 33  depths equal True  bits per weight 3.299  largest y difference 1.4e-07 of max |y|  ok
+27.down  q  4  depths equal True  bits per weight 1.193  largest y difference 9.6e-08 of max |y|  ok
+27.down  q 27  depths equal True  bits per weight 0.838  largest y difference 5.9e-08 of max |y|  ok
+27.down  q 33  depths equal True  bits per weight 0.838  largest y difference 5.9e-08 of max |y|  ok
+5.down   q  4  depths equal True  bits per weight 3.592  largest y difference 2.1e-07 of max |y|  ok
+5.down   q 27  depths equal True  bits per weight 2.700  largest y difference 1.0e-07 of max |y|  ok
+5.down   q 33  depths equal True  bits per weight 3.292  largest y difference 1.2e-07 of max |y|  ok
+15 of 15 agree with kv260_r4/sim/fmt.py

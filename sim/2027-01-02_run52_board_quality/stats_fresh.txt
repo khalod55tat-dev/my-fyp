@@ -1,0 +1,22 @@
+24 windows, 11880 predictions, wiki 8, code 8, notes 8
+format bits read   KL (90 % range)          KL wiki   KL code   KL notes   same top word   next word right   perplexity
+fp      0.00   0.0000 (0.0000 to 0.0000)   0.0000    0.0000    0.0000     100.0 %   53.9 %   12.34
+x9      0.00   0.0070 (0.0065 to 0.0075)   0.0078    0.0073    0.0058     95.7 %   53.9 %   12.37
+i4      3.74   0.3724 (0.3525 to 0.3936)   0.4451    0.3859    0.2863     74.3 %   49.6 %   16.66
+a27     2.66   0.1688 (0.1588 to 0.1802)   0.1846    0.1828    0.1391     82.5 %   53.0 %   13.66
+a33     3.21   0.0873 (0.0812 to 0.0942)   0.0948    0.0926    0.0745     87.5 %   53.2 %   13.05
+i4u     3.73   0.1232 (0.1148 to 0.1324)   0.1351    0.1338    0.1008     85.1 %   52.7 %   13.55
+i4up    3.73   0.1007 (0.0931 to 0.1087)   0.1067    0.1113    0.0841     86.7 %   53.1 %   13.16
+a27up   2.66   0.1309 (0.1226 to 0.1401)   0.1427    0.1421    0.1080     84.7 %   53.0 %   13.32
+a30up   2.94   0.0950 (0.0885 to 0.1022)   0.1008    0.1068    0.0776     87.3 %   53.5 %   13.05
+a33up   3.21   0.0695 (0.0642 to 0.0755)   0.0736    0.0755    0.0595     88.6 %   53.5 %   12.83
+s36up   3.66   0.0998 (0.0922 to 0.1082)   0.1066    0.1097    0.0832     86.6 %   53.1 %   13.14
+KL a27 / i4: 0.45 (0.44 to 0.47), lower in 24 of 24 windows; wiki 0.41, code 0.47, notes 0.49
+KL a33 / i4: 0.23 (0.22 to 0.25), lower in 24 of 24 windows; wiki 0.21, code 0.24, notes 0.26
+KL i4u / i4: 0.33 (0.31 to 0.35), lower in 24 of 24 windows; wiki 0.30, code 0.35, notes 0.35
+KL i4up / i4u: 0.82 (0.80 to 0.83), lower in 24 of 24 windows; wiki 0.79, code 0.83, notes 0.83
+KL a27up / i4up: 1.30 (1.24 to 1.36), lower in 0 of 24 windows; wiki 1.34, code 1.28, notes 1.28
+KL a30up / i4up: 0.94 (0.89 to 1.00), lower in 15 of 24 windows; wiki 0.94, code 0.96, notes 0.92
+KL a33up / i4up: 0.69 (0.66 to 0.72), lower in 24 of 24 windows; wiki 0.69, code 0.68, notes 0.71
+KL a27 / i4up: 1.68 (1.60 to 1.75), lower in 0 of 24 windows; wiki 1.73, code 1.64, notes 1.65
+KL a33 / i4up: 0.87 (0.83 to 0.91), lower in 19 of 24 windows; wiki 0.89, code 0.83, notes 0.89

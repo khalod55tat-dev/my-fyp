@@ -1,6 +1,6 @@
 # BitSieve A5 draft: one weight read, K tokens
 
-**Status:** draft 0, 29 Dec 2026 (LM head updated 31 Dec, Run 49; guess passes and prompt passes 1 Jan 2027, Runs 50 and 51), chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys. Explained step by step, with a worked example: [A5_Shared_Fetch_Explained.pdf](A5_Shared_Fetch_Explained.pdf).
+**Status:** draft 0, 29 Dec 2026 (LM head updated 31 Dec, Run 49; guess passes and prompt passes 1 Jan 2027, Runs 50 and 51; **INT4 baseline corrected 2 Jan, Run 52, see §3**), chat session with Khalid ("focus on architectural improvement … higher speed without going out of the scope of nmp"). The engine exists as RTL (`rtl/sf/`), tested against a golden model; it is not in the board layer yet. A3 stays the specification of the older one-token engine, A4 the organisation with several units. Labels: [meas] software on real weights, [sim] simulation or cycle model, [est] Yosys. Explained step by step, with a worked example: [A5_Shared_Fetch_Explained.pdf](A5_Shared_Fetch_Explained.pdf).
 
 ![Shared-fetch engine](../diagrams/daily/A5_1_Shared_Fetch_Engine_F6.png)
 
@@ -33,6 +33,8 @@ Where K tokens come from: prompt tokens; parallel users or answers; for one user
 | Dense INT4 (any K) | 4.0 | 0.498 | 0.356 | 0.361 |
 
 **Read-aware codes (Run 47, 29 Dec PM).** The table uses codes rounded as if all 8 bits were read. New offline step: measure for every column how much input energy arrives at each precision, then choose the scales and round the codes for that mix (GPTQ with the read mix as weights). Same planes, same scale format, no RTL change. Over 13 held-out windows at K = 4 and 3.5 b/w the KL falls by 13 % (0.180 → 0.156). At equal KL the budgets become **2.6 / 3.1 / 3.4 b/w for K = 1 / 2 / 4 and 3.5 for four users**. Weakest on project notes (+6 % KL at 3.4 b/w), a text kind missing from the calibration. `sim/2026-12-29_run47_column_order/`
+
+**The INT4 row above is a weak baseline (Run 52, 2 Jan 2027).** It uses plain rounding. INT4 with tuned codes, and the first word of the text exact, has KL 0.124 on five of the older windows (plain 0.419); K = 4 had 0.159 at 3.5 b/w and 0.174 at 3.4 there (Run 47, a separate run). For one token per pass, both sides tuned, on 24 fresh windows: 2.7 b/w 0.131, **3.0 b/w 0.095**, 3.3 b/w 0.070, INT4 0.101. So steering saves about a quarter of the bits at K = 1, and at K = 4 possibly nothing at equal quality. To be measured side by side (A5-20). The gain from sharing a read does not depend on this, but an INT4 engine could share its reads too. Calibration must include the first words of each text: Run 47 left them out. `sim/2027-01-02_run52_board_quality/`
 
 **Four different texts in one pass** (parallel users) share less. On a slightly different set of windows (today 0.213 / 0.192 / 0.177), K = 4 at 3.5 b/w gives 0.204 / 0.233 / 0.180 and at 3.7 b/w 0.153 / 0.165 / 0.152. So parallel users get 3.6 b/w below.
 
@@ -97,7 +99,7 @@ Prompts of 30 to 690 words; long prompts and fact lookup are not tested. `sim/20
 - One user: 8 everyday prompts, greedy and sampled; a guess needs one matching token on one channel, two with 8 units. Free writing gains 1.1x, rewriting a given text 2.5x. The guesses were replayed on full-precision outputs.
 - Assumed: K times the attention MACs on one KV stream (users: K separate KV streams), vector lanes unchanged. With 8 units the vector unit at the host becomes the limit (1.2 of 4.2 ms at K = 4).
 - The model is 0 to 6 % slower than the RTL on large matrices, 12 to 28 % on matrices with scattered columns (`model_vs_rtl.txt`), so it errs on the careful side.
-- Against dense INT4 that also shares its reads the byte saving shrinks with K (3.5 against 4.0 b/w at K = 4); the quality gap stays.
+- Against dense INT4 that also shares its reads the byte saving shrinks with K (3.5 against 4.0 b/w at K = 4). The quality gap holds against plain INT4 only; a tuned INT4 is probably better than K = 4 at 3.5 b/w (Run 52, §3).
 
 ## 5. What was tried and dropped [meas]
 - **Rotating the residual stream** to its principal axes (LaRoSA, RoShift). 90 % of a qkv output's energy moves from 753 columns to 183, but INT4 gets worse in that basis and the net gain on top of the ladder is 6 to 15 % error on qkv, about nothing on gate/up. Not worth one 1 024 x 1 024 transform per layer. It does pay in the LM head: 1.0 instead of 1.5 b/w for one transform per token (open item: the top token after the refine agreed in 96 % of 240 positions, against 99 % without rotation).
@@ -132,6 +134,7 @@ Prompts of 30 to 690 words; long prompts and fact lookup are not tested. `sim/20
 - Limits: d_in ≤ 3 072, output sums of 36 bits (enough for budgets up to 5.8 b/w at d_in 4 096).
 
 ## 7. Open, in this order
+0. **Steering against a tuned INT4 at K = 2 and 4** (A5-20), before any more work on this engine.
 1. ~~Order the columns by how often they are read.~~ Dropped in Run 47, see §5.
 2. ~~LM head tile choice~~ (Run 48). Open: K top-K trackers and the re-read of rows for K tokens, descriptor and controller, then the board layer. Misses of the word clusters: solved in Run 49 for texts up to about 950 tokens.
 3. LM head in its own rotated basis.

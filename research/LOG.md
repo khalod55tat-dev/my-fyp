@@ -1,5 +1,35 @@
 STATUS: ACTIVE — daily research runs until Khalid says execution has started (then replace this line with: STATUS: EXECUTION STARTED)
 
+## Run 52 · 2027-01-02 · AM · DEF-1: quality of the board formats, and a fair INT4
+
+**Model** (measured: Qwen3-0.6B, numpy, number formats of R4C / R4M with K = 1, all 112 layer matrices, LM head, norms and softmax in float; 24 fresh windows, 11 880 predictions, 90 % range from resampling windows; simulated: Verilator bench of `kv260_r4`, mode 7, latency 30, 4 matrix types x 5 layers x 3 tokens)
+- Decision (unattended): DEF-1, top item; a tuned INT4 (A5-12) was added because the claim depends on it. Rule before the test: drop "faster and better" if a tuned INT4 matches. It does: claim narrowed. Saturday AM: digest is for the PM run. `add_repo` not available; the repo was cloned and the push works. INPUTS: no one-time job. Heavy compute about 2 h instead of 75 min.
+
+**Key numbers**
+- Plain codes [meas]: INT4 KL 0.372, 2.7 b/w 0.169, 3.3 b/w 0.087; 2.7 / INT4 0.45 (0.44 to 0.47), lower in 24 of 24 windows. Perplexity 16.66 / 13.66 / 13.05, full precision 12.34. 9-bit x alone 0.007.
+- Tuned codes, first word exact [meas]: INT4 0.101, 2.7 0.131, **3.0 0.095**, 3.3 0.070; ratios 1.30 (1.24 to 1.36), 0.94 (0.89 to 1.00), 0.69 (0.66 to 0.72). Tuned INT4 without the exact first word 0.123.
+- Speed of a whole layer against INT4 [sim]: 2.7 1.30x, 3.0 1.19x (RTL copy with another budget constant), 3.3 1.10x. Tuned and plain codes: same cycles and bytes in 180 / 180 cases. 900 + 900 + 300 runs bit-exact.
+- Word 0, qkv output error [meas]: INT4 tuned without the first words 0.137 (later words 0.004), with them 0.020; 2.7 b/w 0.004.
+
+**Findings**
+1. Plain INT4 is a weak baseline; tuning and an exact first word take its KL down by 73 %.
+2. At equal quality steering at K = 1 is worth 1.19x against a tuned INT4, not 1.30x.
+3. The ladder protects the first word by itself, because it reads huge inputs at 8 bits.
+4. Calibration without the first words (Run 47) spoils a 4-bit format; the dense 4-bit result of Run 47 is not valid.
+5. Dropped: skipping the smallest 10 % of the inputs of INT4 (KL equal, only 2 % fewer bits).
+
+**Limits:** one small model, 512-word windows, teacher forcing; codes made here, not Khalid's files; the K = 4 consequence compares two separate runs.
+
+**Design:** A5 §3, §4, §7 (dated note). No RTL change.
+
+**New papers:** IntactKV (2403.01241), Qift (2606.02823), Kameleo (2611.25971); re-read GRINQH (2606.23419), Qwen3 quantisation (2505.02214), MatGPTQ (2602.03537). Not opened (fetch limit): 2612.48589.
+
+**Next main item:** A5-20, steering against a tuned INT4 at K = 2 and 4. New: A5-20, A5-21, A5-22.
+
+**Repo:** pushed, commit @@COMMIT@@.
+
+**Files:** `sim/2027-01-02_run52_board_quality/`, `diagrams/daily/R52_1_board_quality.png`, `research/reports/2027-01-02_Run52_AM_report.md`, `reports/BitSieve_Run52_2027-01-02_AM.pdf`; README, A5, BACKLOG, INPUTS, `kv260_r4/README.md`.
+
 ## Run 51 · 2027-01-01 · PM · Prompt passes: bits over depth, late layers only store K and V (A5)
 
 **Model** (measured: Qwen3-0.6B, numpy, hardware formats, read-aware codes; prompt quantised, answer in full precision or in the guess passes of Run 50; 8 prompts with 16 answers + 8 windows, 5 further windows kept aside; LM head, norms and attention in float; simulated: Run-39 engine model + Run-11 token model, Verilator bench of `rtl/sf`)

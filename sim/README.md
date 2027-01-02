@@ -15,6 +15,7 @@ All simulation and modelling work runs here, in the repo. It is code-first and r
 
 | Folder | Study |
 |---|---|
+| `2027-01-02_run52_board_quality/` | Run 52: **quality of the board formats** on 11 880 predictions and a fair INT4: 2.7 bits has 0.45 of the KL of plain INT4; against a tuned INT4 3.0 bits is equal at 1.19x speed |
 | `2027-01-01_run51_prompt_budget/` | Run 51: **prompt passes**: bits per layer and late layers that only store K and V; prompt 261 → 309 tok/s, KL of the answer not worse |
 | `2027-01-01_run50_guess_weights/` | Run 50: **guess passes of one user**: exact replay of real answers with wrong guesses, 3.0 instead of 3.4 b/w, shift per token in the column choice; 120 → 128 tok/s [sim] |
 | `2026-12-25_run38_nm_placement/` | Run 38: **near-memory placement (NM1)**: the same engine at the memory side vs the host side of a host link; RTL in Verilator with a link model on the R channel (672 jobs + real LM head bit-exact) and the token model on real Qwen3 plans; crossover = the DDR sustained rate, attention must be memory side |

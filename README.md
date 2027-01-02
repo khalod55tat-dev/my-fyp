@@ -11,7 +11,7 @@ When a language model generates text one token at a time, every weight is read f
 
 *The target system. The status table below says which parts exist.*
 
-## Status, 1 January 2027
+## Status, 2 January 2027
 
 | Part | State |
 |---|---|
@@ -36,6 +36,8 @@ So the hardware cannot generate a token by itself yet. The next step is R3 in Vi
 [meas] = software on real weights, [sim] = simulation or cycle model, [est] = Yosys estimate.
 
 **Quality, Qwen3-0.6B.** Reading 3 bits per weight with BitSieve gives a KL divergence of 0.216 to the full-precision model; dense INT4 at 4 bits gives 0.437 (WikiText-2 perplexity 38.4 and 48.5, full precision 32.5) [meas, [Run 6](research/reports/2026-12-05_Run6_PM_report.md)]. A finer INT4 format (group size 32, 4.25 bits) narrows the gap. In a second test it gives 0.354, the usual INT4 0.459 and BitSieve 0.247 [meas, [review](research/reports/2026-12-22_Review_Opus56.md)]. BitSieve reads 3 bits per weight but stores 8.
+
+**These INT4 numbers are for plain rounding, a weak baseline.** With tuned codes on both sides and the first word kept exact, on 11 880 fresh predictions and the board's formats: 3.0 bits equals INT4 in quality (KL 0.095 and 0.101) at 1.19x its speed; 3.3 bits is 1.10x faster with 31 % less KL; 2.7 bits is 1.30x faster with 30 % more [meas, sim, [Run 52](research/reports/2027-01-02_Run52_AM_report.md)]. The plain codes of the board test: 2.7 bits 0.169, INT4 0.372.
 
 **Speed, Qwen3-0.6B on the KV260, context 512** [sim, cycle model, assumed DDR efficiency]:
 

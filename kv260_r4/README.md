@@ -25,7 +25,7 @@ Cycles, mode 7, latency 30, repeated jobs, geometric mean of 3 real inputs (wiki
 
 - D4 in R4C already skips zero activations (`bs_select.sv`: 0 planes for x = 0, else 2). The board result D4 32.79 against 23.31 µs (1.41x) is therefore steering against a zero-skipping INT4.
 - The dense INT4 read keeps the four ports 95 to 97 % busy. A separate packed INT4 reader on the same ports has the same bytes, so it could be at most about 5 % faster.
-- Speed only. 2.7, 3.3 and INT4 differ in accuracy.
+- Speed only. Quality of the same formats over the whole model (Run 52, 11 880 predictions, KL) [meas]: INT4 0.372, 2.7 bits 0.169, 3.3 bits 0.087. With tuned codes and an exact first word: INT4 0.101, 2.7 bits 0.131, 3.3 bits 0.070. Mean over whole layers: 2.7 bits 1.30x, 3.3 bits 1.10x faster than INT4 with zeros skipped [sim]. The codes do not change the cycles. `sim/2027-01-02_run52_board_quality/`
 
 ## Checks
 - The test cases are made without the R2 archive (`sim/fmt.py`). On the 13 cases shared with Khalid's own simulation record (`sim/r4c_panel_r4_1.csv`) the unchanged R4C RTL gives the same cycles and bytes in all 13.
