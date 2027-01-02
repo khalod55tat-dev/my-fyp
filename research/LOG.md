@@ -26,7 +26,7 @@ STATUS: ACTIVE — daily research runs until Khalid says execution has started (
 
 **Next main item:** A5-10, steering that pays with 8 units. New: A5-23, A5-24, A5-25.
 
-**Repo:** pushed, commit @@C@@
+**Repo:** pushed, commit 5796900 (https://github.com/khalod55tat-dev/my-fyp/commit/579690017c7ef9e1dd39501d5d7e356ec9acc393).
 
 **Files:** `sim/2027-01-02_run53_shared_int4/`, `diagrams/daily/R53_1_Steered_Or_Dense_F6.*`, `tools/runs/r53_fig1.py`, `research/reports/2027-01-02_Run53_PM_report.md`, `reports/BitSieve_Run53_2027-01-02_PM.pdf`, `research/reports/BitSieve_Week5_Digest.md`, `reports/BitSieve_Week5_Digest.pdf`; bench of 29 Dec extended; A5, BACKLOG, INPUTS, README.
 
