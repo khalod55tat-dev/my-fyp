@@ -49,3 +49,11 @@ tb_head48 K 4 faults 0/0 ../vectors/k4_ties/: 25082 cycles, job 2 at 3506, list 
 fault -GFR=5: caught by 3 cases
 fault -GFR=12: caught by 8 cases
 fault -GFS=1: caught by 8 cases
+fault -GFS=2: caught by 4 cases
+fault -GFS=3: caught by 6 cases
+fault -GFS=4: caught by 1 cases
+fault -GFS=5: caught by 1 cases
+fault -GFS=6: caught by 2 cases
+fault -GFS=7: caught by 2 cases
+fault -GFS=8: caught by 2 cases
+positive 48 bad 0; faults 10 missed 0
