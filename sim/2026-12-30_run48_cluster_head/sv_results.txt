@@ -48,3 +48,4 @@ tb_head48 K 4 faults 0/0 ../vectors/k4_ties/: 24608 cycles, job 2 at 3520, list 
 tb_head48 K 4 faults 0/0 ../vectors/k4_ties/: 25082 cycles, job 2 at 3506, list complete 3670, first y 5048, 9456 beats, 15360 y values, 0 errors -> PASS
 fault -GFR=5: caught by 3 cases
 fault -GFR=12: caught by 8 cases
+fault -GFS=1: caught by 8 cases

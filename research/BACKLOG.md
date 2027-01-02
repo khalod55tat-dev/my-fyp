@@ -33,7 +33,7 @@ Each item goes research → software model → RTL → RTL optimisation. No RTL 
 - [ ] **A5-8. Novelty check for A5** (near-memory + shared budget for K tokens): SpQt, Polar Sparsity, Vortex, SpAx, LP-Spec, SpecPIM and whatever cites them.
 - [ ] **A5-11. Coded planes (new, Run 47).** Any-Rate (https://arxiv.org/abs/2611.34402) stores a plane as 4-bit messages for 8 weights: half the bytes per plane, small XOR decoder beside the memory. Test on the low planes of our code: error per byte against the plain planes.
 - [x] 2027-01-02 Run52 (see DEF-1) · **A5-12. Calibration text and a fair INT4 (new, Run 47).** (a) More varied calibration text for the read-aware codes: project notes were 6 % worse at 3.4 b/w. Scales alone give -10 % of the -13 %. (b) INT4 with its own tuned rounding on the same calibration text; needed before quoting the quality gap in the thesis.
-- [ ] **Read WIDE (https://arxiv.org/abs/2612.43237, weight decompression in the cache) and Mixture-of-Quants (https://arxiv.org/abs/2612.23031) (new, Run 47).** Found by title, download was limited.
+- [ ] **Read WIDE (https://arxiv.org/abs/2612.43237, weight decompression in the cache) (new, Run 47).** Fetch limited again on 2 Jan. Mixture-of-Quants: read in Run 53, see A5-24.
 - [ ] **A5-17. Passes of 8 words after long matches (new, Run 50).** After a match of 9 or more words guess 3 is still used in 80 % of the passes, guess 7 in 58 %. 1.89 → 2.20 tokens per pass [meas, replay], about +10 % on one channel [est from the A5 table]. Costs a second set of lanes, so only if Vivado leaves room, or for the ASIC.
 - [ ] **A5-9. Board layer for `bsf_engine`** (after A5-2), K = 2 and K = 4 builds, Vivado scripts.
 
@@ -301,7 +301,7 @@ Each run spends part of the day looking for something new that could improve Bit
 - [x] 2026-12-05 Run6 · **Week-1 digest PDF** (`reports/BitSieve_Week1_Digest.pdf`, source `research/reports/BitSieve_Week1_Digest.md`): all week's diagrams, findings, decisions, five open questions for Dr Arnidza, grouped paper list.
 - [x] 2026-12-12 Run20 · **Week-2 digest PDF** (`reports/BitSieve_Week2_Digest.pdf`, source `research/reports/BitSieve_Week2_Digest.md`): Runs 7–20 diagrams, findings, decisions, five open questions for Dr Arnidza, grouped paper list.
 - [x] 2026-12-26 Run41 · **Weeks 3–4 digest PDF** (`reports/BitSieve_Week3_4_Digest.pdf`, source `research/reports/BitSieve_Week3_4_Digest.md`): Runs 21–41 + the 24-Dec chat session, 21 diagrams, decisions, five questions for Dr Arnidza, grouped paper list. (The Week-3 digest of 19 Dec was merged into it: no runs 18 Dec PM – 20 Dec PM.)
-- [ ] Week-5 digest: Saturday 2 Jan 2027, PM run.
+- [x] 2027-01-02 Run53 · **Week-5 digest PDF** (`reports/BitSieve_Week5_Digest.pdf`): Runs 42–53, 12 figures, five questions for Dr Arnidza. Next: Saturday 9 Jan 2027, PM run.
 
 ## Research / writing
 - [ ] Weekly literature scan (arXiv, IEEE, ACM) for new work on activation sparsity, bit-plane/precision-proportional fetch, NMP for LLM decode, and FPGA LLM accelerators. Update the related-work table and flag any overlap with BitSieve.
