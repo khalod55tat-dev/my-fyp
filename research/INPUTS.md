@@ -24,7 +24,20 @@ The daily runs read this file first. Khalid, or a chat session with him, adds en
 - `kv260_r3/sim/` needs his R2 archive (weights inside, not in git), so the runs cannot rebuild its cases. Do not change its RTL without them.
 - Useful next for the runs, model first: x and y over several ports, starting the next matrix's x while y leaves, fp16 y (Run 46) in R3, then A5's read-aware codes on this format.
 
-## Final board result and defence plan from Khalid, 1 Jan 2027
+## Khalid's results page, 2 Jan 2027 (250 MHz, newest)
+
+- `Activation_Steered_Bit_Plane_Fetching.pdf` (4 pages, no raw data, no Vivado report seen). First layer's `down`, 11 inputs x 2 budgets (2.7 and 3.3 bits combined by geometric mean), 250 MHz, whole-module INA260 power [meas]. About 83 % of the inputs are non-zero (from his read bytes), so this fixes the sparse layer-27 case.
+- | | core µs | request µs | read kB | W | µJ |
+  |---|---|---|---|---|---|
+  | INT4, everything read | 132.69 | 158.59 | 1 576.35 | 6.030 | 954.50 |
+  | INT4, zeros skipped | 106.54 | 132.79 | 1 304.55 | 6.013 | 792.17 |
+  | steered, cache off | 80.09 | 106.12 | 1 045.23 | 6.062 | 642.27 |
+  | steered, cache on | 79.70 | 112.77 | 932.91 | 5.907 | 617.77 |
+- ARM: 4 411.87 µs (1 thread), 2 238.70 µs (3 threads). Simulated, all 28 layers, projections only: 1.52x (2.7 bits), 1.37x (3.3), 1.35x (fixed 4 bits) over an INT4 accelerator behind a link. So 1.13x / 1.01x of it is steering over his own fixed-4-bit design.
+- The ratios were recomputed and are right. Open points given to him: cache on is slower per request (112.77 against 106.12 µs) but faster under load (9 575 against 9 455 jobs/s); cache off is the cleaner headline (1.49x and 1.25x per request); budgets should be reported separately; no accuracy on the page; the cache must be tested without repeated inputs.
+- DDR on the board [meas]: 11.7 to 13.1 GB/s during the core time, 73 to 82 % of the four ports at 250 MHz and 61 to 68 % of the DDR4 peak. Use about 12 GB/s as the board's limit in the models.
+
+## Earlier final board result and defence plan from Khalid, 1 Jan 2027
 
 - **Defence: Monday 11 January 2027.** Measurements stop Thu 7 Jan, 6 pm; slides Fri 8, rehearsal Sat 9, mock defence Sun 10. His plan: keep the 150 MHz result; Sat 2 / Sun 3 a packed INT4 reference reader and its simulation; Mon 4 the matched board run; Tue 5 all planes against selective planes, scale reuse, energy if possible; Wed 6 contingency. 200 MHz (R4D) only if it closes, 250 MHz optional. Software quality on at least 4 096 held-out predictions: done in Run 52 (11 880), see the next point.
 - **R4C K1, mode 7, 150.079 MHz, final run** (`BitSieve_R4C_150MHz_Final.pdf`, `bs37_bound_20270101_103014`; quote these, not the earlier 66.57 µs). Layer 27 `down`, 3 inputs x 3 formats, all exact [meas]: core **26.41 µs**, full request **59.97 µs**, ARM 847.67 µs (1 thread) and 323.16 µs (4 threads): **14.1x and 5.39x** (3.6x to 7.7x per case).
